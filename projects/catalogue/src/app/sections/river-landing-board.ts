@@ -62,7 +62,13 @@ const RED: LandingLander = {
       failedChecks: ['lint'],
     },
     { label: '#967', href: 'https://git.example.test/pull/967', from: 'Queue D', why: 'in review' },
-    { label: '#972', href: 'https://git.example.test/pull/972', from: 'Queue B', why: 'in review' },
+    {
+      label: '#972',
+      href: 'https://git.example.test/pull/972',
+      from: 'Queue B',
+      why: 'sent back',
+      state: 'sent-back',
+    },
   ],
   trains: [
     {

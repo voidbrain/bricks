@@ -4591,6 +4591,33 @@ test.describe('catalogue', () => {
         }
         if (!on) expect(lines.length, 'no dependency line until asked').toBe(16);
       }
+      // B-120 (review of #649): no other line runs through an arrowhead, 12 px of which stand under the card.
+      const { heads, through } = await river.evaluate((el) => {
+        const edges = [...el.querySelectorAll<SVGPathElement>('.bx-wg-edge, .bx-rv-return-line')];
+        const order = '.bx-wg-line[data-edge-kind="queue"]';
+        const heads = edges
+          .filter((e) => e.closest(order))
+          .map((e) => ({
+            id: e.closest('[data-line]')!.getAttribute('data-line')!,
+            tip: e.getPointAtLength(e.getTotalLength()),
+          }));
+        const through = edges
+          .filter((e) => !e.closest(order))
+          .flatMap((e) => {
+            const met = new Set<string>();
+            for (let at = 0; at <= e.getTotalLength(); at++) {
+              const p = e.getPointAtLength(at);
+              for (const { id, tip } of heads)
+                if (Math.abs(p.x - tip.x) < 6 && p.y > tip.y - 3 && p.y < tip.y + 10.5) met.add(id);
+            }
+            return [...met].map(
+              (id) => `${e.closest('[data-line]')?.getAttribute('data-line')} through ${id}`,
+            );
+          });
+        return { heads: heads.length, through };
+      });
+      expect(heads).toBe(16);
+      expect(through).toEqual([]);
       // Not the border's colour, which is too faint for a line that is always there.
       const line = river.locator('.bx-wg-line[data-edge-kind="queue"] .bx-wg-edge').first();
       await expect(line).toHaveCSS('stroke-width', '2px');
@@ -6122,13 +6149,15 @@ test.describe('catalogue', () => {
       const band = el.querySelector<HTMLElement>(
         '.bx-bb-return[data-kind="carry"]:not(.bx-sr-only)',
       )!;
+      // Arial is as wide on GitHub's Linux (Liberation Sans) as on a Mac.
+      lander.style.fontFamily = 'Arial';
       lander.style.width = '213px';
       band.style.width = '210px';
       for (const n of lander.querySelectorAll('.bx-lb-chips .bx-lb-label')) n.textContent = '#1965';
       const long = 'F-171-T05 carried from Q-01·14, a batch with a long name';
       band.lastChild!.textContent = long;
-      const chips = [...lander.querySelectorAll('.bx-lb-chips > li')];
-      const more = lander.querySelector('.bx-lb-chips .bx-lb-more')!.getBoundingClientRect();
+      const chips = [...lander.querySelectorAll('.bx-lb-chip, .bx-lb-more')];
+      const more = lander.querySelector('.bx-lb-more')!.getBoundingClientRect();
       const words = [
         band,
         ...lander.querySelectorAll<HTMLElement>('.bx-lb-return:not(.bx-sr-only)'),
@@ -6143,6 +6172,31 @@ test.describe('catalogue', () => {
       };
     });
     expect(seen).toEqual({ more: 4, rows: 1, target: true, whole: ['normal', 'normal', 'normal'] });
+    // Review of #650: whatever the font, "+N" keeps its place on the first row, and a chip with no room goes below.
+    for (const [font, width] of [
+      ['Arial', 200],
+      ["'DejaVu Sans', Verdana", 213],
+      ["'DejaVu Sans', Verdana", 200],
+    ] as const) {
+      const row = await river.evaluate(
+        (el, [font, width]) => {
+          const lander = el.querySelector<HTMLElement>('[data-lander-id="red"]')!;
+          lander.style.fontFamily = font;
+          lander.style.width = `${width}px`;
+          const box = (e: Element) => e.getBoundingClientRect();
+          const chips = [...lander.querySelectorAll('.bx-lb-chip')].map(box);
+          const more = box(lander.querySelector('.bx-lb-more')!);
+          return {
+            chips: chips.length,
+            first: Math.abs(more.top - chips[0]!.top) < 1,
+            inside: more.right <= box(lander).right && more.width >= 24,
+            over: chips.filter((c) => c.right > more.left && c.top < more.bottom - 1).length,
+          };
+        },
+        [font, width] as const,
+      );
+      expect(row, `${font} ${width}`).toEqual({ chips: 3, first: true, inside: true, over: 0 });
+    }
   });
 
   // F-033-T54: a number on a title line is never cut; the word for done, the hours or the status gives way first.

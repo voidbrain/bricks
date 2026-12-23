@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { routeLines, type LineBox } from './river-lines';
 
-// B-040 (𖣂 NERV owner 2026-12-11 on the river: "overlapping, weid start end point, no arrows"): each line starts on
-// the prerequisite card's bottom edge, ends on the dependent card's top edge, runs in the gutters between columns and
+// B-040 (𖣂 NERV owner 2026-12-11 on the river: "overlapping, weid start end point, no arrows"): each line joins
+// two cards' edges (B-120: an order line points up, from the later card's top edge to the earlier one's bottom edge), runs in the gutters between columns and
 // rows, never over a card, and no two lines share a path.
 const box = (left: number, top: number, width = 100, height = 40): LineBox => ({
   left,
