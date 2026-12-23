@@ -1150,6 +1150,66 @@ test.describe('catalogue', () => {
     expect(await top()).toBe(kept);
   });
 
+  test('F-058-T02: a row the reader opened stays put when its details arrive late @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    // Its details come from the server: the row opens empty, so the end still shows.
+    await page.addStyleTag({
+      content: '.bx-tl-list details > :not(summary) { display: none; }',
+    });
+    const row = list.locator('bx-timeline-item').last();
+    await row.locator('summary').click();
+    await expect(row.locator('details')).toHaveAttribute('open');
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    const top = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    const kept = await top();
+    const late = () =>
+      row.locator('details').evaluate((el) => {
+        const text = document.createElement('div');
+        text.style.cssText = 'display: block !important; block-size: 700px';
+        el.append(text);
+      });
+    await late();
+    await expect(latest).toBeVisible();
+    expect(await top()).toBe(kept);
+    // Back at the newest by their own choice, the reader follows again, whatever still arrives.
+    await latest.click();
+    await late();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+    await expect(latest).toHaveCount(0);
+  });
+
+  test('F-058-T02: a jump to the newest right after a scroll up goes on following @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.hover();
+    await page.mouse.wheel(0, -120);
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await expect(latest).toBeVisible();
+    // In the page itself: the jump, and an action while the list still scrolls.
+    await demo.evaluate(async (el) => {
+      el.querySelector<HTMLElement>('.bx-tl-latest button')!.click();
+      await new Promise((done) => setTimeout(done, 80));
+      [...el.querySelectorAll('button')].at(-1)!.click();
+    });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    expect(
+      await list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
+  });
+
   test('F-058-T02: the way back to the newest action moves nothing on the page @one-theme', async ({
     page,
   }) => {
