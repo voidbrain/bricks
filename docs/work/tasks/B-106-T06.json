@@ -8,7 +8,8 @@
   "acceptance": [
     "With more queues than fit, the gaps shrink to the least size and no dependency line has room, though the river scrolls sideways anyway (five queues at 1440 px, found in the review of NERV #2494): then the gaps keep room for three lines; where the queues fit, nothing changes",
     "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)",
-    "2026-12-23, seen in NERV F-238-T13: a third line can miss a 46 px gap by about 2 px, as the first two take their tracks from one edge; pack them so that three fit"
+    "2026-12-23, seen in NERV F-238-T13: a third line can miss a 46 px gap by about 2 px, as the first two take their tracks from one edge; pack them so that three fit",
+    "2026-12-23, from the review of NERV F-238-T13: the River's rule for a wait without a line of its own (impliedNeeds, throughNeeds) is exported, and NERV drops its copy (waitsThrough in src/river-reasons.ts). Until then a change in either can make the card's words and the lines disagree; so can a later round of a queue that starts earlier, as Bricks orders by start and NERV by round"
   ],
   "dependsOn": [],
   "resources": [
