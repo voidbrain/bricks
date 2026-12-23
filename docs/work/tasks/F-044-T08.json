@@ -4,7 +4,7 @@
   "parent": "F-044",
   "title": "bx-data-table: a text cell can start with an icon in a status colour",
   "goal": "Show how a row ended with an icon beside its word",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Asked by the owner on 2026-12-22 for NERV's coding jobs list (NERV F-216-T09): \"maybe an icon for state/result\". Today a cell has text and marks after it, a mark of four fixed states, or an icon with no visible word",
     "The text cell takes an optional icon (a bx-icon name) and a tone (ok, danger, warn, accent, muted), drawn before the text and hidden from screen readers; the word always stays and names and sorts the cell",
@@ -12,6 +12,9 @@
   ],
   "dependsOn": [],
   "resources": [
+    "changelog/unreleased/F-044-T08-table-icon.md",
+    "docs/STYLE-GUIDE.md",
+    "e2e/catalogue.spec.ts",
     "projects/bricks/patterns/data-table.ts"
   ],
   "capabilities": [
@@ -26,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22: one optional field on an existing cell. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "reviewed": "2026-12-23",
+    "agentHours": 0
   },
   "prs": [],
   "areas": [

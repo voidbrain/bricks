@@ -1924,6 +1924,92 @@ test.describe('catalogue', () => {
         });
   });
 
+  test('F-044-T08, F-044-T09: a word with an icon in a status colour, and its reason on hover and focus, in every theme @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="table-runs-demo"]`;
+      const demo = page.locator(scope);
+      await demo.scrollIntoViewIfNeeded();
+      const looks = await demo.locator('.bx-data-table-text-cell bx-icon').evaluateAll((icons) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const lum = (c: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data]
+            .slice(0, 3)
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+        };
+        return icons.map((icon) => {
+          const table = getComputedStyle(icon.closest('table')!).backgroundColor;
+          const [hi, lo] = [lum(getComputedStyle(icon).color), lum(table)].sort((a, b) => b - a);
+          const word = icon.parentElement!.getBoundingClientRect();
+          return {
+            tone: icon.getAttribute('data-tone')!,
+            enough: (hi! + 0.05) / (lo! + 0.05) >= 3,
+            oneLine: word.height < 2 * icon.getBoundingClientRect().height,
+          };
+        });
+      });
+      expect(looks).toEqual(
+        ['accent', 'ok', 'muted', 'danger', 'warn'].map((tone) => ({
+          tone,
+          enough: true,
+          oneLine: true,
+        })),
+      );
+      // The last row's tip is not cut by the table's scroll box, and stays inside the window.
+      const cell = demo.locator('.bx-data-table-text-cell[tabindex]').last();
+      const tip = demo.locator('.bx-data-table-tip');
+      const inside = () =>
+        tip.evaluate((t) => {
+          const r = t.getBoundingClientRect();
+          const at = (x: number, y: number) => document.elementFromPoint(x, y) === t;
+          return (
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.bottom <= innerHeight &&
+            at(r.left + 4, r.top + r.height / 2) &&
+            at(r.right - 4, r.bottom - 4)
+          );
+        });
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await cell.scrollIntoViewIfNeeded();
+        await cell.focus();
+        await expect(tip).toHaveText('Stopped by the owner before its tests ran.');
+        expect(await inside()).toBe(true);
+        // It moves along with its cell.
+        await page.evaluate(() => scrollBy(0, 40));
+        await expect
+          .poll(async () => {
+            const [c, t] = [(await cell.boundingBox())!, (await tip.boundingBox())!];
+            return Math.min(Math.abs(t.y - c.y - c.height), Math.abs(c.y - t.y - t.height)) < 2;
+          })
+          .toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(tip).toHaveCount(0);
+        await cell.blur();
+        await cell.hover();
+        await expect(tip).toBeVisible();
+        await tip.hover();
+        await expect(tip).toBeVisible();
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await page.mouse.move(0, 0);
+        await expect(tip).toHaveCount(0);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+  });
+
   test('F-044-T01, F-044-T02, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme @one-theme', async ({
     page,
   }) => {
