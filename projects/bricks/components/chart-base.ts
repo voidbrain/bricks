@@ -597,14 +597,14 @@ let nextFrameId = 0;
       gap: var(--bx-space-2);
     }
     .bx-chart-frame-title {
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-chart-font-size-xs);
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--bx-chart-axis);
     }
     .bx-chart-frame-meta {
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       color: var(--bx-chart-fg);
       font-variant-numeric: tabular-nums;
     }
@@ -614,7 +614,7 @@ let nextFrameId = 0;
     .bx-chart-frame-empty,
     .bx-chart-frame-readout {
       margin: 0;
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       color: var(--bx-chart-axis);
       font-variant-numeric: tabular-nums;
     }
@@ -630,7 +630,7 @@ let nextFrameId = 0;
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2) var(--bx-space-4);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       color: var(--bx-chart-fg);
     }
     .bx-chart-frame-legend-item {
@@ -686,7 +686,7 @@ let nextFrameId = 0;
     .bx-chart-frame-data-table {
       inline-size: 100%;
       border-collapse: collapse;
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-chart-font-size-xs);
       color: var(--bx-chart-fg);
       font-variant-numeric: tabular-nums;
     }

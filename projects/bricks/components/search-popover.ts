@@ -140,14 +140,14 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
     .bx-sp-input {
       box-sizing: border-box;
       inline-size: 100%;
-      min-block-size: 36px;
+      min-block-size: var(--bx-control-height);
       padding: var(--bx-control-padding);
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
       background: var(--bx-control-bg);
       color: var(--bx-control-fg);
       font: inherit;
-      font-size: var(--bx-font-size-md);
+      font-size: var(--bx-control-font-size, var(--bx-font-size-md));
       line-height: var(--bx-line-height-tight);
     }
     .bx-sp-input::placeholder {

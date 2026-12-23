@@ -80,8 +80,14 @@ let nextStatId = 0;
       line-height: var(--bx-line-height-tight);
       overflow-wrap: anywhere;
     }
+    .bx-stat-label {
+      font-size: var(--bx-stat-label-font-size);
+      letter-spacing: var(--bx-stat-label-letter-spacing);
+      text-transform: var(--bx-stat-label-transform);
+    }
     .bx-stat-value {
       font-size: var(--bx-font-size-xl);
+      letter-spacing: var(--bx-stat-value-letter-spacing);
       font-weight: var(--bx-font-weight-bold);
       line-height: var(--bx-line-height-tight);
       overflow-wrap: anywhere;
