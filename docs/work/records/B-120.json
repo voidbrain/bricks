@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-119",
+  "id": "B-120",
   "kind": "bug",
   "title": "bx-river: the arrow between a queue's batches points down, while the page reads up",
   "priority": "P2",

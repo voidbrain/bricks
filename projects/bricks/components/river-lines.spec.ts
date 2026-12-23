@@ -75,7 +75,7 @@ const expectSide = (p: readonly Point[], row: LineBox, how: string) => {
 describe('routeLines (B-040)', () => {
   const paths = routeLines(links, cards, gutters, { left: -12, top: -12, right: 230, bottom: 200 });
 
-  // B-119 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): it ran from the card before down.
+  // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): it ran from the card before down.
   it('starts each order line on the top edge of the later card and ends it on the bottom edge of the one before', () => {
     expect(paths.length).toBe(links.length);
     links.forEach((l, i) => {

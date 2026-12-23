@@ -1085,7 +1085,7 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
           .sort();
       };
       expect(drawn('queue')).toEqual(follow);
-      // B-119: the arrow points at the batch before, and the line's name says it that way.
+      // B-120: the arrow points at the batch before, and the line's name says it that way.
       expect(el.querySelector('[data-line="A0->A1"]')!.getAttribute('aria-label')).toMatch(
         /^Line from A1 to A0/,
       );
@@ -1395,7 +1395,7 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
           const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting, allLines: true });
           watched.get(el)!();
           settle(fixture);
-          // B-119 (deliberate change): the later card's top edge is where the line starts, no longer where it ends.
+          // B-120 (deliberate change): the later card's top edge is where the line starts, no longer where it ends.
           const end = () =>
             [
               ...el

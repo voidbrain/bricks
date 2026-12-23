@@ -3363,7 +3363,7 @@ export class BxRiver {
         {
           from: l.from,
           to: l.to,
-          // B-119: the name goes the way its arrow points, to the batch before.
+          // B-120: the name goes the way its arrow points, to the batch before.
           ...(l.kind === 'queue' ? { fromName: l.to, toName: l.from } : {}),
           d,
           kind: l.kind,
