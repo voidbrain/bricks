@@ -4,7 +4,7 @@
   "parent": "B-120",
   "title": "Turn the arrows between a queue's batches to point up (failing test first)",
   "goal": "Turn the arrows between a queue's batches to point up (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Every grey line starts at the later batch's top edge and has its arrowhead at the earlier one's bottom edge, for every queue, with the dependency lines on or off and beside a what-if. Same grey, 2 px, straight; the red, amber and dependency lines stay as they are",
     "Failing test first on the live-size plan. The owner's decision changes these expectations of B-105 and before, each named in the test: the check of all river lines and the follow-lines test in e2e/catalogue.spec.ts, the order lines' ends in river-lines.spec.ts, and the edge read by the test of a card that changes its height in river.spec.ts. A line's name for a screen reader says the same direction as its arrow",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
