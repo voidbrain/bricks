@@ -1454,14 +1454,16 @@ export function riverAllLinks(
     }
     /*
      * B-096-T02: an open train's PRs and batches stand above its row, into the past: neither the row under the pointer
-     * nor the now line moves. The outline says which row they belong to.
+     * nor the now line moves. The frame says which row they belong to.
      */
     .bx-rv-past > :not(.bx-rv-past-row) {
       order: -1;
+      margin-inline: var(--bx-space-2);
     }
     .bx-rv-past:has(> [aria-expanded='true']) {
-      outline: var(--bx-line-width) solid var(--bx-border);
-      outline-offset: 2px;
+      padding-block-start: var(--bx-space-2);
+      /* Inside, where the area does not cut it. */
+      box-shadow: inset 0 0 0 var(--bx-line-width) var(--bx-border);
       border-radius: var(--bx-radius);
     }
     .bx-rv-train-head {
