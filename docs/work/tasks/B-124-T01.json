@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-124-T01",
+  "parent": "B-124",
+  "title": "A step card's edge keeps its area's pattern with forced colours",
+  "goal": "A step card's edge keeps its area's pattern with forced colours",
+  "status": "planned",
+  "acceptance": [
+    "Failing browser test first, with `forced-colors: active` emulated: the six patterns of the edge each differ from the others; today all six look the same",
+    "Without forced colours nothing changes (B-122-T01); the area is still said in the card's accessible name"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
