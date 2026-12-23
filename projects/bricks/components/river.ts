@@ -233,6 +233,12 @@ const JOB_WORD: Record<RiverJobState, string> = {
   rerun: 'rerun',
   cancelled: 'cancelled with no runner',
 };
+export function riverJobWord(
+  state: RiverJobState,
+  states: Partial<Record<RiverJobState, string>>,
+): string {
+  return states[state] ?? JOB_WORD[state];
+}
 
 /** A step in no batch yet (F-033-T08): a chip of the pool under the queues. */
 export interface RiverPoolStep {
@@ -2294,7 +2300,7 @@ export class BxRiver {
     return this.words().checks[state] ?? state;
   }
   protected jobWord(state: RiverJobState): string {
-    return this.words().jobs[state] ?? JOB_WORD[state];
+    return riverJobWord(state, this.words().jobs);
   }
   protected rerunText(reruns: number): string {
     return `${reruns} ${reruns === 1 ? this.words().rerun : this.words().reruns}`;
