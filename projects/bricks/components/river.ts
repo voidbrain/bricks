@@ -3341,7 +3341,7 @@ export class BxRiver {
       for (let k = 1; k <= lanes; k++) gutters.push(from + 4 * k);
     }
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
-    const lane = this.poolLane(boxes, steps, head, local);
+    const lane = this.poolLane(boxes, steps, head, local, cols, gap, tracks);
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
@@ -3393,6 +3393,9 @@ export class BxRiver {
     steps: ReadonlySet<string>,
     head: readonly LineBox[],
     local: (r: DOMRect) => LineBox,
+    cols: readonly LineBox[],
+    gap: number,
+    tracks: readonly number[],
   ): PoolLane | null {
     const pool = this.host.querySelector('.bx-rv-flow, .bx-rv-pool');
     const lefts = [...steps].flatMap((id) => boxes.get(id)?.left ?? []);
@@ -3405,6 +3408,12 @@ export class BxRiver {
       trunks: [18, 22, 26].map((d) => edge - d),
       top,
       above: Math.max(0, ...head.map((h) => h.bottom)),
+      // The room before and after the columns too: on a phone a line stands there, beside its own batch.
+      gaps: cols.flatMap((c, i) => [
+        ...(i ? [] : [{ left: c.left - gap, right: c.left }]),
+        { left: c.right, right: cols[i + 1]?.left ?? c.right + gap },
+      ]),
+      tracks,
     };
   }
 
