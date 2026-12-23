@@ -12,6 +12,7 @@
     "Nothing moves by a pixel when the active window changes: the frame is drawn over the window's border and takes no pointer events",
     "It stays marked while the focus is on the page's own bar, elsewhere on the page or in another browser tab. When it goes away, the window that gets the focus is the active one, else none; before the first click or focus none is marked and all titles look as today",
     "`--bx-accent` and `--bx-focus` are the same colour in every theme, so shape tells them apart: the frame's keyboard ring (`:focus-visible`) stands inside the active frame with a gap between them, and a snap line (F-095-T01) runs across the whole area, only during a drag",
+    "A `bx-terminal` in a window shows no focus ring of its own while its window is marked: drawing the picture showed that ring cut off by the window's edges, a stray line under the bar above it. The frame and the terminal's caret say where the focus is",
     "Not by colour alone: the frame is thicker and the title bar filled; in forced colours the frame stays. For screen readers the active window's section has `aria-current=\"true\"`, not announced at each change",
     "Below `narrowWidth`, with tabs, there is no mark: the selected tab says it",
     "Only existing tokens; the title keeps 4.5:1 and the frame 3:1 in every theme and mode",
