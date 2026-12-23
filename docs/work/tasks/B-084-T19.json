@@ -8,7 +8,8 @@
   "acceptance": [
     "Measured 2026-12-23 with Playwright 1.65.1 (F-058-T02): on the page with every theme (117,000 elements) `toBeVisible` for a button that is not there at its first look misses its 5 s limit, 6 of 6 times, for a plain button that a script adds after 60 ms as well; with one theme (19,700 elements) it takes 0.4 s",
     "Every test in e2e/catalogue.spec.ts without the tag @one-theme that acts and then waits for something to appear opens one theme (`openTheme`), or its reason not to is in the test; its checks stay the same, no limit is raised",
-    "A test that needs every theme at once keeps the whole page and looks for what appears in the page itself (`waitForFunction`)"
+    "A test that needs every theme at once keeps the whole page and looks for what appears in the page itself (`waitForFunction`)",
+    "Seen once in the review of F-058-T02 (2026-12-23, 1 of 21 runs, load about 30): \"a live timeline follows its end…\" read the list 32 px from its end in the `eva` theme and got no further answer in 5 s, though the scroll log shows it at its end after about 100 ms, following on; 32 px is the first frame of the smooth scroll. If CI shows it, look at the trace before touching timeline.ts"
   ],
   "dependsOn": [],
   "resources": [
