@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 234.75 h agent + 0.25 h owner across 163 open steps of 37 features and 36 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 236.75 h agent + 0.25 h owner across 164 open steps of 37 features and 36 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 2 h | — | [F-033-T54](#f-033-t54) | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 4 h | — | [F-033-T54](#f-033-t54) | 🤖 | — | — |
 
 💻 **→** Next: B-096-T01 — bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train (Implemented; verification pending).
 
@@ -24,14 +24,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|
 | **Issue** | Owner, 2026-12-22, on the live River: "river loads past work in a separate xhr call in lazy mode. this forces 'now' to jump when past is ready. avoid loading in the above the top". bx-river draws the past, day lines, trains and the landing board above the now line, so whatever arrives there pushes everything under it down. |
 | **Reproduce** | Show a bx-river without past trains, then give it landed trains and past batches: the now line moves down by their height. |
-| **Check** | What arrives or grows above moves neither the now line nor the first visible card by more than 1 px, at 1440 and 390 px, in both orders of arrival. |
+| **Check** | What arrives or grows above moves neither the now line nor the first visible card by more than 1 px, at 1440 and 390 px, in both orders of arrival. All of the past is drawn, above the now line, with nothing to open it. |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-096-t01"></a>B-096-T01 — bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train | — | 0 h | 2 h | Implemented; verification pending | — | [F-033-T54](#f-033-t54) | library | [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
+| 🟡 Medium | <a id="b-096-t02"></a>B-096-T02 — bx-river draws the whole past above the now line, which never moves because of it; no open button | — | 0 h | 2 h | Implemented; verification pending | — | — | library | [PR #658](https://github.com/voidbrain/bricks/pull/658) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -40,7 +41,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-096-T01: [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
+| PR / evidence | Steps: B-096-T01: [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · B-096-T02: [PR #658](https://github.com/voidbrain/bricks/pull/658) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
