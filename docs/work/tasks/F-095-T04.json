@@ -4,10 +4,10 @@
   "parent": "F-095",
   "title": "bx-window-layout: the active window is clearly marked",
   "goal": "The reader sees at a glance which window they type in",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03. Its owner, 2026-12-23 about 00:38 in chat: \"code page windows, will the one with focus be more evident?\". Today only a window whose own frame has the keyboard focus gets a ring; typing inside one marks nothing",
-    "Condition: build it once the owner has said yes to the picture coding-page-active-1440.png (the approved Coding page with the Claude Code terminal active). No answer is recorded here yet",
+    "The owner said yes to the picture coding-page-active-1440.png (the approved Coding page with the Claude Code terminal active), 2026-12-23 in chat: \"seven Coding pictures ok\". Build it as drawn there",
     "The active window is the last one clicked, typed or focused in, anywhere inside it. It gets a 2 px frame in `--bx-accent`, and its title stands out: the full text colour on a tinted bar. The titles of the others take `--bx-text-muted`; their content is not dimmed",
     "Nothing moves by a pixel when the active window changes: the frame is drawn over the window's border and takes no pointer events",
     "It stays marked while the focus is on the page's own bar, elsewhere on the page or in another browser tab. When it goes away, the window that gets the focus is the active one, else none; before the first click or focus none is marked and all titles look as today",
