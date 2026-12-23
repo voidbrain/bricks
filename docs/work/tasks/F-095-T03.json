@@ -4,7 +4,7 @@
   "parent": "F-095",
   "title": "bx-window-layout: a window maximizes, and minimizes to a small bar",
   "goal": "Make room for one window without losing the others",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T31. Its owner, 2026-12-22 about 23:15 in chat: \"can also maximize minimize?\"",
     "Each window can have a maximize and a minimize button in its title bar, beside the page's own content there (F-095-T02); an input turns them on, off by default",
@@ -15,14 +15,16 @@
     "The words are inputs with English defaults. `bx-floating-panel` minimizes by a click on its title bar and has no button and no maximize: use its word (`minimized`), and add maximize, restore and minimize icons to the set if it has none that fit",
     "The focus goes to the bar's button on minimize and back to the window on restore; both are announced. Below `narrowWidth`, with tabs, there are no buttons and every window has its tab",
     "Failing tests first, one of them that the content of a minimized window is the same element after it comes back; every theme and mode, axe clean, 320 px; off, nothing changes; catalogue example, style guide and changelog in the same change",
-    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23"
+    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23",
+    "2026-12-23, implemented: 13 unit tests and 7 browser tests of the step (every theme, dark and light, 320 px) and the other window layout tests pass locally; the whole browser suite is CI's. With no free place left, a window comes back where it was, above the others"
   ],
   "dependsOn": [
     "F-095-T02"
   ],
   "resources": [
     "projects/bricks/components/window-layout.ts",
-    "projects/bricks/components/window-layout.spec.ts",
+    "projects/bricks/components/window-layout-room.spec.ts",
+    "e2e/window-layout-room.spec.ts",
     "projects/bricks/foundations/icons.ts"
   ],
   "capabilities": [
@@ -50,6 +52,10 @@
     },
     {
       "pr": 654,
+      "note": "recorded"
+    },
+    {
+      "pr": 655,
       "note": "recorded"
     }
   ],
