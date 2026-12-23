@@ -4,11 +4,12 @@
   "parent": "B-084",
   "title": "The board route unit tests have room under coverage",
   "goal": "The board route unit tests have room under coverage",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every map, assertion and case of board-routes.spec.ts stays; the 57-arrow map three tests check is routed once",
     "No other library unit test takes more than half its limit under CI's coverage run, or it is treated the same",
-    "`verify` passes on the pull request that carries it"
+    "`verify` passes on the pull request that carries it",
+    "2026-12-23, closed (closing sweep): #632 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
@@ -41,6 +42,10 @@
     {
       "pr": 632,
       "note": "recorded"
+    },
+    {
+      "pr": 645,
+      "note": "closing sweep 2026-12-23"
     }
   ]
 }
