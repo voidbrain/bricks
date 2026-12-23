@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner drawing 2026-12-22 (for 𖣂 NERV:F-238-T04): four queues fit beside a 320 px panel at 1440 px. With less room the gaps shrink first, from 40 to 12 px, then the columns, from 264 to 208 px; narrower than that the river scrolls sideways and the arrows stay on their columns. Dependency lines stay off the cards at every width. Browser test failing first",
     "2026-12-22: implemented; browser test committed failing first (e1b10b58).",
-    "2026-12-22: second review of #603 (CHANGES, no blockers): a train's finish time never shrinks and its checks shorten to \"12/14\" on a card up to 272 px; the run link stays in reach when a reason is cut; \"+N more\" says how many hidden PRs need work. The batch head's cut \"3 h left\" goes to the compact step."
+    "2026-12-22: second review of #603 (CHANGES, no blockers): a train's finish time never shrinks and its checks shorten to \"12/14\" on a card up to 272 px; the run link stays in reach when a reason is cut; \"+N more\" says how many hidden PRs need work. The batch head's cut \"3 h left\" goes to the compact step.",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-033-T49"
@@ -37,6 +38,10 @@
   "prs": [
     {
       "pr": 614,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

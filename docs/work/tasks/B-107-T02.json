@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Seen by the coordinator of 𖣂 NERV on a picture of 2026-12-22: 0/10 reads as D/10 on the cards that start at 20:30, as the first 2 px of the start time are drawn over the count's first digit",
-    "Browser test: the start time that gave way draws nothing in its 2 px, at both narrow widths"
+    "Browser test: the start time that gave way draws nothing in its 2 px, at both narrow widths",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "B-107-T01"
@@ -36,6 +37,10 @@
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

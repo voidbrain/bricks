@@ -15,6 +15,15 @@ test('a loop over the themes inside a test on the whole page is found, with its 
     assert.deepEqual(wholePageThemeLoops(spec(`test('axe', async ({ page }) => {\n  ${loop}\n});`)), ['2: axe']);
 });
 
+test('a loop in a function of the file counts for a test on the whole page that calls it', () => {
+  const loop = '{ for (const theme of THEMES) await axe(page, theme); }';
+  for (const helper of [`async function everyTheme(page) ${loop}`, `const everyTheme = async (page) => ${loop};`]) {
+    const calls = (title) => spec(`${helper}\ntest('${title}', async ({ page }) => { await everyTheme(page); });`);
+    assert.deepEqual(wholePageThemeLoops(calls('axe')), ['3: axe']);
+    assert.deepEqual(wholePageThemeLoops(calls('axe @one-theme')), []);
+  }
+});
+
 test('one test per theme, a test that opens its own theme and a file without the whole page are fine', () => {
   const loop = 'for (const theme of THEMES) { await openTheme(page, theme); }';
   for (const source of [

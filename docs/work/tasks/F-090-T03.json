@@ -10,7 +10,8 @@
     "A wire is picked by pointer, finger or keyboard, also on a read-only board: the picked one stands out, the others fade, and its two pads, parts and kind are said in words above the board, under the legend, as in the approved picture; picking it again or Escape lets go",
     "Where lanes are close, a finger picks the nearest wire; a finger that moves scrolls the page instead of picking",
     "The invented 390 px and 1440 px samples are compared with the approved pictures side by side, light and dark, and the pictures are named in the PR; the owner's look is a Blueprints step",
-    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources"
+    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-090-T02"
@@ -49,6 +50,10 @@
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

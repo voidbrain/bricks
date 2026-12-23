@@ -6,7 +6,8 @@
   "goal": "bx-form-field in a row: equal control height and controls aligned at the bottom",
   "status": "implemented",
   "acceptance": [
-    "Found by 𖣂 NERV:F-181-T52 (#2090): in a row of bx-form-field (NERV's Summary area bar) a longer label wraps to more lines, so labels and controls do not line up, and a select draws a pixel taller than an input of the same style; NERV fixes both with ::ng-deep on the field, label and control. A failing spec first: an option (or the default in a row) makes each field fill the row's height with the label on top and the control at the bottom, and a select and an input share one control height; en and it at 390 and 1440 px, axe clean; NERV then drops its rules in web/src/summary-panel.ts"
+    "Found by 𖣂 NERV:F-181-T52 (#2090): in a row of bx-form-field (NERV's Summary area bar) a longer label wraps to more lines, so labels and controls do not line up, and a select draws a pixel taller than an input of the same style; NERV fixes both with ::ng-deep on the field, label and control. A failing spec first: an option (or the default in a row) makes each field fill the row's height with the label on top and the control at the bottom, and a select and an input share one control height; en and it at 390 and 1440 px, axe clean; NERV then drops its rules in web/src/summary-panel.ts",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +43,10 @@
     {
       "pr": 556,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 642,
+      "note": "recorded"
     }
   ],
   "areas": [

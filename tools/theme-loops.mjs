@@ -21,11 +21,29 @@ export function wholePageThemeLoops(source, name = 'x.spec.ts') {
       themes(node.expression.expression)) ||
     ts.forEachChild(node, loops) ||
     false;
+  // Functions of this file that loop over the themes themselves: calling one is the same loop.
+  const helpers = new Set();
+  const collect = (node) => {
+    if (ts.isFunctionDeclaration(node) && node.name && loops(node)) helpers.add(node.name.text);
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.initializer &&
+      (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)) &&
+      loops(node.initializer)
+    )
+      helpers.add(node.name.getText(file));
+    ts.forEachChild(node, collect);
+  };
+  collect(file);
+  const callsHelper = (node) =>
+    (ts.isCallExpression(node) && helpers.has(node.expression.getText(file))) ||
+    ts.forEachChild(node, callsHelper) ||
+    false;
   const found = [];
   const walk = (node) => {
     if (ts.isCallExpression(node) && node.expression.getText(file) === 'test') {
       const title = node.arguments[0].getText(file);
-      if (!title.includes(ONE_THEME) && node.arguments.slice(1).some(loops))
+      if (!title.includes(ONE_THEME) && node.arguments.slice(1).some((arg) => loops(arg) || callsHelper(arg)))
         found.push(`${file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1}: ${title.slice(1, -1)}`);
       return;
     }

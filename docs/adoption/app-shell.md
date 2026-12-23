@@ -7,12 +7,12 @@ The shell every new Angular project in the ecosystem starts from: which Bricks v
 | What | Value |
 |---|---|
 | Package | `@voidbrain/bricks`, from the public npm registry |
-| Range | `^0.40.0`, the latest published version. Before 1.0.0 a minor version may break: read the [changelog](../../CHANGELOG.md) before raising it |
+| Range | `^0.41.0`, the latest published version. Before 1.0.0 a minor version may break: read the [changelog](../../CHANGELOG.md) before raising it |
 | Peers | `@angular/core` and `@angular/common` `^22.3.0` |
 | Node | 24 or later |
 
 ```bash
-npm install @voidbrain/bricks@^0.40.0
+npm install @voidbrain/bricks@^0.41.0
 ```
 
 ## 2. Theme tokens

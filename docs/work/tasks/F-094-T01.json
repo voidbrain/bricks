@@ -16,7 +16,8 @@
     "2026-12-22, implemented: --bx-button-bg, --bx-button-bg-hover, --bx-button-danger-bg, --bx-button-danger-border, --bx-button-danger-fg. They are not declared anywhere (as --bx-card-title-size): each falls back to the token used before, so a page that changes --bx-surface-raised on an inner element still changes its buttons. The hover fill falls back to the plain fill; it is for the plain button only, not a pressed one",
     "bx-icon-button does not read them: it has no fill of its own at rest, so nothing differs on one bar",
     "e2e/button-colours.spec.ts checks, in every theme, the computed colours unset and set, under the pointer, in md and sm, and axe on the sample. Remaining: review, CI and a release",
-    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It compared before and after, in five themes, light and dark: colours and height of 116 buttons, pictures of the variant row and the window layout; all the same"
+    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It compared before and after, in five themes, light and dark: colours and height of 116 buttons, pictures of the variant row and the window layout; all the same",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,10 @@
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

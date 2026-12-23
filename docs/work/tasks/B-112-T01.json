@@ -6,7 +6,8 @@
   "goal": "Read the brackets of a file or diff on any theme",
   "status": "implemented",
   "acceptance": [
-    "A failing browser test first: every bracket's computed colour in a file and in a diff is one of the --bx-code-* tokens, in a dark and a light theme"
+    "A failing browser test first: every bracket's computed colour in a file and in a diff is one of the --bx-code-* tokens, in a dark and a light theme",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +43,10 @@
   "prs": [
     {
       "pr": 638,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],
