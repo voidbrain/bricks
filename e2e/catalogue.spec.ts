@@ -6888,7 +6888,8 @@ test.describe('catalogue', () => {
         'checks 12 of 14 · ~11:20',
         'checks 3 of 14 · ~11:45',
       ]);
-      const row = river.locator('.bx-lb-row[data-state="sent-back"]');
+      // B-121: the sample has a second PR sent back, #972.
+      const row = river.locator('.bx-lb-row[data-state="sent-back"]').filter({ hasText: '#965' });
       const hit = await row.evaluate((el) => {
         el.querySelector('.bx-lb-why')!.textContent = 'a very long reason '.repeat(9);
         const name = el.querySelector('.bx-lb-checked')!.getBoundingClientRect();
