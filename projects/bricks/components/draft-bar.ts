@@ -128,6 +128,9 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
       border-inline-start: var(--bx-line-width) solid var(--bx-danger);
     }
     a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 24px;
       color: var(--bx-text);
       text-decoration: underline;
     }

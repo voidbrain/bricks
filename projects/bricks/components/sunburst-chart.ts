@@ -53,7 +53,7 @@ const SIZE = 200;
 const CENTER = SIZE / 2;
 const OUTER = 96;
 const HOLE = 28;
-/** Estimated advance and height of the arc label font (`--bx-font-size-xs`, 11 px), in viewBox units. */
+/** Estimated advance and height of the arc label font (`--bx-chart-font-size-xs`, 11 px), in viewBox units. */
 const LABEL_ADVANCE = 6.5;
 const LABEL_HEIGHT = 13;
 
@@ -242,7 +242,7 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
     .bx-chart-arc-label {
       fill: var(--bx-chart-fg);
       font-family: var(--bx-font);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-chart-font-size-xs);
       pointer-events: none;
       /* a halo in the chart background keeps the label readable on every tone and depth */
       paint-order: stroke;
@@ -257,12 +257,12 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
     .bx-chart-centre-label {
       fill: var(--bx-chart-axis);
       font-family: var(--bx-font);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-chart-font-size-xs);
     }
     .bx-chart-centre-value {
       fill: var(--bx-chart-fg);
       font-family: var(--bx-font);
-      font-size: var(--bx-font-size-md);
+      font-size: var(--bx-chart-font-size-md);
       font-weight: var(--bx-font-weight-bold);
       font-variant-numeric: tabular-nums;
     }

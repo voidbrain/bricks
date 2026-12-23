@@ -199,22 +199,22 @@ let nextBarChartId = 0;
     }
     .bx-chart-tick {
       fill: var(--bx-chart-axis);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       font-family: var(--bx-font);
     }
     .bx-chart-cat {
       fill: var(--bx-chart-axis);
-      font-size: var(--bx-font-size-md);
+      font-size: var(--bx-chart-font-size-md);
       font-family: var(--bx-font);
     }
     .bx-chart-icon {
       fill: var(--bx-chart-fg);
-      font-size: var(--bx-font-size-lg);
+      font-size: var(--bx-chart-font-size-lg);
       font-family: var(--bx-font);
     }
     .bx-chart-value {
       fill: var(--bx-chart-fg);
-      font-size: var(--bx-font-size-md);
+      font-size: var(--bx-chart-font-size-md);
       font-family: var(--bx-font);
       font-variant-numeric: tabular-nums;
     }

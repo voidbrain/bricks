@@ -20,6 +20,11 @@
   --bx-font-size-lg: 16px;
   --bx-font-size-xl: 18px;
   --bx-font-size-2xl: 23px;
+  /* Charts keep readable text (B-005) in a theme with a smaller type scale; their labels are laid out for these sizes. */
+  --bx-chart-font-size-xs: 11px;
+  --bx-chart-font-size-sm: 12px;
+  --bx-chart-font-size-md: 14px;
+  --bx-chart-font-size-lg: 16px;
   --bx-line-height-tight: 1.3;
   --bx-line-height-body: 1.5;
   --bx-font-weight-regular: 400;
@@ -57,30 +62,23 @@
   --bx-card-fg: var(--bx-text);
   --bx-card-border: var(--bx-border);
   --bx-card-radius: var(--bx-radius);
-  --bx-card-padding: var(--bx-space-5);
-  --bx-card-gap: var(--bx-space-3);
   --bx-card-title: var(--bx-text);
   --bx-card-header-bg: transparent;
   --bx-card-header-fg: var(--bx-text-muted);
-  --bx-card-header-padding: var(--bx-space-2) var(--bx-space-5);
   --bx-card-glow: none;
   --bx-stat-bg: var(--bx-surface-sunken);
   --bx-stat-fg: var(--bx-text);
   --bx-stat-muted: var(--bx-text-muted);
   --bx-stat-border: var(--bx-border);
   --bx-stat-radius: var(--bx-radius);
-  --bx-stat-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-badge-radius: var(--bx-radius-badge);
   --bx-badge-font-size: var(--bx-font-size-xs);
-  --bx-badge-padding: 2px var(--bx-space-2);
   --bx-scrollbar-thumb: var(--bx-text-muted);
   --bx-scrollbar-track: transparent;
   --bx-control-bg: var(--bx-surface-sunken);
   --bx-control-fg: var(--bx-text);
   --bx-control-border: var(--bx-border);
   --bx-control-radius: var(--bx-radius);
-  --bx-control-padding: var(--bx-space-2) var(--bx-space-3);
-  --bx-control-padding-sm: 2px var(--bx-space-2);
   --bx-badge-outline-bg: transparent;
   --bx-meter-height: 8px;
   --bx-meter-track: var(--bx-surface-sunken);
@@ -255,4 +253,27 @@
   --bx-river-queue-3: color-mix(in oklch, var(--bx-series-green) 65%, var(--bx-warn));
   --bx-river-queue-4: color-mix(in oklch, var(--bx-series-blue), var(--bx-series-violet));
   --bx-topology-map-height: 16rem;
+}
+/*
+ * The component sizes a theme may set (eva does, B-123). Not declared again on a host wrapper: they hold no colour, so
+ * the wrapper inherits its theme's, where the block above would put base's sizes back.
+ */
+:root,
+[data-bx-theme] {
+  --bx-card-padding: var(--bx-space-5);
+  --bx-card-gap: var(--bx-space-3);
+  --bx-card-title-letter-spacing: 0.08em;
+  --bx-card-header-padding: var(--bx-space-2) var(--bx-space-5);
+  --bx-stat-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-stat-label-font-size: var(--bx-font-size-sm);
+  --bx-stat-label-letter-spacing: normal;
+  --bx-stat-label-transform: none;
+  --bx-stat-value-letter-spacing: normal;
+  --bx-badge-padding: 2px var(--bx-space-2);
+  /* A field's text: --bx-font-size-md where the field is, unless a theme sets this one (eva on a phone). */
+  --bx-control-font-size: initial;
+  --bx-control-letter-spacing: normal;
+  --bx-control-height: 36px;
+  --bx-control-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-control-padding-sm: 2px var(--bx-space-2);
 }

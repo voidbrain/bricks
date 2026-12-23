@@ -16,7 +16,10 @@ import {
   model,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
+import { BxIcon } from './icon';
+import { BxIconButton } from './icon-button';
 import { BxTabPanel, BxTabs, type TabItem } from './tabs';
 
 /** A window's place as fractions (0–1) of the layout's area; the layout comes in and goes out as these. */
@@ -248,7 +251,8 @@ export function presetLayout(preset: WindowPreset, ids: readonly string[]): Wind
 /**
  * One window of a `bx-window-layout`: `<ng-template bxWindow="shell-1" bxWindowTitle="Shell">…</ng-template>`. The
  * page may fill the end of its title bar (F-095-T02): `bxWindowState` stands after the title (a state badge, the last
- * message in a `bxWindowMessage`), `bxWindowActions` last in the bar (its buttons, such as Close).
+ * message in a `bxWindowMessage`), `bxWindowActions` last in the bar (its buttons, such as Close). `bxWindowBadge`
+ * stands after its title in the bar of minimized windows (F-095-T03): text or a badge, no control.
  */
 @Directive({ selector: 'ng-template[bxWindow]' })
 export class BxWindow {
@@ -256,6 +260,7 @@ export class BxWindow {
   readonly bxWindowTitle = input.required<string>();
   readonly bxWindowState = input<TemplateRef<unknown> | null>(null);
   readonly bxWindowActions = input<TemplateRef<unknown> | null>(null);
+  readonly bxWindowBadge = input<TemplateRef<unknown> | null>(null);
   readonly template = inject(TemplateRef);
 }
 
@@ -269,6 +274,27 @@ export class BxWindow {
   },
 })
 export class BxWindowMessage {}
+
+/** The words of the window buttons and their bar; English defaults, the app passes its own. `{window}` is a title. */
+export interface WindowLayoutLabels {
+  maximize: string;
+  minimize: string;
+  restore: string;
+  /** The name of the bar of minimized windows. */
+  minimizedWindows: string;
+  /** Results, announced. */
+  minimized: string;
+  restored: string;
+}
+
+const ENGLISH: WindowLayoutLabels = {
+  maximize: 'Maximize',
+  minimize: 'Minimize',
+  restore: 'Restore',
+  minimizedWindows: 'Minimized windows',
+  minimized: '{window} minimized',
+  restored: '{window} restored',
+};
 
 type Drag = {
   readonly id: string;
@@ -328,11 +354,15 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
  * The active window, the last one with the focus in it, so the one that takes the typing, has an accent frame, a tinted title bar and
  * `aria-current`; the other titles are muted (F-095-T04). When a window with the focus goes away, the focus goes to
  * the next one, or to the area (F-095-T02).
+ *
+ * With `windowButtons` each window can be maximized (it fills the area until the same button, or Escape on its frame)
+ * and minimized to a bar at the bottom of the area (F-095-T03). `[(maximized)]` and `[(minimized)]` hold which, apart
+ * from the layout, where each keeps its place. A minimized window is hidden, never destroyed.
  */
 @Component({
   selector: 'bx-window-layout',
   host: { '(focusout)': 'left($event)' },
-  imports: [NgTemplateOutlet, BxTabs, BxTabPanel],
+  imports: [NgTemplateOutlet, BxTabs, BxTabPanel, BxIcon, BxIconButton],
   template: `
     @if (narrow()) {
       <bx-tabs
@@ -358,18 +388,22 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
         class="bx-wl-area"
         role="group"
         tabindex="-1"
-        [class.bx-wl-marked]="active() !== null"
+        [class.bx-wl-marked]="marked() !== null"
         [class.bx-wl-dragging]="dragged() !== null"
         [attr.aria-label]="label()"
+        [style.bottom.px]="barHeight()"
       >
         @for (w of windows(); track w.bxWindow()) {
-          @if (rectOf(w.bxWindow()); as r) {
+          @if (placeOf(w.bxWindow()); as r) {
             <section
               class="bx-wl-window"
               tabindex="0"
               [class.bx-wl-top]="dragged() === w.bxWindow()"
-              [class.bx-wl-active]="active() === w.bxWindow()"
-              [attr.aria-current]="active() === w.bxWindow() || null"
+              [class.bx-wl-active]="marked() === w.bxWindow()"
+              [class.bx-wl-away]="away().has(w.bxWindow())"
+              [class.bx-wl-over]="over() === w.bxWindow()"
+              [class.bx-wl-max]="big() === w.bxWindow()"
+              [attr.aria-current]="marked() === w.bxWindow() || null"
               [attr.aria-label]="w.bxWindowTitle()"
               [attr.data-window-id]="w.bxWindow()"
               [style.left.%]="r.x * 100"
@@ -386,13 +420,15 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               <div class="bx-wl-body">
                 <ng-container [ngTemplateOutlet]="w.template" />
               </div>
-              @for (edge of edges; track edge) {
-                <span
-                  class="bx-wl-handle"
-                  aria-hidden="true"
-                  [attr.data-edge]="edge"
-                  (pointerdown)="startDrag($event, w.bxWindow(), edge)"
-                ></span>
+              @if (big() !== w.bxWindow()) {
+                @for (edge of edges; track edge) {
+                  <span
+                    class="bx-wl-handle"
+                    aria-hidden="true"
+                    [attr.data-edge]="edge"
+                    (pointerdown)="startDrag($event, w.bxWindow(), edge)"
+                  ></span>
+                }
               }
             </section>
           }
@@ -416,10 +452,43 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
           ></span>
         }
       </div>
+      @if (inBar().length) {
+        <div #bar class="bx-wl-bar" role="group" [attr.aria-label]="words().minimizedWindows">
+          @for (w of inBar(); track w.bxWindow()) {
+            <button
+              type="button"
+              class="bx-wl-chip"
+              [attr.data-minimized-id]="w.bxWindow()"
+              (click)="restore(w)"
+            >
+              <bx-icon name="restore" />
+              <span class="bx-sr-only">{{ words().restore }}</span>&ngsp;
+              <span class="bx-wl-name">{{ w.bxWindowTitle() }}</span>&ngsp;
+              @if (w.bxWindowBadge(); as badge) {
+                <ng-container [ngTemplateOutlet]="badge" />
+              }
+            </button>
+          }
+        </div>
+      }
+      @if (windowButtons()) {
+        <div class="bx-sr-only" role="status">{{ said() }}</div>
+      }
     }
     <ng-template #barEnd let-w>
       @if (w.bxWindowState(); as state) {
         <div class="bx-wl-state"><ng-container [ngTemplateOutlet]="state" /></div>
+      }
+      @if (windowButtons() && !narrow()) {
+        <div class="bx-wl-actions">
+          <bx-icon-button size="sm" icon="minus" [label]="words().minimize" (pressed)="minimize(w)" />
+          <bx-icon-button
+            size="sm"
+            [icon]="big() === w.bxWindow() ? 'restore' : 'maximize'"
+            [label]="big() === w.bxWindow() ? words().restore : words().maximize"
+            (pressed)="toggleMaximized(w.bxWindow())"
+          />
+        </div>
       }
       @if (w.bxWindowActions(); as actions) {
         <div class="bx-wl-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
@@ -455,6 +524,13 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       isolation: isolate;
     }
     .bx-wl-dragging .bx-wl-top {
+      z-index: 1;
+    }
+    /* F-095-T03: not display: none, so its content keeps its size and its scroll place. */
+    .bx-wl-away {
+      visibility: hidden;
+    }
+    .bx-wl-over {
       z-index: 1;
     }
     .bx-wl-window:focus-visible {
@@ -520,6 +596,9 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       user-select: none;
       touch-action: none;
     }
+    .bx-wl-max .bx-wl-title {
+      cursor: default;
+    }
     .bx-wl-marked .bx-wl-title {
       color: var(--bx-text-muted);
     }
@@ -547,6 +626,48 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       z-index: 1;
       flex: none;
       margin-inline-start: auto;
+    }
+    .bx-wl-actions + .bx-wl-actions {
+      margin-inline-start: 0;
+    }
+    .bx-wl-bar {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      box-sizing: border-box;
+      display: flex;
+      gap: var(--bx-space-2);
+      padding: var(--bx-space-1);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-sunken);
+      overflow-x: auto;
+    }
+    .bx-wl-chip {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      max-inline-size: 20rem;
+      min-block-size: 28px;
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      cursor: pointer;
+      --bx-icon-size: 16px;
+    }
+    .bx-wl-chip:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: calc(-1 * var(--bx-focus-width));
+    }
+    @media (pointer: coarse) {
+      .bx-wl-chip {
+        min-block-size: 44px;
+      }
     }
     .bx-wl-body {
       flex: 1;
@@ -603,10 +724,24 @@ export class BxWindowLayout {
   readonly minWidth = input(320);
   readonly minHeight = input(200);
   readonly narrowWidth = input(720);
+  /** F-095-T03: a maximize and a minimize button in each title bar. */
+  readonly windowButtons = input(false);
+  /** The window that fills the area. */
+  readonly maximized = model<string | null>(null);
+  /** The windows in the bar, in its order. */
+  readonly minimized = model<readonly string[]>([]);
+  readonly labels = input<Partial<WindowLayoutLabels>>({});
 
   protected readonly windows = contentChildren(BxWindow);
   protected readonly edges = EDGES;
-  private readonly area = signal<AreaSize>({ width: 0, height: 0 });
+  private readonly box = signal<AreaSize>({ width: 0, height: 0 });
+  private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+  protected readonly barHeight = signal(0);
+  /** The room of the windows: the bar takes its height from it. */
+  private readonly area = computed<AreaSize>(() => {
+    const { width, height } = this.box();
+    return { width, height: Math.max(height - this.barHeight(), 0) };
+  });
   /** The rectangles shown while a drag runs (fractions); the layout itself changes on the drop. */
   private readonly live = linkedSignal<readonly WindowRect[]>(() => this.layout());
   private drag: Drag | null = null;
@@ -618,7 +753,7 @@ export class BxWindowLayout {
   private readonly injector = inject(Injector);
 
   protected readonly narrow = computed(() => {
-    const w = this.area().width;
+    const w = this.box().width;
     return w > 0 && w < this.narrowWidth();
   });
   protected readonly tabs = computed<TabItem[]>(() =>
@@ -637,9 +772,38 @@ export class BxWindowLayout {
     source: this.ids,
     computation: (ids, last) => (last?.value && ids.includes(last.value) ? last.value : null),
   });
-  protected readonly activeRect = computed(() => {
+  protected readonly words = computed<WindowLayoutLabels>(() => ({ ...ENGLISH, ...this.labels() }));
+  protected readonly inBar = computed(() =>
+    this.minimized().flatMap((id) => this.windows().find((w) => w.bxWindow() === id) ?? []),
+  );
+  /** The maximized window, while it is there to fill the area. */
+  protected readonly big = computed(() => {
+    const id = this.maximized();
+    return id !== null &&
+      !this.minimized().includes(id) &&
+      this.rectOf(id) &&
+      this.ids().includes(id)
+      ? id
+      : null;
+  });
+  /** The windows not on screen: in the bar, or behind the maximized one. */
+  protected readonly away = computed<ReadonlySet<string>>(() => {
+    const big = this.big();
+    return new Set(
+      this.ids().filter((id) => (big !== null && id !== big) || this.minimized().includes(id)),
+    );
+  });
+  /** A window that came back from the bar to a place that is not free: it shows above the others. */
+  protected readonly over = signal<string | null>(null);
+  protected readonly said = signal('');
+  /** The active window, while it is on screen. */
+  protected readonly marked = computed(() => {
     const id = this.active();
-    return id === null ? undefined : this.rectOf(id);
+    return id === null || this.away().has(id) ? null : id;
+  });
+  protected readonly activeRect = computed(() => {
+    const id = this.marked();
+    return id === null ? undefined : this.placeOf(id);
   });
   /** The window with the focus, for when it goes away with it; null once the reader has left the windows. */
   protected focused: string | null = null;
@@ -677,7 +841,19 @@ export class BxWindowLayout {
     });
     afterRenderEffect(() => {
       const ids = this.ids();
-      untracked(() => this.keepFocus(ids));
+      const away = this.away();
+      untracked(() => {
+        this.keepFocus(ids);
+        this.leaveHidden(away);
+      });
+    });
+    afterRenderEffect((onCleanup) => {
+      const bar = this.bar()?.nativeElement;
+      this.barHeight.set(bar?.offsetHeight ?? 0);
+      if (!bar || typeof ResizeObserver !== 'function') return;
+      const sizes = new ResizeObserver(() => this.barHeight.set(bar.offsetHeight));
+      sizes.observe(bar);
+      onCleanup(() => sizes.disconnect());
     });
   }
 
@@ -719,17 +895,66 @@ export class BxWindowLayout {
 
   /**
    * F-095-T06: brings a window to the front, also one the page adds in the same turn: under tabs its tab is selected,
-   * else it takes the focus and so the mark.
+   * else it takes the focus and so the mark, back from the bar or from behind the maximized window (F-095-T03).
    */
   show(id: string): void {
     afterNextRender(
       () => {
         if (!this.ids().includes(id)) return;
+        const hidden = this.windows().find((w) => w.bxWindow() === id && this.away().has(id));
         if (this.narrow()) this.tab.set(id);
+        else if (hidden) this.restore(hidden);
         else this.enter(id);
       },
       { injector: this.injector },
     );
+  }
+
+  protected toggleMaximized(id: string): void {
+    this.maximized.set(this.big() === id ? null : id);
+    // Safari gives a clicked button no focus: it may still be in a window that is now hidden.
+    if (!this.frameOf(id)?.contains(document.activeElement)) this.enter(id);
+  }
+
+  protected minimize(w: BxWindow): void {
+    const id = w.bxWindow();
+    this.focused = id;
+    if (this.maximized() === id) this.maximized.set(null);
+    this.minimized.update((all) => [...all, id]);
+    this.said.set(this.words().minimized.replace('{window}', () => w.bxWindowTitle()));
+  }
+
+  /** Back from the bar, or from behind the maximized window: to its place, or to the nearest free one. */
+  protected restore(w: BxWindow): void {
+    const id = w.bxWindow();
+    this.maximized.set(null);
+    if (this.minimized().includes(id)) {
+      this.minimized.update((all) => all.filter((other) => other !== id));
+      const rects = this.px();
+      const self = rects.get(id);
+      if (self) {
+        const others = [...rects].filter(([key]) => key !== id).map(([, r]) => r);
+        const place = freePlace(self, others, this.area());
+        if (place !== self) this.layout.set(this.toFractions(rects.set(id, place)));
+        this.over.set(others.some((o) => overlapsPx(place, o)) ? id : null);
+      }
+      this.said.set(this.words().restored.replace('{window}', () => w.bxWindowTitle()));
+    }
+    afterNextRender(() => this.enter(id), { injector: this.injector });
+  }
+
+  /** F-095-T03: a window that is hidden with the focus in it hands it to its button in the bar, else to the maximized one. */
+  private leaveHidden(away: ReadonlySet<string>): void {
+    const id = this.focused;
+    if (id === null || !away.has(id) || this.narrow() || modalOf(document.activeElement)) return;
+    const at = document.activeElement;
+    if (at && at !== document.body && !this.frameOf(id)?.contains(at)) return;
+    const chip = this.host.querySelector<HTMLElement>(
+      `.bx-wl-chip[data-minimized-id="${CSS.escape(id)}"]`,
+    );
+    this.focused = null;
+    if (chip) chip.focus({ preventScroll: true });
+    else this.enter(this.big()!);
   }
 
   /** F-095-T04: takes the focus into the window, so that the marked window is the one that gets the typing. */
@@ -770,7 +995,8 @@ export class BxWindowLayout {
       return;
     }
     if (at && at !== document.body) return;
-    const next = this.narrow() ? null : heir(before, gone, this.ids());
+    const shown = this.ids().filter((id) => !this.away().has(id));
+    const next = this.narrow() ? null : heir(before, gone, shown);
     const target =
       this.host.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
       (next ? this.frameOf(next) : null) ??
@@ -784,17 +1010,22 @@ export class BxWindowLayout {
 
   /** Sets the area's size in px (the layout measures its own box; a host or a test may set it). */
   measure(width: number, height: number): void {
-    this.area.set({ width, height });
+    this.box.set({ width, height });
   }
 
   protected rectOf(id: string): WindowRect | undefined {
     return this.live().find((r) => r.id === id);
   }
 
-  /** The windows on screen: a closed one that keeps its place in the layout holds nothing off. */
+  /** Where a window stands: the maximized one fills the area and keeps its place in the layout. */
+  protected placeOf(id: string): WindowRect | undefined {
+    return this.big() === id ? { id, x: 0, y: 0, width: 1, height: 1 } : this.rectOf(id);
+  }
+
+  /** The open windows but the minimized ones: a closed one that keeps its place in the layout holds nothing off. */
   private px(): Map<string, PxRect> {
     const { width, height } = this.area();
-    const ids = this.ids();
+    const ids = this.ids().filter((id) => !this.minimized().includes(id));
     const shown = this.live().filter((r) => ids.includes(r.id));
     return new Map(
       shown.map((r) => [
@@ -885,6 +1116,7 @@ export class BxWindowLayout {
     // This also keeps the browser from moving the focus, so the window takes it here.
     ev.preventDefault();
     this.enter(id);
+    if (this.big() !== null) return;
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
     this.dragged.set(id);
@@ -926,7 +1158,14 @@ export class BxWindowLayout {
   }
 
   protected onKey(ev: KeyboardEvent, id: string): void {
-    if (!ev.altKey || ev.target !== ev.currentTarget) return;
+    if (ev.target !== ev.currentTarget) return;
+    if (this.big() !== null) {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      this.maximized.set(null);
+      return;
+    }
+    if (!ev.altKey) return;
     // By physical key: macOS Option+digit types "¡" or "«", not the digit.
     const digit = /^Digit([1-9])$/.exec(ev.code)?.[1];
     const preset = digit ? WINDOW_PRESETS[Number(digit) - 1] : undefined;
