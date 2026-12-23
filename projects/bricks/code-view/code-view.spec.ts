@@ -155,6 +155,31 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
   });
 
+  it('a file that becomes new or deleted is named so and keeps the focus; one empty line is a text (B-112-T03)', async () => {
+    const { f, el, host, loaded } = await setup((h) => h.diff.set(true));
+    const set = async (before: string, code: string) => {
+      host.before.set(before);
+      host.code.set(code);
+      f.detectChanges();
+      await f.whenStable();
+    };
+    const diff = loaded().view as editor.IStandaloneDiffEditor;
+    diff.getModifiedEditor().focus();
+    const inside = () => el.querySelector('bx-code-view')!.contains(document.activeElement);
+    expect(inside()).toBe(true);
+    const name = () => (loaded().view as editor.IStandaloneCodeEditor).getRawOptions().ariaLabel;
+    await set('', 'const answer = 42;\n');
+    expect(name()).toBe('Relay diff, new file');
+    expect(inside()).toBe(true);
+    await set('const answer = 41;\n', '');
+    expect(name()).toBe('Relay diff, deleted file');
+    expect(inside()).toBe(true);
+    await set('\n', 'const answer = 42;\n');
+    expect('getModifiedEditor' in loaded().view).toBe(true);
+    expect(inside()).toBe(true);
+    f.destroy();
+  });
+
   it('draws no box around the line of the cursor (B-112-T04)', async () => {
     const { f } = await setup((h) => h.diff.set(true));
     const css = [...document.querySelectorAll('style.monaco-colors')]

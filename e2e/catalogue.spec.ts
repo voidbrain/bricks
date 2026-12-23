@@ -891,6 +891,12 @@ test.describe('catalogue', () => {
               .map((s) => [s.textContent, getComputedStyle(s).color])
               .filter(([, colour]) => !tokens.includes(colour!));
           });
+        // One with no partner too: Monaco would mark it red, in code that is only a part of a file.
+        await view.evaluate((el) => {
+          const lone = document.createElement('span');
+          lone.innerHTML = '<span class="unexpected-closing-bracket">)</span>';
+          el.querySelector('.view-line')!.append(lone);
+        });
         // Monaco colours a text a moment after it draws it.
         await expect.poll(wrong).toEqual([]);
         await page.waitForTimeout(500);
@@ -939,6 +945,29 @@ test.describe('catalogue', () => {
     expect((await look()).page).toBeLessThanOrEqual(0);
   });
 
+  test('B-112-T02: both sides of a diff keep their names when its box gets narrow and wide again @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    for (const [view, label] of [
+      [demo.locator('bx-code-view').nth(2), 'Relay change (variant)'],
+      [demo.getByTestId('code-view-inline'), 'Relay change, inline (variant)'],
+    ] as const) {
+      await view.scrollIntoViewIfNeeded();
+      for (const width of ['900px', '400px', '900px']) {
+        await view.evaluate((el, w) => ((el as HTMLElement).style.inlineSize = w), width);
+        await page.waitForTimeout(400);
+        for (const side of ['before', 'after'])
+          await expect(
+            view.locator(
+              `[role=textbox][aria-label="${label}, ${side}"], textarea[aria-label="${label}, ${side}"]`,
+            ),
+            `${label} ${side} ${width}`,
+          ).toHaveCount(1);
+      }
+    }
+  });
+
   test('B-112-T03: a new file shows added lines only, a deleted file deleted lines only @one-theme', async ({
     page,
   }) => {
@@ -946,11 +975,13 @@ test.describe('catalogue', () => {
     const added = demo.getByTestId('code-view-new');
     await added.scrollIntoViewIfNeeded();
     await expect(added.locator('.view-overlays .line-insert')).toHaveCount(5);
+    await expect(added.locator('.view-overlays .char-insert')).toHaveCount(5);
     await expect(added.locator('.line-delete, .char-delete, .gutter-delete')).toHaveCount(0);
     await expect(added.locator('.inline-deleted-margin-view-zone')).toHaveCount(0);
     const deleted = demo.getByTestId('code-view-deleted');
     await deleted.scrollIntoViewIfNeeded();
     await expect(deleted.locator('.view-overlays .line-delete')).toHaveCount(4);
+    await expect(deleted.locator('.view-overlays .char-delete')).toHaveCount(4);
     await expect(deleted.locator('.view-lines').last()).toContainText('retryDelay');
     await expect(deleted.locator('.line-insert, .char-insert, .gutter-insert')).toHaveCount(0);
   });
