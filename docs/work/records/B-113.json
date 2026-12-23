@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-113",
-  "kind": "bug",
-  "title": "README describes blocks and the npm package as they are",
-  "priority": "P3",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}
