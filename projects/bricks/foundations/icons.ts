@@ -17,6 +17,9 @@ export const ICONS = {
   'chevron-right': ['M9 6l6 6-6 6'],
   menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
+  // F-095-T03: a window of bx-window-layout fills the area, and comes back; `minus` minimizes it.
+  maximize: ['M5 5h14v14H5z'],
+  restore: ['M5 9h10v10H5z', 'M9 9V5h10v10h-4'],
   search: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4'],
   info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5', 'M12 8h.01'],
   warning: ['M12 3L2 20h20z', 'M12 10v4', 'M12 17h.01'],
@@ -147,9 +150,6 @@ export const ICONS = {
   clock: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7v5l3 2'],
   // F-033-T49: a PR sent back by its lander (bx-landing-board), apart from a failed one: an arrow turning back.
   'sent-back': ['M9 4L4 9l5 5', 'M4 9h10a5.5 5.5 0 0 1 0 11h-3'],
-  // F-095-T03: a window of bx-window-layout fills the area, and comes back; `minus` minimizes it.
-  maximize: ['M5 5h14v14H5z'],
-  restore: ['M5 9h10v10H5z', 'M9 9V5h10v10h-4'],
   // F-054-T05: the board's freehand lasso tool (🗿 Clay's tool palette): a loop of rope with its tail.
   lasso: [
     'M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5s-8-2.2-8-5s3.6-5 8-5z',
