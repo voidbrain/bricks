@@ -42,6 +42,8 @@ export interface BoardLabels {
   project: string;
   ellipse: string;
   line: string;
+  /** An image item's kind word; its alt text follows it as the accessible name (F-080-T01). */
+  image: string;
   addBox: string;
   addNote: string;
   addText: string;
@@ -99,6 +101,7 @@ const ENGLISH: BoardLabels = {
   project: 'Project',
   ellipse: 'Ellipse',
   line: 'Line',
+  image: 'Image',
   addBox: 'Add box',
   addNote: 'Add note',
   addText: 'Add text',
@@ -149,7 +152,8 @@ const ENGLISH: BoardLabels = {
 type Props = BoardSurface['props'];
 const STEP = 10;
 const BIG_STEP = 50;
-const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> = {
+/** An image item comes from a consumer or a model (it needs a source), so the toolbar adds the other kinds only. */
+const SIZES: Record<Exclude<BoardItemKind, 'group' | 'image'>, { w: number; h: number }> = {
   box: { w: 120, h: 60 },
   note: { w: 160, h: 80 },
   text: { w: 160, h: 40 },
@@ -386,6 +390,16 @@ function clampSize(i: BoardItem, v: number): number {
                   <ellipse [attr.cx]="i.x + i.w / 2" [attr.cy]="i.y + i.h / 2" [attr.rx]="i.w / 2" [attr.ry]="i.h / 2" />
                 } @else {
                   <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
+                }
+                @if (i.kind === 'image') {
+                  <image
+                    [attr.href]="i.imageUrl"
+                    [attr.x]="i.x"
+                    [attr.y]="i.y"
+                    [attr.width]="i.w"
+                    [attr.height]="i.h"
+                    aria-hidden="true"
+                  />
                 }
                 <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
                   @if (i.kind === 'project') {
@@ -842,6 +856,8 @@ function clampSize(i: BoardItem, v: number): number {
 export class BxBoardCard {
   readonly surface = input<unknown>();
   readonly labels = input<Partial<BoardLabels>>({});
+  /** The consumer's pattern for an image item's `imageUrl` (F-080-T01); default relative paths only. */
+  readonly imageUrlPattern = input<RegExp | undefined>(undefined);
   /** Who the owner's edits are attributed to. */
   readonly author = input('owner');
   /** Each edit, validated and already applied here; the consumer saves it. */
@@ -867,7 +883,7 @@ export class BxBoardCard {
   protected readonly words = computed<BoardLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
   private readonly validSurface = computed(() => {
-    const r = validateSurfaceResult(this.surface());
+    const r = validateSurfaceResult(this.surface(), { imageUrlPattern: this.imageUrlPattern() });
     return r.ok && r.surface.component === 'nerv-board-card' ? r.surface : null;
   });
   private readonly valid = computed(() => this.validSurface()?.props ?? null);
@@ -1042,7 +1058,7 @@ export class BxBoardCard {
         path: route ? roundedPath(route) : null,
         mx: (middle[0]!.x + middle[1]!.x) / 2,
         my: (middle[0]!.y + middle[1]!.y) / 2,
-        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}${k.color ? `, ${meaning.get(k.color)}` : ''}`,
+        text: `${from.alt || from.label || from.id} → ${to.alt || to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}${k.color ? `, ${meaning.get(k.color)}` : ''}`,
       };
     });
   });
@@ -1090,12 +1106,14 @@ export class BxBoardCard {
       project: l.project,
       ellipse: l.ellipse,
       line: l.line,
+      image: l.image,
     }[i.kind];
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
     const where = group ? `, in ${group.label}` : '';
     // A line says its style in words, as an arrow does.
     if (i.kind === 'line')
       return `${kind}${i.label ? `: ${i.label}` : ''}, ${l[i.style ?? 'solid']}${where}`;
+    if (i.kind === 'image') return `${kind}: ${i.alt}${where}`;
     return `${kind}: ${i.label}${where}`;
   }
 
@@ -1107,14 +1125,14 @@ export class BxBoardCard {
   private edit(op: BoardOp): boolean {
     const b = this.board();
     if (!b || b.readOnly) return false;
-    const r = applyBoardOps(b, [op], this.version());
+    const r = applyBoardOps(b, [op], this.version(), this.imageUrlPattern());
     if (!r.ok) return false;
     this.board.set(r.props);
     this.changed.emit(op);
     return true;
   }
 
-  protected add(kind: Exclude<BoardItemKind, 'group'>): void {
+  protected add(kind: Exclude<BoardItemKind, 'group' | 'image'>): void {
     const b = this.board();
     if (!b) return;
     const [vx, vy, vw, vh] = this.viewBox().split(' ').map(Number) as [
@@ -1206,7 +1224,7 @@ export class BxBoardCard {
       event.preventDefault();
       const link = { id: freeId(this.board()!, 'link'), from: from!, to: i.id };
       if (this.edit({ op: 'connect', by: this.author(), link })) this.selected.set([]);
-    } else if (event.key === 'Enter') {
+    } else if (event.key === 'Enter' && i.kind !== 'image') {
       event.preventDefault();
       this.editing.set({ id: i.id, field: 'label', text: i.label });
     } else if ((event.key === 'd' || event.key === 'D') && i.kind === 'project') {

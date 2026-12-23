@@ -52,13 +52,19 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       padding: var(--bx-control-padding);
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
-      background: var(--bx-surface-raised);
+      background: var(--bx-button-bg, var(--bx-surface-raised));
       color: var(--bx-text);
       font: inherit;
       font-size: var(--bx-font-size-md);
       font-weight: var(--bx-font-weight-medium);
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
+    }
+    /* F-094-T01: the plain button only; the --bx-button-* tokens are a page's to set, unset nothing changes. */
+    @media (hover: hover) {
+      .bx-button[data-variant='secondary']:not([data-on]):hover:not(:disabled) {
+        background: var(--bx-button-bg-hover, var(--bx-button-bg, var(--bx-surface-raised)));
+      }
     }
     .bx-button[data-size='sm'] {
       gap: var(--bx-space-1);
@@ -76,9 +82,9 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       color: var(--bx-on-accent);
     }
     .bx-button[data-variant='danger'] {
-      background: var(--bx-danger);
-      border-color: var(--bx-danger);
-      color: var(--bx-on-status);
+      background: var(--bx-button-danger-bg, var(--bx-danger));
+      border-color: var(--bx-button-danger-border, var(--bx-danger));
+      color: var(--bx-button-danger-fg, var(--bx-on-status));
     }
     .bx-button[data-variant='ghost'] {
       background: none;

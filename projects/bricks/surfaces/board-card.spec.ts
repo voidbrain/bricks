@@ -334,6 +334,7 @@ describe('board surface version 2 (F-054-T01, T02)', () => {
       'project',
       'ellipse',
       'line',
+      'image',
     ]);
     expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
   });
@@ -646,5 +647,148 @@ describe('board ellipses, lines and lasso (F-054-T05)', () => {
     lasso.click();
     await fixture.whenStable();
     expect(lasso.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+// F-080-T01: an invented picture on a version 2 board.
+describe('board image item (F-080-T01)', () => {
+  const photo = {
+    id: 'p',
+    kind: 'image',
+    x: 10,
+    y: 20,
+    w: 120,
+    h: 90,
+    label: '',
+    imageUrl: '/images/bed.png',
+    alt: 'Photo of the garden bed',
+  };
+  const v2 = (items: unknown[] = [photo]) => ({
+    version: 2,
+    component: 'nerv-board-card',
+    props: { title: 'Garden', readOnly: false, items, links: [] },
+  });
+  const v2Props = () => (validateSurfaceResult(v2()) as { surface: BoardSurface }).surface.props;
+
+  it('accepts an image item in version 2 and keeps its source and alt text', () => {
+    const r = validateSurfaceResult(v2());
+    expect(r.ok && r.surface).toEqual(v2());
+  });
+
+  it.each([
+    ['version 1', { ...v2(), version: 1 }],
+    ['no alt text', v2([{ ...photo, alt: undefined }])],
+    ['an empty alt text', v2([{ ...photo, alt: '' }])],
+    ['no source', v2([{ ...photo, imageUrl: undefined }])],
+    ['an absolute source', v2([{ ...photo, imageUrl: 'https://example.test/a.png' }])],
+    [
+      'a source that leads elsewhere by a backslash',
+      v2([{ ...photo, imageUrl: '/\\evil.test/a.png' }]),
+    ],
+    ['a `src` in place of the address', v2([{ ...photo, imageUrl: undefined, src: '/a.png' }])],
+    ['a data source', v2([{ ...photo, imageUrl: 'data:image/png;base64,AAAA' }])],
+    [
+      'a source on a box',
+      v2([
+        { ...photo, kind: 'box' },
+        { ...photo, id: 'q', alt: undefined },
+      ]),
+    ],
+    ['an alt text on a note', v2([{ ...photo, id: 'q', kind: 'note', imageUrl: undefined }])],
+    ['a size under 20', v2([{ ...photo, w: 10 }])],
+  ])('rejects %s', (_, surface) => {
+    expect(validateSurfaceResult(JSON.parse(JSON.stringify(surface))).ok).toBe(false);
+  });
+
+  it('takes the consumer pattern for the source', () => {
+    const surface = v2([{ ...photo, imageUrl: 'data:image/png;base64,AAAA' }]);
+    expect(validateSurfaceResult(surface, { imageUrlPattern: /^data:image\// }).ok).toBe(true);
+  });
+
+  it('removes an image with its links, and only an image', () => {
+    const base = v2Props();
+    const withBox = {
+      ...base,
+      items: [
+        ...base.items,
+        { id: 'b', kind: 'box' as const, x: 0, y: 0, w: 40, h: 40, label: '' },
+      ],
+      links: [{ id: 'k', from: 'p', to: 'b' }],
+    };
+    const r = applyBoardOps(withBox, [{ op: 'remove', by: 'owner', id: 'p' }], 2);
+    expect(r.ok && r.props.items.map((i) => i.id)).toEqual(['b']);
+    expect(r.ok && r.props.links).toEqual([]);
+    expect(applyBoardOps(withBox, [{ op: 'remove', by: 'owner', id: 'b' }], 2).ok).toBe(false);
+    expect(applyBoardOps(withBox, [{ op: 'remove', by: 'owner', id: 'p' }], 1).ok).toBe(false);
+  });
+
+  it('refuses a label on an image: its alt text is its name', () => {
+    const r = applyBoardOps(v2Props(), [{ op: 'label', by: 'agent', id: 'p', label: 'Bed 2' }], 2);
+    expect(r).toEqual({
+      ok: false,
+      reason: 'Invalid operation: an image item has an alt text, not a label.',
+    });
+  });
+
+  it('adds and moves an image like any item; version 1 refuses it', () => {
+    const added = applyBoardOps(
+      { ...v2Props(), items: [] },
+      [{ op: 'add', by: 'agent', item: photo as never }],
+      2,
+    );
+    expect(added.ok && added.props.items).toEqual([{ ...photo, by: 'agent' }]);
+    const moved = applyBoardOps(
+      v2Props(),
+      [
+        { op: 'move', by: 'owner', id: 'p', x: 40, y: 50 },
+        { op: 'resize', by: 'owner', id: 'p', w: 200, h: 100 },
+      ],
+      2,
+    );
+    expect(moved.ok && moved.props.items[0]).toMatchObject({ x: 40, y: 50, w: 200, h: 100 });
+    expect(
+      applyBoardOps(
+        { ...v2Props(), items: [] },
+        [{ op: 'add', by: 'agent', item: photo as never }],
+        1,
+      ).ok,
+    ).toBe(false);
+  });
+
+  it('is in the version 2 JSON schema and not in version 1', () => {
+    const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
+    expect(item.properties.kind.enum).toContain('image');
+    expect(item.properties).toHaveProperty('imageUrl');
+    expect(item.properties).toHaveProperty('alt');
+    expect(new RegExp(item.properties.imageUrl.pattern).test('/images/bed.png')).toBe(true);
+    expect(new RegExp(item.properties.imageUrl.pattern).test('//evil.test/a.png')).toBe(false);
+  });
+
+  it('draws the picture named by its alt text and moves by keyboard', async () => {
+    const { el, node, key, host, fixture } = await render();
+    host.surface.set(v2());
+    await fixture.whenStable();
+    expect(node('p').getAttribute('aria-label')).toBe('Image: Photo of the garden bed');
+    expect(node('p').querySelector('image')!.getAttribute('href')).toBe('/images/bed.png');
+    expect(el.querySelector('.bx-board-card-toolbar')!.textContent).not.toContain('image');
+    await key(node('p'), 'ArrowRight');
+    expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'p', x: 20, y: 20 }]);
+  });
+
+  it('opens no label editor on a picture, and tells it by its alt text in the Connections list', async () => {
+    const { el, node, key, host, fixture } = await render();
+    const box = { id: 'b', kind: 'box', x: 200, y: 20, w: 40, h: 40, label: 'Bed' };
+    const surface = v2([photo, box]);
+    host.surface.set({
+      ...surface,
+      props: { ...surface.props, links: [{ id: 'k', from: 'p', to: 'b' }] as never },
+    });
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Photo of the garden bed → Bed');
+    const fields = el.querySelectorAll('input').length;
+    await key(node('p'), 'Enter');
+    expect(el.querySelectorAll('input').length).toBe(fields);
+    await key(node('b'), 'Enter');
+    expect(el.querySelectorAll('input').length).toBe(fields + 1);
   });
 });

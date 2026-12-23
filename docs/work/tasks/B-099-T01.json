@@ -4,9 +4,10 @@
   "parent": "B-099",
   "title": "The first code view test times out on a busy Mac",
   "goal": "The first code view test times out on a busy Mac",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Monaco loads once before the tests, with its own limit; each test keeps its 25 s wait and its checks unchanged"
+    "Monaco loads once before the tests, with its own limit; each test keeps its 25 s wait and its checks unchanged",
+    "2026-12-23, closed (derived closing, F-034-T02): #621 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 621,
       "note": "recorded"
+    },
+    {
+      "pr": 631,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [

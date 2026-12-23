@@ -13,6 +13,7 @@ import {
   BxButton,
   BxCard,
   BxDisclosure,
+  BxIcon,
   BxIconButton,
   BxToolbar,
 } from '@voidbrain/bricks/components';
@@ -25,9 +26,11 @@ import {
   type BoardSide,
   type BoardSurface,
   BOARD_SIDES,
+  WIRE_KINDS,
 } from '@voidbrain/bricks/contract';
 import { padPoint, type Point } from './board-lines';
-import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
+import { distanceTo, halfway, partName, wiringLanes } from './wiring-lanes';
+import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, type Extent } from './board-view';
 
 /** The wiring board's words; English defaults, the consumer passes its own. */
 export interface WiringBoardLabels {
@@ -60,6 +63,18 @@ export interface WiringBoardLabels {
   instructions: string;
   readOnlyInstructions: string;
   invalid: string;
+  /** F-090-T02: the legend's name, each kind's words, "to" between a wire's two pads, and the word before a warning. */
+  legend: string;
+  plus: string;
+  ground: string;
+  signal: string;
+  motor: string;
+  unsure: string;
+  to: string;
+  warning: string;
+  /** F-090-T03: the line above the board before a wire is picked, on a read-only board and on one the owner edits. */
+  pickWireOrPad: string;
+  pickWire: string;
 }
 
 const ENGLISH: WiringBoardLabels = {
@@ -90,22 +105,52 @@ const ENGLISH: WiringBoardLabels = {
   e: 'east',
   w: 'west',
   instructions:
-    'Arrow keys move a part (Shift: further), Enter on a part edits its label. Enter or Space on a pad picks it, and on a pad of another part wires the two; Escape drops the pick. On the board itself, arrow keys pan. The Wiring list under the board adds and removes pads and wires.',
-  readOnlyInstructions: 'On the board, arrow keys pan.',
+    'Arrow keys move a part (Shift: further), Enter on a part edits its label. Enter or Space on a pad picks it, and on a pad of another part wires the two; Escape drops the pick. On the board itself, arrow keys pan. On a wire, arrow keys go to the next one, Enter or Space picks it and says its two ends, Escape lets go. The Wiring list under the board adds and removes pads and wires.',
+  readOnlyInstructions:
+    'On the board, left and right arrow keys pan. On a wire, arrow keys go to the next one, Enter or Space picks it and says its two ends, Escape lets go.',
   invalid: 'Invalid wiring board',
+  legend: 'Kinds of wire',
+  plus: 'Plus',
+  ground: 'Ground',
+  signal: 'Signal and data',
+  motor: 'Motor phase',
+  unsure: 'Not sure',
+  to: 'to',
+  warning: 'Warning',
+  pickWireOrPad: 'Pick a wire or a pad to see both ends.',
+  pickWire: 'Pick a wire to see both ends.',
 };
 
 type Props = BoardSurface['props'];
 const STEP = 10;
 const BIG_STEP = 50;
-/** How far a wire leaves its pad straight out before it bends, in board units. */
-const LEAD = 40;
+/** F-090-T03: how near a press is to the wire it picks, and how far it may move before it is a drag, in pixels. */
+const REACH = { finger: 24, other: 8 };
+const STILL = 6;
+/** F-090-T01: the line a part's name stands on, from the top of its place. */
+const NAME_BASE = 16;
+/** F-090-T03: the room the view leaves around what the keyboard is on. */
+const SHOWN = 16;
+/** The room around a read-only drawing, and the most it is enlarged on a wide page. */
+const EDGE = 10;
+const LARGEST = 1.1;
 const OUT: Record<BoardSide, Point> = {
   n: { x: 0, y: -1 },
   s: { x: 0, y: 1 },
   e: { x: 1, y: 0 },
   w: { x: -1, y: 0 },
 };
+
+/** F-090-T01: what a read-only board draws: its items, the names above its parts, its wires and a little room. */
+function drawingExtent(items: readonly BoardItem[], wires: readonly Point[]): Extent {
+  const [xs, ys] = [wires.map((p) => p.x), wires.map((p) => p.y)];
+  const boxes = [...items, ...items.map(partName).filter((n) => n !== null)];
+  const x = Math.min(...xs, ...items.map((i) => i.x)) - EDGE;
+  const y = Math.min(...boxes.map((i) => i.y - EDGE / 2), ...ys.map((at) => at - EDGE));
+  const right = Math.max(...xs, ...boxes.map((i) => i.x + i.w)) + EDGE;
+  const bottom = Math.max(...ys, ...boxes.map((i) => i.y + i.h)) + EDGE;
+  return { x, y, w: right - x, h: bottom - y };
+}
 
 /** The first `<prefix>-<n>` not in `used`. */
 function freeId(used: Iterable<string>, prefix: string): string {
@@ -123,14 +168,19 @@ let nextWiringId = 0;
  * on their four sides; a wire joins a pad of one part to a pad of another and follows them when a part moves. The owner
  * edits by pointer (drag a part, drag the board to pan, press a pad then another) or by keys, and the Wiring list under
  * the board does every edit with plain form controls. Each edit is a validated `BoardOp` emitted as `changed`.
+ * F-090-T01: a part's name stands outside its box (`partName`); a read-only board is as tall as its drawing (an editable one keeps
+ * `--bx-board-height`), a finger on it scrolls the page, and it pans sideways only when zoomed in. F-090-T02: a wire may
+ * carry a `kind` (each drawn with its own colour and line, named in a legend) and a `warning`, drawn in the danger tone
+ * with a mark and written under the board. F-090-T03: each wire has its own lane; a press near one, or on its pad when
+ * the board is read-only, or Enter on it picks it: the others fade and its two ends are said above the board.
  */
 @Component({
   selector: 'bx-wiring-board',
-  imports: [BxCard, BxButton, BxDisclosure, BxIconButton, BxToolbar],
+  imports: [BxCard, BxButton, BxDisclosure, BxIcon, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
-      <h3 class="bx-wiring-board-title">{{ title() }}</h3>
+      <h3 class="bx-wiring-board-title" [attr.aria-level]="headingLevel() === 3 ? null : headingLevel()">{{ title() }}</h3>
       @if (state(); as b) {
         <bx-toolbar class="bx-wiring-board-toolbar" [label]="title()">
           @if (!b.readOnly) {
@@ -142,6 +192,23 @@ let nextWiringId = 0;
           <bx-button size="sm" [disabled]="zoomAt() === 0" (pressed)="zoomBy(-1)">{{ l.zoomOut }}</bx-button>
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
         </bx-toolbar>
+        @if (legend().length) {
+          <ul class="bx-wiring-board-legend" [attr.aria-label]="l.legend">
+            @for (kind of legend(); track kind) {
+              <li>
+                <svg viewBox="0 0 34 8" aria-hidden="true">
+                  <path class="bx-wiring-board-wire" [attr.data-kind]="kind" d="M0 4H34" />
+                </svg>
+                {{ l[kind] }}
+              </li>
+            }
+          </ul>
+        }
+        @if (wires().length) {
+          <p class="bx-wiring-board-picked" role="status" [attr.data-room]="longest()" [class.bx-wiring-board-muted]="!followed()">
+            <span>{{ followed()?.said ?? (b.readOnly ? l.pickWireOrPad : l.pickWire) }}</span>
+          </p>
+        }
         @if (editing(); as e) {
           <label class="bx-wiring-board-label-edit">
             <span>{{ l.labelField }}</span>
@@ -157,19 +224,44 @@ let nextWiringId = 0;
         }
         <svg
           class="bx-wiring-board-board"
+          [class.bx-wiring-board-drawing]="b.readOnly"
+          [class.bx-wiring-board-following]="followed()"
+          [style.aspect-ratio]="drawn()?.ratio"
+          [style.max-block-size.px]="drawn()?.height"
           tabindex="0"
           role="group"
           [attr.aria-label]="title()"
           [attr.aria-describedby]="helpId"
           [attr.viewBox]="viewBox()"
+          (focusin)="onFocus($event)"
           (keydown)="onBoardKey($event)"
           (pointerdown)="onBoardDown($event)"
           (pointermove)="onPointerMove($event)"
           (pointerup)="onPointerUp($event)"
           (pointercancel)="onPointerUp($event)"
         >
-          @for (k of wires(); track k.id) {
-            <path class="bx-wiring-board-wire" [attr.data-wire-id]="k.id" [attr.d]="k.d" />
+          @for (k of drawnWires(); track k.id) {
+            <path class="bx-wiring-board-halo" aria-hidden="true" [attr.d]="k.d" />
+            <path
+              class="bx-wiring-board-wire"
+              role="button"
+              [attr.tabindex]="k.id === stop() ? 0 : -1"
+              [attr.aria-pressed]="k.id === followed()?.id"
+              (focus)="wireStop.set(k.id)"
+              (click)="onWireClick($event, k.id)"
+              (keydown)="onWireKey($event, k.id)"
+              [attr.data-wire-id]="k.id"
+              [attr.data-kind]="k.kind"
+              [attr.data-warning]="k.warning ? '' : null"
+              [attr.aria-label]="k.name"
+              [attr.d]="k.d"
+            />
+            @if (k.warning) {
+              <g class="bx-wiring-board-warning-mark" aria-hidden="true" [attr.transform]="'translate(' + k.mx + ' ' + k.my + ')'">
+                <path d="M0 -10L10 8H-10Z" />
+                <text y="5" text-anchor="middle">!</text>
+              </g>
+            }
             @if (k.label) {
               <text class="bx-wiring-board-wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -188,14 +280,23 @@ let nextWiringId = 0;
               (pointerdown)="onPartDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
-              <text class="bx-wiring-board-part-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
-                {{ i.label }}
-              </text>
+              @if (i.kind === 'note') {
+                <text [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
+                  {{ i.label }}
+                </text>
+              } @else {
+                <!-- F-090-T01: outside the box, clear of its pads and their wires. -->
+                <text class="bx-wiring-board-part-label" [attr.x]="nameOf(i).x" [attr.y]="nameOf(i).y + nameBase" aria-hidden="true">
+                  {{ i.label }}
+                </text>
+              }
             </g>
           }
           @for (p of pads(); track p.key) {
             <g
               class="bx-wiring-board-pad"
+              [class.bx-wiring-board-end]="followed()?.pads.includes(p.key)"
+              [attr.data-kind]="followed()?.pads.includes(p.key) ? followed()?.kind : null"
               [attr.data-pad]="p.key"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -212,6 +313,16 @@ let nextWiringId = 0;
           }
         </svg>
         <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
+        @if (warned().length) {
+          <ul class="bx-wiring-board-warnings">
+            @for (k of warned(); track k.id) {
+              <li>
+                <bx-icon name="warning" [label]="l.warning" />
+                <span>{{ k.ends }}: {{ k.warning }}</span>
+              </li>
+            }
+          </ul>
+        }
         <bx-disclosure class="bx-wiring-board-wiring-panel" [summary]="l.wiringList">
           <ul class="bx-wiring-board-wiring-list">
             @for (i of parts(); track i.id) {
@@ -348,12 +459,49 @@ let nextWiringId = 0;
       background: var(--bx-surface);
       touch-action: none;
       user-select: none;
+      /* Else the browser holds the page to a label that moves with the drawing, and a drag scrolls it. */
+      overflow-anchor: none;
+    }
+    /* F-090-T01: as tall as what it draws, and a finger up or down it scrolls the page. */
+    .bx-wiring-board-drawing {
+      block-size: auto;
+      touch-action: pan-y pinch-zoom;
     }
     .bx-wiring-board-board:focus-visible,
     .bx-wiring-board-item:focus-visible,
     .bx-wiring-board-pad:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: 2px;
+    }
+    /* F-090-T03: a wire's own box is much larger than its line, so the focus follows the line. */
+    .bx-wiring-board-wire:focus-visible {
+      outline: none;
+    }
+    .bx-wiring-board-halo {
+      fill: none;
+      stroke: none;
+    }
+    .bx-wiring-board-halo:has(+ .bx-wiring-board-wire:focus-visible) {
+      stroke: var(--bx-focus);
+      stroke-width: 11;
+    }
+    .bx-wiring-board-picked {
+      display: grid;
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+    }
+    /* The room of the longest wire's words, so the drawing stays under the finger that picks one. */
+    .bx-wiring-board-picked::after {
+      content: attr(data-room);
+      visibility: hidden;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-wiring-board-picked span,
+    .bx-wiring-board-picked::after {
+      grid-area: 1 / 1;
+    }
+    .bx-wiring-board-picked:not(.bx-wiring-board-muted) {
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wiring-board-item rect {
       fill: var(--bx-surface-raised);
@@ -369,11 +517,88 @@ let nextWiringId = 0;
       fill: var(--bx-text);
       font-size: var(--bx-font-size-sm);
     }
+    .bx-wiring-board-item .bx-wiring-board-part-label {
+      font-weight: var(--bx-font-weight-bold);
+    }
     .bx-wiring-board-wire {
       fill: none;
-      stroke: var(--bx-text);
+      stroke: var(--bx-wiring-kind, var(--bx-text));
       stroke-width: 2;
       stroke-linecap: round;
+    }
+    /* F-090-T02: each kind has its own colour and its own line, so colour is never the only cue. */
+    [data-kind='plus'] {
+      --bx-wiring-kind: var(--bx-series-orange);
+    }
+    [data-kind='signal'] {
+      --bx-wiring-kind: var(--bx-series-blue);
+    }
+    [data-kind='motor'] {
+      --bx-wiring-kind: var(--bx-series-violet);
+    }
+    [data-kind='unsure'] {
+      --bx-wiring-kind: var(--bx-series-neutral);
+    }
+    .bx-wiring-board-wire[data-kind='plus'] {
+      stroke-width: 4;
+    }
+    .bx-wiring-board-wire[data-kind='ground'] {
+      stroke-dasharray: 9 4;
+      stroke-linecap: butt;
+    }
+    .bx-wiring-board-wire[data-kind='motor'] {
+      stroke-width: 2.5;
+      stroke-dasharray: 9 3 2 3;
+      stroke-linecap: butt;
+    }
+    .bx-wiring-board-wire[data-kind='unsure'] {
+      stroke-dasharray: 0 5;
+    }
+    .bx-wiring-board-wire[data-warning] {
+      stroke: var(--bx-danger);
+      stroke-width: 4;
+    }
+    .bx-wiring-board-following .bx-wiring-board-wire {
+      opacity: 0.3;
+    }
+    .bx-wiring-board-following .bx-wiring-board-wire[aria-pressed='true'] {
+      opacity: 1;
+      stroke-width: 5;
+    }
+    .bx-wiring-board-warning-mark path {
+      fill: var(--bx-danger);
+      stroke: var(--bx-surface);
+      stroke-width: 2;
+      paint-order: stroke;
+    }
+    .bx-wiring-board-warning-mark text {
+      fill: var(--bx-on-status);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-medium);
+    }
+    .bx-wiring-board-legend,
+    .bx-wiring-board-warnings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1) var(--bx-space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wiring-board-legend li,
+    .bx-wiring-board-warnings li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-wiring-board-legend svg {
+      inline-size: 34px;
+      block-size: 8px;
+    }
+    .bx-wiring-board-warnings bx-icon {
+      flex: none;
+      color: var(--bx-danger);
     }
     .bx-wiring-board-pad circle {
       fill: var(--bx-surface);
@@ -390,6 +615,14 @@ let nextWiringId = 0;
       fill: var(--bx-text-muted);
       font-size: var(--bx-font-size-xs);
       pointer-events: none;
+    }
+    .bx-wiring-board-end circle {
+      r: 7px;
+      fill: var(--bx-wiring-kind, var(--bx-text));
+    }
+    .bx-wiring-board-end .bx-wiring-board-pad-label {
+      fill: var(--bx-text);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wiring-board-wiring-panel {
       display: grid;
@@ -424,6 +657,10 @@ export class BxWiringBoard {
   /** The wiring board's props (`BoardSurface['props']` under the `'wiring'` rules). */
   readonly board = input<unknown>();
   readonly labels = input<Partial<WiringBoardLabels>>({});
+  /** The title's heading level, 2 to 6; anything else is 3 (F-090-T01). */
+  readonly headingLevel = input<number, unknown>(3, {
+    transform: (v: unknown) => ([2, 3, 4, 5, 6].includes(Number(v)) ? Number(v) : 3),
+  });
   /** Who the owner's edits are attributed to. */
   readonly author = input('owner');
   /** Each edit, validated and already applied here; the consumer saves it. */
@@ -455,6 +692,12 @@ export class BxWiringBoard {
     source: this.valid,
     computation: () => null,
   });
+  /** F-090-T03: the wire picked to follow, and the one the Tab key stops at. */
+  private readonly pickedWire = linkedSignal<unknown, string | null>({
+    source: this.valid,
+    computation: () => null,
+  });
+  protected readonly wireStop = signal('');
   protected readonly zoomAt = linkedSignal<unknown, number>({
     source: this.valid,
     computation: () => ZOOM_START,
@@ -463,10 +706,35 @@ export class BxWiringBoard {
     source: this.valid,
     computation: () => ({ x: 0, y: 0 }),
   });
-  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
-  protected readonly viewBox = computed(() =>
-    boardViewBox(this.extent(), this.zoomAt(), this.pan()),
-  );
+  /** Whether a part is being dragged. */
+  private readonly moving = signal(false);
+  private readonly lanes = computed(() => {
+    const b = this.state();
+    return wiringLanes(b?.items ?? [], b?.links ?? [], this.moving());
+  });
+  private readonly extent = computed(() => {
+    const b = this.valid();
+    return b?.readOnly && b.items.length
+      ? drawingExtent(
+          b.items,
+          [...this.lanes().values()].flatMap((k) => k.points),
+        )
+      : boardExtent(b?.items ?? []);
+  });
+  protected readonly viewBox = computed(() => {
+    const [x, y, w, h] = boardViewBox(this.extent(), this.zoomAt(), this.pan()).split(' ');
+    const e = this.extent();
+    // F-090-T01: a read-only drawing always shows its whole height, so the page's own scrolling reaches all of it.
+    return this.valid()?.readOnly ? `${x} ${e.y} ${w} ${e.h}` : `${x} ${y} ${w} ${h}`;
+  });
+  /** A read-only drawing's shape and its most height, at the zoom. */
+  protected readonly drawn = computed(() => {
+    if (!this.valid()?.readOnly) return null;
+    const { w, h } = this.extent();
+    const zoom = ZOOMS[this.zoomAt()]!;
+    return { ratio: `${w / zoom} / ${h}`, height: h * zoom * LARGEST };
+  });
+  protected readonly nameBase = NAME_BASE;
 
   protected readonly padPart = signal('');
   protected readonly padSide = signal<BoardSide>('n');
@@ -510,20 +778,58 @@ export class BxWiringBoard {
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
-      const a = padPoint(from, k.fromPad!)!;
-      const z = padPoint(to, k.toPad!)!;
-      const oa = OUT[from.pads!.find((p) => p.id === k.fromPad)!.side];
-      const oz = OUT[to.pads!.find((p) => p.id === k.toPad)!.side];
-      const padName = (i: BoardItem, id: string) => i.pads!.find((p) => p.id === id)!.label;
+      const { d, points } = this.lanes().get(k.id)!;
+      const middle = halfway(points);
+      const l = this.words();
+      const end = (i: BoardItem, id: string) =>
+        `${i.label || i.id} ${i.pads!.find((p) => p.id === id)!.label}`;
+      const [first, last] = [end(from, k.fromPad!), end(to, k.toPad!)];
+      const kind = k.kind ?? null;
+      // The words after a wire's two ends: its label, what it carries, what is wrong with it.
+      const carries = [k.label, kind && l[kind].charAt(0).toLowerCase() + l[kind].slice(1)]
+        .filter(Boolean)
+        .map((word, n) => `${n ? ', ' : ': '}${word}`)
+        .join('');
+      const about = carries + (k.warning ? `. ${l.warning}: ${k.warning}` : '');
       return {
+        kind,
+        warning: k.warning ?? '',
+        ends: `${first} ${l.to} ${last}`,
+        name: `${first} ${l.to} ${last}${about}`,
         id: k.id,
         label: k.label ?? '',
-        d: `M${a.x} ${a.y} C${a.x + oa.x * LEAD} ${a.y + oa.y * LEAD} ${z.x + oz.x * LEAD} ${z.y + oz.y * LEAD} ${z.x} ${z.y}`,
-        mx: (a.x + z.x) / 2,
-        my: (a.y + z.y) / 2,
-        text: `${from.label || from.id} ${padName(from, k.fromPad!)} → ${to.label || to.id} ${padName(to, k.toPad!)}${k.label ? `: ${k.label}` : ''}`,
+        said: `${first} ${l.to} ${last}${carries}`,
+        pads: [`${k.from} ${k.fromPad}`, `${k.to} ${k.toPad}`],
+        points,
+        d,
+        mx: middle.x,
+        my: middle.y,
+        text: `${first} → ${last}${about}`,
       };
     });
+  });
+
+  protected readonly warned = computed(() => this.wires().filter((k) => k.warning));
+  /** The wires as drawn: one with a warning lies over the others. */
+  protected readonly drawnWires = computed(() => [
+    ...this.wires().filter((k) => !k.warning),
+    ...this.warned(),
+  ]);
+  /** F-090-T03: the wire picked, and the one the Tab key stops at: the last one focused, else the first. */
+  protected readonly followed = computed(() =>
+    this.wires().find((k) => k.id === this.pickedWire()),
+  );
+  protected readonly longest = computed(() =>
+    this.wires().reduce((most, k) => (k.said.length > most.length ? k.said : most), ''),
+  );
+  protected readonly stop = computed(() => {
+    const drawn = this.drawnWires();
+    return (drawn.find((k) => k.id === this.wireStop()) ?? drawn[0])?.id;
+  });
+  /** The kinds the board has, in the contract's order. */
+  protected readonly legend = computed(() => {
+    const kinds = new Set(this.wires().map((k) => k.kind));
+    return WIRE_KINDS.filter((kind) => kinds.has(kind));
   });
 
   private drag: {
@@ -533,6 +839,9 @@ export class BxWiringBoard {
     y: number;
     ox: number;
     oy: number;
+    /** On the board itself: the pad pressed, if any, and whether the pointer has moved from where it was. */
+    pad?: string | null;
+    moved?: boolean;
   } | null = null;
 
   constructor() {
@@ -542,6 +851,10 @@ export class BxWiringBoard {
           this.host.querySelector<HTMLInputElement>('input.bx-wiring-board-label-field')?.focus();
       },
     });
+  }
+
+  protected nameOf(i: BoardItem): Point {
+    return partName(i)!;
   }
 
   protected name(i: BoardItem): string {
@@ -626,6 +939,7 @@ export class BxWiringBoard {
 
   protected zoomBy(step: number): void {
     this.zoomAt.update((z) => Math.max(0, Math.min(ZOOMS.length - 1, z + step)));
+    if (this.state()?.readOnly) this.panTo(this.pan().x, 0);
   }
 
   protected resetView(): void {
@@ -641,11 +955,23 @@ export class BxWiringBoard {
   }
 
   protected onBoardKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') this.pickedWire.set(null);
     if (event.target !== event.currentTarget) return;
     const m = this.arrow(event, (event.shiftKey ? BIG_STEP : STEP * 4) / ZOOMS[this.zoomAt()]!);
-    if (!m) return;
+    // Up and down a read-only drawing are the page's.
+    if (!m || (m.y && this.state()?.readOnly)) return;
     event.preventDefault();
-    this.pan.update((p) => ({ x: p.x + m.x, y: p.y + m.y }));
+    const p = this.pan();
+    this.panTo(p.x + m.x, p.y + m.y);
+  }
+
+  /** Moves the view; a read-only drawing only sideways, and never off its own edge (F-090-T01). */
+  private panTo(x: number, y: number): void {
+    const { w } = this.extent();
+    const room = Math.max(0, (w - w / ZOOMS[this.zoomAt()]!) / 2);
+    this.pan.set(
+      this.state()?.readOnly ? { x: Math.max(-room, Math.min(room, x)), y: 0 } : { x, y },
+    );
   }
 
   protected onPartKey(event: KeyboardEvent, i: BoardItem): void {
@@ -714,19 +1040,100 @@ export class BxWiringBoard {
       y: event.clientY,
       ox: pan.x,
       oy: pan.y,
+      pad: (event.target as Element).closest?.('[data-pad]')?.getAttribute('data-pad') ?? null,
     };
+  }
+
+  /** Board units in one pixel. */
+  private unit(): number {
+    const svg = this.host.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
+    const m = svg.getScreenCTM?.();
+    return m?.a ? 1 / m.a : 1;
+  }
+
+  /** F-090-T03: a press on a pad picks its wire, a press elsewhere the nearest wire in reach. */
+  private pickNear(event: PointerEvent, pad: string | null): void {
+    const p = this.point(event);
+    if (!p) return;
+    const reach = (event.pointerType === 'touch' ? REACH.finger : REACH.other) * this.unit();
+    const [near] = this.wires()
+      .filter((k) => !pad || k.pads.includes(pad))
+      .map((k) => ({ id: k.id, away: pad ? 0 : distanceTo(k.points, p) }))
+      .filter((k) => k.away <= reach)
+      .sort((a, b) => a.away - b.away);
+    if (near) this.follow(near.id);
+  }
+
+  /** Picks a wire, or lets go of it when it is the one picked. */
+  private follow(id: string): void {
+    this.pickedWire.update((was) => (was === id ? null : id));
+    this.wireStop.set(id);
+  }
+
+  /** A click without a pointer, as a screen reader or voice control sends it; a press has already picked its wire. */
+  protected onWireClick(event: MouseEvent, id: string): void {
+    if (event.detail === 0) this.follow(id);
+  }
+
+  /** The part of the board in the frame: more than the view box when the frame is wider or taller than it. */
+  private seen(): Extent {
+    const [x, y, w, h] = this.viewBox().split(' ').map(Number) as [number, number, number, number];
+    const frame = this.host.querySelector('svg.bx-wiring-board-board')!.getBoundingClientRect();
+    const all = Math.max(w, frame.width * this.unit());
+    const tall = Math.max(h, frame.height * this.unit());
+    return { x: x - (all - w) / 2, y: y - (tall - h) / 2, w: all, h: tall };
+  }
+
+  /** The view follows the keyboard: it moves as little as shows the wire, part or pad that has the focus. */
+  protected onFocus(event: FocusEvent): void {
+    const at = event.target as Element;
+    if (!at.matches(':focus-visible')) return;
+    const wire = this.wires().find((k) => k.id === at.getAttribute('data-wire-id'));
+    const pad = this.pads().find((p) => p.key === at.getAttribute('data-pad'));
+    const part = this.state()?.items.find((i) => i.id === at.getAttribute('data-board-id'));
+    const points =
+      wire?.points ??
+      (pad ? [pad] : part ? [part, { x: part.x + part.w, y: part.y + part.h }] : null);
+    if (!points) return;
+    const { x, y, w, h } = this.seen();
+    // What is larger than the frame shows its middle.
+    const middle = wire
+      ? halfway(wire.points)
+      : { x: part ? part.x + part.w / 2 : 0, y: part ? part.y + part.h / 2 : 0 };
+    const by = (k: 'x' | 'y', from: number, size: number) => {
+      const all = points.map((p) => p[k]);
+      let [low, high] = [Math.min(...all), Math.max(...all)];
+      if (high - low > size) low = high = middle[k];
+      const room = Math.min(SHOWN, (size - high + low) / 2);
+      [low, high] = [low - room, high + room];
+      return low < from ? low - from : high > from + size ? high - from - size : 0;
+    };
+    const move = { x: by('x', x, w), y: by('y', y, h) };
+    if (move.x || move.y) this.panTo(this.pan().x + move.x, this.pan().y + move.y);
+  }
+
+  protected onWireKey(event: KeyboardEvent, id: string): void {
+    const m = this.arrow(event, 1);
+    if (m) {
+      const drawn = this.drawnWires();
+      const at = drawn.findIndex((k) => k.id === id) + m.x + m.y;
+      const next = drawn[(at + drawn.length) % drawn.length]!.id;
+      this.wireStop.set(next);
+      this.host.querySelector<SVGPathElement>(`[data-wire-id="${CSS.escape(next)}"]`)?.focus();
+    } else if (event.key === 'Enter' || event.key === ' ') this.follow(id);
+    else if (event.key === 'Escape') this.pickedWire.set(null);
+    else return;
+    event.preventDefault();
   }
 
   protected onPointerMove(event: PointerEvent): void {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     if (d.id === null) {
-      const svg = this.host.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
-      const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
-      this.pan.set({
-        x: d.ox - (event.clientX - d.x) * scale,
-        y: d.oy - (event.clientY - d.y) * scale,
-      });
+      if (!d.moved && Math.hypot(event.clientX - d.x, event.clientY - d.y) < STILL) return;
+      d.moved = true;
+      const scale = this.unit();
+      this.panTo(d.ox - (event.clientX - d.x) * scale, d.oy - (event.clientY - d.y) * scale);
       return;
     }
     const p = this.point(event);
@@ -734,6 +1141,7 @@ export class BxWiringBoard {
     if (!p || !b) return;
     const x = Math.round(d.ox + p.x - d.x);
     const y = Math.round(d.oy + p.y - d.y);
+    this.moving.set(true);
     this.state.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, x, y } : i)) });
   }
 
@@ -741,7 +1149,12 @@ export class BxWiringBoard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
-    if (d.id === null) return;
+    if (d.id === null) {
+      // A finger that scrolls the page ends in pointercancel.
+      if (!d.moved && event.type === 'pointerup') this.pickNear(event, d.pad ?? null);
+      return;
+    }
+    this.moving.set(false);
     const b = this.state()!;
     const item = b.items.find((i) => i.id === d.id);
     if (!item || (item.x === d.ox && item.y === d.oy)) return;
