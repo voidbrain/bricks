@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-106-T07",
+  "parent": "B-106",
+  "title": "A batch's note can have a longer text for hover and press",
+  "goal": "A host that shortens a note to two lines still shows it whole",
+  "status": "planned",
+  "acceptance": [
+    "Needed by NERV: NERV:F-238-T14. bx-batch-block shows one text (note) in its line, in its title and in the popover that a press opens; a host that shortens it itself loses the rest everywhere",
+    "An optional second text on the batch, shown whole in the title and the popover, by hover, keyboard and press; without it nothing changes. Failing test first; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
