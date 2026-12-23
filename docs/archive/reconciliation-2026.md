@@ -295,3 +295,7 @@ Records only: a merge of two entries added at the same place had moved the closi
 ## 2026-12-22 — merge train #617
 
 Merge train #617: #611, #615, #616, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-23 — merge train #639
+
+Merge train #639: #638, #637, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
