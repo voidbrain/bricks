@@ -3065,7 +3065,7 @@ export class BxRiver {
     this.place = {
       marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
       height,
-      end: area.scrollTop + area.clientHeight >= area.scrollHeight - 1,
+      end: this.waits && area.scrollTop + area.clientHeight >= area.scrollHeight - 1,
     };
     this.held = area.scrollTop;
     this.starting = null;
@@ -3231,13 +3231,13 @@ export class BxRiver {
       const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
       const { step } = this;
       this.step = null;
-      let to = this.inRiver(area);
+      const to = this.inRiver(area);
       // B-096-T03: WebKit scrolled on from where the area was before the last step: the step is taken anew, by a margin.
       const lost =
         !!step &&
         performance.now() - step.at < LOST &&
         Math.abs(area.scrollTop - step.from) < Math.abs(area.scrollTop - step.to);
-      if (lost) this.settle((to += step.to - step.from), !!blockSize);
+      if (lost) this.settle(to + step.to - step.from, !!blockSize);
       // The empty room above goes once the reader has scrolled past it.
       else if (to >= 0 && (paddingBlockStart || paddingBlockEnd || blockSize))
         this.settle(to, !!blockSize);
