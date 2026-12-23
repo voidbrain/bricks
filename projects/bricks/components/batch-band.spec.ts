@@ -584,9 +584,13 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
     ],
   };
 
-  it('draws no meter and no note under its head; a band not stacked keeps both', () => {
+  // F-033-T59 (deliberate change to F-033-T30, owner 2026-12-23: the bar stays in both views).
+  it('keeps its meter under its head, and no note or step icons; a band not stacked keeps all three', () => {
     const { el } = make({ batch: b7, stacked: true });
-    expect(el.querySelector('bx-meter')).toBeNull();
+    const meter = el.querySelector('.bx-bb > .bx-bb-head + bx-meter')!;
+    expect(meter.getAttribute('aria-valuenow')).toBe('1');
+    expect(meter.getAttribute('aria-valuemax')).toBe('4');
+    expect(el.querySelector('.bx-bb-steps')).toBeNull();
     expect(el.querySelector('.bx-bb-note')).toBeNull();
     expect(el.querySelector('.bx-bb-head')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Q1·7 Queue 1 running 20:40 · 1/4 done · 9.5 h left',
@@ -594,17 +598,18 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
     const flat = make({ batch: b7 }).el;
     expect(flat.querySelector('bx-meter')).not.toBeNull();
     expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
+    expect(flat.querySelector('.bx-bb-steps')).not.toBeNull();
   });
 
   // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps the note line.
-  it('keeps the note line when stacked with stackedNote, under the head and above the cards, still no meter', () => {
+  it('keeps the note line when stacked with stackedNote, under the head and above the cards, with the meter (F-033-T59)', () => {
     const { el } = make({ batch: b7, stacked: true, stackedNote: true });
     const note = el.querySelector('.bx-bb-note')!;
     expect(note.textContent?.trim()).toBe('F-185-T06 now · F-033-T07 ~00:00');
     expect(note.getAttribute('title')).toBe('F-185-T06 now · F-033-T07 ~00:00');
     expect(note.previousElementSibling?.classList.contains('bx-bb-top')).toBe(true);
     expect(note.nextElementSibling?.classList.contains('bx-bb-stack')).toBe(true);
-    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(el.querySelector('bx-meter')).not.toBeNull();
     expect(
       make({
         batch: { ...b7, note: undefined },
