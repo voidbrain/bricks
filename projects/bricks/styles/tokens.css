@@ -20,6 +20,11 @@
   --bx-font-size-lg: 16px;
   --bx-font-size-xl: 18px;
   --bx-font-size-2xl: 23px;
+  /* Charts keep readable text (B-005) in a theme with a smaller type scale; their labels are laid out for these sizes. */
+  --bx-chart-font-size-xs: 11px;
+  --bx-chart-font-size-sm: 12px;
+  --bx-chart-font-size-md: 14px;
+  --bx-chart-font-size-lg: 16px;
   --bx-line-height-tight: 1.3;
   --bx-line-height-body: 1.5;
   --bx-font-weight-regular: 400;
@@ -61,6 +66,7 @@
   --bx-card-gap: var(--bx-space-3);
   --bx-card-title: var(--bx-text);
   --bx-card-header-bg: transparent;
+  --bx-card-title-letter-spacing: 0.08em;
   --bx-card-header-fg: var(--bx-text-muted);
   --bx-card-header-padding: var(--bx-space-2) var(--bx-space-5);
   --bx-card-glow: none;
@@ -70,6 +76,10 @@
   --bx-stat-border: var(--bx-border);
   --bx-stat-radius: var(--bx-radius);
   --bx-stat-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-stat-label-font-size: var(--bx-font-size-sm);
+  --bx-stat-label-letter-spacing: normal;
+  --bx-stat-label-transform: none;
+  --bx-stat-value-letter-spacing: normal;
   --bx-badge-radius: var(--bx-radius-badge);
   --bx-badge-font-size: var(--bx-font-size-xs);
   --bx-badge-padding: 2px var(--bx-space-2);
@@ -79,6 +89,9 @@
   --bx-control-fg: var(--bx-text);
   --bx-control-border: var(--bx-border);
   --bx-control-radius: var(--bx-radius);
+  --bx-control-font-size: var(--bx-font-size-md);
+  --bx-control-letter-spacing: normal;
+  --bx-control-height: 36px;
   --bx-control-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-control-padding-sm: 2px var(--bx-space-2);
   --bx-badge-outline-bg: transparent;
