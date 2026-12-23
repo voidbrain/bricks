@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-056-T06",
+  "parent": "F-056",
+  "title": "bx-floating-panel: the host sets and reads place and size after load",
+  "goal": "A page moves and sizes a floating panel at any time, and knows where the reader left it",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R5 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-059-T01; F-060-T03, T04 and T05 come after it, so this is the first one needed",
+    "The page can set the place after load and the panel goes there at once; no value means the default place. Today `x` and `y` are read once, in `ngOnInit`",
+    "The page is told the new place after a drag, after an arrow key, and when the panel is moved back inside its area",
+    "The same for width and height: no value means the natural size, and a resize by the reader is told to the page once, when it ends",
+    "With no `storageKey` the panel stores nothing, so the page has the only memory. With a `storageKey` it works as today; a place set by the page after load wins and is kept",
+    "A place or size set by the page stays inside the area by the same clamp, and what the page reads is the place shown; setting the same value again causes no loop",
+    "Not here: docking (F-056-T07), stacking (the page sets `z-index` from outside), the transparent mode and a second resize corner. OpenBando read the part from source and has not tried it, so these last two may still ask for something",
+    "Bricks#604 (F-056-T05, open on 2026-12-22) moves this part's drag, keys and storage to panel-parts.ts: build this after it is merged; then this step is ready",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/floating-panel.ts",
+    "projects/bricks/components/floating-panel.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

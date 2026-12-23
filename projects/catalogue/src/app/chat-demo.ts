@@ -28,7 +28,7 @@ import { BxChat, BxChatPopover, type ChatMessage } from '@voidbrain/bricks/compo
       </bx-chat-popover>
     </div>
     <div class="chat-pop-box" lang="it" [attr.data-testid]="'chat-inset-' + theme()">
-      <bx-chat-popover buttonLabel="Chatta con l'assistente" [bottomInset]="120" [(open)]="insetOpen">
+      <bx-chat-popover buttonLabel="Chatta con l'assistente" closeLabel="Chiudi" [bottomInset]="120" [(open)]="insetOpen">
         <bx-chat
           [label]="'Chat sopra un pannello (' + theme() + ')'"
           [messages]="messages()"

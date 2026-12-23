@@ -25,6 +25,13 @@ function contrastFailures(root: Element): string[] {
   const rgba = (token: string) => {
     probe.style.color = `var(${token})`;
     const value = getComputedStyle(probe).color;
+    if (value.startsWith('oklch')) {
+      // B-106: a mixed colour, as the browser draws it.
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      canvas.fillStyle = value;
+      canvas.fillRect(0, 0, 1, 1);
+      return [...[...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3), 1];
+    }
     const n = value.match(/[\d.]+/g)!.map(Number);
     const c = value.startsWith('color(srgb') ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
     return [...c, n[3] ?? 1];
@@ -85,6 +92,10 @@ function contrastFailures(root: Element): string[] {
   need('--bx-card-header-fg', bar);
   need('--bx-card-title', bar);
   need('--bx-focus', '--bx-surface', 3);
+  // B-106: lines, not words.
+  for (const n of [1, 2, 3, 4])
+    for (const bg of ['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken'])
+      need(`--bx-river-queue-${n}`, bg, 3);
   probe.remove();
   return out;
 }
@@ -1232,14 +1243,15 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const text =
-      'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in ${theme} @one-theme`, async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      const text =
+        'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
+      await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`);
       await expect(demo.locator('pre')).toHaveText(text);
       await expect(demo.locator('pre')).toHaveCSS('white-space', 'pre');
@@ -1256,22 +1268,21 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         theme,
       ).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const pre = page.locator('[data-testid="copy-block"] pre').first();
-    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    await pre.focus();
-    // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
-    // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
-    await expect(async () => {
-      await page.keyboard.press('ArrowRight');
-      expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    }).toPass({ timeout: 15_000 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      await page.setViewportSize({ width: 320, height: 800 });
+      const pre = demo.locator('pre').first();
+      expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      await pre.focus();
+      // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
+      // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
+      await expect(async () => {
+        await page.keyboard.press('ArrowRight');
+        expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      }).toPass({ timeout: 15_000 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14) @one-theme', async ({
     page,
@@ -1845,11 +1856,12 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await openTheme(page, theme);
       const toolbar = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`,
       );
@@ -1890,12 +1902,11 @@ test.describe('catalogue', () => {
       await more.click();
       await page.mouse.click(2, 2);
       await expect(pop).toBeHidden();
-    }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test.describe('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', () => {
     failPastHalfBudget();
@@ -2640,15 +2651,16 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-074-T01: owner steps by kind on queue step icons and pool chips, 🧑‍🔧 to do and 🤔 to decide, in English and Italian; axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    const axe = (selector: string) =>
-      new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`F-074-T01: owner steps by kind on queue step icons and pool chips, 🧑‍🔧 to do and 🤔 to decide, in English and Italian; axe in ${theme} and at 320 px @one-theme`, async ({
+      page,
+    }) => {
+      const axe = (selector: string) =>
+        new AxeBuilder({ page })
+          .include(selector)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+      await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="river-owner-kinds"]`;
       const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
       // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): every tick is a button named
@@ -2679,19 +2691,9 @@ test.describe('catalogue', () => {
       expect((await ticks(it))[2]).toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
       await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
       expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-    expect(
-      (await axe('section[data-bx-theme="base"] [data-testid="river-owner-kinds"]')).violations.map(
-        (v) => v.id,
-      ),
-    ).toEqual([]);
-  });
+      await fits320(page);
+      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+    });
 
   // One test per theme, and the narrow page apart: together they took 26 of 30 s under load.
   test.describe('river Next band (F-033-T41)', () => {
@@ -3928,6 +3930,9 @@ test.describe('catalogue', () => {
         );
       };
       const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
+      // Collected and expected once: an `expect` for each pair of runs takes minutes on a plan of a live size.
+      const crossed: string[] = [];
+      const shared: string[] = [];
       lines.forEach((l, i) => {
         expect(l.arrow).toBe(true);
         const from = box.get(l.from)!;
@@ -3951,7 +3956,7 @@ test.describe('catalogue', () => {
               Math.min(ax, bx) < c.right - 1 &&
               Math.max(ay, by) > c.top + 1 &&
               Math.min(ay, by) < c.bottom - 1;
-            expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
+            if (crosses) crossed.push(`${l.from}->${l.to} crosses ${id}`);
           }
       });
       // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
@@ -3966,6 +3971,9 @@ test.describe('catalogue', () => {
         Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
       segs.forEach((a, i) =>
         segs.slice(i + 1).forEach((b, j) => {
+          // B-106 (deliberate change): what waits for the same batch is one line until it splits.
+          const [one, other] = [lines[i]!, lines[i + 1 + j]!];
+          if (one.from === other.from && one.kind === 'needs' && other.kind === 'needs') return;
           for (const [[ax1, ay1], [ax2, ay2]] of a)
             for (const [[bx1, by1], [bx2, by2]] of b) {
               const near =
@@ -3977,13 +3985,13 @@ test.describe('catalogue', () => {
                   by1 === by2 &&
                   Math.abs(ay1 - by1) < 2 &&
                   run(ax1, ax2, bx1, bx2) > 0.5);
-              expect(
-                near,
-                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
-              ).toBe(false);
+              if (near)
+                shared.push(`${one.from}->${one.to} and ${other.from}->${other.to} share a run`);
             }
         }),
       );
+      expect(crossed).toEqual([]);
+      expect(shared).toEqual([]);
     };
 
     const LINES =
@@ -4096,6 +4104,166 @@ test.describe('catalogue', () => {
       }
     });
 
+    test('river follow lines (B-106): straight past the words on a batch that moves, which stand left of its middle @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      const river = page.locator('section[data-bx-theme="base"] [data-testid="river-whatif"]');
+      for (const width of [1440, 700]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await river.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        const { lines } = await geometry(river);
+        const bent = lines.filter(
+          (l) => l.kind === 'queue' && l.points.some(([x]) => Math.abs(x - l.points[0]![0]) > 1),
+        );
+        expect(
+          bent.map((l) => `${l.from}->${l.to}`),
+          `${width} px`,
+        ).toEqual([]);
+        // Whole: on more lines, never cut.
+        const cut = await river
+          .locator('bx-batch-band + .bx-rv-change')
+          .evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+        expect(cut, `${width} px`).toBe(0);
+      }
+    });
+
+    // B-106 (the owner of 𖣂 NERV 2026-12-22: "train / metro style lateral", "colour per queue").
+    test.describe('river metro lines (B-106)', () => {
+      const open = async (page: Page, theme: string) => {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await openTheme(page, theme);
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-live-size"]');
+        await river.scrollIntoViewIfNeeded();
+        await section.locator('[data-live-lines]').click();
+        await expect(river.locator('.bx-rv-need').first()).toBeAttached();
+        await page.waitForTimeout(300);
+        return river;
+      };
+      const needsOf = async (river: Locator) =>
+        (await geometry(river)).lines.filter((l) => l.kind === 'needs');
+
+      for (const theme of LAYOUT_THEMES)
+        test(`one line for each batch waited for, at least 10 px from any other, in the colour of its queue, and words where none has room; axe in ${theme} @one-theme`, async ({
+          page,
+        }) => {
+          const river = await open(page, theme);
+          await check(river);
+          const lines = await needsOf(river);
+          const runs = lines.flatMap((l) =>
+            l.points.slice(1).map(([x, y], i) => {
+              const [px, py] = l.points[i]!;
+              const upright = Math.abs(px - x) < 0.5;
+              const [p, q] = upright ? [py, y] : [px, x];
+              const [low, high] = [Math.min(p, q), Math.max(p, q)];
+              return { from: l.from, upright, at: upright ? x : y, low, high };
+            }),
+          );
+          const near = runs.flatMap((a, i) =>
+            runs
+              .slice(i + 1)
+              .filter(
+                (b) =>
+                  a.from !== b.from &&
+                  a.upright === b.upright &&
+                  // A rounded corner takes 4 px of a run.
+                  Math.min(a.high, b.high) - Math.max(a.low, b.low) > 8 &&
+                  Math.abs(a.at - b.at) < 9.5,
+              )
+              .map((b) => `${a.from} ${b.from} at ${a.at} and ${b.at}`),
+          );
+          expect(near).toEqual([]);
+          const drawn = await river.evaluate((el) => {
+            const colour = (e: Element, of: 'stroke' | 'fill' | 'backgroundColor') =>
+              getComputedStyle(e)[of];
+            const marks = [...el.querySelectorAll('.bx-rv-head-mark')];
+            return {
+              needs: [...el.querySelectorAll('.bx-rv-need')].map((n) => ({
+                from: n.getAttribute('data-from')!,
+                colours: [
+                  ...[...n.querySelectorAll('.bx-wg-edge, .bx-rv-return-start')].map((e) =>
+                    colour(e, 'stroke'),
+                  ),
+                  ...[...n.querySelectorAll('.bx-wg-arrow, .bx-rv-return-node')].map((e) =>
+                    colour(e, 'fill'),
+                  ),
+                ],
+              })),
+              marks: marks.map((m) => colour(m, 'backgroundColor')),
+              seen: marks.every((m) => getComputedStyle(m).visibility === 'visible'),
+              words: [...el.querySelectorAll('.bx-bb-return[data-kind="waits"]')].length,
+            };
+          });
+          expect(new Set(drawn.needs.map((n) => n.from)).size).toBe(drawn.needs.length);
+          expect(drawn.seen).toBe(true);
+          expect(new Set(drawn.marks).size).toBe(4);
+          for (const n of drawn.needs)
+            expect([...new Set(n.colours)], n.from).toEqual([
+              drawn.marks['abcd'.indexOf(n.from.at('live-'.length)!)],
+            ]);
+          expect(lines.length + drawn.words).toBeGreaterThan(25);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-live-size"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        });
+
+      test('the lines of the card or the line pointed at stand out, the others step back; the same with the keyboard @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        const state = () =>
+          river.evaluate((el) =>
+            [...el.querySelectorAll('.bx-wg-line')].map((l) => ({
+              line: l.getAttribute('data-line')!,
+              quiet: getComputedStyle(l).opacity !== '1',
+            })),
+          );
+        expect((await state()).filter((l) => l.quiet)).toEqual([]);
+        const card = river.locator('[data-batch-id="live-b2"]');
+        await card.hover({ position: { x: 20, y: 12 } });
+        await expect(river.locator('.bx-dependency-lines-quiet').first()).toBeAttached();
+        for (const { line, quiet } of await state())
+          expect(quiet, line).toBe(!line.split('->').includes('live-b2'));
+        // On a line: it alone, or those that share the way under the pointer.
+        const target = river.locator('.bx-wg-line[data-edge-kind="needs"]').first();
+        const at = await target.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+          const q = p.getPointAtLength(p.getTotalLength() - 5);
+          const m = p.getScreenCTM()!;
+          return { x: q.x * m.a + m.e, y: q.y * m.d + m.f };
+        });
+        await page.mouse.move(at.x, at.y);
+        const line = await target.getAttribute('data-line');
+        await expect(target).toHaveClass(/bx-dependency-lines-lit/);
+        const loud = (await state()).filter((l) => !l.quiet).map((l) => l.line);
+        expect(loud).toContain(line);
+        expect(new Set(loud.map((l) => l.split('->')[0])).size).toBe(1);
+        await page.mouse.move(1, 1);
+        await expect(river.locator('.bx-dependency-lines-quiet')).toHaveCount(0);
+        await card.locator('button').first().focus();
+        await expect(river.locator('.bx-dependency-lines-quiet').first()).toBeAttached();
+      });
+
+      test('the lines follow a card that grows by itself, and the stacked look @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        // Every line still ends on its cards and crosses none (`check`), so none stayed where the cards were.
+        await river
+          .locator('[data-batch-id="live-c1"]')
+          .evaluate((e: HTMLElement) => (e.style.paddingBlockEnd = '57px'));
+        await page.waitForTimeout(300);
+        await check(river);
+        // As a font that comes late.
+        await river.evaluate((e: HTMLElement) => (e.style.lineHeight = '1.9'));
+        await page.waitForTimeout(300);
+        await check(river);
+      });
+    });
+
     // F-033-T52 (𖣂 NERV:F-238-T04, owner drawing 2026-12-22): four queues beside a 320 px panel at 1440 px.
     test('river fits beside a panel (F-033-T52): columns from 264 down to 208 px, one width for queues, landers and trains, lines still off the cards; narrower it scrolls sideways', async ({
       page,
@@ -4188,9 +4356,10 @@ test.describe('catalogue', () => {
         await check(river);
       };
       // Beside the panel, then a river as wide as the drawing's, then narrower than the least.
-      await hold(null, [208, 263], false);
-      await hold(1276, [208, 212], false);
-      await hold(1100, [208, 208], true);
+      // B-106 (deliberate change): with every line on, the columns give up to 2 px to the gaps.
+      await hold(null, [206, 263], false);
+      await hold(1276, [206, 212], false);
+      await hold(1100, [206, 208], true);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
@@ -4269,10 +4438,11 @@ test.describe('catalogue', () => {
       ).toBeLessThanOrEqual(0);
     });
 
-  test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in ${theme}, no horizontal scroll at 320 px @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
@@ -4305,16 +4475,13 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(
-      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Landing' }),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(landing).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test.describe('river trains (F-033-T17)', () => {
     failPastHalfBudget();
@@ -5268,6 +5435,7 @@ test.describe('catalogue', () => {
     await page
       .locator('section[data-bx-theme="base"] [data-all-lines]')
       .evaluate((b: HTMLElement) => b.click());
+    await river.locator('[data-batch-id="lb-a"] button').first().click();
     for (const width of [1440, 390])
       for (const look of ['one', 'other']) {
         await page.setViewportSize({ width, height: 1000 });
@@ -5292,6 +5460,7 @@ test.describe('catalogue', () => {
             return `${g.getAttribute('data-line')} ${hits}`;
           });
         });
+        // B-106 (deliberate change): a step's line comes with its batch's card, here picked.
         // On a phone a card fills the width: no line leaves its side.
         if (width === 1440) expect(seen, look).toContain('lb-a->S-91 0');
         expect(
@@ -5364,6 +5533,97 @@ test.describe('catalogue', () => {
         .map((hours) => hours.closest('bx-batch-band')!.getAttribute('data-batch-id')),
     );
     expect(lost).toEqual([]);
+  });
+
+  test('batch band: on a card under 200 px the count is whole, its first digit never under the status @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const river = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="river-live-size"]`,
+      );
+      await river.evaluate((e: HTMLElement) => (e.style.inlineSize = '1000px'));
+      await river.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      const cut = await river.evaluate((el) =>
+        [...el.querySelectorAll('.bx-bb-count')]
+          .map((c) => ({
+            id: c.closest('[data-batch-id]')!.getAttribute('data-batch-id'),
+            by:
+              c.closest('.bx-bb-meta')!.getBoundingClientRect().left -
+              c.getBoundingClientRect().left,
+          }))
+          .filter((c) => c.by > 0.1),
+      );
+      expect(cut, theme).toEqual([]);
+    }
+  });
+
+  // B-107-T02 (seen by the coordinator on 𖣂 NERV's cards, 2026-12-22): "20:30 ·" gives way to the count, but the
+  // first 2 px of its "2" were drawn over the count's "0", which read as a D.
+  test('batch band: the start time that gave way draws nothing over the count @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-live-size"]');
+    for (const width of ['900px', '1000px']) {
+      await river.evaluate((e: HTMLElement, w) => (e.style.inlineSize = w), width);
+      await page.waitForTimeout(200);
+      const times = await river.evaluate((el) =>
+        [...el.querySelectorAll('.bx-bb-time')].map((t) => {
+          const box = t.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(t);
+          return {
+            id: t.closest('[data-batch-id]')!.getAttribute('data-batch-id'),
+            hidden: box.width < 3,
+            drawn: box.right - text.getBoundingClientRect().left,
+          };
+        }),
+      );
+      expect(
+        times.some((t) => t.hidden),
+        `${width}: a start time gave way`,
+      ).toBe(true);
+      expect(
+        times.filter((t) => t.hidden && t.drawn > 0.1),
+        width,
+      ).toEqual([]);
+    }
+  });
+
+  // B-106 (𖣂 NERV at 1440 px, with its own font and IDs such as Q-04·2): the cards give 2 px to the lines beside them.
+  test('batch band: with every line on, ten hours left still stand beside the count, and the river does not scroll sideways @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const section = page.locator('section[data-bx-theme="base"]');
+    const river = section.locator('[data-testid="river-live-size"]');
+    await river.evaluate((e: HTMLElement) => {
+      e.style.inlineSize = '966px';
+      e.style.fontFamily = 'Arial';
+      for (const label of e.querySelectorAll('.bx-bb-label')) label.textContent = 'Q-04·2';
+    });
+    await section.locator('[data-live-lines]').click();
+    await expect(river.locator('.bx-rv-need').first()).toBeAttached();
+    const seen = await river.evaluate((el) => {
+      const area = el.querySelector('.bx-rv-scroll')!;
+      return {
+        sideways: area.scrollWidth - area.clientWidth,
+        lost: [...el.querySelectorAll('.bx-bb-hours')]
+          .filter(
+            (h) =>
+              h.getBoundingClientRect().top >
+              h.parentElement!.querySelector('.bx-bb-count')!.getBoundingClientRect().top + 2,
+          )
+          .map((h) => h.closest('[data-batch-id]')!.getAttribute('data-batch-id')),
+      };
+    });
+    expect(seen).toEqual({ sideways: 0, lost: [] });
   });
 
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
@@ -6299,6 +6559,8 @@ test.describe('catalogue', () => {
           await expect(events).toHaveText('open: g-2');
           await expect(flow.locator('[data-pool-step="S-51"]')).toHaveCount(0);
           if (width === 1440) {
+            // B-106 (deliberate change): a step's line comes with its batch's card.
+            await river.locator('[data-batch-id="r-4"]').hover();
             await expect
               .poll(async () => {
                 const { point, head } = await end(river, 'r-4->S-51', 'g-1');
@@ -9099,9 +9361,10 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
+  test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const graph = page.locator('section[data-bx-theme="base"] bx-work-graph:not([data-testid])');
     const firstNode = graph.locator('.bx-wg-title').first();
     await firstNode.focus();
@@ -9564,9 +9827,10 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003)', async ({
+  test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const section = page.locator('section[data-bx-theme="base"]');
     const rows = section.locator('[data-testid="list-rows"]');
     const emitted = section.locator('[data-testid="list-row-selected"]');

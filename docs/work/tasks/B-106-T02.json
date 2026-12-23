@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-106-T02",
+  "parent": "B-106",
+  "title": "A metro line takes the free row above a card when only an arrowhead stands in the gap behind it",
+  "goal": "A metro line takes the free row above a card when only an arrowhead stands in the gap behind it",
+  "status": "planned",
+  "acceptance": [
+    "The owner of 𖣂 NERV on the picture of 2026-12-22: \"idk why q-01 1 to q-03 2 turns arount q-02 2 but ok, it's accepaable\". Accepted; not a condition for B-106-T01",
+    "Cause: the row above Q-02·2 is free, but the only track left in the gap behind it, 10 px beside the amber line of a carried step, runs into the 9 px kept free round that line's arrowhead just above the place where the need enters; so the line runs under the card and up from below. Without the amber line the same call goes above",
+    "The line goes above when it can pass that arrowhead with room to spare (or enter its card before it); no other line of the live plan moves, shown on pictures before and after",
+    "Unit test first in river-needs.spec.ts: three columns, a carried step's line in the second gap, a need from the first column to the third"
+  ],
+  "dependsOn": [
+    "B-106-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

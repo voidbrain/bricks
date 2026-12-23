@@ -26,6 +26,23 @@ import { CatalogueState } from '../catalogue-state';
       <bx-button size="lg">Stop</bx-button>
       <bx-button size="lg">+</bx-button>
     </div>
+    <!-- F-094-T01: a page's own button colours, set on an ancestor. -->
+    <div
+      class="row"
+      data-testid="button-colours"
+      style="
+        --bx-button-bg: var(--bx-surface-sunken);
+        --bx-button-bg-hover: var(--bx-surface);
+        --bx-button-danger-bg: var(--bx-surface-sunken);
+        --bx-button-danger-border: var(--bx-danger);
+        --bx-button-danger-fg: var(--bx-text);
+      "
+    >
+      <bx-button>Own fill</bx-button>
+      <bx-button size="sm">Own fill, compact</bx-button>
+      <bx-button variant="danger">Own danger</bx-button>
+      <bx-button variant="primary">Primary</bx-button>
+    </div>
     <div data-testid="block-buttons">
       <bx-button block variant="primary">Start camera (block)</bx-button>
       <bx-button block>Describe (block)</bx-button>

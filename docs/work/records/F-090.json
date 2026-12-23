@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-090",
+  "kind": "feature",
+  "title": "Wiring board: fits a phone and its drawing, draws wire kinds with a legend, and picks a wire in its own lane",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
