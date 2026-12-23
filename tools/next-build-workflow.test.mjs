@@ -3,7 +3,10 @@
 // Reads the workflow as text: the repository has no YAML parser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 
 const path = new URL('../.github/workflows/next-build.yml', import.meta.url);
 const exists = existsSync(path);
@@ -65,6 +68,69 @@ test('the release job checks out no code while it holds the write token', () => 
   assert.doesNotMatch(job('release'), /actions\/checkout/);
 });
 
+/** Runs the prune step's own script with a fake gh over `releases`; the tags it deletes, in order. */
+const prune = (t, releases) => {
+  const lines = job('release').split('\n');
+  const start = lines.indexOf('        run: |', lines.findIndex((line) => line.includes('- name: Prune old next-*')));
+  assert.notEqual(start, -1, 'the prune step has no script');
+  const end = lines.findIndex((line, i) => i > start && line.trim() && !line.startsWith('          '));
+  const script = lines
+    .slice(start + 1, end === -1 ? undefined : end)
+    .map((line) => line.slice(10))
+    .join('\n');
+  const env = Object.fromEntries([...job('release').matchAll(/^ {6}([A-Z_]+): '(\d+)'$/gm)].map((m) => [m[1], m[2]]));
+  const dir = mkdtempSync(join(tmpdir(), 'next-build-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'list.json'), JSON.stringify(releases));
+  writeFileSync(
+    join(dir, 'gh'),
+    '#!/bin/sh\nif [ "$2" = list ]; then cat "$RUNNER_TEMP/list.json"; else echo "$3" >> "$RUNNER_TEMP/deleted"; fi\n',
+  );
+  chmodSync(join(dir, 'gh'), 0o755);
+  writeFileSync(join(dir, 'deleted'), '');
+  const run = spawnSync('bash', ['-c', script], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      ...env,
+      PATH: dir + delimiter + process.env.PATH,
+      RUNNER_TEMP: dir,
+      GITHUB_REPOSITORY: 'invented/library',
+    },
+  });
+  assert.equal(run.status, 0, run.stderr);
+  return readFileSync(join(dir, 'deleted'), 'utf8').split('\n').filter(Boolean);
+};
+/** A next build published `days` ago; `committed` days ago its commit was made (GitHub's createdAt). */
+const next = (n, days, committed = days) => ({
+  tagName: `next-${n.toString(16).padStart(7, '0')}`,
+  createdAt: new Date(Date.now() - committed * 86_400_000).toISOString().replace(/\.\d+Z/, 'Z'),
+  publishedAt: new Date(Date.now() - days * 86_400_000).toISOString().replace(/\.\d+Z/, 'Z'),
+  isPrerelease: true,
+});
+
+test('B-114: a next build younger than 14 days is never pruned, however many are newer', (t) => {
+  const day = Array.from({ length: 30 }, (_, i) => next(i + 1, i / 24));
+  assert.deepEqual(prune(t, day), [], '30 builds of today and yesterday');
+  assert.deepEqual(prune(t, [...day, next(100, 13), next(101, 15)]), ['next-0000065']);
+});
+
+test('B-114: the newest 10 stay whatever their age, and a build put back counts from the day it was put back', (t) => {
+  const old = Array.from({ length: 12 }, (_, i) => next(i + 1, 20 + i));
+  assert.deepEqual(prune(t, old).sort(), ['next-000000b', 'next-000000c']);
+  const back = next(200, 0, 40);
+  assert.ok(!prune(t, [...old, back]).includes(back.tagName));
+});
+
+test('B-114: only next-<shortsha> prereleases are pruned', (t) => {
+  const others = [
+    { ...next(300, 90), tagName: 'v0.1.0', isPrerelease: false },
+    { ...next(301, 90), isPrerelease: false },
+    { ...next(302, 90), tagName: 'v0.2.0-beta.1' },
+  ];
+  assert.deepEqual(prune(t, [...Array.from({ length: 10 }, (_, i) => next(i + 1, i)), ...others]), []);
+});
+
 test('old next-* prereleases and their tags are pruned, keeping the last 10; v* releases are never touched', () => {
   const rel = job('release');
   assert.match(rel, /KEEP: '10'/);
@@ -79,7 +145,7 @@ test('runs are serialised and never cancelled mid-release', () => {
 
 test('pruning deletes only prereleases: a full release tagged next-<shortsha> is never deleted', () => {
   const rel = job('release');
-  assert.match(rel, /--json tagName,createdAt,isPrerelease/);
+  assert.match(rel, /--json tagName,publishedAt,isPrerelease/);
   assert.match(rel, /select\(\.isPrerelease and \(\.tagName \| test\(\$p\)\)\)/);
 });
 
