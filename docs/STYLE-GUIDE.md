@@ -2,7 +2,7 @@
 
 How bricks looks and talks, and how this repository's documents are written. Read it before changing UI (component templates and styles, tokens, themes, user-facing text). The values live in code: [`projects/bricks/styles/`](../projects/bricks/styles/) (`tokens.css`, `themes/*.css`, `foundations.css`). When this guide and the code disagree, the code is what ships: fix whichever is wrong and record the discrepancy in the backlog if it is not fixed in the same change.
 
-bricks is the shared UI kit of the voidbrain projects (NERV, Grover, FPVBuddy, Hobo). It has no look of its own beyond its themes: **base** and **plain** are neutral, **simple** and **eva** are NERV's Simple and EVA looks, each in two modes and five accents; simple and eva also take **mono**, black, white and greys only; **blueprint** is a technical drawing on paper or blueprint blue; **hobo** is 🗺️ Hobo's warm paper and teal, in two modes. A project picks a theme; it never overrides a component.
+bricks is the shared UI kit of the voidbrain projects (NERV, Grover, FPVBuddy and Clay use it; Hobo has a theme and does not yet). It has no look of its own beyond its themes: **base** and **plain** are neutral, **simple** and **eva** are NERV's Simple and EVA looks, each in two modes and five accents; simple and eva also take **mono**, black, white and greys only; **blueprint** is a technical drawing on paper or blueprint blue; **hobo** is 🗺️ Hobo's warm paper and teal, in two modes. A project picks a theme; it never overrides a component.
 
 ## Documentation ownership
 
