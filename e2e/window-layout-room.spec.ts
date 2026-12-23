@@ -30,7 +30,7 @@ for (const theme of THEMES)
     const before = await boxOf(draft);
 
     await draft.getByRole('button', { name: 'Maximize' }).click();
-    expect(await boxOf(draft)).toEqual(host);
+    await expect.poll(() => boxOf(draft)).toEqual(host);
     await expect(checks).toBeHidden();
     for (const mode of MODES) {
       await page
@@ -40,7 +40,7 @@ for (const theme of THEMES)
     }
     await draft.focus();
     await page.keyboard.press('Escape');
-    expect(await boxOf(draft)).toEqual(before);
+    await expect.poll(() => boxOf(draft)).toEqual(before);
     await expect(checks).toBeVisible();
 
     const note = draft.getByRole('textbox');

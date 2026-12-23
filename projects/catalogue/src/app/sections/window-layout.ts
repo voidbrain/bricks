@@ -2,7 +2,9 @@ import { Component, effect, inject, input, signal, viewChildren } from '@angular
 import {
   BxBadge,
   BxButton,
+  BxFormField,
   BxIconButton,
+  BxInput,
   BxWindow,
   BxWindowLayout,
   BxWindowMessage,
@@ -15,7 +17,17 @@ import { CatalogueState } from '../catalogue-state';
 /** The catalogue's "Window layout" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-window-layout-section',
-  imports: [BxWindowLayout, BxWindow, BxWindowMessage, BxBadge, BxButton, BxIconButton, BxTerminal],
+  imports: [
+    BxWindowLayout,
+    BxWindow,
+    BxWindowMessage,
+    BxBadge,
+    BxButton,
+    BxFormField,
+    BxIconButton,
+    BxInput,
+    BxTerminal,
+  ],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Window layout</h3>
@@ -70,6 +82,20 @@ import { CatalogueState } from '../catalogue-state';
     @if (open().length < all.length) {
       <bx-button size="sm" (click)="open.set(all); work.show('agent')">Open them all again</bx-button>
     }
+    <p class="hint">
+      Maximize a window to fill the area (Escape on its frame puts it back), or minimize it to the bar at the bottom:
+      what is in it stays.
+    </p>
+    <div class="window-demo" data-testid="window-layout-room">
+      <bx-window-layout [label]="'Windows with room (' + key() + ')'" [windowButtons]="true" [layout]="roomPlaces">
+        <ng-template bxWindow="draft" bxWindowTitle="Draft" [bxWindowBadge]="draftBadge">
+          <bx-form-field label="Note" style="padding: var(--bx-space-2)"><bx-input value="Relay north answers again." /></bx-form-field>
+        </ng-template>
+        <ng-template bxWindow="checks" bxWindowTitle="Checks"><p class="hint">42 passed, 1 failed</p></ng-template>
+        <ng-template bxWindow="notes" bxWindowTitle="Relay notes"><p class="hint">Two relays left to visit.</p></ng-template>
+      </bx-window-layout>
+      <ng-template #draftBadge><bx-badge tone="warn">not saved</bx-badge></ng-template>
+    </div>
   `,
 })
 export class CatWindowLayoutSection {
@@ -105,6 +131,11 @@ export class CatWindowLayoutSection {
     { id: 'editor', x: 0.5, y: 0, width: 0.5, height: 0.5 },
     { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
   ]);
+  protected readonly roomPlaces: readonly WindowRect[] = [
+    { id: 'draft', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'checks', x: 0.5, y: 0, width: 0.5, height: 0.5 },
+    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+  ];
   protected close(id: string): void {
     this.open.update((all) => all.filter((w) => w.id !== id));
   }
