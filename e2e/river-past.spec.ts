@@ -218,45 +218,90 @@ for (const [width, height] of SIZES)
       }
     });
 
-    test("a landed train's row opens upwards while the now line is in view, else downwards from the row", async ({
+    test('a landed train opens and closes under a still pointer: neither its row nor the now line moves', async ({
       page,
     }) => {
       const river = await open(page, width, height);
       await during(page, 'past');
       await during(page, 'more');
-      const press = (id: string, at: string) =>
-        river.evaluate(
-          async (el, [id, at]) => {
-            const top = () => el.querySelector(at)!.getBoundingClientRect().top;
-            const seen = [top()];
-            el.querySelector<HTMLElement>(`[data-train-id="${id}"] button`)!.click();
-            for (let i = 0; i < 10; i++) {
-              await new Promise((done) => requestAnimationFrame(done));
-              await new Promise((done) => setTimeout(done));
-              seen.push(top());
-            }
-            return Math.max(...seen.map((y) => Math.abs(y - seen[0]!)));
-          },
-          [id, at] as const,
-        );
-      const size = async (id: string) =>
-        (await river.locator(`[data-train-id="${id}"]`).boundingBox())!.height;
+      /** Clicks where the pointer is, and gives how far the row and the now line moved at any frame after it. */
+      const click = async (id: string) => {
+        const seen = river.evaluate(async (el, id) => {
+          const row = el.querySelector(`[data-train-id="${id}"] button`)!;
+          const now = el.querySelector('.bx-rv-now')!;
+          const top = () => [row.getBoundingClientRect().top, now.getBoundingClientRect().top];
+          const [y, line] = top() as [number, number];
+          let moved = 0;
+          let line2 = 0;
+          for (let i = 0; i < 40; i++) {
+            await new Promise((done) => requestAnimationFrame(done));
+            await new Promise((done) => setTimeout(done));
+            moved = Math.max(moved, Math.abs(top()[0]! - y));
+            line2 = Math.max(line2, Math.abs(top()[1]! - line));
+          }
+          return { row: moved, now: line2 };
+        }, id);
+        await page.mouse.down();
+        await page.mouse.up();
+        return seen;
+      };
+      const twice = async (id: string) => {
+        const row = river.locator(`[data-train-id="${id}"] button.bx-rv-past-row`);
+        const box = (await row.boundingBox())!;
+        await page.mouse.move(box.x + 40, box.y + box.height / 2);
+        const size = async () =>
+          (await river.locator(`[data-train-id="${id}"]`).boundingBox())!.height;
+        const folded = await size();
+        for (const open of ['true', 'false']) {
+          const { row: moved, now } = await click(id);
+          await expect(row, `${id} open: ${open}`).toHaveAttribute('aria-expanded', open);
+          if (open === 'true') expect(await size()).toBeGreaterThan(folded + 10);
+          expect(moved, `${id}'s row`).toBeLessThanOrEqual(1);
+          expect(now, 'the now line').toBeLessThanOrEqual(1);
+        }
+      };
       // A little up: the last train and the now line are both in view.
-      await area(river).evaluate((el) => (el.scrollTop -= 60));
+      await area(river).evaluate((el) => (el.scrollTop -= 90));
       await page.waitForTimeout(150);
       await expect(river.locator(NOW)).toBeInViewport();
-      let folded = await size('late-13');
-      expect(await press('late-13', NOW)).toBeLessThanOrEqual(1);
-      expect(await size('late-13')).toBeGreaterThan(folded + 10);
-      // The now line away under the area: the row stays where it was pressed.
+      await twice('late-13');
+      // At the river's very top, with the now line away under the area.
       await river.evaluate((el) =>
         (el as HTMLElement).style.setProperty('--bx-river-max-height', '200px'),
       );
       await scrollTo(river, 0);
       await expect(river.locator('.bx-rv-nowbtn')).toBeVisible();
-      folded = await size('late-2');
-      expect(await press('late-2', '[data-train-id="late-2"]')).toBeLessThanOrEqual(1);
-      expect(await size('late-2')).toBeGreaterThan(folded + 10);
+      await twice('late-1');
+    });
+
+    test('landers that go while the now line is out of view never leave the river blank: it comes back into view', async ({
+      page,
+    }) => {
+      for (const landed of [0, 1]) {
+        const river = await open(page, width, height);
+        await during(page, 'landers');
+        if (landed) await during(page, 'lands');
+        await river.evaluate((el) =>
+          (el as HTMLElement).style.setProperty('--bx-river-max-height', '200px'),
+        );
+        // The reader looks at the landers, a little under the river's top.
+        await scrollTo(river, 0);
+        await scrollTo(river, landed ? 90 : 20);
+        await expect(river.locator('.bx-rv-nowbtn')).toBeVisible();
+        const { grew } = await during(page, 'landers');
+        expect(grew).toBeLessThan(-100);
+        const view = await area(river).evaluate((el) => {
+          const frame = el.getBoundingClientRect();
+          const now = el.querySelector('.bx-rv-now')!.getBoundingClientRect();
+          return {
+            above: el.querySelector('.bx-rv')!.getBoundingClientRect().top - frame.top,
+            now: now.top >= frame.top && now.bottom <= frame.bottom,
+          };
+        });
+        expect(view.now, `${landed} landed: the now line in view`).toBe(true);
+        expect(view.above, `${landed} landed: empty room above`).toBeLessThanOrEqual(1);
+        await expect(river.locator('.bx-rv-nowbtn')).toHaveCount(0);
+      }
     });
 
     test('the focus in the past stays on its row, and the row in its place', async ({ page }) => {
