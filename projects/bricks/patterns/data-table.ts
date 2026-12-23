@@ -174,6 +174,7 @@ export interface TableCellActionEvent {
 
 /** F-044-T09: a text cell on the page. */
 interface CellAt {
+  readonly by: 'pointer' | 'focus';
   readonly cell: HTMLElement;
   readonly rowId: string;
   readonly columnId: string;
@@ -311,10 +312,10 @@ function tokenColor(token: string | undefined): string | null {
                           class="bx-data-table-text-cell"
                           [attr.title]="cell.tip ? null : (cell.hint ?? null)"
                           [attr.tabindex]="cell.tip && cell.hint ? 0 : null"
-                          (mouseenter)="pointed.set(tipAt($event, row.id, column.id))"
-                          (focus)="focused.set(tipAt($event, row.id, column.id))"
+                          (mouseenter)="reachCell('pointer', $event, row.id, column.id)"
+                          (focus)="reachCell('focus', $event, row.id, column.id)"
                           (mouseleave)="leaveCellTip($event)"
-                          (blur)="focused.set(null)"
+                          (blur)="leaveCell('focus')"
                         >
                           @if (cell.icon) {
                             <bx-icon [name]="cell.icon" [attr.data-tone]="cell.tone ?? 'muted'" />
@@ -485,8 +486,8 @@ function tokenColor(token: string | undefined): string | null {
         </tbody>
       </table>
     </div>
-    @if (tipHint(); as hint) {
-      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ hint }}</div>
+    @if (shownTip(); as shown) {
+      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ shown.hint }}</div>
     }
     <!-- F-044-T06: an icon head shows the icon alone; its label is read, and label and hint show in a tooltip. -->
     <ng-template #headLabel let-column>
@@ -887,9 +888,8 @@ export class BxDataTable {
 
   /** WCAG 1.4.13: Escape anywhere hides a shown tooltip without moving the pointer or focus; nothing else hears it. */
   protected hideTip(event: Event): void {
-    if (this.tipHint()) {
-      this.pointed.set(null);
-      this.focused.set(null);
+    if (this.shownTip()) {
+      this.reached.set([]);
       event.stopPropagation();
       return;
     }
@@ -899,16 +899,16 @@ export class BxDataTable {
     event.stopPropagation();
   }
 
-  /** F-044-T09: the text cells under the pointer and with the focus; the pointer's comes first. */
-  protected readonly pointed = signal<CellAt | null>(null);
-  protected readonly focused = signal<CellAt | null>(null);
-  /** The reason that cell has now, shown as a tip; null when it has none any more. */
-  protected readonly tipHint = computed(() => {
-    const at = this.pointed() ?? this.focused();
-    const cell = at && this.rows().find((row) => row.id === at.rowId)?.cells[at.columnId];
-    return cell && typeof cell !== 'string' && cell.kind === 'text' && cell.tip
-      ? (cell.hint ?? null)
-      : null;
+  /** F-044-T09: the text cells under the pointer and with the focus, the one reached last first. */
+  private readonly reached = signal<readonly CellAt[]>([]);
+  /** The first of them whose row gives a reason now, and that reason. */
+  protected readonly shownTip = computed(() => {
+    for (const at of this.reached()) {
+      const cell = this.rows().find((row) => row.id === at.rowId)?.cells[at.columnId];
+      if (cell && typeof cell !== 'string' && cell.kind === 'text' && cell.tip && cell.hint)
+        return { cell: at.cell, hint: cell.hint };
+    }
+    return null;
   });
   private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
 
@@ -923,22 +923,31 @@ export class BxDataTable {
     inject(DestroyRef).onDestroy(() => document.removeEventListener('scroll', move, true));
   }
 
-  protected tipAt(event: Event, rowId: string, columnId: string): CellAt {
-    return { cell: event.currentTarget as HTMLElement, rowId, columnId };
+  protected reachCell(by: CellAt['by'], event: Event, rowId: string, columnId: string): void {
+    const cell = event.currentTarget as HTMLElement;
+    this.reached.update((all) => [
+      { by, cell, rowId, columnId },
+      ...all.filter((at) => at.by !== by),
+    ]);
+  }
+
+  protected leaveCell(by: CellAt['by']): void {
+    this.reached.update((all) => all.filter((at) => at.by !== by));
   }
 
   /** The pointer may go from the cell to its tip and back. */
   protected leaveCellTip(event: MouseEvent): void {
     const to = event.relatedTarget as Node | null;
-    if (this.pointed()?.cell.contains(to) || this.tip()?.nativeElement.contains(to)) return;
-    this.pointed.set(null);
+    const pointed = this.reached().find((at) => at.by === 'pointer');
+    if (pointed?.cell.contains(to) || this.tip()?.nativeElement.contains(to)) return;
+    this.leaveCell('pointer');
   }
 
   /** Under its cell, or above it where there is no room, inside the window; gone with its row. */
   private placeTip(): void {
-    for (const at of [this.pointed, this.focused])
-      if (at()?.cell.isConnected === false) at.set(null);
-    const cell = (this.pointed() ?? this.focused())?.cell;
+    if (this.reached().some((at) => !at.cell.isConnected))
+      this.reached.update((all) => all.filter((at) => at.cell.isConnected));
+    const cell = this.shownTip()?.cell;
     const tip = this.tip()?.nativeElement;
     if (!cell || !tip) return;
     // Without the top layer (a test's page) it stands where it is.
