@@ -10,12 +10,14 @@
     "Such a line runs down the middle of the gap between two columns, several spread evenly around the middle, at least 6 px from any batch where there is room, and clear of a line that goes back; on a phone it stands clear of its own batch. The landing board's arrows, the return lines and the lines between batches keep their ways.",
     "The lines of two cards keep apart beside the list's heading (unit test).",
     "A fourth trunk in the lane beside the steps does not fit without a wider lane: the arrowhead takes 15 px, the axis' ring needs about 4 px, and in the 8 px between them three lit lines of 2.5 px stand 4 px apart; four would stand under 3 px apart and read as one. A fourth card's lines share a trunk, as before.",
-    "2026-12-23: implemented, tests first. Drawing with 650 steps, pointer to lines, median before and after: 5.7 and 6.0 ms, 5.8 and 6.1 ms, 9.0 and 9.8 ms (at a quarter of the speed 26.5 and 28.3, 21.5 and 23.5, 34.9 and 39.7 ms). The arrows of the landing board are the same, path for path."
+    "2026-12-23: implemented, tests first. Drawing with 650 steps, pointer to lines, median before and after: 5.7 and 6.0 ms, 5.8 and 6.1 ms, 9.0 and 9.8 ms (at a quarter of the speed 26.5 and 28.3, 21.5 and 23.5, 34.9 and 39.7 ms). The arrows of the landing board are the same, path for path.",
+    "Review of #662, 2026-12-23: past cards of different heights a line has one x all the way down a gap, also where the columns stand 12 px apart; the lines in one gap move together or not at all, at least 2 px apart."
   ],
   "dependsOn": [],
   "resources": [
     "changelog/unreleased/F-033-T61-gap-middle.md",
     "docs/STYLE-GUIDE.md",
+    "docs/work/tasks/F-033-T60.json",
     "docs/work/tasks/F-033-T61.json",
     "e2e/river-pool-lines.spec.ts",
     "projects/bricks/components/river-lines.spec.ts",
@@ -40,7 +42,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "agentHours": 2
   },
   "category": "code",
   "prs": [
