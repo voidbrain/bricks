@@ -1453,6 +1453,18 @@ export function riverAllLinks(
       display: grid;
       gap: var(--bx-space-1);
     }
+    /*
+     * B-096-T02: an open train's PRs and batches stand above its row, into the past: neither the row under the pointer
+     * nor the now line moves. The outline says which row they belong to.
+     */
+    .bx-rv-past > :not(.bx-rv-past-row) {
+      order: -1;
+    }
+    .bx-rv-past:has(> [aria-expanded='true']) {
+      outline: var(--bx-line-width) solid var(--bx-border);
+      outline-offset: 2px;
+      border-radius: var(--bx-radius);
+    }
     .bx-rv-train-head {
       display: flex;
       flex-wrap: wrap;
@@ -3047,8 +3059,14 @@ export class BxRiver {
     // Content that got shorter: the browser has already scrolled back by what was missing.
     const cut = height < this.place!.height - 0.5 && area.scrollTop < this.held - 0.5;
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
-      const to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
+      let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
+      // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
+      // into view, never an empty river.
+      const lost = to < 0 && mark === this.place!.marks.at(-1);
+      if (lost)
+        to = Math.max(0, mark[0].getBoundingClientRect().top - origin - area.clientHeight / 2);
       this.settle(to, moved || !!blockSize);
+      if (lost) this.checkNow();
       if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
       if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
     } else this.rest = by;
