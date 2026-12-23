@@ -4,18 +4,26 @@
   "parent": "F-058",
   "title": "Live append with auto-scroll, and a tick strip of actions coloured by result",
   "goal": "Follow a running job live, and see its actions at a glance in the panel header and on the River's running step",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~23:58: newest at the bottom with auto-scroll that stops when the owner scrolls up; a small horizontal strip of action ticks, coloured by result, as a compact overview; clicking a tick jumps to its row",
     "bx-timeline appends rows live: a new row (or a fold growing) scrolls into view only while the owner is at the bottom; scrolling up stops it and a \"Jump to latest\" control (with the count of new rows) brings it back; new rows announced in a polite live region at most once per few seconds; reduced motion scrolls without animation",
     "A tick strip part (one tick per action or fold, coloured by result with the ok, warn, danger and neutral tokens plus a shape or word for the state, never colour alone; a label per tick with kind, result and time; keyboard reachable as one group with arrow keys): clicking or Enter on a tick opens and focuses its row in the timeline; usable alone (no timeline) in a compact size for 𖣂 NERV's River running step",
-    "Unit and browser tests (auto-scroll on and off, jump to latest, tick to row, keyboard), axe clean in every theme, 390 px, catalogue demo with a fake live job; released together with F-058-T01"
+    "Unit and browser tests (auto-scroll on and off, jump to latest, tick to row, keyboard), axe clean in every theme, 390 px, catalogue demo with a fake live job; released together with F-058-T01",
+    "2026-12-22, built on branch feat/f-058-t02-live-ticks, tests committed failing first (f310fabad): `follow`, `running` and `reveal(id)` on bx-timeline, and the part `bx-timeline-ticks`. The count on \"Jump to latest\" is of actions, not rows, because a new action can join a fold. The compact strip is a picture with nothing to press: the River's step is a button already, and a button cannot hold others. Its tick is drawn by state from the action's kind; a failed command is red only when the host gives it the kind `error`. Waits: the owner's yes on the job panel drawing of 𖣂 NERV:F-216-T03, a review, the release",
+    "2026-12-22, review of ee853ee9 (CHANGES, ten points), each with a test that failed first (29ade361): opening a row, Expand all or a tick stops following when the end is out of view; the focus goes with a row or tick that folds; a failure or a question that comes from a running action is said; ticks show in forced colours; the compact words count actions and name what fails, waits and runs; one height per state; \"Jump to latest\" lies over the list's end; the same words twice are said twice; the first action of an empty job is said. Found while checking: a reader who scrolls up right after a jump is noticed, and a list first drawn in a hidden tab opens at its newest row",
+    "2026-12-23, second review (CHANGES at 251acbbd): rows that grow with no new action (a late font, a narrower panel) left a reader at the end short of it (463 px in the browser test); the list now goes back to its end, and a wheel, a touch or a key moving up counts as leaving. Three unit tests fail on the old code. The browser test \"the way back to the newest action\" failed 9 of 10 times, and not for the timeline: on the catalogue page with every theme (117,000 elements) Playwright's check for a button that is not there at its first look takes over 5 s, also for a plain button a script adds, while \"Jump to latest\" stands about 80 ms after the wheel. The browser tests of this step open one theme, with the same checks; B-084-T19 looks at the other tests"
   ],
   "dependsOn": [
     "F-058-T01"
   ],
   "resources": [
-    "AGENTS.md"
+    "changelog/unreleased/F-058-T02-live-timeline.md",
+    "docs/STYLE-GUIDE.md",
+    "e2e/catalogue.spec.ts",
+    "e2e/timeline-scrollbar.spec.ts",
+    "projects/bricks/components/timeline-ticks.ts",
+    "projects/bricks/components/timeline.ts"
   ],
   "capabilities": [
     "bounded-edit"

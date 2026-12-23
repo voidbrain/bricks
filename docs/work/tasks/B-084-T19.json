@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-084-T19",
+  "parent": "B-084",
+  "title": "No browser test waits on the whole catalogue page for something that appears later",
+  "goal": "No browser test waits on the whole catalogue page for something that appears later",
+  "status": "ready",
+  "acceptance": [
+    "Measured 2026-12-23 with Playwright 1.65.1 (F-058-T02): on the page with every theme (117,000 elements) `toBeVisible` for a button that is not there at its first look misses its 5 s limit, 6 of 6 times, for a plain button that a script adds after 60 ms as well; with one theme (19,700 elements) it takes 0.4 s",
+    "Every test in e2e/catalogue.spec.ts without the tag @one-theme that acts and then waits for something to appear opens one theme (`openTheme`), or its reason not to is in the test; its checks stay the same, no limit is raised",
+    "A test that needs every theme at once keeps the whole page and looks for what appears in the page itself (`waitForFunction`)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/B-084.md",
+    "docs/work/tasks/B-084-T19.json",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed: about 80 tests to read, the ones that wait to change, one run. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
