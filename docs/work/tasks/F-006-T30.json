@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-006-T30",
+  "parent": "F-006",
+  "title": "bx-code-view: open at a line, the line in view and marked",
+  "goal": "A link to a place in a file shows that place",
+  "status": "planned",
+  "acceptance": [
+    "Asked by the owner on 2026-12-22 for NERV's failed job page (NERV F-216-T15): \"where we show fails can put a link to code where failed\". Today bx-code-view has no way to go to a line",
+    "An optional line (and column) on the plain view and on the new side of a diff: the line scrolls to the middle and carries a mark from a --bx-code-* token, said to a screen reader; a line past the end shows the last one; a new value moves there",
+    "Failing browser test first, in a file and in a diff, side by side and inline; axe in every theme; catalogue; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/code-view/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22: one input, a mark and its tests. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

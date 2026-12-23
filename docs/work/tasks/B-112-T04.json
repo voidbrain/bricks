@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "B-112-T04",
+  "parent": "B-112",
+  "title": "bx-code-view: no box around the line of the cursor",
+  "goal": "A diff opens without a white box around its first line",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first: Monaco writes no visible border for the line of the cursor, in a file and in a diff",
+    "NERV:F-216-T04 (the Changes tab) shows none on either side"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-112-code-view-diff.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-112.md",
+    "docs/work/tasks/B-112-T01.json",
+    "docs/work/tasks/B-112-T02.json",
+    "docs/work/tasks/B-112-T03.json",
+    "docs/work/tasks/B-112-T04.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.spec.ts",
+    "projects/bricks/code-view/code-view.ts",
+    "projects/catalogue/src/app/sections/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23: one theme colour and its test. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25
+  },
+  "prs": [
+    {
+      "pr": 638,
+      "note": "recorded"
+    }
+  ],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
