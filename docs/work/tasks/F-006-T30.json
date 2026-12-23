@@ -31,5 +31,8 @@
     "reviewed": "2026-12-22",
     "agentHours": 1.5
   },
-  "prs": []
+  "prs": [],
+  "areas": [
+    "library"
+  ]
 }
