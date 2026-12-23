@@ -4,11 +4,13 @@
   "parent": "F-017",
   "title": "bx-work-graph: tree and list rows take the host's row body, move and menu",
   "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Found by NERV Queue A batch 43 (nerv:F-164-T48 sitting 1, docs/design/F-164-T48-map.md on NERV branch graph/bricks-switch) against 0.27.0, for owner \"a a\" 2026-12-12: add what bx-work-graph lacks first, then NERV switches the whole Graph tab at once",
     "The tree and list rows accept a host row template (NERV draws search marks in the title, a recap of what the step waits on, hours, queue and working marks there), and each open row offers the move control and the card menu like a card; builds on B-021-T01 (rows as bx-step-card rows)",
-    "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line"
+    "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line",
+    "2026-12-22: implemented on branch queue/q2-b180 (Queue 2 batch 180), not pushed or merged: spec committed alone first (2b3fc4f4), then `rowTemplate`, the row ⋯ menu and the row move buttons on Tree and List rows, the lanes catalogue sample, a changelog fragment and a style-guide row. Not yet run: the unit spec (`ng test` cannot load its config in the job sandbox, so the spec was never seen failing or passing here), the browser axe, theme and 320 px checks (CI). Title search marks inside the row card's own title are not done: they need a step-card change.",
+    "2026-12-23: PR #627 was red for two reasons, both in the change itself: a row's menu said the ID twice (\"More actions for C C\") and the lanes sample's row template took away the queue marks that F-017-T16's test reads. Fixed: the menu is named by ID and title as on the card and follows a node's own `menu: false` (F-017-T32), the row template sample moved to the board graph, and e2e/work-graph-rows.spec.ts checks List and Tree rows, axe and 320 px. Search marks inside the row card's title stay out (a step-card change)."
   ],
   "dependsOn": [
     "B-021-T01"
@@ -38,6 +40,10 @@
     {
       "pr": 285,
       "note": "recorded, Queue A batch 43"
+    },
+    {
+      "pr": 627,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
