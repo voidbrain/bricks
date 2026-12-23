@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { BxRiver } from '@voidbrain/bricks/components';
+import { BxRiver, type RiverPoolView } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { LIVE_BATCHES, LIVE_QUEUES } from '../river-live-size';
+import { POOL_LINE_BATCHES, POOL_LINE_GROUPS } from '../river-pool-lines';
 
 /** The catalogue's "River at a live plan's size" section (B-105, B-106), loaded lazily with the page (B-020). */
 @Component({
@@ -26,10 +27,24 @@ import { LIVE_BATCHES, LIVE_QUEUES } from '../river-live-size';
       next="Next"
       [labels]="{ done: '' }"
     />
+    <h4>Lines to the steps in no batch yet</h4>
+    <!-- F-033-T60: point at a step or a batch: its lines run between the dates and the steps. -->
+    <bx-river
+      data-testid="river-pool-lines"
+      [queues]="['Queue A', 'Queue B']"
+      [batches]="poolBatches"
+      [pool]="pool"
+      [(poolView)]="poolView"
+      [poolRowLimit]="5"
+      nowLabel="now 10:30"
+    />
   `,
 })
 export class CatRiverLiveSizeSection {
   protected readonly queues = LIVE_QUEUES;
   protected readonly batches = LIVE_BATCHES;
   protected readonly all = signal(false);
+  protected readonly poolBatches = POOL_LINE_BATCHES;
+  protected readonly pool = POOL_LINE_GROUPS;
+  protected readonly poolView = signal<RiverPoolView>('flow');
 }

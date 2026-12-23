@@ -33,7 +33,7 @@ import {
   OWNER_KIND_FACE,
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
-import { routeLines, type LineBox } from './river-lines';
+import { routeLines, type LineBox, type PoolLane } from './river-lines';
 import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
   lineNodes,
@@ -960,6 +960,7 @@ export function riverAllLinks(
                   [limit]="poolRowLimit()"
                   [chip]="chip"
                   [change]="change"
+                  [ends]="poolEnds()"
                   [(view)]="poolView"
                   (fold)="toggle($event)"
                 />
@@ -2808,6 +2809,10 @@ export class BxRiver {
       through: throughNeeds(between, implied, follows),
     };
   });
+  /** F-033-T60: the steps in no batch that a line shown now starts or ends at. */
+  protected readonly poolEnds = computed(
+    () => new Set(this.drawn().links.flatMap((l) => (l.kind === 'queue' ? [] : [l.from, l.to]))),
+  );
   protected readonly paths = signal<readonly DependencyLine[]>([]);
   protected readonly needPaths = signal<readonly NeedPath[]>([]);
   /** B-106: the needs with no room for a line (`allLines`), a row each: words on the card that waits. */
@@ -3243,7 +3248,8 @@ export class BxRiver {
   /**
    * B-040, B-049, F-033-T16: side rails: each dependency line leaves its row (a band, or a line of pool chips) at the
    * left or right edge and enters the target's row from the side, through the rail lanes beside the queue columns
-   * and the gaps between rows, never over a card, a text or the pool's time axis; order lines up from the top edge of
+   * and the gaps between rows, or to a step in no batch through the lane beside those rows (F-033-T60), never over a
+   * card, a text or the pool's time axis; order lines up from the top edge of
    * a band to the bottom edge of the one before (`routeLines`); inside the river's own box; the selection's lines lit
    * (F-033-T05).
    */
@@ -3335,6 +3341,7 @@ export class BxRiver {
       for (let k = 1; k <= lanes; k++) gutters.push(from + 4 * k);
     }
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
+    const lane = this.poolLane(boxes, steps, head, local);
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
@@ -3343,6 +3350,7 @@ export class BxRiver {
       [...boxes],
       gutters,
       bounds,
+      lane && { ...lane, steps: 0 },
       obstacles,
       routes,
       this.returns(),
@@ -3351,7 +3359,7 @@ export class BxRiver {
       words,
     ]);
     if (key === this.routed?.key) return this.routed.drawn;
-    const paths = routeLines(shown, boxes, gutters, bounds, obstacles);
+    const paths = routeLines(shown, boxes, gutters, bounds, obstacles, lane);
     const lines = shown.flatMap((l, i): DependencyLine[] => {
       const d = paths[i];
       if (!d) return [];
@@ -3377,6 +3385,27 @@ export class BxRiver {
     };
     this.routed = { key, drawn };
     return drawn;
+  }
+
+  /** F-033-T60: the lane the pool keeps free beside its rows (`--bx-rv-lane`), with three trunks before an arrowhead. */
+  private poolLane(
+    boxes: ReadonlyMap<string, LineBox>,
+    steps: ReadonlySet<string>,
+    head: readonly LineBox[],
+    local: (r: DOMRect) => LineBox,
+  ): PoolLane | null {
+    const pool = this.host.querySelector('.bx-rv-flow, .bx-rv-pool');
+    const lefts = [...steps].flatMap((id) => boxes.get(id)?.left ?? []);
+    const { top, bottom } = pool ? local(pool.getBoundingClientRect()) : { top: 0, bottom: 0 };
+    // Not laid out: no lane.
+    if (bottom <= top || !lefts.length) return null;
+    const edge = lefts.reduce((a, b) => Math.min(a, b));
+    return {
+      steps,
+      trunks: [18, 22, 26].map((d) => edge - d),
+      top,
+      above: Math.max(0, ...head.map((h) => h.bottom)),
+    };
   }
 
   /**

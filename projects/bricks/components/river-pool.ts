@@ -129,6 +129,7 @@ export interface RiverPoolRow {
                         class="bx-rv-flow-fold"
                         aria-expanded="false"
                         [attr.data-pool-more]="g.group.id"
+                        [attr.data-meant]="meant(g.group) ? '' : null"
                         (click)="showAll(g.group.id)"
                       >
                         {{ words().moreSteps.replace('{n}', '' + n) }}&ngsp;<span aria-hidden="true"
@@ -252,6 +253,8 @@ export interface RiverPoolRow {
       display: grid;
       gap: var(--bx-space-2);
       min-inline-size: 0;
+      /* F-033-T60: beside the time axis, for the lines to the steps and their arrowheads. */
+      --bx-rv-lane: 24px;
     }
     button {
       font: inherit;
@@ -328,7 +331,7 @@ export interface RiverPoolRow {
       display: grid;
       gap: var(--bx-space-2);
       margin-inline-start: var(--bx-space-1);
-      padding-inline-start: var(--bx-space-3);
+      padding-inline-start: calc(var(--bx-space-3) + var(--bx-rv-lane));
       border-inline-start: calc(var(--bx-line-width) * 2) dashed var(--bx-accent);
       min-inline-size: 0;
     }
@@ -354,7 +357,7 @@ export interface RiverPoolRow {
     .bx-rv-pool-label::before {
       content: '';
       position: absolute;
-      inset-inline-start: calc(-1 * var(--bx-space-3) - 6px);
+      inset-inline-start: calc(-1 * var(--bx-space-3) - var(--bx-rv-lane) - 6px);
       inset-block-start: 0.35em;
       inline-size: 8px;
       block-size: 8px;
@@ -414,6 +417,14 @@ export interface RiverPoolRow {
       gap: var(--bx-space-1);
       align-items: start;
     }
+    /* Beside the lane, never into it. */
+    .bx-rv-flow-day > span {
+      max-inline-size: 6rem;
+      white-space: normal;
+    }
+    .bx-rv-flow-body {
+      margin-inline-start: var(--bx-rv-lane);
+    }
     .bx-rv-flow-row > .bx-rv-flow-body:only-child {
       grid-column: 3;
     }
@@ -447,7 +458,8 @@ export interface RiverPoolRow {
       line-height: 22px;
       text-align: start;
     }
-    .bx-rv-mschip {
+    .bx-rv-mschip,
+    [data-meant] {
       border-color: var(--bx-accent);
       color: var(--bx-text);
     }
@@ -466,6 +478,8 @@ export class BxRiverPool {
   readonly view = model<RiverPoolView>('list');
   /** At most this many chips in a flow row before its "+ N more" chip; 0 shows them all. */
   readonly limit = input(0);
+  /** F-033-T60: the steps a line shown now starts or ends at. */
+  readonly ends = input<ReadonlySet<string>>(new Set());
   /** bx-river's chip and change label. */
   readonly chip = input.required<TemplateRef<unknown>>();
   readonly change = input.required<TemplateRef<unknown>>();
@@ -495,6 +509,10 @@ export class BxRiverPool {
     const steps = group.steps ?? [];
     const limit = this.limit();
     return limit > 0 && !this.all().has(group.id) ? steps.slice(0, limit) : steps;
+  }
+  /** A line shown now means a step inside "+ N more". */
+  protected meant(group: RiverPoolGroup): boolean {
+    return (group.steps ?? []).slice(this.shown(group).length).some((s) => this.ends().has(s.id));
   }
   protected hidden(group: RiverPoolGroup): number {
     return (group.steps?.length ?? 0) - this.shown(group).length;
