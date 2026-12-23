@@ -20,11 +20,12 @@ import {
 
 describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
-  it('ships base, plain, eva and simple; every theme takes a mode and an accent', () => {
-    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint']);
-    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'blueprint']);
+  // F-007-T03: hobo (🗺️ Hobo's look) is the sixth theme, with its own teal accent.
+  it('ships base, plain, eva, simple, blueprint and hobo; every theme takes a mode and an accent', () => {
+    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo']);
+    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'blueprint', 'hobo']);
     expect([...MODES]).toEqual(['dark', 'light']);
-    expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono']);
+    expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono', 'teal']);
   });
 
   // F-038-T01: mono (greys only) is a colour choice for simple and eva; base and plain keep their five accents.
@@ -40,10 +41,34 @@ describe('themes', () => {
     expect(themeChoice({ theme: 'plain', accent: 'mono' }).accent).toBe('blue');
   });
 
-  it('lists all 46 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in 2 modes with blue)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(46);
+  it('gives hobo its teal only, light by default, following the device under auto', () => {
+    expect([...THEME_ACCENTS.hobo]).toEqual(['teal']);
+    expect(themeChoice({ theme: 'hobo', accent: 'blue' })).toEqual({
+      theme: 'hobo',
+      mode: 'auto',
+      accent: 'teal',
+    });
+    expect(themeChoice({ theme: 'eva', accent: 'teal' }).accent).toBe('orange');
+    const el = document.createElement('div');
+    const dark = ((query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as (query: string) => MediaQueryList;
+    applyThemeChoice(el, { theme: 'hobo' }, dark);
+    expect(el.getAttribute(THEME_ATTRIBUTE)).toBe('hobo');
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('dark');
+    expect(el.getAttribute(ACCENT_ATTRIBUTE)).toBe('teal');
+    stopAutoTheme(el);
+  });
+
+  it('lists all 48 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in blue and hobo in teal, 2 modes each)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(48);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(46);
+    expect(new Set(keys).size).toBe(48);
+    expect(keys).toContain('hobo·light·teal');
+    expect(keys).toContain('hobo·dark·teal');
+    expect(keys).not.toContain('base·light·teal');
     expect(keys).toContain('simple·dark·mono');
     expect(keys).toContain('eva·light·mono');
     expect(keys).not.toContain('base·dark·mono');

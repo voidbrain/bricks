@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T02:24:27.558Z",
+  "reviewed": "2026-12-23T04:57:04.054Z",
   "policy": "82171fbc8240488f20675854ab2a0e439391d0e15b94e5a5031e18e5ca728f8b",
   "inputs": {
-    "AGENTS.md": "dec04c45de7ef32f4a6402029fae05576c9c18dc99142a3f4ae4236e486f3fd0",
+    "AGENTS.md": "a8348c73d73931032bf7b023fcd76847351c95202391511d0b00a5f1554cb82a",
     "docs/BACKLOG-RULES.md": "712f1303bfa2587bbf396ddf16acfccf48b74eb2105005fbbd2436713a46d762",
     "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
     "docs/agents/areas.md": "9aba31640eb93dfb6e4a33c78de91a9d5c92debbd82faa4a1b5eac6fe2e3a25c",
@@ -116,7 +116,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/agents/areas.md",
-      "evidence": "2026-12-19 (F-087-T02, lands with #475 as the owner asked): Consumers and releases says how a consumer pins a next build (the next-<shortsha> prerelease tarball URL, exact commit, newest 10 kept) and that the npm release stays the reconcile step; matches .github/workflows/next-build.yml on main and the live prerelease next-44335bb"
+      "evidence": "2026-12-19 (F-087-T02, lands with #475 as the owner asked): Consumers and releases says how a consumer pins a next build (the next-<shortsha> prerelease tarball URL, exact commit, newest 10 kept then; at least 14 days since B-114-T01) and that the npm release stays the reconcile step; matches .github/workflows/next-build.yml on main and the live prerelease next-44335bb"
     },
     {
       "kind": "none",
@@ -128,13 +128,19 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "tools/docs-index.test.mjs",
-      "evidence": "B-088-T01 (#591, 2026-12-22): AGENTS.md Architecture and the Area notes row now name all twelve entry points and the five themes, and tools/docs-index.test.mjs fails when an export or a theme is missing from README or AGENTS.md; facts only, every rule in AGENTS.md is unchanged (diff read line by line)"
+      "evidence": "B-088-T01 (#591, 2026-12-22): AGENTS.md Architecture and the Area notes row now name all twelve entry points and the five themes of that day, and tools/docs-index.test.mjs fails when an export or a theme is missing from README or AGENTS.md; facts only, every rule in AGENTS.md is unchanged (diff read line by line)"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
       "target": "docs/agents/areas.md",
       "evidence": "B-114-T01 (2026-12-23): Consumers and releases says that a next build is kept for at least 14 days, and the newest 10 longer; the prune step does so, tests first; no rule removed"
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "#640 (F-007-T03, 2026-12-23): three facts in AGENTS.md: who uses Bricks today (NERV, Grover, FPVBuddy and Clay, read in their package.json files; Hobo has a theme and does not yet), and hobo as the sixth theme in the entry points and the Area notes row. tools/docs-index.test.mjs failed without the theme and passes with it. No rule added, changed or removed (diff read line by line)"
     }
   ]
 }

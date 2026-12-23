@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -29,19 +29,15 @@ async function drop(zone: Locator, names: string[]): Promise<void> {
 }
 
 test.describe('bx-file-drop (F-043-T01)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
-  });
+  const demo = (page: Page, theme: string) =>
+    page.locator(`section[data-bx-theme="${theme}"] [data-testid="file-drop"]`);
 
-  test('the picker opens from the keyboard, refuses a wrong type and a large file with a reason, takes a drop; axe in every theme', async ({
+  test('the picker opens from the keyboard, refuses a wrong type and a large file with a reason; axe', async ({
     page,
   }) => {
-    const demo = (theme: string) =>
-      page.locator(`section[data-bx-theme="${theme}"] [data-testid="file-drop"]`);
-    const taken = (theme: string) => demo(theme).locator('p.hint');
-
-    const base = demo('base');
+    await openTheme(page, 'base');
+    const base = demo(page, 'base');
+    const taken = base.locator('p.hint');
     // Listen first: the interception starts before the key, or the native picker opens unseen.
     const chooserOpened = page.waitForEvent('filechooser');
     await base.getByRole('button', { name: 'Choose files', exact: true }).focus();
@@ -53,54 +49,68 @@ test.describe('bx-file-drop (F-043-T01)', () => {
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('invented') },
       { name: 'huge.glb', mimeType: 'model/gltf-binary', buffer: Buffer.alloc(1_048_577) },
     ]);
-    await expect(taken('base')).toHaveText('Taken: bracket.stl');
+    await expect(taken).toHaveText('Taken: bracket.stl');
     await expect(base.getByRole('alert').getByRole('listitem')).toHaveText([
       'notes.txt: not an accepted type',
       'huge.glb: larger than the limit',
     ]);
 
-    const plain = demo('plain');
     // Listen first: the interception starts before the key, or the native picker opens unseen.
     const againOpened = page.waitForEvent('filechooser');
-    await plain.getByRole('button', { name: 'Choose files', exact: true }).focus();
+    await base.getByRole('button', { name: 'Choose files', exact: true }).focus();
     await page.keyboard.press(' ');
     const again = await againOpened;
     await again.setFiles({ name: 'PLATE.3MF', mimeType: '', buffer: Buffer.from('zip') });
-    await expect(taken('plain')).toHaveText('Taken: PLATE.3MF');
+    await expect(taken).toHaveText('Taken: PLATE.3MF');
 
-    const zone = demo('simple').locator('.bx-file-drop').first();
+    expect(await axe(page, 'section[data-bx-theme="base"] [data-testid="file-drop"]')).toEqual([]);
+  });
+
+  test('takes a drop, refuses a wrong type in it; axe', async ({ page }) => {
+    await openTheme(page, 'simple');
+    const sample = demo(page, 'simple');
+    const zone = sample.locator('.bx-file-drop').first();
     await zone.evaluate((el) =>
       el.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true })),
     );
     await expect(zone).toHaveClass(/bx-dragging/);
     await drop(zone, ['rover.glb', 'photo.png']);
     await expect(zone).not.toHaveClass(/bx-dragging/);
-    await expect(taken('simple')).toHaveText('Taken: rover.glb');
-    await expect(demo('simple').getByRole('alert').first()).toHaveText(
-      'photo.png: not an accepted type',
+    await expect(sample.locator('p.hint')).toHaveText('Taken: rover.glb');
+    await expect(sample.getByRole('alert').first()).toHaveText('photo.png: not an accepted type');
+
+    expect(await axe(page, 'section[data-bx-theme="simple"] [data-testid="file-drop"]')).toEqual(
+      [],
     );
-
-    const off = demo('eva').getByRole('button', { name: 'Choose files (disabled)' });
-    await expect(off).toHaveAttribute('aria-disabled', 'true');
-    await drop(demo('eva').locator('.bx-file-drop').nth(1), ['part.stl']);
-    await expect(taken('eva')).toHaveText('Taken: rover.glb');
-
-    for (const theme of LAYOUT_THEMES)
-      expect(
-        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="file-drop"]`),
-        theme,
-      ).toEqual([]);
   });
 
-  test('axe passes in every theme, light and dark', async ({ page }) => {
-    // Eight axe runs: about 16 s locally, so CI's 90 s budget (B-073-T02), as the catalogue's every-theme groups.
-    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
-    // The variant preview alone (B-084-T02): on the whole page, with each section its own lazy component (B-020), the
-    // eight runs passed CI's 120 s once; the samples checked are the same.
-    await page.goto('/?theme=variant');
-    for (const theme of LAYOUT_THEMES)
+  test('a disabled zone takes nothing; axe', async ({ page }) => {
+    await openTheme(page, 'eva');
+    const sample = demo(page, 'eva');
+    await drop(sample.locator('.bx-file-drop').first(), ['rover.glb']);
+    await expect(sample.locator('p.hint')).toHaveText('Taken: rover.glb');
+    const off = sample.getByRole('button', { name: 'Choose files (disabled)' });
+    await expect(off).toHaveAttribute('aria-disabled', 'true');
+    await drop(sample.locator('.bx-file-drop').nth(1), ['part.stl']);
+    await expect(sample.locator('p.hint')).toHaveText('Taken: rover.glb');
+
+    expect(await axe(page, 'section[data-bx-theme="eva"] [data-testid="file-drop"]')).toEqual([]);
+  });
+
+  // B-084-T22: one test and one page per theme; the others are checked above, after a drop or a refusal.
+  for (const theme of LAYOUT_THEMES.filter((t) => !['base', 'simple', 'eva'].includes(t)))
+    test(`axe passes in ${theme}`, async ({ page }) => {
+      await openTheme(page, theme);
+      expect(
+        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="file-drop"]`),
+      ).toEqual([]);
+    });
+
+  for (const theme of LAYOUT_THEMES)
+    test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
+      await openTheme(page, 'variant');
+      await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
-        await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
         // A refusal shown, so its --bx-danger text is checked too.
         await drop(
@@ -111,12 +121,13 @@ test.describe('bx-file-drop (F-043-T01)', () => {
         );
         expect(
           await axe(page, '[data-testid="variant-preview"] [data-testid="file-drop"]'),
-          `${theme}·${mode}`,
+          mode,
         ).toEqual([]);
       }
-  });
+    });
 
   test('fits a 320 px phone', async ({ page }) => {
+    await openTheme(page, 'base');
     await page.setViewportSize({ width: 320, height: 800 });
     const zone = page.locator('[data-testid="file-drop"] .bx-file-drop').first();
     await zone.scrollIntoViewIfNeeded();

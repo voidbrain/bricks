@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-056-T05",
+  "parent": "F-056",
+  "title": "bx-dock: one column of panels that fold, reorder, float, snap back and resize",
+  "goal": "One side column for every panel of a page: thin by default, arranged by the reader, never moving the page",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-22, for 𖣂 NERV's River page: 'in the page calendar has a width. if i click a batch, its columns replaces calendar but is thinner (this is good for space). if i click a task, it opens details on a right col that moves all the page. i would: standardise, use the thinner as default, make col panels \"magnetic\" (reduce, resize to bigger move around). calendar planned scroll section is very small in height'; the owner then approved two drawings (default and open, 1440 px)",
+    "One width for every panel, 320 px, dragged at the column's leading edge within limits. A panel's bar has a grip, title, summary, fold arrow and, when closable, a close button; a click folds it to one line with the summary readable. Dragged by its bar it is reordered, or floats over the page and can be resized; near the column a marked drop place shows and it snaps in. Each docked panel can be made taller, one may take the free height, long content scrolls inside its panel",
+    "The app opens a panel on top and closes it; the content beside the column keeps its place and size; when room is short other panels fold instead of vanishing",
+    "Order, folds, heights, width and floating places are kept under the app's key, with a reset; a kept arrangement that does not fit the window, is damaged or names unknown panels is repaired",
+    "Everything works from the keyboard, announced; focus returns to the opener on close; axe clean in every theme; every word an input; under 900 px the app draws its panels its own way, without the dock",
+    "Unit and browser tests at 1440x900, catalogue and style guide entries, changelog; a fresh-context review. 𖣂 NERV adopts it in its own backlog",
+    "2026-12-22, implemented: bx-dock and bxDockPanel (projects/bricks/components/dock.ts, dock-arrangement.ts), specs committed before the code. The drag, arrow keys and storage of bx-floating-panel and the resize handle of bx-dialog's side sheet are now shared (panel-parts.ts, resize-handle.ts); two faults found on the way are fixed with tests that failed before: a quick first move off the title bar was lost, and a press on the side sheet's handle moved its edge. Remaining: the fresh-context review, CI and a release; 𖣂 NERV adopts it in its own backlog",
+    "Assumed, cheap to undo: a panel folded to make room opens again when there is room; a closed panel that was floating opens where it floated; an unknown name in the kept arrangement stays there and draws nothing, so a closed panel comes back as it was",
+    "2026-12-22, #604's review (CHANGES at 6f416d9b), all nine points and its notes fixed, tests committed first: a dragged-out panel keeps its height; show(id); Escape cancels a drag; the focus always goes back to a control; the panel in use never folds for room; a scrolling panel is a keyboard stop; scroll positions survive a reorder; reset keeps the focus; a control slot in the bar and a readable drop place; panels folded for room are announced. --bx-dock-height is required: the free height below the dock depends on the page's own layout and scrolling, which only the app knows",
+    "2026-12-22, #604's second review (CHANGES at 8c9dff69), fixed with tests committed first: a floating panel the reader has not resized takes its content's height, up to 70 % of the window, its top where it was dropped (this replaces 'a dragged-out panel keeps its height', which now holds only for one the reader resized); a long heading ends in an ellipsis"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 640,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

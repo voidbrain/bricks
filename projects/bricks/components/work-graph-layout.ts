@@ -143,6 +143,16 @@ export function workGraphColumns(width: number): number {
   return Math.max(1, Math.floor((width - PAD * 2 + COL_GAP) / (WORK_GRAPH_CARD_WIDTH + COL_GAP)));
 }
 
+/** The first dependency cycle among the nodes, or null (F-017-T28: a folded graph asks for its steps' own). */
+export function workGraphCycle(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): string[] | null {
+  const succs = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  for (const e of edges) if (succs.has(e.to)) succs.get(e.from)?.push(e.to);
+  return detectCycle([...succs.keys()], succs);
+}
+
 function detectCycle(
   nodeIds: readonly string[],
   adj: ReadonlyMap<string, readonly string[]>,
@@ -1084,4 +1094,79 @@ function layoutPositioned(
   const width = Math.max(320, ...placedNodes.map((p) => p.x + p.width + PAD));
   const height = Math.max(120, ...placedNodes.map((p) => p.y + p.height + PAD));
   return { width, height, columns: 1, nodes: placedNodes, edges: placedEdges, cycle: null };
+}
+
+/** F-017-T28: a folded area's head in the graph view: its area and how many steps it holds. */
+export interface WorkGraphAreaFold {
+  readonly id: string;
+  readonly area: string;
+  readonly count: number;
+}
+
+/** The node id a folded area's head takes in the graph. */
+export function workGraphFoldId(area: string): string {
+  return `bx-area-fold:${area}`;
+}
+
+/**
+ * F-017-T28: the graph with each `folded` area's steps replaced by one head node at the area's first rank (its
+ * remaining hours summed, critical when any step is), every line into or out of the area drawn to the head once,
+ * and lines inside the area left out; a merged line keeps its tone only when every line under it has that tone. No
+ * step is dropped: each is counted in its head, and `headOf` gives the head a folded step is under.
+ */
+export function foldWorkGraphAreas(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  folded: readonly string[],
+): {
+  nodes: WorkGraphNode[];
+  edges: WorkGraphEdge[];
+  heads: Map<string, WorkGraphAreaFold>;
+  headOf: Map<string, string>;
+} {
+  const heads = new Map<string, WorkGraphAreaFold>();
+  const headOf = new Map<string, string>();
+  if (!folded.length) return { nodes: [...nodes], edges: [...edges], heads, headOf };
+  const out: WorkGraphNode[] = [];
+  for (const area of folded) {
+    const steps = nodes.filter((n) => n.area === area);
+    if (!steps.length) continue;
+    const id = workGraphFoldId(area);
+    for (const n of steps) headOf.set(n.id, id);
+    heads.set(id, { id, area, count: steps.length });
+    const hours = steps.map((n) => n.remainingHours).filter((h): h is number => h !== null);
+    out.push({
+      id,
+      shortName: area,
+      label: area,
+      rank: Math.min(...steps.map((n) => n.rank)),
+      remainingHours: hours.length ? hours.reduce((a, b) => a + b, 0) : null,
+      actualHours: null,
+      slack: null,
+      state: steps.every((n) => n.state === 'done') ? 'done' : 'available',
+      critical: steps.some((n) => n.critical),
+      area,
+    });
+  }
+  const kept = new Map<string, WorkGraphEdge>();
+  for (const e of edges) {
+    const from = headOf.get(e.from) ?? e.from;
+    const to = headOf.get(e.to) ?? e.to;
+    if (from === to) continue;
+    const key = `${from}\u0000${to}\u0000${e.kind ?? ''}`;
+    const same = kept.get(key);
+    if (!same) kept.set(key, from === e.from && to === e.to ? e : { ...e, from, to });
+    else
+      kept.set(key, {
+        ...same,
+        tone: same.tone === e.tone ? e.tone : undefined,
+        critical: same.critical || e.critical,
+      });
+  }
+  return {
+    nodes: [...nodes.filter((n) => !headOf.has(n.id)), ...out],
+    edges: [...kept.values()],
+    heads,
+    headOf,
+  };
 }
