@@ -278,6 +278,10 @@ for (const [width, height] of SIZES)
         for (const open of ['true', 'false']) {
           const { row: moved, now } = await click(id);
           await expect(row, `${id} open: ${open}`).toHaveAttribute('aria-expanded', open);
+          // Its chevron turns to what it opened, above: the row at the very top shows it too.
+          const path = open === 'true' ? 'M6 15l6-6 6 6' : 'M9 6l6 6-6 6';
+          await expect(row.locator(`bx-icon path[d="${path}"]`)).toBeVisible();
+          await expect(row.locator('bx-icon')).toBeInViewport();
           if (open === 'true') expect(await size()).toBeGreaterThan(folded + 10);
           expect(moved, `${id}'s row`).toBeLessThanOrEqual(1);
           expect(now, 'the now line').toBeLessThanOrEqual(1);
