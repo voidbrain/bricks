@@ -23,6 +23,8 @@ const ROOMY: Room = { apart: NEED_APART, step: 5, start: 9, head: 17 };
 export const TIGHT: Room = { apart: 4, step: 1, start: 5, head: 12 };
 /** Between a line and a card it passes. */
 const CLEAR = 4;
+/** Between a line and a card with an order line's arrowhead at its bottom edge (B-120): 9.6 px of head, and the line's own half. */
+const CLEAR_HEAD = 12;
 /** How far from an end a line looks for room across the columns. */
 const REACH = 200;
 /** What a batch not reached costs a way, more than any length. */
@@ -119,7 +121,7 @@ const takenOf = (key: string, [a, b]: Run): Taken => {
  * is waited for. It leaves the card's side, runs down the gap beside it and splits to each batch that waits, through
  * the gaps between columns and the room between rows; the runs of one line are one way until they split. Two lines are
  * never closer than `NEED_APART` side by side, nor to `taken` (the lines that go back). Null for a need with no room
- * left: the card then says it in words.
+ * left: the card then says it in words. `followed`: the batches with an order line's arrowhead at their bottom edge.
  */
 export function routeNeeds(
   needs: readonly RiverNeed[],
@@ -129,6 +131,7 @@ export function routeNeeds(
   obstacles: readonly LineBox[],
   taken: readonly (readonly LinePoint[])[],
   room: Room = ROOMY,
+  followed: ReadonlySet<string> = new Set(),
 ): (readonly LinePoint[] | null)[] {
   const out: (readonly LinePoint[] | null)[] = needs.map(() => null);
   const drawn: Taken[] = taken.flatMap((points) => runsOf(points).map((run) => takenOf('', run)));
@@ -137,7 +140,9 @@ export function routeNeeds(
     [p[0]!, p.at(-1)!].map((at) => ({ key: '', box: boxOf([at, at], room.start) })),
   );
   const cards = [...columnOf].flatMap(([id, column]) =>
-    boxes.has(id) ? [{ column, box: boxes.get(id)! }] : [],
+    boxes.has(id)
+      ? [{ column, box: boxes.get(id)!, below: followed.has(id) ? CLEAR_HEAD : CLEAR }]
+      : [],
   );
   const isFree = (key: string, ...run: Run) => {
     const box = boxOf(run, 1);
@@ -188,7 +193,8 @@ export function routeNeeds(
       const passed = cards.filter((c) => c.column >= first && c.column < last);
       const at: number[] = [];
       for (let y = 4; y < floor; y += 4)
-        if (passed.every(({ box }) => y < box.top - CLEAR || y > box.bottom + CLEAR)) at.push(y);
+        if (passed.every(({ box, below }) => y < box.top - CLEAR || y > box.bottom + below))
+          at.push(y);
       rooms.set(key, at);
     }
     return rooms.get(key)!;

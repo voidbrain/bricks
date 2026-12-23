@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "B-120-T01",
+  "parent": "B-120",
+  "title": "Turn the arrows between a queue's batches to point up (failing test first)",
+  "goal": "Turn the arrows between a queue's batches to point up (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "Every grey line starts at the later batch's top edge and has its arrowhead at the earlier one's bottom edge, for every queue, with the dependency lines on or off and beside a what-if. Same grey, 2 px, straight; the red, amber and dependency lines stay as they are",
+    "Failing test first on the live-size plan. The owner's decision changes these expectations of B-105 and before, each named in the test: the check of all river lines and the follow-lines test in e2e/catalogue.spec.ts, the order lines' ends in river-lines.spec.ts, and the edge read by the test of a card that changes its height in river.spec.ts. A line's name for a screen reader says the same direction as its arrow",
+    "Real screenshots at 1440 px and on a phone beside the approved drawing before it lands"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river-lines.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/B-120-river-arrows-up.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 650,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

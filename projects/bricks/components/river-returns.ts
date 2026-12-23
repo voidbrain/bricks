@@ -8,17 +8,20 @@ export interface RiverReturnEnd {
 
 /**
  * F-033-T55: work that goes back down the river, given by the host. `fix`: a PR sent back, or one that failed in its
- * train, from the `bx-landing-board`'s lander or train to the batch that fixes it (`to`; none: nobody is on it).
+ * train, from the `bx-landing-board`'s lander or train to the batch that fixes it (`to`; none: it is not in a queue, or fixed
+ * outside them, `outside`).
  * `carry`: a step a batch skipped, from that batch to the one that took it.
  */
 export interface RiverReturn {
   readonly kind: 'fix' | 'carry';
   /** The PR or step, in the host's words ("#507"), as the board's PR `label`. */
   readonly what: string;
-  /** Its project's mark, before `what` on the batch. */
+  /** Its project's mark, before `what` on the batch that fixes it. */
   readonly mark?: string;
   readonly from: RiverReturnEnd;
   readonly to?: RiverReturnEnd;
+  /** B-121: a `fix` with no `to` that somebody works on where the river draws no batch. */
+  readonly outside?: boolean;
   /** B-106-T03: why, in the host's words, one plain sentence ("#507 failed: browser 3"): shown at the line pointed at. */
   readonly reason?: string;
 }

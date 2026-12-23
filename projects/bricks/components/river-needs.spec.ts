@@ -92,6 +92,31 @@ describe('routeNeeds (B-106)', () => {
     }
   });
 
+  // B-120: the grey arrowhead at the bottom edge of a batch that another follows is about 10 px high.
+  it('runs no line through the arrowhead under a card that another follows', () => {
+    const { boxes, cols } = plan(40, live);
+    const columnOf = new Map(live.map(([id, column]) => [id, column]));
+    const followed = new Set(live.filter(([, , i]) => i < 16).map(([id]) => id));
+    const ways = routeNeeds(needsOf, boxes, columnOf, cols, [], [], undefined, followed);
+    expect(ways.filter(Boolean).length).toBeGreaterThan(10);
+    const through = ways.flatMap((way) =>
+      runs(way ?? []).flatMap(([a, b]) =>
+        [...followed].filter((id) => {
+          const box = boxes.get(id)!;
+          const middle = (box.left + box.right) / 2;
+          return (
+            a[1] === b[1] &&
+            Math.min(a[0], b[0]) < middle + 5 &&
+            Math.max(a[0], b[0]) > middle - 5 &&
+            a[1] > box.bottom &&
+            a[1] < box.bottom + 11
+          );
+        }),
+      ),
+    );
+    expect(through).toEqual([]);
+  });
+
   it('keeps two lines side by side at least 10 px apart, and off the lines that go back', () => {
     const { cols, route } = plan(40, live);
     const x = cols[0]!.right + 20;

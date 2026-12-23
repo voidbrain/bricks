@@ -211,10 +211,11 @@ describe('BxLandingBoard in a river (F-033-T49)', () => {
   });
 
   // F-033-T55 (approved by the owner 2026-12-22).
-  it('says on a card who fixes what went back, and that nobody does, with a dashed chip and no line', () => {
+  it('says on a card who fixes what went back, that it is fixed outside the queues, or that it is not in a queue, with a dashed chip and no line', () => {
     const f = TestBed.createComponent(RiverHost);
     f.componentInstance.returns.set([
       { kind: 'fix', what: '#8', from: { id: 'red', label: 'repo-red' } },
+      { kind: 'fix', what: '#9', from: { id: 'red', label: 'repo-red' }, outside: true },
       {
         kind: 'fix',
         what: '#2',
@@ -229,7 +230,11 @@ describe('BxLandingBoard in a river (F-033-T49)', () => {
         words(p),
         p.classList.contains('bx-sr-only'),
       ]);
-    expect(said('[data-lander-id="red"]')).toEqual([['#8 sent back · nobody on it', false]]);
+    // B-121 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
+    expect(said('[data-lander-id="red"]')).toEqual([
+      ['#8 sent back · not in a queue', false],
+      ['#9 fixed outside the queues', false],
+    ]);
     // B·7 is not in the river: no line, so the words show.
     expect(said('[data-train-id="t3"]')).toEqual([['#2 fixed in B·7', false]]);
     f.componentInstance.stacked.set(false);
