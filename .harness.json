@@ -348,8 +348,8 @@
     ],
     "uiReconciled": {
       "version": "14.15.0",
-      "total": 6,
-      "previous": 12
+      "total": 5,
+      "previous": 6
     }
   },
   "coverage": {
