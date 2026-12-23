@@ -6,6 +6,7 @@ import {
   BxTrainPanel,
   type LandingLander,
   type LandingTrain,
+  type RiverBatch,
   type RiverPoolGroup,
   type RiverReturn,
   type RiverTrain,
@@ -32,6 +33,24 @@ function landedTrains(from: number, to: number, day: string): readonly RiverTrai
     prs: [{ label: `#${800 + from + i}`, state: 'passed', merged: true }],
   }));
 }
+
+/** B-096-T02: a long past: 400 trains over 20 days, with five batches a day that no train carried. */
+const MANY_DAYS = Array.from({ length: 20 }, (_, i) => `${i + 11} Nov`);
+const MANY_TRAINS = MANY_DAYS.flatMap((day, i) => landedTrains(i * 20 - 399, i * 20 - 380, day));
+const MANY_BATCHES: readonly RiverBatch[] = MANY_DAYS.flatMap((day, i) =>
+  Array.from({ length: 5 }, (_, n) => ({
+    id: `many-${i}-${n}`,
+    label: `${'ABCD'[n % 4]}·${i * 5 + n}`,
+    queue: `Queue ${'ABCD'[n % 4]}`,
+    zone: 'past' as const,
+    status: 'done' as const,
+    steps: [],
+    done: 4,
+    total: 4,
+    hoursLeft: 0,
+    day,
+  })),
+);
 
 const BROWSER_3 = { name: 'browser 3', href: 'https://git.example.test/runs/31' };
 
@@ -288,26 +307,31 @@ const GREEN: LandingLander = {
     <p class="hint">
       <button type="button" class="demo-button" data-late="past" (click)="latePast.set(true)">Load the past</button>
       <button type="button" class="demo-button" data-late="more" (click)="lateMore.set(true)">Load older trains</button>
-      <button type="button" class="demo-button" data-late="landers" (click)="lateLanders.set(true)">Load the landers</button>
+      <button type="button" class="demo-button" data-late="landers" (click)="lateLanders.set(!lateLanders())">Load the landers</button>
+      <button type="button" class="demo-button" data-late="lands" (click)="lateLands.set(true)">Land a train</button>
+      <button type="button" class="demo-button" data-late="many" (click)="lateMany.set(true)">Load 400 older trains</button>
+      <button type="button" class="demo-button" data-late="again" (click)="lateDrawn.set(lateDrawn() + 1)">Draw it again</button>
     </p>
-    <bx-river
-      class="river-late"
-      data-testid="river-late"
-      [queues]="queues"
-      [batches]="lateBatches()"
-      [trains]="lateTrains()"
-      [pool]="pool"
-      nowLabel="now 11:00"
-      nowTime="11:00"
-      [stacked]="true"
-      [labels]="{ done: '' }"
-    >
-      <bx-landing-board
-        bx-river-landing
-        [landers]="lateLanders() ? landers : []"
-        [headingLevel]="5"
-      />
-    </bx-river>
+    @for (drawn of [lateDrawn()]; track drawn) {
+      <bx-river
+        class="river-late"
+        data-testid="river-late"
+        [queues]="queues"
+        [batches]="lateBatches()"
+        [trains]="lateTrains()"
+        [pool]="pool"
+        nowLabel="now 11:00"
+        nowTime="11:00"
+        [stacked]="true"
+        [labels]="{ done: '' }"
+      >
+        <bx-landing-board
+          bx-river-landing
+          [landers]="lateBoard()"
+          [headingLevel]="5"
+        />
+      </bx-river>
+    }
     <h4>One repository</h4>
     <!-- Its card stays as wide as a queue's column. -->
     <bx-river
@@ -382,7 +406,20 @@ export class CatRiverLandingBoardSection {
   protected readonly latePast = signal(false);
   protected readonly lateMore = signal(false);
   protected readonly lateLanders = signal(false);
+  protected readonly lateLands = signal(false);
+  protected readonly lateMany = signal(false);
+  /** Counts up to draw the river anew with what has arrived, as on a first load. */
+  protected readonly lateDrawn = signal(0);
+  /** The landers; once Train #969 has landed the board has it no more. */
+  protected readonly lateBoard = computed(() =>
+    !this.lateLanders()
+      ? []
+      : this.lateLands()
+        ? [{ ...RED, trains: RED.trains.slice(1) }, BLUE, GREEN]
+        : this.landers,
+  );
   protected readonly lateBatches = computed(() => [
+    ...(this.lateMany() ? MANY_BATCHES : []),
     ...(this.latePast()
       ? [
           {
@@ -390,6 +427,11 @@ export class CatRiverLandingBoardSection {
             id: 'late-loose',
             label: 'A·12',
             zone: 'past' as const,
+            status: 'done' as const,
+            steps: [],
+            done: 6,
+            total: 6,
+            hoursLeft: 0,
             day: 'Thu 11 Dec',
             start: undefined,
             time: undefined,
@@ -398,10 +440,12 @@ export class CatRiverLandingBoardSection {
       : []),
     ...this.s.landingBatches,
   ]);
-  protected readonly lateTrains = computed(() => [
+  protected readonly lateTrains = computed((): readonly RiverTrain[] => [
+    ...(this.lateMany() ? MANY_TRAINS : []),
     ...(this.lateMore() ? landedTrains(1, 5, 'Wed 10 Dec') : []),
     ...(this.latePast() ? landedTrains(6, 13, 'Thu 11 Dec') : []),
-    ...(this.lateLanders() ? [...RED.trains, ...BLUE.trains] : []),
+    ...(this.lateLands() ? [{ ...RED.trains[0]!, landed: true, day: 'Fri 12 Dec' }] : []),
+    ...(this.lateLanders() ? [...RED.trains.slice(this.lateLands() ? 1 : 0), ...BLUE.trains] : []),
   ]);
   protected readonly openTrain = signal<LandingTrain | null>(null);
   /** The river's own trains: the landed one is the past; the others show in its Landing zone on a phone. */
