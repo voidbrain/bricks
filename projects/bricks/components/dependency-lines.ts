@@ -24,6 +24,8 @@ export interface DependencyLine {
   readonly tone?: DependencyLineTone | null;
   /** F-017-T28: a line that selects nothing (it stands for several): a named picture, not a button or a focus stop. */
   readonly plain?: boolean;
+  /** B-106-T03: why the line is there, in the host's words; said after the line's name. */
+  readonly reason?: string;
 }
 
 /** F-017-T29: `ok` in --bx-ok, `decision` in --bx-warn, `dim` in --bx-text-muted, `faded` in --bx-border. */
@@ -123,7 +125,7 @@ let nextId = 0;
       stroke-width: 2.5;
     }
     .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
-      opacity: 0.25;
+      opacity: var(--bx-dependency-line-quiet, 0.25);
     }
     .bx-dependency-lines-plain path {
       pointer-events: none;
@@ -206,7 +208,8 @@ export class BxDependencyLines {
 
   protected name(l: DependencyLine): string {
     const name = `${this.lineFrom()} ${l.fromName ?? l.from} ${this.lineTo()} ${l.toName ?? l.to}`;
-    return l.tone ? `${name}, ${this.toneWords()[l.tone]}` : name;
+    const toned = l.tone ? `${name}, ${this.toneWords()[l.tone]}` : name;
+    return l.reason ? `${toned}: ${l.reason}` : toned;
   }
 
   protected arrow(l: DependencyLine): string {

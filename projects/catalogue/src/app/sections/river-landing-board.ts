@@ -40,6 +40,11 @@ const RED: LandingLander = {
   repository: 'Red lander',
   mark: '🍎',
   queues: ['Queue A', 'Queue B', 'Queue C', 'Queue D'],
+  queueReasons: {
+    'Queue A': '#941 waits for its checks, 9 of 14',
+    'Queue C': '#965 sent back: the lint check fails on two files',
+    'Queue D': '#967 waits for its review',
+  },
   waiting: [
     {
       label: '#941',
@@ -347,6 +352,7 @@ export class CatRiverLandingBoardSection {
       mark: RED.mark!,
       from: { id: RED.id, label: RED.repository },
       to: { id: 'lb-c', label: 'C·31' },
+      reason: '#965 sent back: the lint check fails on two files',
     },
     { kind: 'fix', what: '#967', from: { id: RED.id, label: RED.repository } },
     {
@@ -355,12 +361,14 @@ export class CatRiverLandingBoardSection {
       mark: BLUE.mark!,
       from: { id: BLUE.trains[0]!.id, label: BLUE.trains[0]!.label },
       to: { id: 'lb-b', label: 'B·7' },
+      reason: '#507 failed: browser 3, a card loses its focus',
     },
     {
       kind: 'carry',
       what: 'S-105',
       from: { id: 'lb-a', label: 'A·14' },
       to: { id: 'lb-a2', label: 'A·15' },
+      reason: 'S-105 moved: it waits for an answer until tomorrow',
     },
   ];
   protected readonly latePast = signal(false);

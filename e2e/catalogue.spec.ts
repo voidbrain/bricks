@@ -851,6 +851,144 @@ test.describe('catalogue', () => {
     expect(stylesheets.length).toBe(1);
   });
 
+  /** The variant preview alone in one theme and mode, its code views loaded. */
+  async function openCodeViews(page: Page, theme: string, mode: string): Promise<Locator> {
+    await openTheme(page, 'variant');
+    await page.selectOption('#variant-theme', theme);
+    await page.selectOption('#variant-mode', mode);
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await expect(preview).toHaveAttribute('data-bx-mode', mode);
+    await preview.getByRole('button', { name: /Load the code view/ }).click();
+    const demo = preview.locator('[data-testid="code-view"]');
+    await expect(demo.locator('.view-line').first()).toBeAttached();
+    return demo;
+  }
+
+  for (const mode of MODES)
+    test(`B-112-T01: every bracket of a file and of a diff takes a --bx-code-* colour, simple ${mode} @one-theme`, async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', mode);
+      for (const view of [
+        demo.locator('bx-code-view').first(),
+        demo.getByTestId('code-view-inline'),
+      ]) {
+        await view.scrollIntoViewIfNeeded();
+        const wrong = () =>
+          view.evaluate((el) => {
+            const probe = document.createElement('span');
+            el.append(probe);
+            const tokens = ['fg', 'comment', 'keyword', 'string', 'number', 'type'].map((t) => {
+              probe.style.color = `var(--bx-code-${t})`;
+              return getComputedStyle(probe).color;
+            });
+            probe.remove();
+            const spans = [...el.querySelectorAll('.view-line span span')].filter((s) =>
+              /^[\s()[\]{}]*[()[\]{}][\s()[\]{}]*$/.test(s.textContent!.replace(/\u00a0/g, ' ')),
+            );
+            if (spans.length < 4) return [`only ${spans.length} brackets drawn`];
+            return spans
+              .map((s) => [s.textContent, getComputedStyle(s).color])
+              .filter(([, colour]) => !tokens.includes(colour!));
+          });
+        // One with no partner too: Monaco would mark it red, in code that is only a part of a file.
+        await view.evaluate((el) => {
+          const lone = document.createElement('span');
+          lone.innerHTML = '<span class="unexpected-closing-bracket">)</span>';
+          el.querySelector('.view-line')!.append(lone);
+        });
+        // Monaco colours a text a moment after it draws it.
+        await expect.poll(wrong).toEqual([]);
+        await page.waitForTimeout(500);
+        expect(await wrong()).toEqual([]);
+      }
+    });
+
+  test('B-112-T02: at 390 px the strip beside an inline diff is at most 10 px, long lines scroll inside it, the page never sideways @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const view = demo.getByTestId('code-view-inline');
+    await view.scrollIntoViewIfNeeded();
+    await expect(view.locator('.line-insert').first()).toBeAttached();
+    const look = () =>
+      view.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const editor = el.querySelector('.editor.modified')!.getBoundingClientRect();
+        const bar = el.querySelector('.editor.modified .scrollbar.vertical');
+        return {
+          strip: Math.round(box.right - editor.right) + (bar?.getBoundingClientRect().width ?? 0),
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+    await expect.poll(async () => (await look()).strip).toBeLessThanOrEqual(10);
+    expect((await look()).page).toBeLessThanOrEqual(0);
+    // The long line's end is out of the view, and a sideways scroll in the view brings it in.
+    const hidden = () =>
+      view.evaluate((el) => {
+        const code = el.querySelector('.editor.modified')!;
+        const ends = [...code.querySelectorAll('.view-line > span')].map(
+          (s) => s.getBoundingClientRect().right,
+        );
+        return Math.round(Math.max(...ends) - code.getBoundingClientRect().right);
+      });
+    expect(await hidden()).toBeGreaterThan(20);
+    await view.locator('.editor.modified').hover();
+    // Monaco takes one wheel event, however long, as one short move.
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(120, 0);
+        return hidden();
+      })
+      .toBeLessThanOrEqual(0);
+    expect((await look()).page).toBeLessThanOrEqual(0);
+  });
+
+  test('B-112-T02: both sides of a diff keep their names when its box gets narrow and wide again @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    for (const [view, label] of [
+      [demo.locator('bx-code-view').nth(2), 'Relay change (variant)'],
+      [demo.getByTestId('code-view-inline'), 'Relay change, inline (variant)'],
+    ] as const) {
+      await view.scrollIntoViewIfNeeded();
+      // Monaco draws one column up to 900 px; the strip of change marks goes under 480 px.
+      for (const width of ['950px', '850px', '400px', '850px', '950px']) {
+        await view.evaluate((el, w) => ((el as HTMLElement).style.inlineSize = w), width);
+        await page.waitForTimeout(400);
+        // Monaco hides the side before in one column, but it keeps its name for when it shows again.
+        for (const [side, name] of [
+          ['original', 'before'],
+          ['modified', 'after'],
+        ])
+          await expect(
+            view.locator(`.editor.${side} [aria-label^="${label}, ${name}"]`),
+            `${label} ${name} ${width}`,
+          ).toHaveCount(1);
+      }
+    }
+  });
+
+  test('B-112-T03: a new file shows added lines only, a deleted file deleted lines only @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const added = demo.getByTestId('code-view-new');
+    await added.scrollIntoViewIfNeeded();
+    await expect(added.locator('.view-overlays .line-insert')).toHaveCount(5);
+    await expect(added.locator('.view-overlays .char-insert')).toHaveCount(5);
+    await expect(added.locator('.line-delete, .char-delete, .gutter-delete')).toHaveCount(0);
+    await expect(added.locator('.inline-deleted-margin-view-zone')).toHaveCount(0);
+    const deleted = demo.getByTestId('code-view-deleted');
+    await deleted.scrollIntoViewIfNeeded();
+    await expect(deleted.locator('.view-overlays .line-delete')).toHaveCount(4);
+    await expect(deleted.locator('.view-overlays .char-delete')).toHaveCount(4);
+    await expect(deleted.locator('.view-lines').last()).toContainText('retryDelay');
+    await expect(deleted.locator('.line-insert, .char-insert, .gutter-insert')).toHaveCount(0);
+  });
+
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
@@ -1032,6 +1170,313 @@ test.describe('catalogue', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('B-111: an action row fills the timeline: a short one stays on one line, its time at the end @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`,
+      );
+      const rows = await demo.evaluate((el) => {
+        const end = el.querySelector('.bx-tl-list')!.getBoundingClientRect().right;
+        return [...el.querySelectorAll('.bx-tl-list > bx-timeline-item')].map((row) => {
+          const icon = row.querySelector('.bx-tl-kind')!.getBoundingClientRect();
+          const time = row.querySelector('.bx-tl-time')!.getBoundingClientRect();
+          return { gap: Math.round(end - time.right), sameLine: time.top < icon.bottom };
+        });
+      });
+      expect(rows.length, theme).toBeGreaterThan(8);
+      for (const row of rows) {
+        expect(row.sameLine, theme).toBe(true);
+        expect(row.gap, theme).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('F-058-T02: a live timeline follows its end, stops when scrolled up and jumps back; a tick opens its row; keyboard, axe @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`);
+      const list = demo.locator('.bx-tl-list').first();
+      const next = demo.getByRole('button', { name: 'Next action' });
+      const fromEnd = () =>
+        list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBeGreaterThan(0);
+      await next.click();
+      await expect(demo.getByText('running', { exact: true })).toBeVisible();
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // Scrolled up by hand, it stays; the button counts what is new and leads back.
+      await list.hover();
+      await page.mouse.wheel(0, -120);
+      const latest = demo.getByRole('button', { name: /^Jump to latest/ });
+      await expect(latest).toBeVisible();
+      const kept = await list.evaluate((el) => el.scrollTop);
+      await next.click();
+      await next.click();
+      await expect(latest).toHaveText(/Jump to latest \(1 new\)/);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBe(kept);
+      await latest.click();
+      await expect(latest).toHaveCount(0);
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // The strip is one tab stop; Enter on the failed tick opens its row and puts the focus there.
+      const strip = demo.getByRole('group', { name: /^Actions/ });
+      await strip.getByRole('button').last().focus();
+      await page.keyboard.press('Home');
+      await page.keyboard.press('ArrowRight');
+      const picked = strip.locator('button:focus');
+      await expect(picked).toHaveAttribute('data-state', 'danger');
+      await page.keyboard.press('Enter');
+      const failed = demo.locator('bx-timeline-item[data-action-id="l3"]');
+      await expect(failed.locator('summary')).toBeFocused();
+      await expect(failed.locator('details')).toHaveAttribute('open');
+      await expect(failed.locator('summary')).toBeInViewport();
+
+      // States differ in shape, not in colour alone.
+      const heights = await strip
+        .locator('button')
+        .evaluateAll((els) =>
+          Object.fromEntries(
+            els.map((b) => [
+              (b as HTMLElement).dataset['state'],
+              Math.round(parseFloat(getComputedStyle(b, '::before').height)),
+            ]),
+          ),
+        );
+      expect(Object.keys(heights).sort(), theme).toEqual([
+        'danger',
+        'neutral',
+        'ok',
+        'running',
+        'warn',
+      ]);
+      expect(new Set(Object.values(heights)).size, theme).toBe(5);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('F-058-T02: a row opened near the end stays put as actions arrive @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    const next = demo.getByRole('button', { name: 'Next action' });
+    const row = demo.locator('bx-timeline-item[data-action-id="l9"]');
+    await row.locator('summary').click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    const top = () => list.evaluate((el) => el.scrollTop);
+    const kept = await top();
+    await next.click();
+    await next.click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest (1 new)' })).toBeVisible();
+    expect(await top()).toBe(kept);
+  });
+
+  test('F-058-T02: a row the reader opened stays put when its details arrive late @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    // Its details come from the server: the row opens empty, so the end still shows.
+    await page.addStyleTag({
+      content: '.bx-tl-list details > :not(summary) { display: none; }',
+    });
+    const row = list.locator('bx-timeline-item').last();
+    await row.locator('summary').click();
+    await expect(row.locator('details')).toHaveAttribute('open');
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    const top = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    const kept = await top();
+    const late = () =>
+      row.locator('details').evaluate((el) => {
+        const text = document.createElement('div');
+        text.style.cssText = 'display: block !important; block-size: 700px';
+        el.append(text);
+      });
+    await late();
+    await expect(latest).toBeVisible();
+    expect(await top()).toBe(kept);
+    // Back at the newest by their own choice, the reader follows again, whatever still arrives.
+    await latest.click();
+    await late();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+    await expect(latest).toHaveCount(0);
+  });
+
+  test('F-058-T02: a jump to the newest right after a scroll up goes on following @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.hover();
+    await page.mouse.wheel(0, -120);
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await expect(latest).toBeVisible();
+    // In the page itself: the jump, and an action while the list still scrolls.
+    await demo.evaluate(async (el) => {
+      el.querySelector<HTMLElement>('.bx-tl-latest button')!.click();
+      await new Promise((done) => setTimeout(done, 80));
+      [...el.querySelectorAll('button')].at(-1)!.click();
+    });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    expect(
+      await list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: the way back to the newest action moves nothing on the page @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const below = () =>
+      demo.evaluate((el) => {
+        const next = [...el.querySelectorAll('button')].at(-1)!;
+        return Math.round(next.getBoundingClientRect().top - el.getBoundingClientRect().top);
+      });
+    const start = await below();
+    await demo.locator('.bx-tl-list').first().hover();
+    await page.mouse.wheel(0, -120);
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    expect(await below()).toBe(start);
+  });
+
+  test('F-058-T02: a list first drawn in a hidden tab shows its newest row once the tab opens @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.addInitScript(() => {
+      const hide = document.createElement('style');
+      hide.id = 'hidden-tab';
+      hide.textContent = '[data-testid="timeline-live"] bx-timeline { display: none; }';
+      // Before the page draws anything: as soon as it has a head.
+      const early = new MutationObserver(() => {
+        if (!document.head) return;
+        early.disconnect();
+        document.head.append(hide);
+      });
+      early.observe(document, { childList: true, subtree: true });
+    });
+    await page.reload();
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await expect(list).toBeHidden();
+    await page.evaluate(() => document.getElementById('hidden-tab')!.remove());
+    await expect(list).toBeVisible();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: rows that grow with no new action keep the newest one in view @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const list = page.locator('[data-testid="timeline-live"] .bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    const short = () => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    const before = await list.evaluate((el) => el.scrollHeight);
+    await page.addStyleTag({ content: '.bx-tl-list bx-timeline-item { min-block-size: 5rem; }' });
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight)).toBeGreaterThan(before + 100);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    // A narrower panel wraps the rows: the same.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(short).toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: every tick shows in forced colours (Windows high contrast) @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    await page.emulateMedia({ forcedColors: 'active' });
+    const marks = await demo.locator('.bx-tk-tick:not([data-state="running"])').evaluateAll((els) =>
+      els.map((t) => {
+        const probe = document.createElement('i');
+        probe.style.color = t.matches('button') ? 'ButtonFace' : 'Canvas';
+        t.parentElement!.append(probe);
+        const behind = getComputedStyle(probe).color;
+        probe.remove();
+        return [getComputedStyle(t, '::before').backgroundColor, behind];
+      }),
+    );
+    expect(marks.length).toBeGreaterThan(10);
+    for (const [mark, behind] of marks) expect(mark).not.toBe(behind);
+  });
+
+  test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    // More ticks than fit even at their narrowest: still one line, its newest end in view.
+    const strip = demo.getByRole('group', { name: /^Actions/ });
+    await strip.evaluate((el) => (el.style.inlineSize = '48px'));
+    await demo.getByRole('button', { name: 'Next action' }).click();
+    await expect
+      .poll(() => strip.evaluate((el) => Math.round(el.scrollWidth - el.scrollLeft - 48)))
+      .toBeLessThanOrEqual(1);
+    expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // With room, the compact picture's ticks keep their full width.
+    const small = demo.getByRole('img', {
+      name: /^Coding job F-141-T03: 11 actions, 1 failed, 1 waiting, 1 running$/,
+    });
+    expect(
+      await small.locator('[data-state]').evaluateAll((els) => els.map((t) => t.clientWidth)),
+    ).toEqual(Array(10).fill(8));
+    // Without it, they stay wide enough to tell apart: the oldest are cut, the newest stays.
+    const crowded = await small.evaluate((el) => {
+      el.style.inlineSize = '30px';
+      const box = el.getBoundingClientRect();
+      const ticks = [...el.querySelectorAll('[data-state]')].map((t) => t.getBoundingClientRect());
+      return { width: ticks[0]!.width, last: Math.round(box.right - ticks.at(-1)!.right) };
+    });
+    expect(crowded).toEqual({ width: 5, last: 0 });
+    await strip.evaluate((el) => (el.style.inlineSize = ''));
+
+    await list.evaluate((el) => (el.scrollTop = 0));
+    await demo.getByRole('button', { name: 'Jump to latest' }).click();
+    expect(
+      await list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await demo.evaluate((el) =>
+        [...el.querySelectorAll('bx-timeline-ticks')].every(
+          (t) => t.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
   });
 
   test('F-006-T12: bx-git-graph draws lanes with merge curves, scrolls a long history drawing only the rows in view, selects by keyboard, axe in every theme @one-theme', async ({
@@ -4219,7 +4664,10 @@ test.describe('catalogue', () => {
           river.evaluate((el) =>
             [...el.querySelectorAll('.bx-wg-line')].map((l) => ({
               line: l.getAttribute('data-line')!,
-              quiet: getComputedStyle(l).opacity !== '1',
+              // B-106-T03: lines of one batch step back together, as one group.
+              quiet: [l, l.closest('.bx-rv-need')].some(
+                (e) => e && getComputedStyle(e).opacity !== '1',
+              ),
             })),
           );
         expect((await state()).filter((l) => l.quiet)).toEqual([]);
@@ -4246,6 +4694,224 @@ test.describe('catalogue', () => {
         await card.locator('button').first().focus();
         await expect(river.locator('.bx-dependency-lines-quiet').first()).toBeAttached();
       });
+
+      // B-106-T03: the owner of 𖣂 NERV 2026-12-22: "show on each line its one on hover", "not legend but motivation".
+      test('a line pointed at says why, on every kind of line; one without a reason says so; no line takes a press from a card @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        const tip = river.locator('.bx-rv-tip');
+        const middle = (line: Locator, path: string, back = 0) =>
+          line.locator(path).evaluate(async (p: SVGPathElement, end) => {
+            p.scrollIntoView({ block: 'center' });
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const all = p.getTotalLength();
+            const at = p.getPointAtLength(end ? all - end : all / 2);
+            const { x, y } = at.matrixTransform(p.getScreenCTM()!);
+            return { x, y };
+          }, back);
+        const at = async (line: Locator, path = '.bx-wg-edge', back = 0) => {
+          const { x, y } = await middle(line, path, back);
+          await page.mouse.move(x, y);
+        };
+        const needs = river.locator('.bx-wg-line[data-edge-kind="needs"]');
+        await at(needs.first(), '.bx-wg-edge', 14);
+        await expect(tip).toContainText('waits: S-');
+        const box = (await tip.boundingBox())!;
+        expect(box.x >= 0 && box.x + box.width <= 1440 && box.y >= 0).toBe(true);
+        expect(await tip.evaluate((t) => t.matches(':popover-open'))).toBe(true);
+        // What a batch waits for with no line of its own is said at the line it is reached through.
+        const also = river.locator('.bx-wg-line[aria-label*="also "]').first();
+        await at(also, '.bx-wg-edge', 14);
+        await expect(tip).toContainText(/also [ABCD]·1\d(, [ABCD]·1\d)*, through [ABCD]·1\d/);
+        await at(river.locator('[data-line="live-a1->live-a2"]'));
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends, about/);
+        await at(river.locator('[data-line="live-a4->live-a5"]'));
+        await expect(tip).toHaveText(/^\s*no reason given\s*$/);
+        await page.mouse.move(1, 1);
+        await expect(tip).toHaveCount(0);
+        // By keyboard, and Escape puts it away.
+        await river.locator('[data-line="live-a1->live-a2"]').evaluate((l: SVGElement) => {
+          l.focus({ focusVisible: true } as FocusOptions);
+        });
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends/);
+        await page.keyboard.press('Escape');
+        await expect(tip).toHaveCount(0);
+
+        const section = page.locator('section[data-bx-theme="base"]');
+        const board = section.locator('[data-testid="river-fit"] bx-river');
+        await section.locator('[data-return-lines]').click();
+        await expect(board.locator('.bx-rv-return')).toHaveCount(3);
+        const said = board.locator('.bx-rv-tip');
+        for (const [from, why] of [
+          ['red', '#965 sent back: the lint check fails on two files'],
+          ['lb-512', '#507 failed: browser 3, a card loses its focus'],
+          ['lb-a', 'S-105 moved: it waits for an answer until tomorrow'],
+        ] as const) {
+          await at(board.locator(`.bx-rv-return[data-from="${from}"]`), '.bx-rv-return-line');
+          await expect(said).toHaveText(new RegExp(`^\\s*${why}\\s*$`));
+          await expect(board.locator('.bx-rv-return[data-lit]')).toHaveCount(1);
+          await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
+        }
+        const up = board.locator('.bx-lb-arrows g', {
+          has: page.locator('[data-from="Queue D"][data-to="red"]'),
+        });
+        const start = await middle(up, '[data-arrow]', 0);
+        const foot = await up.locator('[data-arrow]').evaluate((p: SVGPathElement) => {
+          const { x, y } = p.getPointAtLength(12).matrixTransform(p.getScreenCTM()!);
+          return { x, y };
+        });
+        expect(start.x).toBeGreaterThan(0);
+        await page.mouse.move(foot.x, foot.y);
+        await expect(said).toHaveText(/^\s*#967 waits for its review\s*$/);
+        await expect(up).toHaveAttribute('data-look', 'lit');
+        await expect(board.locator('.bx-rv-return[data-quiet]')).toHaveCount(3);
+
+        // A line with the keyboard's focus: the arrows step back as for the pointer.
+        await page.mouse.move(1, 1);
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '1');
+        await board
+          .locator('.bx-wg-line[data-edge-kind="queue"]')
+          .first()
+          .evaluate((l: SVGElement) => l.focus({ focusVisible: true } as FocusOptions));
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
+        await page.keyboard.press('Escape');
+        await expect(said).toHaveCount(0);
+
+        // Inside its edge a card is under no line: a press on it is the card's.
+        const covered = await board.evaluate((el) =>
+          [...el.querySelectorAll('bx-batch-band .bx-bb-frame, .bx-lb-card')].flatMap((c) => {
+            c.scrollIntoView({ block: 'center' });
+            const r = c.getBoundingClientRect();
+            const spots: string[] = [];
+            for (let y = r.top + 2; y < r.bottom - 2; y += 6)
+              for (const x of [r.left + 2, r.right - 2])
+                if (document.elementFromPoint(x, y)?.closest('[data-line]'))
+                  spots.push(`${c.className} ${Math.round(x - r.left)},${Math.round(y - r.top)}`);
+            return spots;
+          }),
+        );
+        expect(covered).toEqual([]);
+      });
+
+      // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
+      for (const width of [1440, 390])
+        test(`a line's reason goes with a tap beside it, a press outside, a scroll and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
+          page,
+        }) => {
+          const river = await open(page, 'base');
+          await page.setViewportSize({ width, height: 900 });
+          const tip = river.locator('.bx-rv-tip');
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+          const tap = async (x: number, y: number) => {
+            await cdp.send('Input.dispatchTouchEvent', {
+              type: 'touchStart',
+              touchPoints: [{ x, y }],
+            });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          };
+          const line = river.locator('[data-line="live-a1->live-a2"]');
+          const place = () =>
+            line.locator('.bx-wg-edge').evaluate(async (p: SVGPathElement) => {
+              p.scrollIntoView({ block: 'center' });
+              await new Promise((done) => setTimeout(done, 100));
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+          const said = /^\s*starts when A·11 ends/;
+          const say = async () => {
+            const at = await place();
+            await tap(at.x, at.y);
+            await expect(tip).toHaveText(said);
+            return at;
+          };
+          const at = await say();
+          await tap(at.x + 60, at.y);
+          await expect(tip).toHaveCount(0);
+          // Outside the river: the page's own heading, brought beside it.
+          await say();
+          await page.evaluate(() => {
+            const out = document.createElement('h2');
+            out.id = 'outside';
+            out.textContent = 'Outside';
+            out.style.cssText = 'position: fixed; inset: 0 auto auto 0; margin: 0; z-index: 9';
+            document.body.append(out);
+            // A panel beside the river, that scrolls by itself.
+            const log = document.createElement('div');
+            log.id = 'log';
+            log.style.cssText =
+              'position: fixed; inset: auto auto 0 0; block-size: 20px; inline-size: 40px; overflow: auto';
+            log.append(document.createElement('p'));
+            (log.firstChild as HTMLElement).style.blockSize = '400px';
+            document.body.append(log);
+          });
+          await tap(10, 10);
+          await expect(tip).toHaveCount(0);
+          await say();
+          await page.evaluate(
+            () =>
+              new Promise((done) => {
+                const log = document.querySelector('#log')!;
+                log.addEventListener('scroll', () => requestAnimationFrame(done), { once: true });
+                log.scrollTop = 100;
+              }),
+          );
+          await expect(tip).toHaveText(said);
+          await page.evaluate(() => scrollBy(0, 150));
+          await expect(tip).toHaveCount(0);
+
+          // The pointer rests on one line, the focus goes to another: the words and the light are the focus's.
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+          const rest = await place();
+          await page.mouse.move(rest.x, rest.y);
+          await expect(tip).toHaveText(said);
+          const other = river.locator('.bx-wg-line[data-edge-kind="queue"]').nth(1);
+          const near = async () => {
+            const box = (await tip.boundingBox())!;
+            const mid = await other.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+            return Math.min(Math.abs(box.y - mid.y), Math.abs(box.y + box.height - mid.y));
+          };
+          await other.evaluate((l: SVGElement) => {
+            l.focus({ focusVisible: true } as FocusOptions);
+          });
+          const name = (await other.getAttribute('aria-label'))!;
+          await expect
+            .poll(async () => name.includes((await tip.innerText()).trim().split('\n')[0]!))
+            .toBe(true);
+          await expect(tip).not.toHaveText(said);
+          await expect(other).toHaveClass(/bx-dependency-lines-lit/);
+          await expect(line).toHaveClass(/bx-dependency-lines-quiet/);
+          await expect.poll(near).toBeLessThan(30);
+          // It goes with its line as the page scrolls, and comes back when the pointer has been elsewhere.
+          await page.evaluate(() => scrollBy(0, 40));
+          await expect.poll(near).toBeLessThan(30);
+          const again = await line.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+            const { x, y } = p
+              .getPointAtLength(p.getTotalLength() / 2)
+              .matrixTransform(p.getScreenCTM()!);
+            return { x, y };
+          });
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.mouse.move(1, 60);
+          await expect(tip).not.toHaveText(said);
+          await expect.poll(near).toBeLessThan(30);
+          await other.evaluate((l: SVGElement) => l.blur());
+          await expect(tip).toHaveCount(0);
+          // Escape, with the focus outside the river.
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.keyboard.press('Escape');
+          await expect(tip).toHaveCount(0);
+        });
 
       test('the lines follow a card that grows by itself, and the stacked look @one-theme', async ({
         page,

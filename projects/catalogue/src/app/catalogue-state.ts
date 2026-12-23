@@ -1337,12 +1337,48 @@ export class CatalogueState {
       time: '09:10',
     },
   ];
+  /**
+   * F-058-T02: an invented live job after `step` presses of "Next action": each press starts an action, the next one
+   * ends it.
+   */
+  liveJob(step: number): readonly TimelineAction[] {
+    const start: readonly TimelineAction[] = [
+      { id: 'l1', kind: 'read', title: 'src/relay-queue.ts', time: '10:00' },
+      { id: 'l2', kind: 'read', title: 'test/relay-queue.spec.ts', time: '10:00' },
+      {
+        id: 'l3',
+        kind: 'test-fail',
+        title: 'npm test',
+        result: '3 passed, 1 failed',
+        time: '10:01',
+      },
+      { id: 'l4', kind: 'search', title: 'queueLimit', result: '2 files', time: '10:02' },
+      { id: 'l5', kind: 'edit', title: 'src/relay-queue.ts', result: '+4 −1', time: '10:03' },
+      { id: 'l6', kind: 'test-pass', title: 'npm test', result: '4 passed', time: '10:04' },
+      { id: 'l7', kind: 'commit', title: 'Relay queue: a limit', result: 'b2c3d4e', time: '10:05' },
+      { id: 'l8', kind: 'message', title: 'The queue now stops at its limit.', time: '10:05' },
+      { id: 'l9', kind: 'waiting', title: 'Is a limit of 20 right?', time: '10:06' },
+      { id: 'l10', kind: 'edit', title: 'docs/relay.md', result: '+2 −0', time: '10:08' },
+    ];
+    const kinds = ['run', 'edit', 'search'] as const;
+    const added = Array.from({ length: Math.ceil(step / 2) }, (_, i): TimelineAction => {
+      const kind = kinds[i % kinds.length]!;
+      const time = `10:${String(10 + i).padStart(2, '0')}`;
+      const title = { run: 'npm run build', edit: 'src/relay-panel.ts', search: 'relayLimit' }[
+        kind
+      ];
+      return { id: `n${i}`, kind, title, time, running: i * 2 + 1 === step };
+    });
+    return [...start, ...added];
+  }
   jobDetail(id: string): string {
     return id === 'j8'
       ? 'relay-panel.spec.ts › shows the queue depth\n  expected "4" to be "5"'
-      : id === 'j7'
-        ? '$ npm test\n  12 passed, 1 failed (exit 1)'
-        : 'No details recorded.';
+      : id === 'l3'
+        ? 'relay-queue.spec.ts › stops at the limit\n  expected "20" to be "21"'
+        : id === 'j7'
+          ? '$ npm test\n  12 passed, 1 failed (exit 1)'
+          : 'No details recorded.';
   }
   /** F-037-T02: three windows; each theme section keeps its own layout. */
   readonly windowLayouts = signal<Readonly<Record<string, readonly WindowRect[]>>>({});

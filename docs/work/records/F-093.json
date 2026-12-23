@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-093",
+  "kind": "feature",
+  "title": "A PR that changes only records skips every heavy CI step, not only the browser jobs",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

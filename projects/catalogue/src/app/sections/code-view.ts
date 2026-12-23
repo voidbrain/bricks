@@ -32,6 +32,31 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
         [original]="codeBefore"
         [code]="codeAfter"
       />
+      <!-- B-112: brackets, a phone's width, a new and a deleted file. -->
+      <bx-code-view
+        data-testid="code-view-inline"
+        [label]="'Relay change, inline (' + key() + ')'"
+        fileName="relay.ts"
+        diffLayout="inline"
+        [original]="codeBefore"
+        [code]="codeAfter"
+      />
+      <bx-code-view
+        data-testid="code-view-new"
+        [label]="'New relay file (' + key() + ')'"
+        fileName="relay.ts"
+        diffLayout="inline"
+        original=""
+        [code]="codeAfter"
+      />
+      <bx-code-view
+        data-testid="code-view-deleted"
+        [label]="'Deleted relay file (' + key() + ')'"
+        fileName="relay.ts"
+        diffLayout="inline"
+        [original]="codeBefore"
+        code=""
+      />
     </div>
   `,
 })

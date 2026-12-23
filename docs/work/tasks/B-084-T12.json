@@ -4,10 +4,11 @@
   "parent": "B-084",
   "title": "The accessibility test of the page around the theme sections runs in two parts",
   "goal": "The accessibility test of the page around the theme sections runs in two parts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The variant preview is tested on a page of its own (`/?theme=variant`), the rest on the whole page without it; the whole page still compares the landmarks of the two (axe's landmark rules, with the preview in) and the preview's ids with every other id on the page, which axe only ever listed as incomplete. Each of the two checks fails with a planted duplicate",
-    "Each part ends well under half its limit; no limit raised, no retry, nothing skipped"
+    "Each part ends well under half its limit; no limit raised, no retry, nothing skipped",
+    "2026-12-23, closed (derived closing, F-034-T02): #621 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
@@ -40,6 +41,10 @@
     {
       "pr": 621,
       "note": "recorded"
+    },
+    {
+      "pr": 631,
+      "note": "derived closing 2026-12-23"
     }
   ]
 }
