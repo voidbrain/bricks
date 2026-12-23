@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -26,14 +26,10 @@ async function paste(cell: Locator, text: string): Promise<void> {
 }
 
 test.describe('bx-edit-table (F-067-T01)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
-  });
-
-  test('edits, adds and removes rows by keyboard, pastes spreadsheet rows and names a bad cell; axe in every theme', async ({
+  test('edits, adds and removes rows by keyboard, pastes spreadsheet rows and names a bad cell; axe', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const table = page.locator('section[data-bx-theme="base"] [data-testid="edit-table"]').first();
     const part = (n: number) => table.getByRole('textbox', { name: `Part, row ${n}`, exact: true });
     await expect(table.getByRole('table', { name: 'Bill of materials' })).toBeVisible();
@@ -77,33 +73,35 @@ test.describe('bx-edit-table (F-067-T01)', () => {
     await expect(table.getByRole('row')).toHaveCount(5);
     await expect(table.getByRole('button', { name: 'Remove row 4' })).toBeFocused();
 
-    for (const theme of LAYOUT_THEMES)
-      expect(
-        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="edit-table"]`),
-        theme,
-      ).toEqual([]);
+    expect(await axe(page, 'section[data-bx-theme="base"] [data-testid="edit-table"]')).toEqual([]);
   });
 
-  test('axe passes in every theme, light and dark', async ({ page }) => {
-    // Eight axe runs: about 16 s locally, so CI's 90 s budget (B-073-T02), as the catalogue's every-theme groups.
-    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
-    // The variant preview alone (B-084-T02): on the whole page these eight runs pass CI's 120 s budget only some of
-    // the time (edit-table and file-drop timed out on main and queue runs, 2026-12-17/19); the samples checked are the same.
-    await page.goto('/?theme=variant');
-    for (const theme of LAYOUT_THEMES)
+  // B-084-T22: one test and one page per theme; base is checked above, after the edits.
+  for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base'))
+    test(`axe passes in ${theme}`, async ({ page }) => {
+      await openTheme(page, theme);
+      expect(
+        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="edit-table"]`),
+      ).toEqual([]);
+    });
+
+  for (const theme of LAYOUT_THEMES)
+    test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
+      await openTheme(page, 'variant');
+      await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
-        await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
         expect(
           await axe(page, '[data-testid="variant-preview"] [data-testid="edit-table"]'),
-          `${theme}·${mode}`,
+          mode,
         ).toEqual([]);
       }
-  });
+    });
 
   test('F-067-T04: text and link columns share the free width, number and yes/no columns stay narrow; a phone scrolls the table, not the page', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     await page.setViewportSize({ width: 1440, height: 900 });
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="edit-table"]').first();
     // The catalogue gives a sample one narrow column; here it has a page's width, as in a host.
@@ -151,6 +149,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
   });
 
   test('fits a 320 px phone: the table scrolls inside its box', async ({ page }) => {
+    await openTheme(page, 'base');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('[data-testid="edit-table"]').first().scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(

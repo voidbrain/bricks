@@ -12,6 +12,7 @@ import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
 import { LAYOUT_THEMES, SAME_LAYOUT, layoutDifferences } from './layout-themes';
+import { allDrawn, openTheme } from './open-theme';
 
 /**
  * Contrast of every text pair a theme root defines, from its computed tokens (WCAG: 4.5:1 for text, 3:1 for the
@@ -219,23 +220,6 @@ async function expectMenuAtPoint(
   expect(Math.abs(box.y - at(y, box.height, view.height)), what).toBeLessThan(2);
 }
 
-/**
- * B-084-T02: opens the catalogue with one theme's section alone (`variant`: the variant preview alone), a fifth of the
- * whole page's 69,000 elements, so its load, each click and each axe pass cost about a fifth on CI. A test that opens
- * its themes this way carries the ONE_THEME tag in its title, which skips the whole-page load before it; one that
- * checks every theme opens each in turn.
- */
-async function openTheme(page: Page, theme: string): Promise<void> {
-  await page.goto(`/?theme=${theme}`);
-  const variant = theme === 'variant';
-  await expect(page.locator('section.theme')).toHaveCount(variant ? 0 : 1);
-  await expect(
-    page.locator(
-      variant ? '[data-testid="variant-preview"]' : `section.theme[data-bx-theme="${theme}"]`,
-    ),
-  ).toHaveCount(1);
-}
-
 /** The variant preview: every sample once more, in the switcher's choice. */
 const PREVIEW = '[data-testid="variant-preview"]';
 
@@ -300,9 +284,7 @@ test.describe('catalogue', () => {
     // (run 51126596971). It opens alone here; the whole page below still compares its ids and landmarks with the rest.
     test('the variant preview @one-theme', async ({ page }) => {
       await openTheme(page, 'variant');
-      await expect(
-        page.locator(`${PREVIEW} cat-status-card-in-the-pages-words-section`),
-      ).toHaveCount(1);
+      await allDrawn(page);
       expect(await wholePageViolations(page, PREVIEW)).toEqual([]);
     });
     test('the page around the theme sections', async ({ page }) => {
@@ -336,11 +318,14 @@ test.describe('catalogue', () => {
       modes: [...MODES],
       accents: [...THEME_ACCENTS.base],
     });
-  test('a theme the component tests leave out differs from base in colours only', async ({
+  test('a theme the component tests leave out differs from base in colours only @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES.filter((t) => SAME_LAYOUT.has(t)))
+    for (const theme of THEMES.filter((t) => SAME_LAYOUT.has(t))) {
+      await openTheme(page, theme);
+      await allDrawn(page);
       expect(await layout(page, theme), theme).toEqual([]);
+    }
   });
 
   test('a change of layout in one theme only is found', async ({ page }) => {
@@ -2060,10 +2045,11 @@ test.describe('catalogue', () => {
     });
   }
 
-  test('F-044-T03: meter cells keep 3:1 between bar and track, sort by value, and at 320 px the bar shrinks before the number wraps', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
+  for (const theme of THEMES)
+    test(`F-044-T03: meter cells keep 3:1 between bar and track, sort by value, and at 320 px the bar shrinks before the number wraps; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
       );
@@ -2094,39 +2080,37 @@ test.describe('catalogue', () => {
         });
       });
       for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
-    }
-    const demo = page.locator('[data-testid="table-group-demo"]').first();
-    const names = () =>
-      demo
-        .locator('tbody tr td:first-child')
-        .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
-    await demo.getByRole('button', { name: 'Done' }).click();
-    await expect.poll(names).toEqual(['Build', 'Core', 'Web', 'Run', 'Ops']);
-    await demo.getByRole('button', { name: 'Done' }).click();
-    await demo.getByRole('button', { name: 'Done' }).click();
-    await page.setViewportSize({ width: 320, height: 800 });
-    const sizes = await demo.locator('.bx-data-table-meter-cell').evaluateAll((cells) =>
-      cells.map((c) => {
-        const num = c.querySelector('.bx-data-table-meter-number') as HTMLElement;
-        return {
-          bar: (c.querySelector('bx-meter') as HTMLElement).getBoundingClientRect().width,
-          lines:
-            num.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(num).fontSize)
-              ? 1
-              : 2,
-        };
-      }),
-    );
-    for (const s of sizes) {
-      expect(s.lines).toBe(1);
-      expect(s.bar).toBeGreaterThanOrEqual(24);
-    }
-    const results = await new AxeBuilder({ page })
-      .include('[data-testid="table-group-demo"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-      .analyze();
-    expect(results.violations.map((v) => v.id)).toEqual([]);
-  });
+      const names = () =>
+        demo
+          .locator('tbody tr td:first-child')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      await demo.getByRole('button', { name: 'Done' }).click();
+      await expect.poll(names).toEqual(['Build', 'Core', 'Web', 'Run', 'Ops']);
+      await demo.getByRole('button', { name: 'Done' }).click();
+      await demo.getByRole('button', { name: 'Done' }).click();
+      await page.setViewportSize({ width: 320, height: 800 });
+      const sizes = await demo.locator('.bx-data-table-meter-cell').evaluateAll((cells) =>
+        cells.map((c) => {
+          const num = c.querySelector('.bx-data-table-meter-number') as HTMLElement;
+          return {
+            bar: (c.querySelector('bx-meter') as HTMLElement).getBoundingClientRect().width,
+            lines:
+              num.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(num).fontSize)
+                ? 1
+                : 2,
+          };
+        }),
+      );
+      for (const s of sizes) {
+        expect(s.lines).toBe(1);
+        expect(s.bar).toBeGreaterThanOrEqual(24);
+      }
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="table-group-demo"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
 
   test('B-011-T01: the hints of columns past a narrow table box stay inside it; the page does not widen', async ({
     page,
@@ -2592,17 +2576,21 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  test('layout: columns stack on a phone and widen from the md breakpoint, gaps follow the spacing scale', async ({
+  test('layout: columns stack on a phone and widen from the md breakpoint, gaps follow the spacing scale @one-theme', async ({
     page,
   }) => {
     const columns = (theme: string) =>
       page
         .locator(`section[data-bx-theme="${theme}"] [data-testid="layout-columns"]`)
         .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    await page.setViewportSize({ width: BREAKPOINTS.md - 1, height: 800 });
-    for (const theme of LAYOUT_THEMES) expect(await columns(theme)).toBe(1);
-    await page.setViewportSize({ width: BREAKPOINTS.md, height: 800 });
-    for (const theme of LAYOUT_THEMES) expect(await columns(theme)).toBe(3);
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      await page.setViewportSize({ width: BREAKPOINTS.md - 1, height: 800 });
+      expect(await columns(theme), theme).toBe(1);
+      await page.setViewportSize({ width: BREAKPOINTS.md, height: 800 });
+      expect(await columns(theme), theme).toBe(3);
+    }
+    await openTheme(page, 'base');
     const gap = await page
       .locator('section[data-bx-theme="base"] [data-testid="layout-stack"]')
       .evaluate((el) => getComputedStyle(el).rowGap);
@@ -2624,26 +2612,28 @@ test.describe('catalogue', () => {
     expect(read.top).not.toBe('');
   });
 
-  test('icons: every icon in every theme is inline, in currentColor, and named or hidden', async ({
+  test('icons: every icon in every theme is inline, in currentColor, and named or hidden @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
-      const icons = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icons"] bx-icon`);
+    for (const theme of [...THEMES, 'variant']) {
+      await openTheme(page, theme);
+      await allDrawn(page);
+      const icons = page.locator('[data-testid="icons"] bx-icon');
       await expect(icons).toHaveCount(ICON_NAMES.length + 1);
+      const problems = await page.locator('bx-icon svg').evaluateAll((svgs) =>
+        svgs.flatMap((svg) => {
+          const out: string[] = [];
+          const named = svg.getAttribute('role') === 'img' && !!svg.getAttribute('aria-label');
+          if (!named && svg.getAttribute('aria-hidden') !== 'true')
+            out.push('neither named nor hidden');
+          if (getComputedStyle(svg).stroke !== getComputedStyle(svg.parentElement!).color)
+            out.push('stroke is not currentColor');
+          if (svg.querySelector('use, image, foreignObject')) out.push('external reference');
+          return out;
+        }),
+      );
+      expect(problems, theme).toEqual([]);
     }
-    const problems = await page.locator('bx-icon svg').evaluateAll((svgs) =>
-      svgs.flatMap((svg) => {
-        const out: string[] = [];
-        const named = svg.getAttribute('role') === 'img' && !!svg.getAttribute('aria-label');
-        if (!named && svg.getAttribute('aria-hidden') !== 'true')
-          out.push('neither named nor hidden');
-        if (getComputedStyle(svg).stroke !== getComputedStyle(svg.parentElement!).color)
-          out.push('stroke is not currentColor');
-        if (svg.querySelector('use, image, foreignObject')) out.push('external reference');
-        return out;
-      }),
-    );
-    expect(problems).toEqual([]);
   });
 
   test('loads nothing from another origin: no icon font, no CDN', async ({ page, baseURL }) => {
@@ -2720,9 +2710,11 @@ test.describe('catalogue', () => {
     expect((await bar()).color).toBe('auto');
   });
 
-  test('no control is drawn in light colours in a dark theme or a dark host wrapper (B-037-T01)', async ({
+  test('no control is drawn in light colours in a dark theme (B-037-T01) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'variant');
+    await allDrawn(page);
     const preview = page.locator('[data-testid="variant-preview"]');
     await page.selectOption('#variant-mode', 'dark');
     for (const theme of THEMES) {
@@ -2732,21 +2724,32 @@ test.describe('catalogue', () => {
       // Polled: a tab's background transitions from the last theme's accent, and a mid-way colour is not the theme's.
       await expect.poll(() => preview.evaluate(lightControls), theme).toEqual([]);
     }
+  });
+
+  test('no control is drawn in light colours in a dark host wrapper (B-037-T01) @one-theme', async ({
+    page,
+  }) => {
     // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
     // section in plain's dark values, marked with the documented host hook and no data-bx-theme.
-    const host = page.locator('section[data-bx-theme="base"] > [data-bx-host]');
-    await page.locator('section[data-bx-theme="base"]').evaluate(
+    await openTheme(page, 'plain');
+    const dark = await page.locator('section[data-bx-theme="plain"]').evaluate(
       (section, tokens) => {
-        const dark = getComputedStyle(document.querySelector('section[data-bx-theme="plain"]')!);
-        const wrapper = document.createElement('div');
-        wrapper.setAttribute('data-bx-host', '');
-        wrapper.style.colorScheme = 'dark';
-        for (const t of tokens) wrapper.style.setProperty(t, dark.getPropertyValue(t));
-        wrapper.append(...Array.from(section.childNodes));
-        section.append(wrapper);
+        const style = getComputedStyle(section);
+        return tokens.map((t) => [t, style.getPropertyValue(t)] as const);
       },
       [...SEMANTIC_TOKENS],
     );
+    await openTheme(page, 'base');
+    await allDrawn(page);
+    const host = page.locator('section[data-bx-theme="base"] > [data-bx-host]');
+    await page.locator('section[data-bx-theme="base"]').evaluate((section, values) => {
+      const wrapper = document.createElement('div');
+      wrapper.setAttribute('data-bx-host', '');
+      wrapper.style.colorScheme = 'dark';
+      for (const [t, value] of values) wrapper.style.setProperty(t, value);
+      wrapper.append(...Array.from(section.childNodes));
+      section.append(wrapper);
+    }, dark);
     expect(await host.evaluate(lightControls)).toEqual([]);
   });
 
@@ -2816,7 +2819,7 @@ test.describe('catalogue', () => {
     expect((await bar()).color).toBe('auto');
   });
 
-  test('card header: a named region with a heading and meta; eva fills the bar and glows', async ({
+  test('card header: a named region with a heading and meta; eva fills the bar and glows @one-theme', async ({
     page,
   }) => {
     const read = (theme: string) =>
@@ -2832,18 +2835,21 @@ test.describe('catalogue', () => {
             glow: getComputedStyle(card).boxShadow,
           };
         });
-    for (const theme of LAYOUT_THEMES) {
+    const looks: Record<string, Awaited<ReturnType<typeof read>>> = {};
+    for (const theme of [...LAYOUT_THEMES, 'plain']) {
+      await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] [data-testid="card-header"]`);
       await expect(card.getByRole('region', { name: `Relay health (${theme})` })).toBeVisible();
       await expect(card.getByRole('heading', { level: 4 })).toHaveText(`Relay health (${theme})`);
       await expect(card.locator('header [bx-card-meta]')).toHaveText('updated 2 min ago');
       await expect(card.getByRole('group', { name: 'Queue depth' })).toContainText('12');
+      looks[theme] = await read(theme);
     }
-    const eva = await read('eva');
+    const eva = looks['eva']!;
     expect(eva.bar).toBe('rgb(255, 102, 0)');
     expect(eva.glow).not.toBe('none');
     for (const theme of ['base', 'plain']) {
-      const r = await read(theme);
+      const r = looks[theme]!;
       expect(r.bar).toBe('rgba(0, 0, 0, 0)');
       expect(r.glow).toBe('none');
     }
@@ -7111,23 +7117,25 @@ test.describe('catalogue', () => {
           .analyze();
         expect(results.violations.map((v) => v.id)).toEqual([]);
       });
-    test('side by side in every theme at 320 px', async ({ page }) => {
-      for (const theme of LAYOUT_THEMES)
+    for (const theme of LAYOUT_THEMES)
+      test(`side by side in ${theme} at 320 px @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        await allDrawn(page);
         await page
           .locator(`section[data-bx-theme="${theme}"] [data-testid="river-whatif"]`)
           .getByRole('group', { name: 'What if' })
           .first()
           .getByRole('button', { name: 'Side by side' })
           .click();
-      await page.setViewportSize({ width: 320, height: 800 });
-      await expect(
-        page.locator('[data-testid="river-whatif"]').first().locator('.bx-rv-split'),
-      ).toBeVisible();
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
+        await page.setViewportSize({ width: 320, height: 800 });
+        await expect(
+          page.locator('[data-testid="river-whatif"]').first().locator('.bx-rv-split'),
+        ).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
   });
 
   // B-084-T11: one test and one page per theme. With all five themes on the page each theme took about 22 s on CI, so
@@ -7183,9 +7191,11 @@ test.describe('catalogue', () => {
     ...LAYOUT_THEMES.map((t) => [1440, t] as const),
     [320, THEMES[0]] as const,
   ])
-    test(`river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe, ${theme} at ${width} px`, async ({
+    test(`river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe, ${theme} at ${width} px @one-theme`, async ({
       page,
     }) => {
+      await openTheme(page, theme);
+      await allDrawn(page);
       // The line's last point and the head's box, in the river's own coordinates.
       const end = (river: Locator, line: string, group: string) =>
         river.evaluate(
@@ -7482,12 +7492,12 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged @one-theme', async ({
-    page,
-  }) => {
-    for (const width of [320, 1200]) {
-      await page.setViewportSize({ width, height: 800 });
-      for (const theme of THEMES) {
+  for (const theme of THEMES)
+    test(`calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged; ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      for (const width of [320, 1200]) {
+        await page.setViewportSize({ width, height: 800 });
         await openTheme(page, theme);
         const sel = `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`;
         const cal = page.locator(sel);
@@ -7528,8 +7538,7 @@ test.describe('catalogue', () => {
           `${theme} at ${width}`,
         ).toEqual([]);
       }
-    }
-  });
+    });
 
   test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme @one-theme', async ({
     page,
@@ -7813,11 +7822,13 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('bx-columns-phone keeps two columns at 320 px; bx-sr-only hides text but keeps it readable', async ({
+  test('bx-columns-phone keeps two columns at 320 px; bx-sr-only hides text but keeps it readable @one-theme', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      await allDrawn(page);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const columns = await section
         .locator('[data-testid="layout-columns-phone"]')
@@ -7827,11 +7838,11 @@ test.describe('catalogue', () => {
       const box = await hidden.boundingBox();
       expect(box!.width).toBeLessThanOrEqual(1);
       await expect(hidden).toHaveText(', read only by a screen reader');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('timeline: a named list whose markers sit on its line, in every theme @one-theme', async ({
@@ -8101,9 +8112,10 @@ test.describe('catalogue', () => {
     await expect(disclosure.locator('table.bx-chart-frame-data-table tbody tr')).toHaveCount(8);
   });
 
-  test('line chart local time axis: every theme labels in the viewer zone, readout and data table included (F-016)', async ({
+  test('line chart local time axis: every theme labels in the viewer zone, readout and data table included (F-016) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     // Expectations are built in the page with the local Date getters, so they hold in any machine zone.
     const expected = await page.evaluate(() => {
       const pad = (n: number) => String(n).padStart(2, '0');
@@ -8115,6 +8127,7 @@ test.describe('catalogue', () => {
       return { start: f(t0), mid: f(t0 + 4.5 * 3_600_000), end: f(t0 + 9 * 3_600_000) };
     });
     for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
       const chart = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="line-chart-local"]`,
       );
@@ -8129,6 +8142,7 @@ test.describe('catalogue', () => {
       expect(xTicks, theme).toEqual([expected.start, expected.mid, expected.end]);
     }
 
+    await openTheme(page, 'eva');
     const evaChart = page.locator('section[data-bx-theme="eva"] [data-testid="line-chart-local"]');
     await evaChart.locator('g.bx-chart-datum').first().focus();
     await expect(evaChart.locator('.bx-chart-frame-readout')).toContainText(
@@ -8140,6 +8154,7 @@ test.describe('catalogue', () => {
     const firstRow = evaChart.locator('table.bx-chart-frame-data-table tbody tr').first();
     await expect(firstRow.locator('th, td')).toHaveText(['Canopy', expected.start, '21.4']);
 
+    await openTheme(page, 'base');
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"] [data-testid="line-chart-local"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
@@ -8334,9 +8349,10 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bar charts (B-004): theme-size text at any width, capped bar thickness, a steady outline under hover and focus', async ({
+  test('bar charts (B-004): theme-size text at any width, capped bar thickness, a steady outline under hover and focus @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const section = page.locator('section[data-bx-theme="base"]');
     const charts = [
       { chart: section.locator('[data-testid="bar-chart-columns"]'), mark: 'rect.bx-chart-bar' },
@@ -8434,14 +8450,16 @@ test.describe('catalogue', () => {
     expect(failures.some((f) => f.startsWith('--bx-text on --bx-surface '))).toBe(true);
   });
 
-  test('every theme section keeps every text pair at AA, brand and series colours included', async ({
+  test('every theme section keeps every text pair at AA, brand and series colours included @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES)
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
       expect(
         await page.locator(`section[data-bx-theme="${theme}"]`).evaluate(contrastFailures),
         theme,
       ).toEqual([]);
+    }
   });
 
   // B-051: one test per combination. Together they took 110–182 s on a CI runner (B-012) and later passed 300 s; each
@@ -10170,7 +10188,7 @@ test.describe('catalogue', () => {
     await expect(handle('survey')).toBeFocused();
     await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] bx-sortable-list')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -10530,7 +10548,7 @@ test.describe('catalogue', () => {
     await expect(emitted).toHaveText('rowSelect: north');
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="list-rows"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -10578,7 +10596,7 @@ test.describe('catalogue', () => {
     await expect(queue).toHaveAttribute('aria-selected', 'true');
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="eva"]')
+      .include('section[data-bx-theme="eva"] [data-testid="tabs"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -10645,9 +10663,10 @@ test.describe('catalogue', () => {
     });
   }
 
-  test('bx-language-switch: a named radio group, arrow keys choose, the host reads the value, axe (F-070-T01)', async ({
+  test('bx-language-switch: a named radio group, arrow keys choose, the host reads the value, axe (F-070-T01) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'eva');
     const section = page.locator('section[data-bx-theme="eva"]');
     const group = section.getByTestId('language-switch');
     const english = group.getByRole('radio', { name: 'English' });
@@ -10663,7 +10682,7 @@ test.describe('catalogue', () => {
     );
     await expect(section.getByRole('radiogroup', { name: 'Lingua' })).toBeVisible();
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="eva"]')
+      .include('section[data-bx-theme="eva"] [data-testid="language-switch"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -10700,7 +10719,7 @@ test.describe('catalogue', () => {
     await strip.getByRole('radio', { name: 'Zoom' }).hover();
     await expect(section.getByRole('tooltip').filter({ hasText: 'Zoom' }).first()).toBeVisible();
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="eva"]')
+      .include('section[data-bx-theme="eva"] cat-tool-palette-section')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -10856,7 +10875,7 @@ test.describe('catalogue', () => {
         expect(await inDialog()).toBe(true);
 
         const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"]`)
+          .include(`section[data-bx-theme="${theme}"] [data-testid="dialog-demo"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze();
         expect(
@@ -10997,7 +11016,7 @@ test.describe('catalogue', () => {
     await expect(trigger).toBeFocused();
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] cat-toast-section')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11045,7 +11064,7 @@ test.describe('catalogue', () => {
     }
     await openTheme(page, 'base');
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="status-rows"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11085,7 +11104,7 @@ test.describe('catalogue', () => {
     }
     await openTheme(page, 'base');
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="approval-card"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11117,7 +11136,7 @@ test.describe('catalogue', () => {
     }
     await openTheme(page, 'base');
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="empty-states"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11175,7 +11194,7 @@ test.describe('catalogue', () => {
     await expect(demo.locator('bx-data-table tbody tr')).toHaveCount(4);
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="table-demo"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11231,7 +11250,7 @@ test.describe('catalogue', () => {
     await expect(selectHint).toHaveText('rowSelect: east');
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] [data-testid="table-demo"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11328,7 +11347,7 @@ test.describe('catalogue', () => {
     await expect(radio('soup-base')).toBeFocused();
 
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"]')
+      .include('section[data-bx-theme="base"] bx-image-choice-card')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -11353,7 +11372,7 @@ test.describe('catalogue', () => {
           'true',
         );
         const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"]`)
+          .include(`section[data-bx-theme="${theme}"] bx-image-choice-card`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
           .analyze();
         expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -12346,13 +12365,12 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-swipe-confirm: a drag to the end confirms once, a partial drag springs back, the button confirms by key; axe in every theme (F-046-T01)', async ({
-    page,
-  }) => {
-    const confirmed = (theme: string) =>
+  // B-084-T22: one page per theme, each with its own count of confirmations.
+  test.describe('bx-swipe-confirm (F-046-T01)', () => {
+    const confirmed = (page: Page, theme: string) =>
       page.locator(`section[data-bx-theme="${theme}"] .swipe-demo p`);
     /** Drags the thumb of `swipe` by `by` px with the mouse, from its centre. */
-    const drag = async (swipe: Locator, by: number) => {
+    const drag = async (page: Page, swipe: Locator, by: number) => {
       await swipe.scrollIntoViewIfNeeded();
       const box = (await swipe.locator('.bx-swipe-thumb').boundingBox())!;
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -12362,59 +12380,67 @@ test.describe('catalogue', () => {
       await page.mouse.move(x + by, y, { steps: 4 });
       await page.mouse.up();
     };
-    const base = page.locator('section[data-bx-theme="base"] bx-swipe-confirm').first();
-    const thumb = base.locator('.bx-swipe-thumb');
-    await expect(base.locator('.bx-swipe-track')).toHaveAttribute('aria-hidden', 'true');
-    await base.scrollIntoViewIfNeeded();
-    const start = (await thumb.boundingBox())!;
-    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(start.x + start.width / 2 + 60, start.y + start.height / 2, { steps: 4 });
-    await expect(thumb).toHaveAttribute('style', /translateX\(60px\)/);
-    await page.mouse.up();
-    await expect(thumb).toHaveAttribute('style', /translateX\(0px\)/);
-    await expect(confirmed('base')).toHaveText('Confirmations: 0');
-    const track = (await base.locator('.bx-swipe-track').boundingBox())!;
-    await drag(base, track.width + 40);
-    await expect(confirmed('base')).toHaveText('Confirmations: 1');
-    await expect(base.getByRole('button', { name: 'Land #12' })).toBeDisabled();
-    await drag(base, track.width + 40);
-    await expect(confirmed('base')).toHaveText('Confirmations: 1');
+    // Axe on the samples only: section-wide runs are slow under load (B-036).
+    const violations = async (page: Page, theme: string) =>
+      (
+        await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] .swipe-demo`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze()
+      ).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 
-    const plain = page.locator('section[data-bx-theme="plain"] bx-swipe-confirm').first();
-    await plain.getByRole('button', { name: 'Land #12' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(confirmed('plain')).toHaveText('Confirmations: 2');
+    test('a drag to the end confirms once, a partial drag springs back; axe @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      const base = page.locator('section[data-bx-theme="base"] bx-swipe-confirm').first();
+      const thumb = base.locator('.bx-swipe-thumb');
+      await expect(base.locator('.bx-swipe-track')).toHaveAttribute('aria-hidden', 'true');
+      await base.scrollIntoViewIfNeeded();
+      const start = (await thumb.boundingBox())!;
+      await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(start.x + start.width / 2 + 60, start.y + start.height / 2, {
+        steps: 4,
+      });
+      await expect(thumb).toHaveAttribute('style', /translateX\(60px\)/);
+      await page.mouse.up();
+      await expect(thumb).toHaveAttribute('style', /translateX\(0px\)/);
+      await expect(confirmed(page, 'base')).toHaveText('Confirmations: 0');
+      const track = (await base.locator('.bx-swipe-track').boundingBox())!;
+      await drag(page, base, track.width + 40);
+      await expect(confirmed(page, 'base')).toHaveText('Confirmations: 1');
+      await expect(base.getByRole('button', { name: 'Land #12' })).toBeDisabled();
+      await drag(page, base, track.width + 40);
+      await expect(confirmed(page, 'base')).toHaveText('Confirmations: 1');
 
-    const off = page.locator('section[data-bx-theme="eva"] bx-swipe-confirm').nth(1);
-    await expect(off.getByRole('button', { name: 'Land #13' })).toBeDisabled();
-    await drag(off, track.width + 40);
-    await expect(off.locator('.bx-swipe-thumb')).toHaveAttribute('style', /translateX\(0px\)/);
-    await expect(confirmed('eva')).toHaveText('Confirmations: 2');
+      expect(await violations(page, 'base')).toEqual([]);
+    });
 
-    // Axe on the samples only: section-wide runs are slow under load (B-036). B-084-T02: the confirmations count is
-    // one for the whole page (base, plain and eva add to it), so this test keeps the whole page and one axe pass over
-    // the five themes' samples (a pass reads the whole catalogue whatever it includes, B-069).
-    const axe = new AxeBuilder({ page }).withTags([
-      'wcag2a',
-      'wcag2aa',
-      'wcag21aa',
-      'wcag22aa',
-      'best-practice',
-    ]);
-    for (const theme of LAYOUT_THEMES) axe.include(`section[data-bx-theme="${theme}"] .swipe-demo`);
-    // B-084-T03: each failing node names the theme of the section it sits in.
-    const failures: string[] = [];
-    for (const v of (await axe.analyze()).violations)
-      for (const n of v.nodes) {
-        const target = n.target.join(' ');
-        const theme = await page
-          .locator(target)
-          .first()
-          .evaluate((el) => el.closest('section[data-bx-theme]')?.getAttribute('data-bx-theme'));
-        failures.push(`${theme}: ${v.id}: ${target}`);
-      }
-    expect(failures).toEqual([]);
+    test('the button confirms by key @one-theme', async ({ page }) => {
+      await openTheme(page, 'plain');
+      const plain = page.locator('section[data-bx-theme="plain"] bx-swipe-confirm').first();
+      await plain.getByRole('button', { name: 'Land #12' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(confirmed(page, 'plain')).toHaveText('Confirmations: 1');
+    });
+
+    test('disabled, neither a drag nor the button confirms; axe @one-theme', async ({ page }) => {
+      await openTheme(page, 'eva');
+      const off = page.locator('section[data-bx-theme="eva"] bx-swipe-confirm').nth(1);
+      await expect(off.getByRole('button', { name: 'Land #13' })).toBeDisabled();
+      const track = (await off.locator('.bx-swipe-track').boundingBox())!;
+      await drag(page, off, track.width + 40);
+      await expect(off.locator('.bx-swipe-thumb')).toHaveAttribute('style', /translateX\(0px\)/);
+      await expect(confirmed(page, 'eva')).toHaveText('Confirmations: 0');
+      expect(await violations(page, 'eva')).toEqual([]);
+    });
+
+    for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base' && t !== 'eva'))
+      test(`axe in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        expect(await violations(page, theme)).toEqual([]);
+      });
   });
 
   test('bx-swipe-confirm: a touch drag to the end confirms; still under reduced motion; fits 320 px (F-046-T01)', async ({
