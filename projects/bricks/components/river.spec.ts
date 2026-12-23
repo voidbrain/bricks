@@ -2164,7 +2164,8 @@ describe('BxRiver past by train (F-033-T19)', () => {
     expect(flat(head)).toBe('● repo-blue Train #9 passed');
     for (const n of [row, head]) {
       expect(n.querySelector('.bx-sr-only')!.textContent).toMatch(/^repo-/);
-      expect(n.querySelector('[aria-hidden="true"]')!.textContent).toMatch(/^[◆●]$/);
+      // The mark's own span: a past row starts with its chevron, hidden from a screen reader too (B-096-T02).
+      expect(n.querySelector('span[aria-hidden="true"]')!.textContent).toMatch(/^[◆●]$/);
     }
     expect(head.getAttribute('title')).toBe('repo-blue · Train #9');
   });

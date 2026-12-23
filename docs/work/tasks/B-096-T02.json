@@ -12,7 +12,8 @@
     "Hundreds of past rows are measured; they are drawn in steps only if that is needed.",
     "The owner has seen the recordings of the past arriving late and the reader scrolling up, at 1440 and 390 px, and accepts them. Until then this step is not closed.",
     "2026-12-23: implemented; e2e/river-past.spec.ts, 26 tests (13 at each width), committed failing first but for two, which showed an empty strip on a phone's first draw before that was fixed. Measured with 400 more trains and 100 more past batches: 49 ms to draw them at 1440 px, 180 ms at 390 px with the processor slowed four times, and scrolling at 17 and 32 ms a frame; so they are not drawn in steps. The owner has not seen the recordings yet.",
-    "Landers that go while the now line is out of view never leave the river blank: the now line comes back into view."
+    "Landers that go while the now line is out of view never leave the river blank: the now line comes back into view.",
+    "A past train's row starts with a chevron, right when closed and up when open, so a row at the river's very top shows that it opened."
   ],
   "dependsOn": [],
   "resources": [

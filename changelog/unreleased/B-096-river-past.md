@@ -4,4 +4,4 @@
 
 ### Fixed
 
-- `bx-river`: all of the past the host gives stands above the now line, and the reader sees it by scrolling up. The now line, while it is in view, never moves because of the past or the landers: on the first draw, as they arrive late or go, as a train lands, at the river's very top, or during a drag. A landed train opens upwards: its PRs and batches stand above its row, which stays under the pointer.
+- `bx-river`: all of the past the host gives stands above the now line, and the reader sees it by scrolling up. The now line, while it is in view, never moves because of the past or the landers: on the first draw, as they arrive late or go, as a train lands, at the river's very top, or during a drag. A landed train opens upwards: its PRs and batches stand above its row, which stays under the pointer; the row's chevron turns up.

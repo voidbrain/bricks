@@ -889,7 +889,8 @@ export function riverAllLinks(
                     [attr.title]="pastTitle(g.train)"
                     (click)="togglePast(g.train); trainOpen.emit(g.train)"
                   >
-                    <ng-container *ngTemplateOutlet="project; context: { $implicit: g.train }" />{{ pastText(g.train) }}
+                    <!-- What it opens stands above it (B-096-T02). -->
+                    <bx-icon [name]="g.open ? 'chevron-up' : 'chevron-right'" />&ngsp;<ng-container *ngTemplateOutlet="project; context: { $implicit: g.train }" />{{ pastText(g.train) }}
                   </button>
                   @if (g.open) {
                     <ng-container *ngTemplateOutlet="prList; context: { $implicit: g.train }" />
