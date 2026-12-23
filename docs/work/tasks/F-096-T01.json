@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-096-T01",
+  "parent": "F-096",
+  "title": "The code view tells which lines are selected, and holds a small bar beside them",
+  "goal": "The code view tells which lines are selected, and holds a small bar beside them",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T39. Its owner, 2026-12-23 about 00:47 in chat: \"if i select code i code / compare panels, will be context for agents / misato?\". Built once he has said yes to coding-selection-1440.png and coding-selection-compare-1440.png; no answer is recorded here yet",
+    "`bx-code-view` emits the selection: first and last line, the text, and in a comparison the side; an empty selection emits none. It works read-only, editable and in both comparison layouts, by pointer and by keyboard",
+    "A template of the page is shown beside the selection, inside the code view's edges and never over the selected lines; it can be reached by keyboard, and Escape returns to the code. Without a template nothing shows. Its content and what it does stay the page's",
+    "A failing test first; catalogue demo; e2e in every theme, light and dark, with axe; existing code views do not change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/bricks/src/public-api.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

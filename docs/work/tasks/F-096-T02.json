@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-096-T02",
+  "parent": "F-096",
+  "title": "Drop marks: what a dragged file would do on a folder, over an area, or not at all",
+  "goal": "Drop marks: what a dragged file would do on a folder, over an area, or not at all",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T50. Its owner, 2026-12-23 about 00:47 in chat: \"a drop zone for files ?\". Built once he has said yes to coding-drop-1440.png; no answer is recorded here yet",
+    "While files are dragged over the page, `bx-file-tree` shows on each folder the words its host gives for it (\"Copy here\", or why not), and an area part shows its words over the content it holds; the place under the pointer is marked",
+    "A drop emits the files and the place; a refused place takes none and emits nothing. The files are checked by the same function as `bx-file-drop`, not a copy",
+    "Nothing moves while the marks show. Not by colour only; announced once, not on every move. Dragging has no keyboard form, so the demo shows the button that does the same",
+    "A failing test first; catalogue demo; e2e in every theme, light and dark, with axe"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/bricks/src/public-api.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
