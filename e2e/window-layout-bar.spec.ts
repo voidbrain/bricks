@@ -326,16 +326,16 @@ test('F-095-T02: a panel that is no modal dialog, such as a chat, is a place the
     panel.setAttribute('aria-modal', 'false');
     panel.setAttribute('aria-label', 'Chat');
     panel.style.cssText = 'position: fixed; inset: auto 0 0 auto; z-index: 99';
-    panel.innerHTML = '<input aria-label="Message">';
+    panel.innerHTML = '<input aria-label="Relay chat">';
     document.body.append(panel);
   });
   await winOf(demo, 'notes').locator('.bx-wl-body').click();
-  await page.getByLabel('Message').click();
+  await page.getByLabel('Relay chat').click();
   await winOf(demo, 'notes')
     .locator('.bx-wl-actions button')
     .evaluate((el: HTMLElement) => el.click());
   await expect(winOf(demo, 'notes')).toHaveCount(0);
-  await expect(page.getByLabel('Message')).toBeFocused();
+  await expect(page.getByLabel('Relay chat')).toBeFocused();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   // Two frames: a hand-over still waiting would act now.
   await page.evaluate(
