@@ -4489,6 +4489,9 @@ test.describe('catalogue', () => {
           };
         });
         return {
+          steps: [...root.querySelectorAll('[data-pool-step]')].map((s) =>
+            s.getAttribute('data-pool-step')!,
+          ),
           cards: [...cards.entries()],
           lines,
           texts: [...texts, ...axes],
@@ -4497,8 +4500,9 @@ test.describe('catalogue', () => {
         };
       });
     const check = async (river: Locator) => {
-      const { cards, lines, texts, width, height } = await geometry(river);
+      const { steps, cards, lines, texts, width, height } = await geometry(river);
       const box = new Map(cards);
+      const laned = (l: (typeof lines)[number]) => steps.includes(l.from) || steps.includes(l.to);
       expect(lines.length).toBeGreaterThan(0);
       // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
       const row = (id: string) => {
@@ -4550,7 +4554,18 @@ test.describe('catalogue', () => {
         } else {
           // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
           side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
-          side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
+          // F-033-T60 (deliberate change): a line ends 3 px before a step's row, which its arrowhead then touches.
+          const into = row(l.to);
+          const edge = steps.includes(l.to) ? { ...into, left: into.left - 3 } : into;
+          side([...l.points].reverse(), edge, `${l.from}->${l.to} enters`);
+          for (const [end, at] of [
+            [l.from, l.points[0]!],
+            [l.to, l.points.at(-1)!],
+          ] as const)
+            if (steps.includes(end))
+              expect(at[0], `${l.from}->${l.to} at the left of ${end}`).toBeLessThan(
+                row(end).left + 1,
+              );
         }
         for (const [[ax, ay], [bx, by]] of segs[i]!)
           for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
@@ -4577,6 +4592,9 @@ test.describe('catalogue', () => {
           // B-106 (deliberate change): what waits for the same batch is one line until it splits.
           const [one, other] = [lines[i]!, lines[i + 1 + j]!];
           if (one.from === other.from && one.kind === 'needs' && other.kind === 'needs') return;
+          // F-033-T60 (deliberate change): so are the lines of one card in the lane beside the steps in no batch.
+          if (laned(one) && laned(other) && (one.from === other.from || one.to === other.to))
+            return;
           for (const [[ax1, ay1], [ax2, ay2]] of a)
             for (const [[bx1, by1], [bx2, by2]] of b) {
               const near =

@@ -34,6 +34,20 @@ const RIGHT = 0;
 const LEFT = 1;
 const DOWN = 2;
 
+/** F-033-T60: how far before a pool row a line ends, so its arrowhead's tip touches the row. */
+const TIP = 3;
+
+/** F-033-T60: the lane between the time axis of the steps in no batch and their rows. */
+export interface PoolLane {
+  /** The steps in no batch, by id. */
+  readonly steps: ReadonlySet<string>;
+  /** The x of each trunk, the nearest to the rows first. */
+  readonly trunks: readonly number[];
+  /** The lane's upper end, and the bottom of what stands above it: a batch's line comes in between them. */
+  readonly top: number;
+  readonly above: number;
+}
+
 /** One end of a line: its point and the move it leaves (a start) or arrives (an end) with. */
 interface End {
   readonly at: Point;
@@ -49,7 +63,8 @@ interface End {
  * (B-120): from the top edge of the later card to the bottom edge of the one before; every other line leaves its row at the left or right edge and
  * enters the target's row from the side, ending at the row's edge. Lines on one row's sides, or one card's edge, get
  * their own points along it; a run over a card or along a line already drawn (closer than 2 px) loses to any route
- * that has none. Returns the SVG path of each line in order, or null when one of its cards is not drawn.
+ * that has none. F-033-T60: a line to or from a step in no batch runs in the `lane` beside those rows: it leaves and
+ * enters them at the left, and the lines of one card share a trunk. Returns the SVG path of each line in order, or null when one of its cards is not drawn.
  */
 export function routeLines(
   lines: readonly { readonly from: string; readonly to: string; readonly kind?: string }[],
@@ -57,10 +72,24 @@ export function routeLines(
   gutters: readonly number[],
   bounds: LineBox,
   obstacles: readonly LineBox[] = [],
+  lane: PoolLane | null = null,
 ): (string | null)[] {
   const rows = rowsOf(boxes);
   const drawn = lines.filter((l) => boxes.has(l.from) && boxes.has(l.to));
   const order = (l: (typeof lines)[number]) => l.kind === 'queue';
+  const laned = drawn.filter(
+    (l) => lane && !order(l) && (lane.steps.has(l.from) || lane.steps.has(l.to)),
+  );
+  const ways = lane ? laneWays(laned, rows, lane) : new Map<unknown, LaneWay>();
+  /** The lines of one batch that share a trunk are one line up to it: the first stands for them. */
+  const first = new Map<string, (typeof lines)[number]>();
+  for (const l of laned) {
+    const { gate } = ways.get(l)!;
+    if (gate && !first.has(gate)) first.set(gate, l);
+  }
+  const single = drawn.filter(
+    (l) => !order(l) && (!ways.has(l) || first.get(ways.get(l)!.gate!) === l),
+  );
   const centre = (id: string) => (boxes.get(id)!.left + boxes.get(id)!.right) / 2;
   const middle = (id: string) => (rows.get(id)!.top + rows.get(id)!.bottom) / 2;
   /** An order line's place among those on one card's edge, ordered by the far card's centre. */
@@ -75,8 +104,8 @@ export function routeLines(
   const side = (l: (typeof lines)[number], end: 'from' | 'to') => {
     const row = rows.get(l[end])!;
     const far = (o: (typeof lines)[number]) => middle(rows.get(o.from) === row ? o.to : o.from);
-    const same = drawn
-      .filter((o) => !order(o) && (rows.get(o.from) === row || rows.get(o.to) === row))
+    const same = single
+      .filter((o) => rows.get(o.from) === row || rows.get(o.to) === row)
       .sort((a, b) => far(a) - far(b));
     return (same.indexOf(l) + 1) / (same.length + 1);
   };
@@ -90,14 +119,51 @@ export function routeLines(
     ...gutters,
     ...rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.left - d, c.right + d])),
   ].filter(inX);
-  const ys = rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])).filter(inY);
+  const ys = [
+    ...rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])),
+    // Across to the lane, over its upper end.
+    ...(first.size ? [2, 4, 6].map((d) => lane!.above + d).filter((y) => y < lane!.top) : []),
+  ].filter(inY);
   const done = new Drawn();
   const near = new Near(cards);
+  const path = (points: readonly Point[]) =>
+    'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
+  /** From a batch's side to the lane's upper end, once for the lines that share it. */
+  const toLane = new Map<string, Point[]>();
+  const comeIn = (gate: string, x: number) => {
+    if (!toLane.has(gate)) {
+      const l = first.get(gate)!;
+      const end = lane!.steps.has(l.to) ? 'from' : 'to';
+      const row = rows.get(l[end])!;
+      const y = row.top + (row.bottom - row.top) * side(l, end);
+      const at: Point = [x, lane!.top];
+      const starts: End[] = [
+        { at: [row.left, y], dir: LEFT },
+        { at: [row.right, y], dir: RIGHT },
+      ];
+      const none = { left: x, right: x, top: lane!.top, bottom: lane!.top };
+      const points = shortest(starts, [{ at, dir: DOWN }], row, none, xs, ys, near, done);
+      for (const s of segments(points)) done.add(s);
+      toLane.set(gate, points);
+    }
+    return toLane.get(gate)!;
+  };
 
   return lines.map((l) => {
     const a = boxes.get(l.from);
     const b = boxes.get(l.to);
     if (!a || !b) return null;
+    const way = ways.get(l);
+    if (way) {
+      const { x, leave, enter, gate } = way;
+      const into: Point[] = enter ? [[x, enter[1]], enter] : [];
+      const out: Point[] = leave ? [leave, [x, leave[1]]] : [];
+      if (!gate) return path([...out, ...into]);
+      // The lane's upper end is no corner: the line runs straight on.
+      const come = comeIn(gate, x).slice(0, -1);
+      if (!come.length) return null;
+      return path(enter ? [...come, ...into] : [...out, ...come.reverse()]);
+    }
     const ra = rows.get(l.from)!;
     const rb = rows.get(l.to)!;
     let starts: End[];
@@ -121,8 +187,66 @@ export function routeLines(
     if (!points.length) return null;
     for (const s of segments(points)) done.add(s);
     if (order(l)) points.reverse();
-    return 'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
+    return path(points);
   });
+}
+
+/** A line in the lane: its trunk, its ends at a row of steps, and the way in it shares with others, from a batch. */
+interface LaneWay {
+  readonly x: number;
+  readonly leave: Point | null;
+  readonly enter: Point | null;
+  readonly gate: string | null;
+}
+
+/**
+ * F-033-T60: the lines of one card share a trunk, those to it another. Two trunks side by side have their own x while
+ * there is one. A row that lines leave and enter has a place for each.
+ */
+function laneWays<L extends { readonly from: string; readonly to: string }>(
+  lines: readonly L[],
+  rows: ReadonlyMap<string, LineBox>,
+  { steps, trunks, top }: PoolLane,
+): Map<L, LaneWay> {
+  const ends = { from: new Set<LineBox>(), to: new Set<LineBox>() };
+  const count = new Map<string, number>();
+  for (const l of lines)
+    for (const end of ['from', 'to'] as const) {
+      const key = `${end} ${l[end]}`;
+      count.set(key, (count.get(key) ?? 0) + 1);
+      if (steps.has(l[end])) ends[end].add(rows.get(l[end])!);
+    }
+  const point = (id: string, end: 'from' | 'to'): Point | null => {
+    if (!steps.has(id)) return null;
+    const row = rows.get(id)!;
+    const both = ends.from.has(row) && ends.to.has(row);
+    const at = both ? (end === 'to' ? 0.3 : 0.78) : 0.5;
+    return [row.left - (end === 'to' ? TIP : 0), row.top + (row.bottom - row.top) * at];
+  };
+  const groups = new Map<string, L[]>();
+  for (const l of lines) {
+    const [from, to] = [`from ${l.from}`, `to ${l.to}`];
+    const key = count.get(from)! >= count.get(to)! ? from : to;
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  const taken: { x: number; low: number; high: number }[] = [];
+  const out = new Map<L, LaneWay>();
+  for (const [key, group] of groups) {
+    const reach = group.flatMap((l) =>
+      [point(l.from, 'from'), point(l.to, 'to')].map((p) => p?.[1] ?? top),
+    );
+    const [low, high] = [Math.min(...reach), Math.max(...reach)];
+    const x =
+      trunks.find((t) => !taken.some((o) => o.x === t && o.low <= high && low <= o.high)) ??
+      trunks[taken.length % trunks.length]!;
+    taken.push({ x, low, high });
+    for (const l of group) {
+      const [leave, enter] = [point(l.from, 'from'), point(l.to, 'to')];
+      const batch = leave ? (enter ? null : `to ${l.to}`) : `from ${l.from}`;
+      out.set(l, { x, leave, enter, gate: batch && `${key} ${batch}` });
+    }
+  }
+  return out;
 }
 
 /** F-033-T16: each card's row, one shared box for the cards on one line with at most `ROW` px between them. */

@@ -1,15 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { LAYOUT_THEMES } from './layout-themes';
 import { openTheme } from './open-theme';
 
 /**
  * F-033-T60 (the owner of 𖣂 NERV, 2026-12-23: "wouldnt be better all lines btwn dates and items"): the lines to the
  * steps in no batch yet run in a lane between the time axis and the steps.
  */
-const open = async (page: Page, width: number, view: string) => {
+const open = async (page: Page, width: number, view: string, theme = 'base') => {
   await page.setViewportSize({ width, height: 1100 });
-  await openTheme(page, 'base');
-  const river = page.locator('section[data-bx-theme="base"] [data-testid="river-pool-lines"]');
+  await openTheme(page, theme);
+  const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-pool-lines"]`);
   await river.scrollIntoViewIfNeeded();
   if (view === 'list') await river.getByRole('button', { name: 'List', exact: true }).click();
   await page.mouse.move(1, 1);
@@ -149,8 +150,7 @@ for (const width of [1440, 390])
         'S-205->S-209',
         'S-205->S-221',
         'S-205->S-281',
-        // On a phone a card fills the width: no line leaves its side.
-        ...(width === 1440 ? ['pl-a2->S-205'] : []),
+        'pl-a2->S-205',
       ]);
       // What waits on the step shares one trunk.
       const trunks = lines.filter((l) => l.id.startsWith('S-205->')).map((l) => l.p.at(-2)![0]);
@@ -171,6 +171,24 @@ for (const view of ['flow', 'list'])
     const lines = await check(river, ['pl-b2->S-203', 'pl-b2->S-211', 'pl-b2->S-242']);
     expect(new Set(lines.map((l) => l.p.at(-2)![0])).size).toBe(1);
     expect((await look(river)).places).toEqual(places);
+  });
+
+for (const theme of LAYOUT_THEMES)
+  test(`a long date wraps beside the lane, and no line covers it, in ${theme} (F-033-T60) @one-theme`, async ({
+    page,
+  }) => {
+    const river = await open(page, 390, 'flow', theme);
+    await river
+      .locator('.bx-rv-flow-day > span')
+      .evaluateAll((all) => all.forEach((e) => (e.textContent = 'mercoledì 24 dicembre')));
+    await river.locator('[data-pool-step="S-205"]').hover();
+    await check(river, [
+      'S-202->S-205',
+      'S-205->S-209',
+      'S-205->S-221',
+      'S-205->S-281',
+      'pl-a2->S-205',
+    ]);
   });
 
 test('"+ N more" is marked while a line means a step inside it (F-033-T60); axe in light and dark @one-theme', async ({
