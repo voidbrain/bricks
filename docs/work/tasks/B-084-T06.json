@@ -4,14 +4,15 @@
   "parent": "B-084",
   "title": "🤔 Owner decision: run fewer browser tests per PR (by what changed), drop repeated theme checks, deal the shards evenly",
   "goal": "GitHub's queue is the bottleneck: a CI run costs about 86 runner minutes, 78 of them browser tests. Decide on the measured proposal in the acceptance; no test or workflow changes before the answer",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Measured (main runs 50947031821, 50942876140, 50936443392, 2026-12-22): browser jobs 89.1, 85.8 and 84.5 runner min, of which testing 78.1, 78.7 and 76.5; setup (install, build, browser) 1.1 min a job on average. Shard minutes (total): catalogue 1: 16.1/13.7/11.8, 2: 12.7/12.4/11.3, 3: 6.7/5.7/5.5, 4: 11.2/16.2/16.4, 5: 13.0/8.8/10.9, 6: 12.1/11.8/11.8, 7: 8.4/9.1/7.8, other files 9.2/8.0/9.0",
     "Recommendation, in this order. (1) A PR that changes only records, docs, changelog or tools runs no browser job; a train always runs everything; a push to main skips the browser jobs when the same tree already passed a full run. (2) A component PR runs the browser tests of the components it changes and of those that use them; shared files or an unclear case run everything. (3) Drop the repeated theme checks below. (4) Keep seven catalogue shards but deal the tests in turn instead of in blocks",
     "Replay of (1) and (2) on the last 20 merged PRs (35 completed PR runs): 3015 to 1746 browser min (-42 %), 280 to 164 jobs; records-only PRs alone give 948 min and 88 jobs of it. The one real browser failure on those PRs (#561, work graph host card, 10 tests) would still have run. One failure is thin evidence, so the train's full run stays the safeguard",
     "(3) saves about 14.7 of 77.4 test min a full run (estimate): plain left out of the component tests, 82 tests and a fifth of 125 every-theme loops (9.8 min, same font and corners as base); axe once per theme and mode, plus mono, instead of per accent (4.9 min, 32 tests; one looped token test costs 0.7 min back); the five 'theme X passes axe on its own' tests (0.7 min, contained in the section and combination tests). Hobo has base's font and corners too, so its 88 tests (about 10 min) would not be added",
     "(3) would no longer test: components opened, selected or dragged in plain (and hobo), by axe or keyboard; axe over the page in a non-default accent other than mono. Still tested: every text and surface token pair in all theme, mode and accent combinations; axe over every component at rest in every theme, light and dark; every component test in base, simple, eva and blueprint at each width it has now",
-    "The owner's answer to each of (1) to (4) is recorded here, and each accepted part gets its own step before any test or workflow changes"
+    "The owner's answer to each of (1) to (4) is recorded here, and each accepted part gets its own step before any test or workflow changes",
+    "2026-12-23 (owner-step check): answered 2026-12-22 (\"yes\"): all four parts approved, built as B-084-T07 to B-084-T10; #606 landed 2026-12-23"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,14 +32,18 @@
     "size": "small",
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "reviewed": "2026-12-23",
+    "agentHours": 0
   },
   "category": "owner-check",
   "prs": [
     {
       "pr": 606,
       "note": "recorded"
+    },
+    {
+      "pr": 644,
+      "note": "decision recorded"
     }
   ],
   "areas": [
