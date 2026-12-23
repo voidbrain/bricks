@@ -166,6 +166,32 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
     expect(latest()).not.toBeNull();
   });
 
+  it('goes on following when an opened row only wraps, was hidden, or is above the view', () => {
+    const { row, open, grow, list, atEnd, latest, scroll } = setup();
+    let box = { top: 0, width: 300, height: 100 };
+    row('5').getBoundingClientRect = () => box as DOMRect;
+    list.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
+    open('5');
+    scroll(list.scrollHeight);
+    vi.advanceTimersByTime(1000);
+    for (const next of [
+      { top: 0, width: 200, height: 160 },
+      { top: 0, width: 200, height: 0 },
+      { top: 0, width: 200, height: 160 },
+      { top: -200, width: 200, height: 160 },
+      { top: -200, width: 200, height: 500 },
+    ]) {
+      box = next;
+      grow(50);
+      expect(atEnd(), JSON.stringify(next)).toBe(true);
+    }
+    box = { top: 0, width: 200, height: 700 };
+    const kept = list.scrollTop;
+    grow(200);
+    expect(list.scrollTop).toBe(kept);
+    expect(latest()).not.toBeNull();
+  });
+
   it('goes back to following when a click in the list opened nothing', () => {
     const { list, atEnd, grow } = setup();
     list.click();

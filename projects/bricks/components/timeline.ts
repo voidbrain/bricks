@@ -409,6 +409,8 @@ export class BxTimeline {
   private reader: ReturnType<typeof setTimeout> | null = null;
   /** What they do moves up. */
   private leaving = false;
+  /** The rows the reader opened, each with its size as last seen (null: not yet). */
+  private readonly reading = new Map<string, { width: number; height: number } | null>();
 
   constructor() {
     afterRenderEffect(() => {
@@ -521,7 +523,9 @@ export class BxTimeline {
   /** Goes to the end for a reader who is there, once the list has grown and they are not busy in it. */
   private catchUp(smooth = false): void {
     const list = this.list();
-    if (!list || !this.atEnd() || this.reader) return;
+    if (!list) return;
+    if (this.readingGrew(list)) this.stay(list);
+    if (!this.atEnd() || this.reader) return;
     if (list.scrollHeight - list.clientHeight === this.lastEnd) this.markSeen();
     else this.scrollToEnd(smooth);
   }
@@ -572,6 +576,11 @@ export class BxTimeline {
   }
 
   protected toLatest(): void {
+    // Their own choice: what they did before it, and the rows they opened, hold the list back no more.
+    clearTimeout(this.reader ?? undefined);
+    this.reader = null;
+    this.leaving = false;
+    this.reading.clear();
     this.scrollToEnd(true);
     // The button goes away: the focus stays with the list.
     this.list()?.focus({ preventScroll: true });
@@ -625,6 +634,9 @@ export class BxTimeline {
 
   private open(ids: readonly string[], open: boolean): void {
     this.opened.update((m) => new Map([...m, ...ids.map((id) => [id, open] as const)]));
+    for (const id of ids)
+      if (open) this.reading.set(id, null);
+      else this.reading.delete(id);
   }
 
   /** Rows the reader opened may push the end out of view: the list then stays where they read. */
@@ -634,11 +646,35 @@ export class BxTimeline {
       () => {
         const list = this.list();
         if (!list) return;
-        if (this.endShows(list)) this.lastEnd = list.scrollHeight - list.clientHeight;
-        else this.atEnd.set(false);
+        this.readingGrew(list);
+        this.stay(list);
       },
       { injector: this.injector },
     );
+  }
+
+  /** Leaves the list where it is: it goes on following only if its end shows. */
+  private stay(list: HTMLElement): void {
+    if (this.endShows(list)) this.lastEnd = list.scrollHeight - list.clientHeight;
+    else this.atEnd.set(false);
+  }
+
+  /**
+   * Whether an action's row the reader opened, and has not left above the view, is taller than last seen: its details
+   * arrived late. Not one that wraps in a narrower panel, nor a hidden one (no height).
+   */
+  private readingGrew(list: HTMLElement): boolean {
+    let grew = false;
+    for (const row of list.querySelectorAll<HTMLElement>('[data-action-id]')) {
+      const id = row.dataset['actionId']!;
+      const was = this.reading.get(id);
+      const { top, width, height } = row.getBoundingClientRect();
+      if (was === undefined || !height) continue;
+      this.reading.set(id, { width, height });
+      if (was && was.width === width && height > was.height)
+        grew ||= top + was.height > list.getBoundingClientRect().top;
+    }
+    return grew;
   }
 
   /** Expand all (true) or Collapse all (false): every row and every fold. */
@@ -646,7 +682,7 @@ export class BxTimeline {
     const ids = this.entries().flatMap((e) =>
       e.fold ? [e.id, ...e.actions.map((a) => a.id)] : [e.action.id],
     );
-    this.opened.set(new Map(ids.map((id) => [id, open])));
+    this.open(ids, open);
     this.afterReader();
   }
 }
