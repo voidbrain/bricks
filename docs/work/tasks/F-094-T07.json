@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-094-T07",
+  "parent": "F-094",
+  "title": "bx-menu: heading, separator, danger item and a shadow token",
+  "goal": "A right-click menu with groups and a dangerous choice",
+  "status": "ready",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R6 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for its right-click menu in the editor. No OpenBando step waits for it yet",
+    "Between items, a menu takes a heading and a separator: a group with its name for screen readers; the arrow keys skip both",
+    "An item can be marked as dangerous: the danger colour, and its words say what it does, never colour alone",
+    "A token for the menu's shadow, by default as today; the menu opened at a `point` uses it too",
+    "F-006-T28 (a busy item) changes the same item type: build one after the other, not side by side",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/menu.ts",
+    "projects/bricks/components/menu.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

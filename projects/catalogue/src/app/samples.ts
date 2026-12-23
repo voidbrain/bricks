@@ -194,6 +194,17 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
             { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
             { id: 'weather', kind: 'ellipse', x: 400, y: 190, w: 120, h: 60, label: 'Weather' },
             {
+              id: 'photo',
+              kind: 'image',
+              x: 480,
+              y: 50,
+              w: 120,
+              h: 90,
+              label: '',
+              imageUrl: placeholder('#3a7d44'),
+              alt: 'Photo of the garden bed',
+            },
+            {
               id: 'phase',
               kind: 'line',
               x: 0,

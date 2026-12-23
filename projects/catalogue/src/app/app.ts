@@ -82,6 +82,7 @@ import { CatSideSheetSection } from './sections/side-sheet';
 import { CatToastSection } from './sections/toast';
 import { CatChartsSection } from './sections/charts';
 import { CatThemeSwitchSection } from './sections/theme-switch';
+import { CatBlueprintPagesSection } from './sections/blueprint-pages';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-the-pages-words';
 
@@ -175,6 +176,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatToastSection,
     CatChartsSection,
     CatThemeSwitchSection,
+    CatBlueprintPagesSection,
     CatSurfacesSection,
     CatStatusCardInThePagesWordsSection,
   ],
@@ -452,6 +454,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-theme-switch-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-blueprint-pages-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-surfaces-section [key]="key" />
