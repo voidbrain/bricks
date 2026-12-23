@@ -292,8 +292,13 @@ const EDGES = [
 const CONTROLS =
   'a[href], button, input, select, textarea, summary, label, [tabindex], [role="button"], [contenteditable]';
 
-/** A dialog the page opened over the windows, such as "Close it?": the reader has not left the window. */
-const DIALOG = 'dialog, [role="dialog"], [role="alertdialog"]';
+/** The modal dialog `el` is in, such as the page's "Close it?": the reader has not left the window. */
+function modalOf(el: Element | null): Element | null {
+  const dialog = el?.closest('dialog, [aria-modal="true"]');
+  return dialog && (dialog.matches('[aria-modal="true"]') || dialog.matches(':modal'))
+    ? dialog
+    : null;
+}
 
 /** The window that takes over from `gone`: the next one of `before` that is still in `ids`, else the one before it. */
 function heir(before: readonly string[], gone: string, ids: readonly string[]): string | undefined {
@@ -370,7 +375,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               [style.top.%]="r.y * 100"
               [style.width.%]="r.width * 100"
               [style.height.%]="r.height * 100"
-              (focusin)="entered($event, w.bxWindow())"
+              (focusin)="entered($any($event.target), w.bxWindow())"
               (keydown)="onKey($event, w.bxWindow())"
             >
               <div class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
@@ -639,6 +644,7 @@ export class BxWindowLayout {
   /** Where the focus was last in each window's content: a press on its title bar takes it back there. */
   private readonly lastIn = new Map<string, HTMLElement>();
   private rendered: readonly string[] = [];
+  private iframeWatch: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     let observer: ResizeObserver | undefined;
@@ -656,24 +662,49 @@ export class BxWindowLayout {
     this.host.addEventListener('pointermove', move);
     this.host.addEventListener('pointerup', end);
     this.host.addEventListener('pointercancel', end);
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    // The browser names the iframe as focused only after this event.
+    const blurred = () => {
+      clearTimeout(this.iframeWatch);
+      this.iframeWatch = setTimeout(() => this.watchIframes());
+    };
+    window.addEventListener('blur', blurred);
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      window.removeEventListener('blur', blurred);
+      clearTimeout(this.iframeWatch);
+    });
     afterRenderEffect(() => {
       const ids = this.ids();
       untracked(() => this.keepFocus(ids));
     });
   }
 
-  protected entered(ev: FocusEvent, id: string): void {
-    const at = ev.target as HTMLElement;
+  protected entered(at: Element, id: string): void {
     this.active.set(id);
     this.focused = id;
-    if (at.closest('.bx-wl-body')) this.lastIn.set(id, at);
+    if (at.closest('.bx-wl-body')) this.lastIn.set(id, at as HTMLElement);
+  }
+
+  /**
+   * A click inside an iframe sends the page no focus event: only its window loses the focus, and from one iframe to
+   * the next not even that. So while an iframe has the focus, this looks which one it is.
+   */
+  private watchIframes(): void {
+    clearTimeout(this.iframeWatch);
+    const at = document.activeElement;
+    if (at?.tagName !== 'IFRAME') return;
+    const id = at.closest('.bx-wl-window')?.getAttribute('data-window-id');
+    if (this.host.contains(at)) {
+      if (id) this.entered(at, id);
+      else this.focused = this.tab();
+    }
+    this.iframeWatch = setTimeout(() => this.watchIframes(), 200);
   }
 
   protected left(ev: FocusEvent): void {
     const to = ev.relatedTarget as Element | null;
     if (to) {
-      if (!this.host.contains(to) && !to.closest(DIALOG)) this.focused = null;
+      if (!this.host.contains(to) && !modalOf(to)) this.focused = null;
       return;
     }
     // To nothing: the reader pressed the bare page, unless the window went away with the focus.
@@ -687,10 +718,17 @@ export class BxWindowLayout {
   /** F-095-T04: takes the focus into the window, so that the marked window is the one that gets the typing. */
   private enter(id: string): void {
     const frame = this.frameOf(id);
-    if (!frame || frame.contains(document.activeElement)) return;
-    const last = this.lastIn.get(id);
-    if (last && frame.contains(last)) last.focus({ preventScroll: true });
-    if (!frame.contains(document.activeElement)) frame.focus({ preventScroll: true });
+    if (!frame) return;
+    const at = document.activeElement;
+    // A button of the title bar does not keep it: the next key typed would press it.
+    const stays = at === frame || (frame.contains(at) && at!.closest('.bx-wl-body'));
+    if (!stays) {
+      const last = this.lastIn.get(id);
+      const content = last && frame.contains(last) ? last : frame;
+      content.focus({ preventScroll: true });
+      if (document.activeElement !== content) frame.focus({ preventScroll: true });
+    }
+    this.entered(document.activeElement ?? frame, id);
   }
 
   /** F-095-T02: when the window with the focus is gone, the next one gets it (its tab, under tabs), else the area. */
@@ -703,11 +741,12 @@ export class BxWindowLayout {
     this.passOn(gone, before);
   }
 
-  private passOn(gone: string, before: readonly string[]): void {
+  private passOn(gone: string, before: readonly string[], asked?: Element): void {
     const at = document.activeElement;
+    const modal = asked ?? modalOf(at);
     // The page asked in a dialog that still stands: it gives the focus back to nothing once it closes.
-    if (at?.closest(DIALOG)) {
-      requestAnimationFrame(() => this.host.isConnected && this.passOn(gone, before));
+    if (modal?.isConnected && modal.getClientRects().length) {
+      requestAnimationFrame(() => this.host.isConnected && this.passOn(gone, before, modal));
       return;
     }
     if (at && at !== document.body) return;

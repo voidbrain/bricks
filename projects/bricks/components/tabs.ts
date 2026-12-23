@@ -5,6 +5,7 @@ import {
   ElementRef,
   TemplateRef,
   afterRenderEffect,
+  computed,
   contentChildren,
   inject,
   input,
@@ -168,11 +169,17 @@ export class BxTabs {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly uid = nextTabsId++;
   private readonly panels = contentChildren(BxTabPanel);
+  private readonly ids = computed(() =>
+    this.tabs()
+      .map((t) => t.id)
+      .join('\n'),
+  );
 
   constructor() {
     afterRenderEffect(() => {
       const [oneLine, id] = [this.oneLine(), this.selected()];
-      this.tabs();
+      // Not for a new label: a reader who scrolled the line keeps their place.
+      this.ids();
       if (oneLine) this.reveal(id);
     });
   }
