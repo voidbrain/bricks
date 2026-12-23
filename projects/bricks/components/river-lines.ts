@@ -36,6 +36,11 @@ const DOWN = 2;
 
 /** F-033-T60: how far before a pool row a line ends, so its arrowhead's tip touches the row. */
 const TIP = 3;
+/** F-033-T61: the room a line keeps from a card it passes, where there is as much. */
+const CLEAR = 6;
+/** Between two of those lines side by side in a gap: at most, and at least. */
+const SPREAD = 8;
+const CLOSE = 4;
 
 /** F-033-T60: the lane between the time axis of the steps in no batch and their rows. */
 export interface PoolLane {
@@ -125,32 +130,32 @@ export function routeLines(
   const ys = [
     ...rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])),
     // Across to the lane, over its upper end.
-    ...(first.size ? [2, 4, 6].map((d) => lane!.above + d).filter((y) => y < lane!.top) : []),
+    ...(first.size
+      ? [1, 2, 3, 4, 5, 6, 7].map((d) => lane!.above + d).filter((y) => y < lane!.top)
+      : []),
   ].filter(inY);
   const done = new Drawn();
-  const near = new Near(cards);
+  const near = new Near(cards, rowBoxes.length);
   const path = (points: readonly Point[]) =>
     'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
   /** From a batch's side to the lane's upper end, once for the lines that share it. */
   const toLane = new Map<string, Point[]>();
-  const comeIn = (gate: string, x: number) => {
-    if (!toLane.has(gate)) {
-      const l = first.get(gate)!;
-      const end = lane!.steps.has(l.to) ? 'from' : 'to';
-      const row = rows.get(l[end])!;
-      const y = row.top + (row.bottom - row.top) * side(l, end);
-      const at: Point = [x, lane!.top];
-      const starts: End[] = [
-        { at: [row.left, y], dir: LEFT },
-        { at: [row.right, y], dir: RIGHT },
-      ];
-      const none = { left: x, right: x, top: lane!.top, bottom: lane!.top };
-      const points = shortest(starts, [{ at, dir: DOWN }], row, none, xs, ys, near, done);
-      for (const s of segments(points)) done.add(s);
-      toLane.set(gate, points);
-    }
-    return toLane.get(gate)!;
-  };
+  for (const [gate, l] of first) {
+    const { x } = ways.get(l)!;
+    const end = lane!.steps.has(l.to) ? 'from' : 'to';
+    const row = rows.get(l[end])!;
+    const y = row.top + (row.bottom - row.top) * side(l, end);
+    const at: Point = [x, lane!.top];
+    const starts: End[] = [
+      { at: [row.left, y], dir: LEFT },
+      { at: [row.right, y], dir: RIGHT },
+    ];
+    const none = { left: x, right: x, top: lane!.top, bottom: lane!.top };
+    const points = shortest(starts, [{ at, dir: DOWN }], row, none, xs, ys, near, done);
+    for (const s of segments(points)) done.add(s);
+    toLane.set(gate, points);
+  }
+  if (lane) for (const gap of lane.gaps) toMiddle([...toLane.values()], gap, lane.tracks, near);
 
   return lines.map((l) => {
     const a = boxes.get(l.from);
@@ -163,7 +168,7 @@ export function routeLines(
       const out: Point[] = leave ? [leave, [x, leave[1]]] : [];
       if (!gate) return path([...out, ...into]);
       // The lane's upper end is no corner: the line runs straight on.
-      const come = comeIn(gate, x).slice(0, -1);
+      const come = toLane.get(gate)!.slice(0, -1);
       if (!come.length) return null;
       return path(enter ? [...come, ...into] : [...out, ...come.reverse()]);
     }
@@ -250,6 +255,56 @@ function laneWays<L extends { readonly from: string; readonly to: string }>(
     }
   }
   return out;
+}
+
+/**
+ * F-033-T61: moves the upright runs in one gap to its middle, several spread evenly around it, each clear of the other
+ * lines there (`tracks`). A run stays where it is when a text stands in its new way.
+ */
+function toMiddle(
+  lines: readonly Point[][],
+  { left, right }: { readonly left: number; readonly right: number },
+  tracks: readonly number[],
+  near: Near,
+): void {
+  const runs = lines
+    .flatMap((points) =>
+      points.flatMap((p, i) => {
+        const q = points[i + 1];
+        // Neither the first point, on a card, nor the last, in the lane.
+        return i && i + 2 < points.length && q![0] === p[0] && p[0] > left && p[0] < right
+          ? [{ points, i }]
+          : [];
+      }),
+    )
+    .sort((a, b) => a.points[a.i]![0] - b.points[b.i]![0]);
+  if (!runs.length) return;
+  const room = right - left - 2 * CLEAR;
+  const apart = Math.max(CLOSE, Math.min(SPREAD, room / Math.max(1, runs.length - 1)));
+  const places: number[] = [];
+  for (let x = left + 2; x <= right - 2; x++) places.push(x);
+  const taken: number[] = [];
+  runs.forEach(({ points, i }, n) => {
+    const wish = (left + right) / 2 + (n - (runs.length - 1) / 2) * apart;
+    const cost = (x: number) =>
+      Math.abs(x - wish) + 100 * Math.max(0, CLEAR - Math.min(x - left, right - x));
+    const x = [wish, ...places]
+      // A line that goes back has a ring and an arrowhead: as clear of it as of a card.
+      .filter(
+        (x) =>
+          tracks.every((t) => Math.abs(t - x) >= CLEAR) &&
+          taken.every((t) => Math.abs(t - x) >= CLOSE),
+      )
+      .sort((a, b) => cost(a) - cost(b))[0];
+    const [, top] = points[i]!;
+    const [, bottom] = points[i + 1]!;
+    const free = x !== undefined && !near.meets({ left: x, right: x, top, bottom });
+    if (free) {
+      points[i] = [x, top];
+      points[i + 1] = [x, bottom];
+    }
+    taken.push(points[i]![0]);
+  });
 }
 
 /** F-033-T16: each card's row, one shared box for the cards on one line with at most `ROW` px between them. */
@@ -370,7 +425,7 @@ function shortest(
         runs[r] =
           Math.abs(q[0] - p[0]) +
           Math.abs(q[1] - p[1]) +
-          OVER * over(p, q, starts, ends, a, b, near) +
+          over(p, q, starts, ends, a, b, near) +
           SHARED * done.shared([p, q]);
       }
       const step = runs[r]! + (m !== d ? BEND : 0);
@@ -402,7 +457,10 @@ function along(p: Point, q: Point, dir: number): boolean {
   return dx ? q[1] === p[1] && (q[0] - p[0]) * dx > 0 : q[0] === p[0] && (q[1] - p[1]) * dy > 0;
 }
 
-/** How many cards a run enters, its own rows excepted where it leaves a start or reaches an end with its move. */
+/**
+ * What a run costs for the cards it enters, its own rows excepted where it leaves a start or reaches an end with its
+ * move, and for running closer than `CLEAR` beside one (F-033-T61).
+ */
 function over(
   p: Point,
   q: Point,
@@ -422,7 +480,8 @@ function over(
   const top = Math.min(p[1], q[1]);
   const bottom = Math.max(p[1], q[1]);
   let hits = 0;
-  for (const c of near.within(top - MARGIN, bottom + MARGIN)) {
+  let tight = 0;
+  for (const c of near.within(top - CLEAR, bottom + CLEAR)) {
     if ((c === a && leaves) || (c === b && reaches)) continue;
     if (
       Math.max(p[0], q[0]) > c.left - MARGIN &&
@@ -431,8 +490,13 @@ function over(
       top < c.bottom + MARGIN
     )
       hits++;
+    else if (near.isCard(c)) {
+      const beside = Math.max(c.left - Math.max(p[0], q[0]), Math.min(p[0], q[0]) - c.right);
+      const above = Math.max(c.top - bottom, top - c.bottom);
+      tight = Math.max(tight, CLEAR - Math.max(beside, above));
+    }
   }
-  return hits;
+  return OVER * hits + tight * (Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]));
 }
 
 /** B-053: the cards and texts by the bands of rows they cover, to test a run only against those near it. */
@@ -441,14 +505,28 @@ class Near {
   private readonly cards: readonly LineBox[];
   private readonly marks: number[];
   private mark = 0;
-  constructor(cards: readonly LineBox[]) {
+  private readonly rows: ReadonlySet<LineBox>;
+  /** `rows`: how many of `cards`, from the first, are cards; the rest are texts. */
+  constructor(cards: readonly LineBox[], rows: number) {
     this.cards = cards;
+    this.rows = new Set(cards.slice(0, rows));
     this.marks = cards.map(() => 0);
     cards.forEach((c, i) => {
       for (let n = band(c.top - MARGIN); n <= band(c.bottom + MARGIN); n++)
         if (this.bands.has(n)) this.bands.get(n)!.push(i);
         else this.bands.set(n, [i]);
     });
+  }
+  isCard(c: LineBox): boolean {
+    return this.rows.has(c);
+  }
+  /** A card or text stands where `b` is. */
+  meets(b: LineBox): boolean {
+    const [top, bottom] = [Math.min(b.top, b.bottom), Math.max(b.top, b.bottom)];
+    return this.within(top, bottom).some(
+      (c) =>
+        c.left < b.right + MARGIN && c.right > b.left - MARGIN && c.top < bottom && c.bottom > top,
+    );
   }
   /** B-056: each card or text that reaches from `left` to `right`. */
   across(left: number, right: number): LineBox[] {
