@@ -6,7 +6,8 @@
   "goal": "Note and time wrap together at the end of the row (failing test first)",
   "status": "implemented",
   "acceptance": [
-    "e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end"
+    "e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end",
+    "A long note with no spaces (a path at 390 px) wraps inside the row and keeps its beginning"
   ],
   "dependsOn": [],
   "resources": [

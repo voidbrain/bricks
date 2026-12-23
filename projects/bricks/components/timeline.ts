@@ -845,7 +845,9 @@ export class BxTimeline {
       font-weight: var(--bx-font-weight-bold);
     }
     .bx-tl-result {
+      min-inline-size: 0;
       color: var(--bx-text-muted);
+      overflow-wrap: anywhere;
     }
     :host([data-tone='danger']) .bx-tl-result {
       color: var(--bx-danger);
