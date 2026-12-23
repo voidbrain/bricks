@@ -19,6 +19,8 @@ export interface RiverReturn {
   readonly mark?: string;
   readonly from: RiverReturnEnd;
   readonly to?: RiverReturnEnd;
+  /** B-106-T03: why, in the host's words, one plain sentence ("#507 failed: browser 3"): shown at the line pointed at. */
+  readonly reason?: string;
 }
 
 export type LinePoint = readonly [number, number];

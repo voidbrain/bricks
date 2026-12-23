@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 209.5 h agent + 0.25 h owner across 130 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 213.5 h agent + 0.25 h owner across 133 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -57,7 +57,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 2 h | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02) | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🔴 Large | 6 h | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02) | 🤖 | — | — |
 
 💻 **→** Next: B-106-T01 — Metro lines for dependencies: one per batch waited for (Implemented; verification pending).
 
@@ -71,9 +71,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-106-t01"></a>B-106-T01 — Metro lines for dependencies: one per batch waited for | — | 0 h | 0 h | Implemented; verification pending | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02), [B-106-T02](#b-106-t02) | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
+| 🟢 Small | <a id="b-106-t01"></a>B-106-T01 — Metro lines for dependencies: one per batch waited for | — | 0 h | 0 h | Implemented; verification pending | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02), [B-106-T02](#b-106-t02), [B-106-T03](#b-106-t03), [B-106-T04](#b-106-t04), [B-106-T05](#b-106-t05) | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
+| 🟢 Small | <a id="b-106-t03"></a>B-106-T03 — A line pointed at says why it is there | — | 0 h | 0 h | Implemented; verification pending | [B-106-T01](#b-106-t01) | — | library | [PR #633](https://github.com/voidbrain/bricks/pull/633) recorded |
 | 🟡 Medium | <a id="b-106-t02"></a>B-106-T02 — A metro line takes the free row above a card when only an arrowhead stands in the gap behind it | — | 0 h | 2 h | Planned | [B-106-T01](#b-106-t01) | — | library | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="b-106-t04"></a>B-106-T04 — Metro lines are routed fast enough for a plan of ten batches a queue | — | 0 h | 3 h | Planned | [B-106-T01](#b-106-t01) | — | library | — |
+| 🟢 Small | <a id="b-106-t05"></a>B-106-T05 — A picked card says what it waits on when its line has no room | — | 0 h | 1 h | Planned | [B-106-T01](#b-106-t01) | — | library | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 5 steps recorded) | 6 h | 0 of 5 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -82,7 +85,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-106-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded. — |
+| PR / evidence | Steps: B-106-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · B-106-T03: [PR #633](https://github.com/voidbrain/bricks/pull/633) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
