@@ -248,6 +248,9 @@ for (const [width, height] of SIZES)
       const twice = async (id: string) => {
         const row = river.locator(`[data-train-id="${id}"] button.bx-rv-past-row`);
         const box = (await row.boundingBox())!;
+        expect(box.y, `${id} is in view`).toBeGreaterThanOrEqual(
+          (await area(river).boundingBox())!.y,
+        );
         await page.mouse.move(box.x + 40, box.y + box.height / 2);
         const size = async () =>
           (await river.locator(`[data-train-id="${id}"]`).boundingBox())!.height;
@@ -261,7 +264,7 @@ for (const [width, height] of SIZES)
         }
       };
       // A little up: the last train and the now line are both in view.
-      await area(river).evaluate((el) => (el.scrollTop -= 90));
+      await area(river).evaluate((el) => (el.scrollTop -= 170));
       await page.waitForTimeout(150);
       await expect(river.locator(NOW)).toBeInViewport();
       await twice('late-13');
