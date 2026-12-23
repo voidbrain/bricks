@@ -4,11 +4,12 @@
   "parent": "B-084",
   "title": "A spec file on fake time gives the next one its frames back",
   "goal": "A spec file on fake time gives the next one its frames back",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Cause: all spec files of a worker share one jsdom window. F-058-T02's test moved the focus on fake time, so jsdom's frame clock was a fake timer that never fired again: every later test in that worker that waited for a frame ran out of time (F-017-T28's lasso test in 3 of about 17 full runs, 2026-12-23)",
     "A test after the fake-time tests of timeline-live.spec.ts gets a real frame; it fails without the fix",
-    "No other spec leaves the frame clock on fake time (jsdom instrumented for one full run); ten full unit runs pass"
+    "No other spec leaves the frame clock on fake time (jsdom instrumented for one full run); ten full unit runs pass",
+    "2026-12-23, closed (closing sweep): #640 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
@@ -41,6 +42,10 @@
     {
       "pr": 640,
       "note": "recorded"
+    },
+    {
+      "pr": 645,
+      "note": "closing sweep 2026-12-23"
     }
   ]
 }
