@@ -487,6 +487,20 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
     expect(make({}).el.querySelector('.bx-bb-note')).toBeNull();
   });
 
+  // B-106-T07 (for 𖣂 NERV:F-238-T14): a host that shortens the note itself still shows every batch it names.
+  it('shows the longer text in the title and in the popover, the note in its line', () => {
+    const noteFull = 'waits on Q-05·1, Q-01·3 and Q-02·2';
+    const { fixture, el } = make({ batch: { ...timed, note: 'Q-05·1 + 2 others', noteFull } });
+    const note = el.querySelector('.bx-bb-note')!;
+    const button = note.querySelector('button')!;
+    expect(flat(button)).toBe('Q-05·1 + 2 others');
+    expect(note.getAttribute('title')).toBe(noteFull);
+    button.click();
+    fixture.detectChanges();
+    expect(flat(note.querySelector('bx-popover'))).toBe(noteFull);
+    expect(flat(button)).toBe('Q-05·1 + 2 others');
+  });
+
   // F-033-T44 (review of nerv#2074): a note cut with an ellipsis is read in full with a tap or the keyboard.
   it('opens the whole note from the note itself', () => {
     const { fixture, el } = make({ batch: timed });
