@@ -125,8 +125,10 @@ export interface LandingBoardLabels {
   readonly details: string;
   /** F-033-T54: names a card's Stack button, before the card's name. */
   readonly stack: string;
-  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or nobody. */
+  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or none has it. */
   readonly fixedIn: string;
+  /** B-121: neither: somebody fixes it, but no batch the river draws. */
+  readonly outside: string;
   readonly nobody: string;
 }
 
@@ -153,7 +155,8 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   details: 'details',
   stack: 'Stack',
   fixedIn: '{what} fixed in {batch}',
-  nobody: '{what} sent back · nobody on it',
+  outside: '{what} fixed outside the queues',
+  nobody: '{what} sent back · not in a queue',
 };
 
 const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
@@ -347,6 +350,7 @@ function path(
                 </p>
               }
               @if (l.waiting.length && !isStacked(l.id)) {
+                <div class="bx-lb-chiprow">
                 <ul class="bx-lb-chips" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id, chipCap); track w.label) {
                     <li class="bx-lb-chip" [attr.data-state]="w.state ?? 'waiting'" [attr.data-nobody]="nobodyOn(l.id, w.label) ? '' : null" [attr.title]="chipTitle(w)">
@@ -355,14 +359,11 @@ function path(
                       />&ngsp;<span class="bx-lb-chip-words bx-sr-only">· {{ chipWords(w) }}</span>
                     </li>
                   }
-                  @if (l.waiting.length > chipCap) {
-                    <li>
-                      <ng-container
-                        *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id, chips: true }"
-                      />
-                    </li>
-                  }
                 </ul>
+                <ng-container
+                  *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id, chips: true }"
+                />
+                </div>
               } @else if (l.waiting.length) {
                 <ul class="bx-lb-list" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id); track w.label) {
@@ -729,24 +730,38 @@ function path(
       flex: none;
       max-inline-size: 100%;
     }
+    /* B-121: three chips with four digits and "+N" in one row of a queue's column. "+N" keeps its place on the first
+       row whatever the font: a chip with no room left goes below. */
+    .bx-lb-chiprow,
     .bx-lb-chips {
       display: flex;
+      gap: 3px;
+    }
+    /* All of them shown: "show less" stands under them. */
+    .bx-lb-chiprow:has(> [aria-expanded='true']) {
+      display: grid;
+    }
+    .bx-lb-chips {
       flex-wrap: wrap;
-      gap: var(--bx-space-1);
       min-inline-size: 0;
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+    .bx-lb-chiprow > .bx-lb-more {
+      flex: none;
+      min-inline-size: 24px;
+      text-align: center;
     }
     .bx-lb-chip {
       --bx-icon-size: 1em;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       max-inline-size: 100%;
       min-block-size: 24px;
-      padding-inline: var(--bx-space-1);
+      padding-inline: 2px;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
       font-size: var(--bx-font-size-xs);
@@ -765,11 +780,9 @@ function path(
     }
     .bx-lb-return {
       margin: 0;
-      overflow: hidden;
+      overflow-wrap: anywhere;
       color: var(--bx-danger);
       font-size: var(--bx-font-size-xs);
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bx-lb-stack {
       flex: none;
@@ -1071,15 +1084,17 @@ export class BxLandingBoard {
   protected returnWords(id: string): { readonly text: string; readonly quiet: boolean }[] {
     return (this.river?.returnsFrom(id) ?? []).map(({ of, drawn }) => ({
       text: this.words()
-        [of.to ? 'fixedIn' : 'nobody'].replace('{what}', of.what)
+        [of.to ? 'fixedIn' : of.outside ? 'outside' : 'nobody'].replace('{what}', of.what)
         .replace('{batch}', of.to?.label ?? ''),
       quiet: drawn,
     }));
   }
 
-  /** Whether a waiting PR was sent back with nobody on it. */
+  /** Whether a waiting PR was sent back and is not known to be fixed anywhere. */
   protected nobodyOn(lander: string, pr: string): boolean {
-    return (this.river?.returnsFrom(lander) ?? []).some(({ of }) => of.what === pr && !of.to);
+    return (this.river?.returnsFrom(lander) ?? []).some(
+      ({ of }) => of.what === pr && !of.to && !of.outside,
+    );
   }
 
   /** Whether the river draws every queue of this lander, so that the arrows say what feeds it. */

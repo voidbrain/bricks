@@ -81,6 +81,13 @@ const RED: LandingLander = {
       failedChecks: ['lint'],
     },
     { label: '#967', href: 'https://git.example.test/pull/967', from: 'Queue D', why: 'in review' },
+    {
+      label: '#972',
+      href: 'https://git.example.test/pull/972',
+      from: 'Queue B',
+      why: 'sent back',
+      state: 'sent-back',
+    },
   ],
   trains: [
     {
@@ -379,6 +386,7 @@ export class CatRiverLandingBoardSection {
       reason: '#965 sent back: the lint check fails on two files',
     },
     { kind: 'fix', what: '#967', from: { id: RED.id, label: RED.repository } },
+    { kind: 'fix', what: '#972', from: { id: RED.id, label: RED.repository }, outside: true },
     {
       kind: 'fix',
       what: '#507',
