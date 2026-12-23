@@ -112,6 +112,46 @@ describe('BxChatPopover (F-006-T09)', () => {
   });
 });
 
+describe('BxChatPopover focus (B-103)', () => {
+  const render = (open: boolean) => {
+    const fixture = TestBed.createComponent(PopoverHost);
+    fixture.componentInstance.open.set(open);
+    const el = fixture.nativeElement as HTMLElement;
+    const before = document.createElement('input');
+    document.body.append(before, el);
+    before.focus();
+    fixture.detectChanges();
+    const done = () => [before, el].forEach((n) => n.remove());
+    return {
+      fixture,
+      el,
+      before,
+      done,
+      field: () => el.querySelector('.bx-chat-panel :is(input, textarea)'),
+    };
+  };
+
+  it('leaves the focus where it is when it is open at its first draw', () => {
+    const { before, field, done } = render(true);
+    expect(field()).not.toBeNull();
+    expect(document.activeElement).toBe(before);
+    done();
+  });
+
+  it('takes the focus when it is opened later, also after it was drawn open', () => {
+    for (const first of [false, true]) {
+      const { fixture, field, done } = render(first);
+      const { open } = fixture.componentInstance;
+      open.set(false);
+      fixture.detectChanges();
+      open.set(true);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(field());
+      done();
+    }
+  });
+});
+
 @Component({
   imports: [BxChatPopover],
   template: `<bx-chat-popover buttonLabel="Chat" [bottomInset]="inset()" [(open)]="open" />`,

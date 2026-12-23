@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "B-102-T01",
+  "parent": "B-102",
+  "title": "On a phone the open bx-chat-popover covers the only button that closes it",
+  "goal": "A tap closes the chat on a phone",
+  "status": "implemented",
+  "acceptance": [
+    "Below 480 px the open panel shows a Close button of at least 44 px, named by a `closeLabel` input (default \"Close\"); it closes the panel and gives the focus back to the round button",
+    "At 480 px and wider nothing changes: the round button closes the panel and no second Close button shows",
+    "A browser test at 390 px taps it closed and fails first; axe in every theme; Italian label in the catalogue; style guide and changelog"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-102-chat-popover.md",
+    "changelog/unreleased/B-103-chat-popover.md",
+    "docs/work/records/B-102.md",
+    "docs/work/records/B-103.md",
+    "docs/work/tasks/B-102-T01.json",
+    "docs/work/tasks/B-103-T01.json",
+    "e2e/chat-popover.spec.ts",
+    "projects/bricks/components/chat.spec.ts",
+    "projects/bricks/components/chat.ts",
+    "projects/catalogue/src/app/chat-demo.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed from the component's code. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ]
+}

@@ -1027,6 +1027,7 @@ export class BxLandingBoard {
         this.river?.queues();
         this.river?.batches();
         this.river?.returnLanes();
+        this.river?.allLines();
         return this.measure(this.drawn());
       },
       write: (arrows) => this.arrows.set(arrows()),

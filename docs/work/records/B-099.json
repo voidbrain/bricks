@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-099",
+  "kind": "bug",
+  "title": "The first code view test times out on a busy Mac",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

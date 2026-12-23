@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "B-105-T01",
+  "parent": "B-105",
+  "title": "Always draw the line between a queue's batches",
+  "goal": "Always draw the line between a queue's batches",
+  "status": "implemented",
+  "acceptance": [
+    "Every batch (not past) has its line to the next of its queue, bottom edge to top edge, with allLines on or off, also where the later one depends on the earlier; on a plan of 4 queues, 20 batches of 10 steps",
+    "2026-12-22: implemented against the drawing the NERV owner saw that day (the approved return-lines picture with grey solid lines, arrow, from a batch's bottom to the next one's top). Failing tests first, on the live-size plan. The owner's rule of 2026-12-22 in F-033-T55's review, no grey line until a card is picked, no longer holds for this line; five older expectations changed with it, each named in the tests",
+    "2026-12-22, review: the lines follow the order the batches start in when all later ones have a start, and none runs through a what-if's words. Two slow browser checks of the river now run one test per theme (and width), same checks"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/sections/river-live-size.ts",
+    "projects/catalogue/src/app/river-live-size.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 630,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

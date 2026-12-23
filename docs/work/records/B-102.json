@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-102",
+  "kind": "bug",
+  "title": "On a phone the open bx-chat-popover covers the only button that closes it",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
