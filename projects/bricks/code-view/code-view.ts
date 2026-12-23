@@ -158,9 +158,10 @@ function wholeFileMarks(
   const last = model.getLineCount() - (model.getLineLength(model.getLineCount()) ? 0 : 1);
   if (!last) return [];
   const kind = shape === 'added' ? 'insert' : 'delete';
+  const range = { startLineNumber: 1, startColumn: 1, endLineNumber: last, endColumn: 1 };
   return [
     {
-      range: { startLineNumber: 1, startColumn: 1, endLineNumber: last, endColumn: 1 },
+      range,
       options: {
         isWholeLine: true,
         className: `line-${kind}`,
@@ -168,6 +169,7 @@ function wholeFileMarks(
         linesDecorationsClassName: `${kind}-sign codicon codicon-diff-${shape === 'added' ? 'insert' : 'remove'}`,
       },
     },
+    { range, options: { isWholeLine: true, className: `char-${kind}` } },
   ];
 }
 
@@ -183,7 +185,7 @@ const NARROW_PX = 480;
  * A code view on Monaco, the VS Code editor (F-006-T11), loaded lazily on first render: `code` read-only by default,
  * `editable` for an input whose edits come out as `codeChange`; with `original` set before it renders, a diff of the
  * two texts (`diffLayout` side by side or inline). The language comes from `fileName`; colours, font and focus from
- * the `--bx-code-*` tokens of the theme it sits in. Named by `label` (each side of a diff: "label, before" / "after").
+ * the `--bx-code-*` tokens of the theme it sits in. Named by `label` (each side of a diff: "label, before" / "after"; a whole file: "label, new file" / "deleted file").
  * An empty `original` is a new file and an empty `code` a deleted one: one side, every line marked (B-112-T03).
  * Tab moves focus out while it is read-only; in an editable view Ctrl+M (macOS: Ctrl+Shift+M) switches Tab to moving
  * focus.
@@ -217,7 +219,8 @@ const NARROW_PX = 480;
      * B-112-T01: Monaco colours brackets by their depth, in colours of no theme. Its option to turn that off does not
      * last on a diff's texts: Monaco sets it again with the next editor on the page.
      */
-    bx-code-view .monaco-editor [class*='bracket-highlighting-'] {
+    bx-code-view .monaco-editor [class*='bracket-highlighting-'],
+    bx-code-view .monaco-editor .unexpected-closing-bracket {
       color: var(--bx-code-fg);
     }
     bx-code-view:focus-within {
@@ -297,8 +300,11 @@ export class BxCodeView {
       const l = this.loaded();
       if (!l || this.shapeOf(l) === l.shape) return;
       untracked(() => {
+        const focused = this.host.contains(document.activeElement);
         this.close(l);
-        this.loaded.set(this.open(l));
+        const next = this.open(l);
+        if (focused) codeSide(next).focus();
+        this.loaded.set(next);
       });
     });
     effect(() => {
@@ -351,6 +357,8 @@ export class BxCodeView {
       });
       const diff = view.createViewModel({ original: original!, modified: model });
       view.setModel(diff);
+      for (const side of [view.getOriginalEditor(), view.getModifiedEditor()])
+        side.onDidChangeConfiguration(() => this.nameSides(view, untracked(this.label)));
       loaded = { monaco, model, original, shape, view, diff };
     } else {
       const shown = shape === 'deleted' ? original! : model;
@@ -395,6 +403,18 @@ export class BxCodeView {
     codeSide(l).onDidLayoutChange(fit);
   }
 
+  /**
+   * Monaco clears the names of a diff's two sides with every change of its options, its own too, such as from two
+   * columns to one in a box under 900 px.
+   */
+  private nameSides(diff: MonacoApi.editor.IStandaloneDiffEditor, label: string): void {
+    for (const [side, ariaLabel] of [
+      [diff.getOriginalEditor(), `${label}, before`],
+      [diff.getModifiedEditor(), `${label}, after`],
+    ] as const)
+      if (side.getRawOptions().ariaLabel !== ariaLabel) side.updateOptions({ ariaLabel });
+  }
+
   private applyLanguage(l: Loaded): void {
     const language = languageFor(this.fileName(), l.monaco.languages.getLanguages());
     for (const m of [l.model, l.original]) if (m) l.monaco.editor.setModelLanguage(m, language);
@@ -402,15 +422,14 @@ export class BxCodeView {
 
   private applyOptions(l: Loaded): void {
     const readOnly = !this.editable();
+    const label = this.label();
     if ('getModifiedEditor' in l.view) {
       l.view.updateOptions({ readOnly, renderSideBySide: this.diffLayout() !== 'inline' });
-      l.view.getOriginalEditor().updateOptions({ ariaLabel: `${this.label()}, before` });
-      l.view
-        .getModifiedEditor()
-        .updateOptions({ ariaLabel: `${this.label()}, after`, tabFocusMode: readOnly });
+      l.view.getModifiedEditor().updateOptions({ tabFocusMode: readOnly });
+      this.nameSides(l.view, label);
       return;
     }
-    const side = { file: '', diff: '', added: ', after', deleted: ', before' }[l.shape];
-    l.view.updateOptions({ readOnly, ariaLabel: this.label() + side, tabFocusMode: readOnly });
+    const side = { file: '', diff: '', added: ', new file', deleted: ', deleted file' }[l.shape];
+    l.view.updateOptions({ readOnly, ariaLabel: label + side, tabFocusMode: readOnly });
   }
 }
