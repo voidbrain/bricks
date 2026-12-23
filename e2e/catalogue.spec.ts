@@ -4471,10 +4471,11 @@ test.describe('catalogue', () => {
         const [x1, y1] = l.points[0]!;
         const [x2, y2] = l.points.at(-1)!;
         if (l.kind === 'queue') {
-          expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
-          expect(x1 > from.left && x1 < from.right).toBe(true);
-          expect(Math.abs(y2 - to.top)).toBeLessThan(1);
-          expect(x2 > to.left && x2 < to.right).toBe(true);
+          // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): from the later batch.
+          expect(Math.abs(y1 - to.top)).toBeLessThan(1);
+          expect(x1 > to.left && x1 < to.right).toBe(true);
+          expect(Math.abs(y2 - from.bottom)).toBeLessThan(1);
+          expect(x2 > from.left && x2 < from.right).toBe(true);
         } else {
           // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
           side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
@@ -4526,7 +4527,7 @@ test.describe('catalogue', () => {
     };
 
     const LINES =
-      'side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths';
+      'side rails from row edge to row edge, order lines up from top to bottom edge, in the gutters inside the river, never over a card, a text or the time axis, no shared paths';
     // One test per theme, and the narrow one apart: together they took 18.7 s under load.
     for (const theme of LAYOUT_THEMES)
       test(`river lines (B-040, B-049, F-033-T16): ${LINES}, in ${theme} at 1440 px @one-theme`, async ({
@@ -4562,7 +4563,7 @@ test.describe('catalogue', () => {
     });
 
     // B-105: on a plan as large as a host's live one, where the small samples hid the bug.
-    test('river follow lines (B-105): every batch is joined to the next of its queue, straight from edge to edge and plain to see, with the dependency lines on or off @one-theme', async ({
+    test('river follow lines (B-105, B-120): every batch is joined to the one before it in its queue, straight up from edge to edge and plain to see, with the dependency lines on or off @one-theme', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 1100 });
@@ -4584,8 +4585,9 @@ test.describe('catalogue', () => {
           const [from, to] = [box.get(l.from)!, box.get(l.to)!];
           const name = `${l.from}->${l.to}, dependency lines ${on ? 'on' : 'off'}`;
           expect(l.points.length, `${name} is straight`).toBe(2);
-          expect(Math.abs(l.points[0]![1] - from.bottom), name).toBeLessThan(1);
-          expect(Math.abs(l.points[1]![1] - to.top), name).toBeLessThan(1);
+          // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): the arrowhead at the earlier.
+          expect(Math.abs(l.points[0]![1] - to.top), name).toBeLessThan(1);
+          expect(Math.abs(l.points[1]![1] - from.bottom), name).toBeLessThan(1);
         }
         if (!on) expect(lines.length, 'no dependency line until asked').toBe(16);
       }

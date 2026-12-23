@@ -3249,8 +3249,8 @@ export class BxRiver {
   /**
    * B-040, B-049, F-033-T16: side rails: each dependency line leaves its row (a band, or a line of pool chips) at the
    * left or right edge and enters the target's row from the side, through the rail lanes beside the queue columns
-   * and the gaps between rows, never over a card, a text or the pool's time axis; order lines from the bottom edge of
-   * a band to the top edge of the next (`routeLines`); inside the river's own box; the selection's lines lit
+   * and the gaps between rows, never over a card, a text or the pool's time axis; order lines up from the top edge of
+   * a band to the bottom edge of the one before (`routeLines`); inside the river's own box; the selection's lines lit
    * (F-033-T05).
    */
   private measure({
@@ -3364,6 +3364,8 @@ export class BxRiver {
         {
           from: l.from,
           to: l.to,
+          // B-120: the name goes the way its arrow points, to the batch before.
+          ...(l.kind === 'queue' ? { fromName: l.to, toName: l.from } : {}),
           d,
           kind: l.kind,
           role: l.kind === 'waits' ? 'waits' : l.kind === 'queue' ? null : 'needs',
