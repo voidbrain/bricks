@@ -91,7 +91,13 @@ export class CatWindowLayoutSection {
       tone: 'warn',
       text: 'src/reminders/due.ts',
     },
-    { id: 'notes', title: 'Notes', state: '', tone: 'neutral', text: 'Relay north answers again.' },
+    {
+      id: 'notes',
+      title: 'Relay notes',
+      state: '',
+      tone: 'neutral',
+      text: 'Relay north answers again.',
+    },
   ] as const;
   protected readonly open = signal<readonly (typeof this.all)[number][]>(this.all);
   protected readonly places = signal<readonly WindowRect[]>([
