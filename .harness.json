@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.14.0",
+  "version": "14.15.0",
   "stacks": [
     "core",
     "angular"
@@ -347,9 +347,9 @@
       "projects/"
     ],
     "uiReconciled": {
-      "version": "14.14.0",
-      "total": 6,
-      "previous": 12
+      "version": "14.15.0",
+      "total": 5,
+      "previous": 6
     }
   },
   "coverage": {
