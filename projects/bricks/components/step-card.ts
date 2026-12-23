@@ -32,6 +32,8 @@ export interface StepCardItem {
   readonly projectMark?: string;
   readonly projectLabel?: string;
   readonly area?: string;
+  /** B-121: the host's words for the area the edge stands for; in the accessible name (the hover is `tooltip`). */
+  readonly areaLabel?: string;
   readonly areaStyle?: WorkGraphAreaStyle | null;
   readonly state?: WorkGraphNodeState;
   readonly stateWord?: string;
