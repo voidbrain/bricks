@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-118-T01",
+  "parent": "B-118",
+  "title": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
+  "goal": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "On Linux: axe finds nothing on a file and a diff that end with a newline, in every theme",
+    "Either renderFinalNewline is 'on', or the dimmed number takes a --bx-code-* colour; NERV then drops its own rule in web/src/job-changes.ts"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/code-view/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

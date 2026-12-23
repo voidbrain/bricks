@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-006-T32",
+  "parent": "F-006",
+  "title": "bx-disclosure: a host can give the open row its own ground and padding",
+  "goal": "NERV's changed files use bx-disclosure instead of a fold of their own",
+  "status": "planned",
+  "acceptance": [
+    "Asked by NERV F-178-T03 on 2026-12-23: in NERV's Changes tab (NERV F-216-T04, web/src/job-changes.ts) an open file's whole row, chevron included, has its own ground and padding. bx-disclosure has no token for either, so NERV keeps its own fold until then",
+    "--bx-disclosure-* tokens for the summary line's ground and padding while open; with none set, it looks as today",
+    "Failing test first; the focus ring stays visible on the ground; axe in every theme; catalogue; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/disclosure.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
