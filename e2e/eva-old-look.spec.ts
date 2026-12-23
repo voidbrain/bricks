@@ -34,7 +34,9 @@ for (const mode of ['dark', 'light'] as const)
     });
 
     const button = ['font-size', 'padding', 'letter-spacing', 'border-radius'];
-    expect(await styles(page, '.bx-button[data-variant="secondary"]:not([data-size])', button)).toEqual({
+    expect(
+      await styles(page, '.bx-button[data-variant="secondary"][data-size="md"]', button),
+    ).toEqual({
       'font-size': '11px',
       padding: '4px 8px',
       'letter-spacing': '0.44px',
@@ -78,9 +80,9 @@ test('eva on a phone keeps fields at 16 px, so iOS does not zoom, and controls 3
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openTheme(page, 'eva');
-  for (const field of ['bx-input input', 'bx-select select', 'bx-composer textarea'])
+  for (const field of ['bx-input input', 'bx-select select', 'bx-composer :is(input, textarea)'])
     expect(await styles(page, field, ['font-size']), field).toEqual({ 'font-size': '16px' });
-  const height = await styles(page, '.bx-button[data-variant="secondary"]:not([data-size])', [
+  const height = await styles(page, '.bx-button[data-variant="secondary"][data-size="md"]', [
     'min-height',
   ]);
   expect(height).toEqual({ 'min-height': '36px' });
