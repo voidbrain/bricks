@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-111",
+  "kind": "bug",
+  "title": "Action rows of bx-timeline shrink to their text, so short ones break over several lines",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

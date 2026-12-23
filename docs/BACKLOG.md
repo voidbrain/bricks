@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 207.5 h agent + 0.25 h owner across 128 open steps of 34 features and 21 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 209.5 h agent + 0.25 h owner across 130 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1902,6 +1902,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-111"></a>[🐞 B-111](#top)
+
+**Action rows of bx-timeline shrink to their text, so short ones break over several lines**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-111-T01 — An action row fills the timeline's width: a short one stays on one line, its time at the end (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | An action row of bx-timeline that can open is only as wide as its text, not as the timeline. A short title such as 'read 12 files' then breaks into three lines (icon, title, time) even at 1440 px, and the times do not line up. Found while drawing the job panel for NERV:F-216-T03. |
+| **Reproduce** | Catalogue, Timeline, 'A coding job as action rows' at 1440 px: the row 'read 3 files' takes three lines |
+| **Check** | The browser test of B-111-T01 passes in every layout theme; it fails on main at 65f04e05 |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-111-t01"></a>B-111-T01 — An action row fills the timeline's width: a short one stays on one line, its time at the end | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #636](https://github.com/voidbrain/bricks/pull/636) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-111.md) · [Notes](work/notes/B-111/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-111-T01: [PR #636](https://github.com/voidbrain/bricks/pull/636) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -2849,9 +2890,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-058-T02 — Live append with auto-scroll, and a tick strip of actions coloured by result (Planned).
+💻 **→** Next: F-058-T02 — Live append with auto-scroll, and a tick strip of actions coloured by result (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2863,7 +2904,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-058-t02"></a>F-058-T02 — Live append with auto-scroll, and a tick strip of actions coloured by result | — | 0 h | 2.5 h | Planned | library | [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded |
+| 🟡 Medium | <a id="f-058-t02"></a>F-058-T02 — Live append with auto-scroll, and a tick strip of actions coloured by result | — | 0 h | 2.5 h | Implemented; verification pending | library | [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded; [PR #636](https://github.com/voidbrain/bricks/pull/636) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -2881,7 +2922,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-058-T01: [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-058-T02: [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded. — |
+| PR / evidence | Steps: F-058-T01: [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-058-T02: [PR #324](https://github.com/voidbrain/bricks/pull/324) recorded; [PR #636](https://github.com/voidbrain/bricks/pull/636) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -3141,7 +3182,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 10.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-084-T04 — Measure the catalogue shard CI median from a CI report and count ten train runs within budget (Planned).
 
@@ -3163,9 +3204,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="b-084-t16"></a>B-084-T16 — The board route unit tests have room under coverage | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟢 Small | <a id="b-084-t17"></a>B-084-T17 — The browser tests over half their limit open one theme per page | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟢 Small | <a id="b-084-t18"></a>B-084-T18 — CI says when a browser or unit test takes more than half its limit | — | 0 h | 1 h | Ready | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
+| 🟡 Medium | <a id="b-084-t19"></a>B-084-T19 — No browser test waits on the whole catalogue page for something that appears later | — | 0 h | 1.5 h | Ready | — | — | library | — |
 | 🟡 Medium | <a id="b-084-t08"></a>B-084-T08 — Component PRs run the browser tests of what they change and of what uses it, through the shared planner | — | 0 h | 3 h | Planned | [B-084-T07](#b-084-t07) | — | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
 | 🟢 Small | <a id="b-084-t10"></a>B-084-T10 — Deal the catalogue's browser tests in turn over the seven shards | — | 0 h | 1 h | Planned | [B-084-T07](#b-084-t07) | — | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 17 steps recorded) | 9 h | 7 of 17 completed | | | | |
+| 🟣 Very large | **Total** | — | 0 h (0 of 18 steps recorded) | 10.5 h | 7 of 18 completed | | | | |
 
 <details><summary>Done steps (7)</summary>
 
