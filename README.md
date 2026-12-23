@@ -68,6 +68,7 @@ npm start              # the catalogue: every component in every theme, http://l
 npm test               # unit tests (library and catalogue)
 npm run build          # dist/bricks (the package), then dist/catalogue
 npm run test:browser   # axe and theme checks on the built catalogue (npx playwright install chromium once)
+BRICKS_E2E_WEBKIT=1 npm run test:browser -- --project=webkit   # the river's past in WebKit, as on an iPhone; CI runs it too (npx playwright install webkit once)
 ```
 
 Node 24 or later.

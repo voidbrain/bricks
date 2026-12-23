@@ -17,9 +17,9 @@
   "dependsOn": [],
   "resources": [
     ".github/workflows/ci.yml",
+    "README.md",
     "changelog/unreleased/B-096-T03-webkit-scroll.md",
     "docs/STYLE-GUIDE.md",
-    "docs/agents/areas.md",
     "docs/work/records/B-096.md",
     "docs/work/tasks/B-096-T03.json",
     "docs/work/tasks/F-074-T02.json",
