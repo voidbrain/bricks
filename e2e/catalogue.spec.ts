@@ -1132,7 +1132,10 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-058-T02: a row opened near the end stays put as actions arrive', async ({ page }) => {
+  test('F-058-T02: a row opened near the end stays put as actions arrive @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
     const list = demo.locator('.bx-tl-list').first();
     const next = demo.getByRole('button', { name: 'Next action' });
@@ -1147,9 +1150,10 @@ test.describe('catalogue', () => {
     expect(await top()).toBe(kept);
   });
 
-  test('F-058-T02: the way back to the newest action moves nothing on the page', async ({
+  test('F-058-T02: the way back to the newest action moves nothing on the page @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
     const below = () =>
       demo.evaluate((el) => {
@@ -1163,9 +1167,10 @@ test.describe('catalogue', () => {
     expect(await below()).toBe(start);
   });
 
-  test('F-058-T02: a list first drawn in a hidden tab shows its newest row once the tab opens', async ({
+  test('F-058-T02: a list first drawn in a hidden tab shows its newest row once the tab opens @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     await page.addInitScript(() => {
       const hide = document.createElement('style');
       hide.id = 'hidden-tab';
@@ -1206,9 +1211,10 @@ test.describe('catalogue', () => {
     await expect.poll(short).toBeLessThanOrEqual(1);
   });
 
-  test('F-058-T02: every tick shows in forced colours (Windows high contrast)', async ({
+  test('F-058-T02: every tick shows in forced colours (Windows high contrast) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
     await page.emulateMedia({ forcedColors: 'active' });
     const marks = await demo.locator('.bx-tk-tick:not([data-state="running"])').evaluateAll((els) =>
@@ -1225,9 +1231,10 @@ test.describe('catalogue', () => {
     for (const [mark, behind] of marks) expect(mark).not.toBe(behind);
   });
 
-  test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside', async ({
+  test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     await page.setViewportSize({ width: 390, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
