@@ -1079,6 +1079,40 @@ describe('BxDataTable text cell with an icon and a tip (F-044-T08, F-044-T09)', 
     expect(tip()).toBeNull();
   });
 
+  it('an open tip says what its row says now, and closes when the row has no reason any more', () => {
+    const { fixture, tip, send } = setupCell(failed);
+    const now = (cell: TableCell) => {
+      fixture.componentInstance.rows.set([
+        { id: 'a', cells: { name: 'Relay', channel: cell, queue: '1' } },
+      ]);
+      fixture.detectChanges();
+    };
+    send(new FocusEvent('focus'));
+    now({ ...failed, hint: 'One test fails.' });
+    expect(tip()!.textContent!.trim()).toBe('One test fails.');
+    now({ kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' });
+    expect(tip()).toBeNull();
+  });
+
+  it("the pointer's cell comes first; when it leaves, the focused cell's tip is back", () => {
+    const { fixture, el, tip } = setupCell(failed);
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'Relay', channel: failed, queue: '1' } },
+      { id: 'b', cells: { name: 'Mast', channel: { ...failed, hint: 'No signal.' }, queue: '2' } },
+    ]);
+    fixture.detectChanges();
+    const [one, two] = [...el.querySelectorAll<HTMLElement>('.bx-data-table-text-cell')];
+    const send = (to: HTMLElement, event: Event) => {
+      to.dispatchEvent(event);
+      fixture.detectChanges();
+    };
+    send(two!, new FocusEvent('focus'));
+    send(one!, new MouseEvent('mouseenter'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+    send(one!, new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+  });
+
   it('Escape anywhere and the row going away each close the tip', () => {
     const { fixture, tip, send } = setupCell(failed);
     send(new FocusEvent('focus'));
