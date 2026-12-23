@@ -711,13 +711,15 @@ export class BxTimeline {
           <span class="bx-sr-only">{{ kindLabel() }}</span>
         </span>
         <span class="bx-tl-title">{{ headline() }}</span>
-        @if (problem()) {
-          <span class="bx-tl-problem">{{ problem() }}</span>
-        }
-        @if (result()) {
-          <span class="bx-tl-result">{{ result() }}</span>
-        }
-        <time class="bx-tl-time" [attr.datetime]="datetime() || null">{{ time() }}</time>
+        <span class="bx-tl-end">
+          @if (problem()) {
+            <span class="bx-tl-problem">{{ problem() }}</span>
+          }
+          @if (result()) {
+            <span class="bx-tl-result">{{ result() }}</span>
+          }
+          <time class="bx-tl-time" [attr.datetime]="datetime() || null">{{ time() }}</time>
+        </span>
       </ng-template>
       @if (expandable()) {
         <bx-disclosure [open]="open()" (openChange)="open.set($event)">
@@ -828,12 +830,24 @@ export class BxTimeline {
       color: var(--bx-text);
       overflow-wrap: anywhere;
     }
+    /* B-116: where the row wraps, these go together and stay at its end. */
+    .bx-tl-end {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--bx-space-1) var(--bx-space-2);
+      min-inline-size: 0;
+      margin-inline-start: auto;
+    }
     .bx-tl-problem {
       color: var(--bx-danger);
       font-weight: var(--bx-font-weight-bold);
     }
     .bx-tl-result {
+      min-inline-size: 0;
       color: var(--bx-text-muted);
+      overflow-wrap: anywhere;
     }
     :host([data-tone='danger']) .bx-tl-result {
       color: var(--bx-danger);

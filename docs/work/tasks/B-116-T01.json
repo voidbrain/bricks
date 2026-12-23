@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-116-T01",
+  "parent": "B-116",
+  "title": "Note and time wrap together at the end of the row (failing test first)",
+  "goal": "Note and time wrap together at the end of the row (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end",
+    "A long note with no spaces (a path at 390 px) wraps inside the row and keeps its beginning"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-116-timeline-note-time.md",
+    "e2e/timeline-row-end.spec.ts",
+    "projects/bricks/components/timeline.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 641,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
