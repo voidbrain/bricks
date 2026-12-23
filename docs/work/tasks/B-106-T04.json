@@ -11,7 +11,8 @@
     "The cards draw at once; the lines are routed after that draw, in portions that never hold the page over 50 ms (or in a worker), the ones in view first, those further down as they come near",
     "They fade in shortly; no fade with reduced motion, and none again on a refresh where nothing changed",
     "A line is never shown wrong: the old lines stay until the new ones are ready, or go if their cards moved",
-    "Browser test first: 6 queues of 10 batches, no task over 50 ms from the routing, the cards there before the first line, the same lines at the end as the live-size sample has today"
+    "Browser test first: 6 queues of 10 batches, no task over 50 ms from the routing, the cards there before the first line, the same lines at the end as the live-size sample has today",
+    "Review of B-106-T03, 2026-12-23, from reading: when a card changes its size while a line has the keyboard's focus, the reason follows its line at once, not only at the next scroll or focus change"
   ],
   "dependsOn": [
     "B-106-T03"
