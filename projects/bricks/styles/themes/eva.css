@@ -35,7 +35,31 @@
   --bx-font: 'Share Tech Mono', var(--bx-font-mono);
   --bx-font-display: var(--bx-font);
   --bx-radius: var(--bx-radius-0);
-  --bx-radius-badge: var(--bx-radius-0);
+  --bx-radius-badge: 1px;
+  /* NERV:B-405 (owner: "must have exact old eva style"): the type scale, spacing and letters of NERV's old EVA dashboard. */
+  --bx-font-size-xs: 9px;
+  --bx-font-size-sm: 10px;
+  --bx-font-size-md: 11px;
+  --bx-font-size-lg: 12px;
+  --bx-font-size-2xl: 20px;
+  --bx-line-height-tight: 1.4;
+  --bx-line-height-body: 1.4;
+  --bx-control-letter-spacing: 0.04em;
+  --bx-control-height: 26px;
+  --bx-control-bg: var(--bx-surface);
+  --bx-control-padding: var(--bx-space-1) var(--bx-space-2);
+  --bx-control-padding-sm: 2px 6px;
+  --bx-badge-padding: 1px 6px;
+  --bx-card-padding: var(--bx-space-2);
+  --bx-card-gap: var(--bx-space-2);
+  --bx-card-header-padding: 5px 10px;
+  --bx-card-title-letter-spacing: 0.12em;
+  --bx-stat-bg: var(--bx-surface-raised);
+  --bx-stat-padding: var(--bx-space-2) 10px;
+  --bx-stat-label-font-size: var(--bx-font-size-xs);
+  --bx-stat-label-letter-spacing: 0.12em;
+  --bx-stat-label-transform: uppercase;
+  --bx-stat-value-letter-spacing: 0.04em;
   --bx-card-title: var(--bx-brand-fg);
   --bx-card-header-bg: var(--bx-brand-bg);
   --bx-card-header-fg: var(--bx-brand-fg);
@@ -69,4 +93,11 @@
   --bx-series-pink: #b5179e;
   --bx-series-yellow: #5a4300;
   --bx-series-lime: #567500;
+}
+/* A phone or a finger: fields at 16 px, or iOS zooms the page in, and controls as tall as in the other themes. */
+@media (max-width: 720px), (pointer: coarse) {
+  [data-bx-theme='eva'] {
+    --bx-control-font-size: 16px;
+    --bx-control-height: 36px;
+  }
 }

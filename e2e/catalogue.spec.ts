@@ -3399,9 +3399,8 @@ test.describe('catalogue', () => {
       await expect(ticks.getByRole('button', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
       await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
-      // F-033-T30 (deliberate change, NERV's mock B·7; owner 2026-12-14: a folded band keeps its bar): a stacked
-      // band has no bar.
-      await expect(stacked.locator('bx-meter')).toHaveCount(0);
+      // F-033-T59 (deliberate change to F-033-T30, owner 2026-12-23: the bar stays in both views).
+      await expect(stacked.locator('bx-meter')).toHaveCount(1);
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
       await stacked.locator('.bx-bb-stack summary').first().click();
       await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
@@ -5653,7 +5652,7 @@ test.describe('catalogue', () => {
     await expect(note.locator('bx-popover')).toBeInViewport({ ratio: 0.99 });
   });
 
-  test('river stacked notes (F-033-T45): each stacked band keeps its note between the head and the cards, no meter; axe clean in base, light and dark @one-theme', async ({
+  test('river stacked notes (F-033-T45): each stacked band keeps its note between the head and the cards; axe clean in base, light and dark @one-theme', async ({
     page,
   }) => {
     await openTheme(page, 'base');
@@ -5667,7 +5666,8 @@ test.describe('catalogue', () => {
     await expect(river.locator('bx-batch-band[data-batch-id="sn-2"] .bx-bb-note')).toHaveText(
       'Steps finished · closing sweep next',
     );
-    await expect(band.locator('bx-meter')).toHaveCount(0);
+    // F-033-T59 (deliberate change to F-033-T30, owner 2026-12-23: the bar stays in both views).
+    await expect(band.locator('bx-meter')).toHaveCount(1);
     // Laid out in the stacked band: one line under the head, above the cards, inside the frame.
     const head = (await band.locator('.bx-bb-head').boundingBox())!;
     const line = (await note.boundingBox())!;
@@ -7074,8 +7074,9 @@ test.describe('catalogue', () => {
           }, name);
         const accent = await token('--bx-accent');
         const b7 = river.locator('bx-batch-band[data-batch-id="m-b7"]');
-        // A stacked band: no meter, no note; the running frame and the step now's card in the accent.
-        await expect(b7.locator('bx-meter')).toHaveCount(0);
+        // A stacked band: no note; the running frame and the step now's card in the accent.
+        // F-033-T59 (deliberate change to F-033-T30, owner 2026-12-23: the bar stays in both views).
+        await expect(b7.locator('bx-meter')).toHaveCount(1);
         await expect(b7.locator('.bx-bb-note')).toHaveCount(0);
         // The one-line head whole in the mock's 240 px column (owner 2026-12-14: cut after "6/10" before); the
         // monospace themes (eva, simple) still cut it with an ellipsis, every word in its name.
@@ -10754,7 +10755,9 @@ test.describe('catalogue', () => {
         const input = await fields.getByRole('textbox', { name: 'Station code' }).boundingBox();
         const select = await fields.getByRole('combobox', { name: 'Channel' }).boundingBox();
         expect(select!.height, `${theme} ${width}`).toBe(input!.height);
-        expect(input!.height, `${theme} ${width}`).toBe(36);
+        // B-123: eva has the old EVA dashboard's height on a wide screen.
+        const height = theme === 'eva' && width > 720 ? 26 : 36;
+        expect(input!.height, `${theme} ${width}`).toBe(height);
       }
     }
   });

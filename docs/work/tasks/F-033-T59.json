@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "F-033-T59",
+  "parent": "F-033",
+  "title": "bx-batch-band: a stacked band keeps its progress bar under the head",
+  "goal": "bx-batch-band: a stacked band keeps its progress bar under the head",
+  "status": "implemented",
+  "acceptance": [
+    "The owner, 2026-12-23, seeing that Stack all removes the bars, agreed to keep the bar in both views. This changes F-033-T30 on purpose, whose stacked band had no meter, as NERV's mock.",
+    "A stacked band draws the same thin bar under its head as a band that is not stacked, in light and dark, at 1440 and 390 px; the step icons stay hidden while the cards show, as each card gives its state. No new input: a host gets it with the version. Tests failing first.",
+    "2026-12-23: implemented; e2e/stacked-bar.spec.ts (light and dark, 1440 and 390 px) and the band specs committed failing first. A stacked band is 12 px higher."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/F-033-T59-stacked-bar.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/tasks/F-033-T30.json",
+    "docs/work/tasks/F-033-T59.json",
+    "e2e/catalogue.spec.ts",
+    "e2e/stacked-bar.spec.ts",
+    "projects/bricks/components/batch-band.spec.ts",
+    "projects/bricks/components/batch-band.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-23",
+      "text": "Landed in a merge train",
+      "pr": 659,
+      "train": 660,
+      "commit": "82d7ca954b21e517833992fafdff71d7148a45c4"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 659,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

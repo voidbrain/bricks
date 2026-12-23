@@ -35,7 +35,10 @@ export const SEMANTIC_TOKENS = [
 ] as const;
 export type SemanticToken = (typeof SEMANTIC_TOKENS)[number];
 
-/** Component tokens (styles/tokens.css): one component's slots, each defined from semantic tokens. */
+/**
+ * Component tokens (styles/tokens.css): one component's slots, each defined from semantic tokens. `--bx-control-font-size`
+ * is not listed: it is unset unless a theme sets it.
+ */
 export const COMPONENT_TOKENS = [
   '--bx-card-bg',
   '--bx-card-fg',
@@ -45,6 +48,7 @@ export const COMPONENT_TOKENS = [
   '--bx-card-gap',
   '--bx-card-title',
   '--bx-card-header-bg',
+  '--bx-card-title-letter-spacing',
   '--bx-card-header-fg',
   '--bx-card-header-padding',
   '--bx-card-glow',
@@ -54,6 +58,10 @@ export const COMPONENT_TOKENS = [
   '--bx-stat-border',
   '--bx-stat-radius',
   '--bx-stat-padding',
+  '--bx-stat-label-font-size',
+  '--bx-stat-label-letter-spacing',
+  '--bx-stat-label-transform',
+  '--bx-stat-value-letter-spacing',
   '--bx-badge-radius',
   '--bx-badge-font-size',
   '--bx-badge-padding',
@@ -61,6 +69,8 @@ export const COMPONENT_TOKENS = [
   '--bx-control-fg',
   '--bx-control-border',
   '--bx-control-radius',
+  '--bx-control-letter-spacing',
+  '--bx-control-height',
   '--bx-control-padding',
   '--bx-control-padding-sm',
   '--bx-badge-outline-bg',

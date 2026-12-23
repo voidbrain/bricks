@@ -82,7 +82,7 @@ let nextId = 0;
       align-items: center;
       justify-content: center;
       min-inline-size: 36px;
-      min-block-size: 36px;
+      min-block-size: var(--bx-control-height);
       padding: 0;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-control-radius);

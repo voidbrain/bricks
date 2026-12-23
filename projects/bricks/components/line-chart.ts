@@ -293,7 +293,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
     }
     .bx-chart-tick {
       fill: var(--bx-chart-axis);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       font-family: var(--bx-font);
     }
     .bx-chart-line {

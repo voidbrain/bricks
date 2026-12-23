@@ -95,7 +95,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       font-family: var(--bx-font-display);
       font-size: var(--bx-card-title-size, var(--bx-font-size-sm));
       font-weight: var(--bx-font-weight-bold);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--bx-card-title-letter-spacing);
       line-height: var(--bx-line-height-tight);
       text-transform: uppercase;
       overflow-wrap: anywhere;
