@@ -45,8 +45,8 @@ interface End {
  * on (`to`), in straight runs on a grid of tracks: the `gutters` (the x of each rail lane beside the columns), beside
  * every row of cards and in the gaps between rows (B-053: not beside texts), never over a card (`boxes`: every card
  * drawn, by id), a text or the time axis (`obstacles`), and never outside `bounds` (the river's own box). Cards on one
- * line less than 8 px apart (pool chips) form one row. An order line (`kind: 'queue'`, one batch to the next in its queue) runs from the
- * bottom edge of its card to the top edge of the next; every other line leaves its row at the left or right edge and
+ * line less than 8 px apart (pool chips) form one row. An order line (`kind: 'queue'`, `to` follows `from` in its queue) points up
+ * (B-119): from the top edge of the later card to the bottom edge of the one before; every other line leaves its row at the left or right edge and
  * enters the target's row from the side, ending at the row's edge. Lines on one row's sides, or one card's edge, get
  * their own points along it; a run over a card or along a line already drawn (closer than 2 px) loses to any route
  * that has none. Returns the SVG path of each line in order, or null when one of its cards is not drawn.
@@ -120,6 +120,7 @@ export function routeLines(
     const points = shortest(starts, ends, ra, rb, xs, ys, near, done);
     if (!points.length) return null;
     for (const s of segments(points)) done.add(s);
+    if (order(l)) points.reverse();
     return 'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
   });
 }
