@@ -35,6 +35,18 @@ class Host {
 }
 
 @Component({
+  imports: [BxTabs],
+  template: `<bx-tabs label="Many" [tabs]="tabs()" [(selected)]="selected" [oneLine]="true" />`,
+})
+class OneLineHost {
+  readonly tabs = signal<readonly TabItem[]>([
+    { id: 'a', label: 'A' },
+    { id: 'b', label: 'B' },
+  ]);
+  readonly selected = signal('a');
+}
+
+@Component({
   imports: [BxTabs, BxTabPanel],
   template: `
     <bx-tabs label="First" [tabs]="tabs" selected="a">
@@ -352,5 +364,31 @@ describe('BxTabs (F-003-T02)', () => {
     const { tab } = setup();
     expect(tab('status').getAttribute('aria-controls')).toMatch(/-panel-status$/);
     expect(tab('status').hasAttribute('data-testid')).toBe(false);
+  });
+});
+
+describe('bx-tabs on one line (F-095-T05)', () => {
+  it('scrolls to the selected tab when the selection or the tabs change, not when a label does', () => {
+    const f = TestBed.createComponent(OneLineHost);
+    document.body.appendChild(f.nativeElement);
+    const el: HTMLElement = f.nativeElement;
+    const rect = (left: number, right: number) => ({ left, right }) as DOMRect;
+    f.detectChanges();
+    const line = el.querySelector<HTMLElement>('[role="tablist"]')!;
+    line.getBoundingClientRect = () => rect(0, 100);
+    const tab = (i: number) => el.querySelectorAll<HTMLElement>('[role="tab"]')[i]!;
+    tab(1).getBoundingClientRect = () => rect(150 - line.scrollLeft, 200 - line.scrollLeft);
+    f.componentInstance.selected.set('b');
+    f.detectChanges();
+    expect(line.scrollLeft).toBe(100);
+    // The reader scrolls back; a new label leaves the line where it is.
+    line.scrollLeft = 0;
+    f.componentInstance.tabs.update((all) => all.map((t) => ({ ...t, label: `${t.label} 2` })));
+    f.detectChanges();
+    expect(line.scrollLeft).toBe(0);
+    f.componentInstance.tabs.update((all) => [...all, { id: 'c', label: 'C' }]);
+    f.detectChanges();
+    expect(line.scrollLeft).toBe(100);
+    f.nativeElement.remove();
   });
 });
