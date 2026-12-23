@@ -1948,7 +1948,18 @@ test.describe('catalogue', () => {
           const table = getComputedStyle(icon.closest('table')!).backgroundColor;
           const [hi, lo] = [lum(getComputedStyle(icon).color), lum(table)].sort((a, b) => b - a);
           const word = icon.parentElement!.getBoundingClientRect();
+          // The word stands on the line of its row, not on the icon's.
+          const bottom = (el: Element) => {
+            const text = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            return range.getBoundingClientRect().bottom;
+          };
+          const line = Math.abs(
+            bottom(icon.parentElement!) - bottom(icon.closest('tr')!.cells[0]!),
+          );
           return {
+            onLine: line < 1,
             tone: icon.getAttribute('data-tone')!,
             enough: (hi! + 0.05) / (lo! + 0.05) >= 3,
             oneLine: word.height < 2 * icon.getBoundingClientRect().height,
@@ -1958,6 +1969,7 @@ test.describe('catalogue', () => {
       expect(looks).toEqual(
         ['accent', 'ok', 'muted', 'danger', 'warn'].map((tone) => ({
           tone,
+          onLine: true,
           enough: true,
           oneLine: true,
         })),
