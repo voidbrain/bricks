@@ -1894,8 +1894,8 @@ test.describe('catalogue', () => {
         });
   });
 
-  // B-121 (the owner of 𖣂 NERV, 2026-12-23): an edge with gaps was read as a dashed state.
-  test('a step card\'s edge has no gaps, and each area pattern is its own, in every theme, mode and mono (B-121) @one-theme', async ({
+  // B-122 (the owner of 𖣂 NERV, 2026-12-23): an edge with gaps was read as a dashed state.
+  test('a step card\'s edge has no gaps, and each area pattern is its own, in every theme, mode and mono (B-122) @one-theme', async ({
     page,
   }) => {
     await openTheme(page, 'variant');

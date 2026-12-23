@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "B-121-T01",
-  "parent": "B-121",
+  "id": "B-122-T01",
+  "parent": "B-122",
   "title": "A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name",
   "goal": "A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name",
   "status": "planned",
@@ -18,7 +18,7 @@
     "projects/catalogue/src/app/sections/step-card-five-sizes.ts",
     "e2e/catalogue.spec.ts",
     "docs/STYLE-GUIDE.md",
-    "changelog/unreleased/B-121-step-card-edge.md"
+    "changelog/unreleased/B-122-step-card-edge.md"
   ],
   "capabilities": [
     "bounded-edit"

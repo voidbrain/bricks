@@ -114,7 +114,7 @@ describe('BxStepCard', () => {
     fixture.destroy();
   });
 
-  it("says the host's words for its area, which the edge stands for, in the name of a row (B-121)", () => {
+  it("says the host's words for its area, which the edge stands for, in the name of a row (B-122)", () => {
     const fixture = TestBed.createComponent(BxStepCard);
     fixture.componentRef.setInput('size', 'row');
     fixture.componentRef.setInput('twoLines', true);

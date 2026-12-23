@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-121",
+  "id": "B-122",
   "kind": "bug",
   "title": "A step card's edge with a pattern looks dashed, as if it were a state",
   "priority": "P2",
