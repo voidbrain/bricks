@@ -4,19 +4,21 @@
   "parent": "B-084",
   "title": "CI says when a browser or unit test takes more than half its limit",
   "goal": "CI says when a browser or unit test takes more than half its limit",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Every CI run lists the browser and unit tests that took more than half their own limit, with their seconds, in the job's summary: also when every test passes, which leaves no times today",
     "A shard that passes saves its tests' times too (a small file, not the whole report), so no shard is without times: on 2026-12-22 shards 2 and 3 had none",
-    "Decide warn or fail with a week of those lists: `failPastHalfBudget` in e2e/catalogue.spec.ts already fails the parts that call it, and on 2026-12-22 that stopped #630 at 67 of 120 s on a slow machine",
-    "A test proves it: one slow test is listed, a quick one is not"
+    "A test proves it: one slow test is listed, a quick one is not",
+    "Decided by the coordinator on 2026-12-23: listed, never failed. `failPastHalfBudget` stopped #642 on F-017-T17's folded heads at 61.7 of 120 s, and #630 at 67 s the day before, with every test passing: one run cannot tell a slower test from a slower GitHub machine. The 120 s limit stays and still stops a test that is really too slow"
   ],
   "dependsOn": [],
   "resources": [
     ".github/workflows/ci.yml",
     "docs/work/records/B-084.md",
     "docs/work/tasks/B-084-T18.json",
-    "playwright.config.ts"
+    "e2e/catalogue.spec.ts",
+    "tools/test-times.mjs",
+    "tools/test-times.test.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -42,6 +44,10 @@
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 643,
       "note": "recorded"
     }
   ]
