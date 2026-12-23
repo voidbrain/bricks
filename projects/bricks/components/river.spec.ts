@@ -1085,6 +1085,10 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
           .sort();
       };
       expect(drawn('queue')).toEqual(follow);
+      // B-119: the arrow points at the batch before, and the line's name says it that way.
+      expect(el.querySelector('[data-line="A0->A1"]')!.getAttribute('aria-label')).toMatch(
+        /^Line from A1 to A0/,
+      );
       expect(drawn('needs')).toEqual([]);
       fixture.componentRef.setInput('allLines', true);
       expect(drawn('queue')).toEqual(follow);

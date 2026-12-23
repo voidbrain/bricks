@@ -23,7 +23,7 @@ const cards = new Map<string, LineBox>([
 ]);
 const gutters = [-6, 106, 218];
 // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): only order lines (`queue`, one batch to the
-// next in its column) still run bottom edge to top edge; every other line leaves and enters its row from the side.
+// next in its column) still join two facing edges; every other line leaves and enters its row from the side.
 const links: { from: string; to: string; kind?: string }[] = [
   { from: 'a1', to: 'a2', kind: 'queue' },
   { from: 'b1', to: 'b2', kind: 'queue' },
@@ -75,7 +75,8 @@ const expectSide = (p: readonly Point[], row: LineBox, how: string) => {
 describe('routeLines (B-040)', () => {
   const paths = routeLines(links, cards, gutters, { left: -12, top: -12, right: 230, bottom: 200 });
 
-  it('starts each order line on the bottom edge of the card before and ends it on the top edge of the next', () => {
+  // B-119 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): it ran from the card before down.
+  it('starts each order line on the top edge of the later card and ends it on the bottom edge of the one before', () => {
     expect(paths.length).toBe(links.length);
     links.forEach((l, i) => {
       if (l.to === 'gone') return expect(paths[i]).toBeNull();
@@ -85,15 +86,15 @@ describe('routeLines (B-040)', () => {
       const to = cards.get(l.to)!;
       const [x1, y1] = p[0]!;
       const [x2, y2] = p.at(-1)!;
-      expect(y1).toBe(from.bottom);
-      expect(x1).toBeGreaterThan(from.left);
-      expect(x1).toBeLessThan(from.right);
-      expect(y2).toBe(to.top);
-      expect(x2).toBeGreaterThan(to.left);
-      expect(x2).toBeLessThan(to.right);
-      // the last leg comes down onto the card, so the arrowhead points at it
+      expect(y1).toBe(to.top);
+      expect(x1).toBeGreaterThan(to.left);
+      expect(x1).toBeLessThan(to.right);
+      expect(y2).toBe(from.bottom);
+      expect(x2).toBeGreaterThan(from.left);
+      expect(x2).toBeLessThan(from.right);
+      // the last leg goes up to the card, so the arrowhead points at it
       expect(p.at(-2)![0]).toBe(x2);
-      expect(p.at(-2)![1]).toBeLessThan(y2);
+      expect(p.at(-2)![1]).toBeGreaterThan(y2);
     });
   });
 
