@@ -181,6 +181,7 @@ jobs:
       # Project step (B-084-T18): every test's time and limit, also of a run that passes.
       - name: Times of the unit tests
         if: ${{ !cancelled() && steps.plan.outputs.records_only != 'true' }}
+        continue-on-error: true # a lost list of times stops nothing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-times-unit
@@ -264,6 +265,7 @@ jobs:
       # B-084-T18: every test's time and limit, also of a part that passes; the slow ones are in the summary.
       - name: Times of the browser tests
         if: ${{ !cancelled() }}
+        continue-on-error: true # a lost list of times stops nothing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-times-${{ matrix.part }}

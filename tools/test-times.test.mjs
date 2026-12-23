@@ -99,5 +99,7 @@ test('nothing in the browser tests fails for its time alone, and every part of C
   assert.match(ci, /--reporter=line,html,\.\/tools\/test-times\.mjs/);
   assert.match(ci, /name: test-times-\$\{\{ matrix\.part \}\}/);
   assert.match(ci, /name: test-times-unit/);
+  // A failed upload stops nothing.
+  assert.equal(ci.match(/continue-on-error: true[^\n]*\n +uses: actions\/upload-artifact[^\n]*\n +with:\n +name: test-times-/g)?.length, 2);
   assert.match(read('playwright.config.ts'), /120_000 : 30_000/);
 });

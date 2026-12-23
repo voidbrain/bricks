@@ -2576,12 +2576,15 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  test('fits a 320 px phone without horizontal scroll', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+  // B-084-T25: for every theme, as tests that open one theme check only that one.
+  test('the whole page fits 320, 390 and 1440 px without horizontal scroll', async ({ page }) => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
   });
 
   // B-084-T03: the converted tests' page-wide 320 px checks run on each theme's page; the variant preview has its own.
@@ -4349,7 +4352,7 @@ test.describe('catalogue', () => {
     }
   });
 
-  // F-033-T16: the side-rail routing runs in every theme; kept under half its time budget.
+  // F-033-T16: the side-rail routing runs in every theme.
   test.describe('river lines', () => {
     const geometry = (river: Locator) =>
       river.evaluate((root) => {
@@ -7448,7 +7451,7 @@ test.describe('catalogue', () => {
   });
 
   test.describe('calendar planner cells as the mock (F-033-T25)', () => {
-    // One test per theme and width (B-051): all themes in one test passed half its budget on CI.
+    // One test per theme and width (B-051): all themes in one test took too long on CI.
     for (const width of [1440, 390])
       for (const theme of LAYOUT_THEMES)
         test(`night and session side by side in one row, equal cells, the face for a session; axe in ${theme} at ${width} px @one-theme`, async ({
