@@ -7638,11 +7638,6 @@ test.describe('catalogue', () => {
           el.scrollTop = 0;
           el.scrollIntoView({ block: 'center' });
         });
-        // B-096-T02 (deliberate change): the past's head line stands under the past, just above what comes next.
-        await area.evaluate((el) => {
-          const head = el.querySelector('.bx-rv-past-head')!.getBoundingClientRect();
-          el.scrollTop += head.top - el.getBoundingClientRect().top - 40;
-        });
         const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(

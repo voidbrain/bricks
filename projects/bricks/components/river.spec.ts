@@ -2163,14 +2163,14 @@ describe('BxRiver past by train (F-033-T19)', () => {
   });
 
   // B-096-T02 (changed requirement, owner 2026-12-23: "placing the past above without moving now"): nothing folds the past.
-  it('draws the whole past above its head line, with nothing to open it', () => {
+  it('draws the whole past under its head line, with nothing to open it', () => {
     const { fixture, el } = make({ batches: carried, trains: landed });
     const past = el.querySelector('[data-zone="past"]')!;
     const rows = () => [...past.querySelectorAll('.bx-rv-past-row')].map((r) => flat(r));
     const head = past.querySelector('.bx-rv-past-head')!;
     expect(flat(head)).toBe('▲ Past · 2 landed');
     expect(head.querySelector('button')).toBeNull();
-    expect(past.lastElementChild).toBe(head);
+    expect(past.firstElementChild).toBe(head);
     expect(rows().length).toBe(2);
     expect(rows()[1]).toBe('Train #1471 · landed 19:40 · 2 PRs · checks passed');
     // A newer train goes under the others; the focus stays on its row.

@@ -82,17 +82,28 @@ for (const [width, height] of SIZES)
       await expect(past.locator('.bx-rv-past-head')).toHaveText(/^\s*▲ Past\s*· 8 landed\s*$/);
       await expect(past.locator('.bx-rv-past-head button')).toHaveCount(0);
       await expect(past.locator('[data-batch-id="late-loose"]')).toHaveCount(1);
-      // Above the area's edge, out of the way, until the reader scrolls up.
+      // Out of the way, above, until the reader scrolls up: the head line is at the very top, over the oldest day.
       const frame = (await area(river).boundingBox())!;
-      const last = (await rows(river).last().boundingBox())!;
-      expect(last.y + last.height).toBeLessThanOrEqual(frame.y + 1);
+      const head = past.locator('.bx-rv-past-head');
+      const top = async () => (await head.boundingBox())!.y - frame.y;
+      expect(await top()).toBeLessThan(-200);
       await area(river).hover();
       await page.mouse.wheel(0, -5000);
       await expect.poll(() => area(river).evaluate((el) => el.scrollTop)).toBe(0);
+      expect(await top()).toBeGreaterThanOrEqual(0);
+      expect(await top()).toBeLessThanOrEqual(12);
+      const day = (await past.locator('.bx-rv-dayline').first().boundingBox())!;
+      expect(day.y).toBeGreaterThanOrEqual((await top()) + frame.y + 23);
       await expect(rows(river).first()).toBeInViewport();
-      const first = (await rows(river).first().boundingBox())!;
-      expect(first.y).toBeGreaterThanOrEqual(frame.y);
-      expect(first.y).toBeLessThan(frame.y + 80);
+      // Older days go between it and what was there; it does not follow the reader.
+      await stays(page, 'more', 13, '[data-train-id="late-6"]');
+      expect(await top()).toBeLessThan(-100);
+      await scrollTo(river, 0);
+      expect(await top()).toBeLessThanOrEqual(12);
+      await expect(past.locator('.bx-rv-past-head')).toHaveCount(1);
+      await expect(past.locator('[data-train-id], .bx-rv-past-head').first()).toHaveClass(
+        'bx-rv-past-head',
+      );
     });
 
     for (const order of [
@@ -126,7 +137,7 @@ for (const [width, height] of SIZES)
       expect(moved).toBeLessThanOrEqual(1);
     });
 
-    test('drawn for the first time with its landers, it starts at its head line, with no empty room above, and where it starts with a past', async ({
+    test('drawn for the first time with its landers, it starts at its head line, with no empty room above, and its now line stands where it does with a past', async ({
       page,
     }) => {
       const river = await open(page, width, height);
@@ -140,14 +151,23 @@ for (const [width, height] of SIZES)
           );
       await during(page, 'landers');
       await during(page, 'again');
+      const line = () =>
+        river
+          .locator(NOW)
+          .evaluate(
+            (el) =>
+              el.getBoundingClientRect().top -
+              el.closest('.bx-rv-scroll')!.getBoundingClientRect().top,
+          );
       const start = await head();
+      const now = await line();
       expect(start).toBeGreaterThanOrEqual(0);
       expect(start).toBeLessThanOrEqual(12);
       await during(page, 'past');
       await during(page, 'more');
       await during(page, 'again');
       await expect(rows(river)).toHaveCount(13);
-      expect(Math.abs((await head()) - start)).toBeLessThanOrEqual(1);
+      expect(Math.abs((await line()) - now)).toBeLessThanOrEqual(1);
     });
 
     test('the reader at the very top keeps the row they read, and the now line in view, as older days arrive', async ({
@@ -325,8 +345,8 @@ for (const [width, height] of SIZES)
       const river = await open(page, width, height);
       await during(page, 'past');
       const y = async () => (await river.locator(NOW).boundingBox())!.y;
-      // From the past's head line, which is empty space.
-      const head = (await river.locator('.bx-rv-past-head').boundingBox())!;
+      // From the now line, which is no control.
+      const head = (await river.locator(NOW).boundingBox())!;
       const x = head.x + head.width - 6;
       const from = head.y + head.height / 2;
       await page.mouse.move(x, from);
