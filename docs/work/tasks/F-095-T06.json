@@ -4,7 +4,7 @@
   "parent": "F-095",
   "title": "The page can bring a window to the front",
   "goal": "The page can bring a window to the front",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Asked by 𖣂 NERV for NERV:F-174-T03: under tabs a window the page just added is not shown, and the page cannot select it",
     "bx-window-layout has show(id): below narrowWidth it selects the window's tab; on a wide area the window takes the focus and so the mark, as a press on its title does. It may be called in the same turn that adds the window; an unknown id changes nothing",

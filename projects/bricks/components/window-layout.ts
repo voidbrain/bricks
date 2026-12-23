@@ -4,6 +4,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   TemplateRef,
   afterNextRender,
   afterRenderEffect,
@@ -614,6 +615,7 @@ export class BxWindowLayout {
   /** F-095-T01: the lines the dragged window's edges have snapped to, in % of the area. */
   protected readonly snapLines = signal<readonly SnapLine[]>([]);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   protected readonly narrow = computed(() => {
     const w = this.area().width;
@@ -713,6 +715,21 @@ export class BxWindowLayout {
       if (from.isConnected && document.hasFocus() && document.activeElement === document.body)
         this.focused = null;
     });
+  }
+
+  /**
+   * F-095-T06: brings a window to the front, also one the page adds in the same turn: under tabs its tab is selected,
+   * else it takes the focus and so the mark.
+   */
+  show(id: string): void {
+    afterNextRender(
+      () => {
+        if (!this.ids().includes(id)) return;
+        if (this.narrow()) this.tab.set(id);
+        else this.enter(id);
+      },
+      { injector: this.injector },
+    );
   }
 
   /** F-095-T04: takes the focus into the window, so that the marked window is the one that gets the typing. */

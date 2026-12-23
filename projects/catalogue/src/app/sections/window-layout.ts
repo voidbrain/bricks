@@ -38,7 +38,7 @@ import { CatalogueState } from '../catalogue-state';
       message, buttons.
     </p>
     <div class="window-demo" data-testid="window-layout-bar">
-      <bx-window-layout [label]="'Work windows (' + key() + ')'" [(layout)]="places">
+      <bx-window-layout #work [label]="'Work windows (' + key() + ')'" [(layout)]="places">
         @for (w of open(); track w.id) {
           <ng-template
             [bxWindow]="w.id"
@@ -68,7 +68,7 @@ import { CatalogueState } from '../catalogue-state';
       </bx-window-layout>
     </div>
     @if (open().length < all.length) {
-      <bx-button size="sm" (click)="open.set(all)">Open them all again</bx-button>
+      <bx-button size="sm" (click)="open.set(all); work.show('agent')">Open them all again</bx-button>
     }
   `,
 })
