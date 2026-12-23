@@ -4,11 +4,12 @@
   "parent": "B-116",
   "title": "Note and time wrap together at the end of the row (failing test first)",
   "goal": "Note and time wrap together at the end of the row (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end",
     "A long note with no spaces (a path at 390 px) wraps inside the row and keeps its beginning",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-24, closed (derived closing, F-034-T02): #641 merged 2026-12-23 and #642 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [

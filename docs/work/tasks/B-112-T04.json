@@ -4,11 +4,12 @@
   "parent": "B-112",
   "title": "bx-code-view: no box around the line of the cursor",
   "goal": "A diff opens without a white box around its first line",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: Monaco writes no visible border for the line of the cursor, in a file and in a diff",
     "NERV:F-216-T04 (the Changes tab) shows none on either side",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-24, closed (derived closing, F-034-T02): #638 merged 2026-12-23 and #642 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,7 +40,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-23: one theme colour and its test. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "prs": [
     {

@@ -4,10 +4,11 @@
   "parent": "B-119",
   "title": "Agent rules and the impact map describe Bricks as it is on main",
   "goal": "Agent rules and the impact map describe Bricks as it is on main",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each of these lines matches main and the consumers' package.json; the impact map page is built from the rows.",
-    "2026-12-23, implemented: each changed line was checked against main, B-018's version rule and every package.json on main of all repositories, those below the root too (the first version missed Grover's apps/client/package.json; found in the review of #648); words only, no rule loosened."
+    "2026-12-23, implemented: each changed line was checked against main, B-018's version rule and every package.json on main of all repositories, those below the root too (the first version missed Grover's apps/client/package.json; found in the review of #648); words only, no rule loosened.",
+    "2026-12-24, closed (derived closing, F-034-T02): #648 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,7 +34,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
