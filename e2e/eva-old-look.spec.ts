@@ -101,3 +101,95 @@ test('base keeps its own sizes (NERV:B-405) @one-theme', async ({ page }) => {
   expect(await base('.bx-stat-label', 'text-transform')).toBe('none');
   expect(await base('.bx-card-title', 'letter-spacing')).toBe('0.96px');
 });
+
+/** Each control's and badge's size, one of each kind: what a wrapper must not change. */
+const SIZED = [
+  'bx-input input',
+  'bx-select select',
+  'bx-composer :is(input, textarea)',
+  '.bx-button[data-variant="secondary"][data-size="md"]',
+  '.bx-button[data-size="sm"]',
+  '.bx-badge',
+  '.bx-card-head',
+  '.bx-card-title',
+  '.bx-stat-label',
+  'bx-stat',
+] as const;
+const SIZES = ['font-size', 'padding', 'min-height', 'letter-spacing', 'text-transform'] as const;
+const sizes = async (page: Page, root: string) =>
+  Object.fromEntries(
+    await Promise.all(
+      SIZED.map(async (selector) => [
+        selector,
+        await page
+          .locator(`${root} ${selector}`)
+          .first()
+          .evaluate(
+            (el, props) => props.map((p) => getComputedStyle(el).getPropertyValue(p)).join(' | '),
+            SIZES,
+          ),
+      ]),
+    ),
+  ) as Record<(typeof SIZED)[number], string>;
+/** Moves a theme section's content into a host wrapper (B-037), as NERV's River and work graph do. */
+const wrap = (page: Page, theme: string) =>
+  page.locator(`section.theme[data-bx-theme="${theme}"]`).evaluate((section) => {
+    const wrapper = document.createElement('div');
+    wrapper.setAttribute('data-bx-host', '');
+    wrapper.append(...Array.from(section.childNodes));
+    section.append(wrapper);
+  });
+
+for (const [width, field, height] of [
+  [1440, '11px', '26px'],
+  [390, '16px', '36px'],
+] as const)
+  test(`eva at ${width} px has the same sizes inside a host wrapper (data-bx-host) as outside (NERV:B-405) @one-theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openTheme(page, 'eva');
+    const section = 'section.theme[data-bx-theme="eva"]';
+    const outside = await sizes(page, section);
+    await wrap(page, 'eva');
+    const inside = await sizes(page, `${section} > [data-bx-host]`);
+    expect(inside).toEqual(outside);
+    expect(inside['bx-input input']).toContain(`${field} |`);
+    expect(inside['.bx-button[data-variant="secondary"][data-size="md"]']).toContain(
+      `| ${height} |`,
+    );
+  });
+
+test("a host wrapper keeps its own theme's sizes: base's, also inside a base root nested in eva (NERV:B-405) @one-theme", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openTheme(page, 'base');
+  const section = 'section.theme[data-bx-theme="base"]';
+  const control = () =>
+    page
+      .locator(`${section} > [data-bx-host]`)
+      .evaluate((el) =>
+        ['--bx-control-height', '--bx-control-padding', '--bx-badge-padding'].map((t) =>
+          getComputedStyle(el).getPropertyValue(t),
+        ),
+      );
+  await wrap(page, 'base');
+  const alone = await control();
+  expect(alone[0]).toBe('36px');
+  await page.locator('main').evaluate((el) => el.setAttribute('data-bx-theme', 'eva'));
+  expect(await control()).toEqual(alone);
+});
+
+test('a field follows the text size a host sets around it, 16 px on a phone, in base and in eva (NERV:B-405) @one-theme', async ({
+  page,
+}) => {
+  // NERV's panels set --bx-font-size-md on their own element, with no theme there and no data-bx-host.
+  await page.setViewportSize({ width: 800, height: 900 });
+  for (const theme of ['base', 'eva'] as const) {
+    await openTheme(page, theme);
+    const field = page.locator(`section.theme[data-bx-theme="${theme}"] bx-input`).first();
+    await field.evaluate((el) => el.parentElement?.style.setProperty('--bx-font-size-md', '16px'));
+    await expect(field.locator('input'), theme).toHaveCSS('font-size', '16px');
+  }
+});
