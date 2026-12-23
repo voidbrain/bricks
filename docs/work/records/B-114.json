@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-110",
+  "id": "B-114",
   "kind": "bug",
   "title": "A next build that a project pins is deleted after ten newer builds",
   "priority": "P1",
