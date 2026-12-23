@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 2 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
@@ -2358,6 +2358,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-117
+
+**bx-work-graph: in the Situation layout's Text view the move limits follow the tree, not the list**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #647 merged as 7b65d62e with every check green (CI run 51313336309); the test that failed before passes.
+
+| | |
+|---|---|
+| **Issue** | The text list stands in rank order, but the ends of 'Move earlier' and 'Move later' come from the situation tree's order: the first row cannot move later and the last still can. Found on 2026-12-23 in the review of F-017-T22 |
+| **Reproduce** | Four open steps ranked A, B, C, D and one line from D to A; layoutMode situation; press Text list: A cannot move later, B cannot move earlier, D can still move later |
+| **Check** | While the text list shows, only its first open row cannot move earlier and only its last open row cannot move later, in every layout; the drawn layouts are unchanged |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #647 merged as 7b65d62e with every check green (CI run 51313336309); the test that failed before passes. 2026-12-23: opened; first step B-117-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 

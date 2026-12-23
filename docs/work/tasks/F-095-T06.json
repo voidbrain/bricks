@@ -4,11 +4,12 @@
   "parent": "F-095",
   "title": "The page can bring a window to the front",
   "goal": "The page can bring a window to the front",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked by 𖣂 NERV for NERV:F-174-T03: under tabs a window the page just added is not shown, and the page cannot select it",
     "bx-window-layout has show(id): below narrowWidth it selects the window's tab; on a wide area the window takes the focus and so the mark, as a press on its title does. It may be called in the same turn that adds the window; an unknown id changes nothing",
-    "Failing tests first; style guide, catalogue and changelog in the same change"
+    "Failing tests first; style guide, catalogue and changelog in the same change",
+    "2026-12-23, closed: #647 merged as 7b65d62e with every check green (CI run 51313336309) after two fresh-context reviews; in the next build next-7b65d62, and in the next release"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

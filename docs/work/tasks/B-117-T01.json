@@ -4,7 +4,7 @@
   "parent": "B-117",
   "title": "The move limits follow the list while it shows (failing test first)",
   "goal": "The move limits follow the list while it shows (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "While the text list shows, only its first open row cannot move earlier and only its last open row cannot move later, in every layout; the drawn layouts are unchanged",
     "2026-12-23, fixed on feat/f-095-windows: while the text list shows, the limits follow its own rows; the test failed before (B could not move earlier, instead of A)"
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-23.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

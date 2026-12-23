@@ -4,7 +4,7 @@
   "parent": "F-095",
   "title": "bx-window-layout: a window maximizes, and minimizes to a small bar",
   "goal": "Make room for one window without losing the others",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T31. Its owner, 2026-12-22 about 23:15 in chat: \"can also maximize minimize?\"",
     "Each window can have a maximize and a minimize button in its title bar, beside the page's own content there (F-095-T02); an input turns them on, off by default",
