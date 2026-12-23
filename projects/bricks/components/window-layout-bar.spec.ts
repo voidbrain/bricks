@@ -55,7 +55,7 @@ function setup(width = 1000) {
     el.querySelector<HTMLElement>(`.bx-wl-window[data-window-id="${id}"]`)!;
   const current = () =>
     [...el.querySelectorAll('[aria-current]')].map((w) => w.getAttribute('data-window-id'));
-  return { f, el, win, current };
+  return { f, el, layout, win, current };
 }
 
 afterEach(() => TestBed.resetTestingModule());
@@ -127,6 +127,36 @@ describe('BxWindowLayout: the active window (F-095-T04)', () => {
     // Where the focus is in the content already, it stays.
     press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
     expect(document.activeElement).toBe(typed);
+  });
+
+  it('show(id) under tabs selects the tab of a window added in the same turn, and leaves an unknown id (F-095-T06)', () => {
+    const { f, el, layout } = setup(400);
+    const shown = () => el.querySelector('[role="tab"][aria-selected="true"]')!.textContent!.trim();
+    expect(shown()).toBe('Shell a');
+    f.componentInstance.open.update((all) => [...all, 'd']);
+    layout.show('d');
+    f.detectChanges();
+    f.detectChanges();
+    expect(shown()).toBe('Shell d');
+    layout.show('nowhere');
+    f.detectChanges();
+    f.detectChanges();
+    expect(shown()).toBe('Shell d');
+  });
+
+  it('show(id) on a wide area gives the window the focus and the mark (F-095-T06)', () => {
+    const { f, layout, win, current } = setup();
+    f.componentInstance.open.update((all) => [...all, 'd']);
+    f.componentInstance.layout.update((all) => [
+      ...all.filter((r) => r.id !== 'c'),
+      { id: 'c', x: 0.5, y: 0.5, width: 0.25, height: 0.5 },
+      { id: 'd', x: 0.75, y: 0.5, width: 0.25, height: 0.5 },
+    ]);
+    layout.show('d');
+    f.detectChanges();
+    f.detectChanges();
+    expect(current()).toEqual(['d']);
+    expect(document.activeElement).toBe(win('d'));
   });
 
   it('stays marked while the focus is elsewhere on the page', () => {
