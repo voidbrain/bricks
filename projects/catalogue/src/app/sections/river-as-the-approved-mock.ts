@@ -86,7 +86,7 @@ import { CatalogueState } from '../catalogue-state';
     </div>
     <div class="train-panel-demo" data-testid="train-panel-it">
       <bx-train-panel
-        [train]="s.mockTrains[1]!"
+        [train]="s.mockTrainWithJobs"
         project="𖣂 NERV"
         [batches]="s.mockTrainBatches"
         [labels]="{
@@ -99,6 +99,10 @@ import { CatalogueState } from '../catalogue-state';
           newTab: 'si apre in una nuova scheda',
           checksOf: 'controlli {done} di {total}',
           states: { passed: 'superati', running: 'in corso', waiting: 'in attesa', failed: 'falliti' },
+          jobs: 'Lavori CI',
+          jobStates: { passed: 'superato', running: 'in corso', failed: 'fallito' },
+          reruns: 'riesecuzioni',
+          rerun: 'riesecuzione',
         }"
         (closed)="s.trainItEvent.set('closed')"
       />

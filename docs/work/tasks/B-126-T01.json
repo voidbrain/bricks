@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-126-T01",
+  "parent": "B-126",
+  "title": "bx-train-panel names its train's CI jobs and reruns (failing test first)",
+  "goal": "bx-train-panel names its train's CI jobs and reruns (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "Needed by NERV: NERV:F-238-T10. Each CI job by name with its state in words and its detail, a failed one as a link to its run in a new tab, and the reruns in words; every word from `labels`; without them nothing changes",
+    "2026-12-23, implemented: the unit test was committed failing; a browser test reads the Italian panel in each theme layout"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/train-panel.ts",
+    "projects/bricks/components/train-panel.spec.ts",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
