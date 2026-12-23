@@ -306,6 +306,27 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     expect(widths).toEqual([]);
   });
 
+  // F-056-T05: the handle is wider than the edge it moves.
+  it('a press on the handle beside the edge does not move the edge; a drag moves it as far as the pointer', () => {
+    const { fixture, handle, open } = setupSide();
+    open();
+    const el = handle();
+    let held = false;
+    el.setPointerCapture = () => (held = true);
+    el.hasPointerCapture = () => held;
+    const width = () => Number(el.getAttribute('aria-valuenow'));
+    const start = width();
+    const at = (type: string, clientX: number) => {
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX, button: 0, pointerId: 1 }));
+      fixture.detectChanges();
+    };
+    at('pointerdown', -start - 9);
+    at('pointermove', -start - 9);
+    expect(width()).toBe(start);
+    at('pointermove', -start - 39);
+    expect(width()).toBe(start + 30);
+  });
+
   it('a modal dialog has no resize handle and ignores Escape keydown (the browser cancel closes it)', () => {
     const { fixture, el, dialog } = setup();
     fixture.componentInstance.open.set(true);

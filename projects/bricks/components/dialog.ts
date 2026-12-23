@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BxResizeHandle } from './resize-handle';
 
 let nextDialogId = 0;
 
@@ -26,6 +27,7 @@ let nextDialogId = 0;
  */
 @Component({
   selector: 'bx-dialog',
+  imports: [BxResizeHandle],
   template: `
     <dialog
       #dlg
@@ -41,16 +43,12 @@ let nextDialogId = 0;
       @if (side()) {
         <div
           class="bx-dialog-handle"
-          role="separator"
-          tabindex="0"
-          aria-orientation="vertical"
+          [bxResizeHandle]="width()"
+          edge="start"
+          [min]="minWidth"
+          [max]="maxWidth()"
           [attr.aria-label]="resizeLabel()"
-          [attr.aria-valuenow]="width()"
-          [attr.aria-valuemin]="minWidth"
-          [attr.aria-valuemax]="maxWidth()"
-          (keydown)="onHandleKey($event)"
-          (pointerdown)="onHandleDown($event)"
-          (pointermove)="onHandleMove($event)"
+          (resized)="setWidth($event)"
         ></div>
       }
       <div class="bx-dialog-box">
@@ -201,45 +199,13 @@ export class BxDialog {
     this.open.set(false);
   }
 
-  protected onHandleKey(event: KeyboardEvent): void {
-    // Docked at the inline end: the arrow towards the page widens the sheet.
-    const width = this.width() ?? this.minWidth;
-    const step = this.rtl() ? -16 : 16;
-    const next = {
-      ArrowLeft: width + step,
-      ArrowRight: width - step,
-      Home: this.minWidth,
-      End: this.maxWidth(),
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    this.setWidth(next);
-  }
-
-  protected onHandleDown(event: PointerEvent): void {
-    (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
-  }
-
-  protected onHandleMove(event: PointerEvent): void {
-    const handle = event.target as HTMLElement;
-    if (!handle.hasPointerCapture?.(event.pointerId)) return;
-    const box = this.dialog().nativeElement.getBoundingClientRect();
-    this.setWidth(this.rtl() ? event.clientX - box.left : box.right - event.clientX);
-  }
-
-  private rtl(): boolean {
-    return getComputedStyle(this.dialog().nativeElement).direction === 'rtl';
-  }
-
   private clamp(width: number): number {
     return Math.round(Math.min(this.maxWidth(), Math.max(this.minWidth, width)));
   }
 
-  private setWidth(width: number): void {
-    const next = this.clamp(width);
-    if (next === this.width()) return;
-    this.width.set(next);
-    this.sideWidth.emit(next);
+  protected setWidth(width: number): void {
+    this.width.set(width);
+    this.sideWidth.emit(width);
   }
 
   protected onClose(): void {

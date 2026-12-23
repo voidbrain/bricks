@@ -1,6 +1,6 @@
 # 🧱 bricks
 
-bricks is the shared Angular UI library of the voidbrain projects (NERV, Grover, FPVBuddy, Hobo), packaged as `@voidbrain/bricks`. It holds UI only: design tokens, themes, foundations, components, patterns and NERV's genUI surfaces, so every project looks consistent and restyles by theme instead of overriding components. No domain logic, maps or routing: shared domain logic lives in a separate monorepo, 🧊 blocks (`voidbrain/blocks`, npm workspaces, one package per domain such as `@voidbrain/geo` or `@voidbrain/blackbox`), created only when its first package is really shared.
+bricks is the shared Angular UI library of the voidbrain projects, packaged as `@voidbrain/bricks`. It holds UI only: design tokens, themes, foundations, components, patterns and NERV's genUI surfaces, so every project looks consistent and restyles by theme instead of overriding components. No domain logic, maps or routing: shared domain logic lives in a separate monorepo, 🧊 [blocks](https://github.com/voidbrain/blocks) (one npm package per domain, such as `@voidbrain/web-push`), where a package is added only when two or more projects really share it.
 
 Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md).
 
@@ -10,7 +10,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 |---|---|
 | `@voidbrain/bricks` | the framework-free pieces in one import: tokens, themes, foundations and live, re-exported |
 | `@voidbrain/bricks/tokens` | the token names (`SEMANTIC_TOKENS`, `COMPONENT_TOKENS`, `cssVar`); CSS in `@voidbrain/bricks/styles/tokens.css` |
-| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`, `blueprint`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
+| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`, `blueprint`, `hobo`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
@@ -22,7 +22,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
 | `@voidbrain/bricks/styles/*` | the CSS: `bricks.css` (everything below except `terminal.css`), `tokens.css`, `themes/<name>.css`, `themes/accents.css`, `foundations.css`, `terminal.css` |
 
-Using it in a project (once published on npm, F-004):
+Using it in a project, after `npm install @voidbrain/bricks`:
 
 ```css
 /* global styles: everything, or tokens.css + one theme (+ accents.css for simple or eva) + foundations.css */

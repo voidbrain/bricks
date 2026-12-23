@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "B-084-T22",
+  "parent": "B-084",
+  "title": "No browser test goes through the themes on the whole catalogue page",
+  "goal": "No browser test goes through the themes on the whole catalogue page",
+  "status": "implemented",
+  "acceptance": [
+    "Cause (CI run 51257753485 on #640, browser other spec files): edit-table.spec.ts:34 and photo-strip.spec.ts:29 ran out of their 120 s in their axe loop over the themes, both on the whole page, six themes now",
+    "Every test that loops over themes on the whole page opens one theme at a time instead, in every spec file; so does every test with a known time above 60 s on GitHub. No limit is raised and every check stays",
+    "A tools test refuses a new test that loops over themes on the whole page",
+    "The part `other spec files` ends within the time of the catalogue parts: 38 min of tests in run 51257753485, about half of it in the five spec files that opened the whole page; CI's next run gives the new time",
+    "An axe run on a whole theme inside one component's test reads that component's sample only (14 places, F-003 and F-013 tests among them): the theme's section test reads the rest"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/B-084.md",
+    "docs/work/tasks/B-084-T22.json",
+    "e2e/**",
+    "tools/theme-loops.mjs",
+    "tools/theme-loops.test.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 640,
+      "note": "recorded"
+    }
+  ]
+}

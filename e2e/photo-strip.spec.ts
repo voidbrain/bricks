@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -21,14 +21,10 @@ const PNG = Buffer.from(
 );
 
 test.describe('bx-photo-strip (F-063-T01)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
-  });
-
-  test('adds photos from the keyboard picker, removes one by key with focus kept in the strip, shows busy and error; axe in every theme', async ({
+  test('adds photos from the keyboard picker, removes one by key with focus kept in the strip; axe', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const strip = page
       .locator('section[data-bx-theme="base"] [data-testid="photo-strip"] bx-photo-strip')
       .first();
@@ -69,7 +65,13 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
     await expect(strip.locator('li img')).toHaveCount(0);
     await expect(strip.getByRole('button', { name: 'Add photos', exact: true })).toBeFocused();
 
-    await page.reload();
+    expect(await axe(page, 'section[data-bx-theme="base"] [data-testid="photo-strip"]')).toEqual(
+      [],
+    );
+  });
+
+  test('shows busy and error; axe', async ({ page }) => {
+    await openTheme(page, 'eva');
     const busy = page
       .locator('section[data-bx-theme="eva"] [data-testid="photo-strip"] bx-photo-strip')
       .nth(1);
@@ -86,31 +88,33 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
       'true',
     );
 
-    for (const theme of LAYOUT_THEMES)
-      expect(
-        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="photo-strip"]`),
-        theme,
-      ).toEqual([]);
+    expect(await axe(page, 'section[data-bx-theme="eva"] [data-testid="photo-strip"]')).toEqual([]);
   });
 
-  test('axe passes in every theme, light and dark', async ({ page }) => {
-    // Eight axe runs: about 16 s locally, so CI's 90 s budget (B-073-T02), as the catalogue's every-theme groups.
-    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
-    // The variant preview alone (B-084-T02): on the whole page these eight runs pass CI's 120 s budget only some of
-    // the time (edit-table and file-drop timed out on main and queue runs, 2026-12-17/19); the samples checked are the same.
-    await page.goto('/?theme=variant');
-    for (const theme of LAYOUT_THEMES)
+  // B-084-T22: one test and one page per theme; base and eva are checked above, after the edits and busy.
+  for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base' && t !== 'eva'))
+    test(`axe passes in ${theme}`, async ({ page }) => {
+      await openTheme(page, theme);
+      expect(
+        await axe(page, `section[data-bx-theme="${theme}"] [data-testid="photo-strip"]`),
+      ).toEqual([]);
+    });
+
+  for (const theme of LAYOUT_THEMES)
+    test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
+      await openTheme(page, 'variant');
+      await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
-        await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
         expect(
           await axe(page, '[data-testid="variant-preview"] [data-testid="photo-strip"]'),
-          `${theme}·${mode}`,
+          mode,
         ).toEqual([]);
       }
-  });
+    });
 
   test('fits a 320 px phone', async ({ page }) => {
+    await openTheme(page, 'base');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('[data-testid="photo-strip"]').first().scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(
