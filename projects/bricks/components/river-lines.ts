@@ -38,9 +38,25 @@ const DOWN = 2;
 const TIP = 3;
 /** F-033-T61: the room a line keeps from a card it passes, where there is as much. */
 const CLEAR = 6;
-/** Between two of those lines side by side in a gap: at most, and at least. */
-const SPREAD = 8;
-const CLOSE = 4;
+/** What each px closer than `CLEAR` costs along a level run: less than a bend, so it only chooses between straight ways. */
+const TIGHT = 0.01;
+/**
+ * The room beside the cards and between the lines in a gap, best first: the first that fits all of them counts. Two
+ * lines are never closer than `APART`.
+ */
+const PLACES = [
+  [6, 8],
+  [6, 7],
+  [6, 6],
+  [6, 5],
+  [6, 4],
+  [5, 4],
+  [4, 4],
+  [3, 3],
+  [2, 2.5],
+  [2, 2],
+  [1, 2],
+] as const;
 
 /** F-033-T60: the lane between the time axis of the steps in no batch and their rows. */
 export interface PoolLane {
@@ -134,7 +150,7 @@ export function routeLines(
       ? [1, 2, 3, 4, 5, 6, 7].map((d) => lane!.above + d).filter((y) => y < lane!.top)
       : []),
   ].filter(inY);
-  const done = new Drawn();
+  let done = new Drawn();
   const near = new Near(cards, rowBoxes.length);
   const path = (points: readonly Point[]) =>
     'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
@@ -155,7 +171,12 @@ export function routeLines(
     for (const s of segments(points)) done.add(s);
     toLane.set(gate, points);
   }
-  if (lane) for (const gap of lane.gaps) toMiddle([...toLane.values()], gap, lane.tracks, near);
+  if (lane && toLane.size) {
+    for (const gap of lane.gaps) toMiddle(toLane, gap, lane.tracks, near);
+    // The lines after these keep clear of them where they stand now.
+    done = new Drawn();
+    for (const points of toLane.values()) for (const s of segments(points)) done.add(s);
+  }
 
   return lines.map((l) => {
     const a = boxes.get(l.from);
@@ -258,53 +279,59 @@ function laneWays<L extends { readonly from: string; readonly to: string }>(
 }
 
 /**
- * F-033-T61: moves the upright runs in one gap to its middle, several spread evenly around it, each clear of the other
- * lines there (`tracks`). A run stays where it is when a text stands in its new way.
+ * F-033-T61: moves the lines that run down one gap to its middle, several spread evenly around it, each clear of the
+ * other lines there (`tracks`). A line has one x all the way down the gap, past cards of any height. All of them move,
+ * or none: where there is no room for all, or a text stands in the way, they stay as they were routed.
  */
 function toMiddle(
-  lines: readonly Point[][],
+  lines: Map<string, Point[]>,
   { left, right }: { readonly left: number; readonly right: number },
   tracks: readonly number[],
   near: Near,
 ): void {
-  const runs = lines
-    .flatMap((points) =>
-      points.flatMap((p, i) => {
-        const q = points[i + 1];
-        // Neither the first point, on a card, nor the last, in the lane.
-        return i && i + 2 < points.length && q![0] === p[0] && p[0] > left && p[0] < right
-          ? [{ points, i }]
-          : [];
-      }),
-    )
-    .sort((a, b) => a.points[a.i]![0] - b.points[b.i]![0]);
-  if (!runs.length) return;
-  const room = right - left - 2 * CLEAR;
-  const apart = Math.max(CLOSE, Math.min(SPREAD, room / Math.max(1, runs.length - 1)));
-  const places: number[] = [];
-  for (let x = left + 2; x <= right - 2; x++) places.push(x);
-  const taken: number[] = [];
-  runs.forEach(({ points, i }, n) => {
-    const wish = (left + right) / 2 + (n - (runs.length - 1) / 2) * apart;
-    const cost = (x: number) =>
-      Math.abs(x - wish) + 100 * Math.max(0, CLEAR - Math.min(x - left, right - x));
-    const x = [wish, ...places]
-      // A line that goes back has a ring and an arrowhead: as clear of it as of a card.
-      .filter(
-        (x) =>
-          tracks.every((t) => Math.abs(t - x) >= CLEAR) &&
-          taken.every((t) => Math.abs(t - x) >= CLOSE),
-      )
-      .sort((a, b) => cost(a) - cost(b))[0];
-    const [, top] = points[i]!;
-    const [, bottom] = points[i + 1]!;
-    const free = x !== undefined && !near.meets({ left: x, right: x, top, bottom });
-    if (free) {
-      points[i] = [x, top];
-      points[i + 1] = [x, bottom];
-    }
-    taken.push(points[i]![0]);
+  const inside = (x: number) => x > left && x < right;
+  const ways = [...lines].flatMap(([key, points]) => {
+    // Its corners in the gap. Neither the first point, on a card, nor the last, in the lane, moves.
+    const at = points.flatMap(([x], i) => (i && i + 2 < points.length && inside(x) ? [i] : []));
+    const upright = at.filter((i) => points[i + 1]![0] === points[i]![0]);
+    if (!upright.length) return [];
+    const from = at[0]!;
+    const to = upright.at(-1)! + 1;
+    // It leaves the gap and comes back: not one run.
+    if (to - from !== at.length - (at.includes(to) ? 1 : 0)) return [];
+    const mean = upright.reduce((sum, i) => sum + points[i]![0], 0) / upright.length;
+    return [{ key, points, from, to, mean }];
   });
+  if (!ways.length) return;
+  ways.sort((a, b) => a.mean - b.mean);
+  const free = (xs: readonly number[]) =>
+    xs.every((x, n) => {
+      const { points, from, to } = ways[n]!;
+      const [top, bottom] = [points[from]![1], points[to]![1]];
+      return !near.meets({ left: x, right: x, top, bottom });
+    });
+  for (const [edge, apart] of PLACES) {
+    const half = ((ways.length - 1) * apart) / 2;
+    const slack = (right - left) / 2 - edge - half;
+    // From the middle to either side, a px at a time.
+    for (let n = 0; Math.ceil(n / 2) <= slack; n++) {
+      const middle = (left + right) / 2 + (n % 2 ? 1 : -1) * Math.ceil(n / 2);
+      const xs = ways.map((_, k) => middle - half + k * apart);
+      // A line that goes back has a ring and an arrowhead: as clear of it as of a card.
+      const clear = Math.max(edge, 3);
+      if (!xs.every((x) => tracks.every((t) => Math.abs(t - x) >= clear)) || !free(xs)) continue;
+      ways.forEach(({ key, points, from, to }, k) => {
+        const x = xs[k]!;
+        lines.set(key, [
+          ...points.slice(0, from),
+          [x, points[from]![1]],
+          [x, points[to]![1]],
+          ...points.slice(to + 1),
+        ]);
+      });
+      return;
+    }
+  }
 }
 
 /** F-033-T16: each card's row, one shared box for the cards on one line with at most `ROW` px between them. */
@@ -459,7 +486,7 @@ function along(p: Point, q: Point, dir: number): boolean {
 
 /**
  * What a run costs for the cards it enters, its own rows excepted where it leaves a start or reaches an end with its
- * move, and for running closer than `CLEAR` beside one (F-033-T61).
+ * move, and a little for running closer than `CLEAR` over or under one (F-033-T61).
  */
 function over(
   p: Point,
@@ -481,22 +508,22 @@ function over(
   const bottom = Math.max(p[1], q[1]);
   let hits = 0;
   let tight = 0;
+  const [left, right] = [Math.min(p[0], q[0]), Math.max(p[0], q[0])];
+  const level = p[1] === q[1];
   for (const c of near.within(top - CLEAR, bottom + CLEAR)) {
     if ((c === a && leaves) || (c === b && reaches)) continue;
     if (
-      Math.max(p[0], q[0]) > c.left - MARGIN &&
-      Math.min(p[0], q[0]) < c.right + MARGIN &&
+      right > c.left - MARGIN &&
+      left < c.right + MARGIN &&
       bottom > c.top - MARGIN &&
       top < c.bottom + MARGIN
     )
       hits++;
-    else if (near.isCard(c)) {
-      const beside = Math.max(c.left - Math.max(p[0], q[0]), Math.min(p[0], q[0]) - c.right);
-      const above = Math.max(c.top - bottom, top - c.bottom);
-      tight = Math.max(tight, CLEAR - Math.max(beside, above));
-    }
+    // Under or over a card, not beside one: down a gap a line gets its place afterwards (`toMiddle`).
+    else if (level && near.isCard(c) && c.left < right && c.right > left)
+      tight = Math.max(tight, CLEAR - Math.max(c.top - bottom, top - c.bottom));
   }
-  return OVER * hits + tight * (Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]));
+  return OVER * hits + TIGHT * tight * (right - left);
 }
 
 /** B-053: the cards and texts by the bands of rows they cover, to test a run only against those near it. */
