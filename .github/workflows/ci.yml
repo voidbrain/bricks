@@ -2,7 +2,7 @@ name: CI
 
 # Every pull request and every push to main: harness checks, lint, format, unit tests, type check, the library and
 # catalogue builds, and the browser suite (axe in every theme) on the built catalogue. Project layout (B-080-T01): the
-# `verify` job runs every non-browser step once, five `browser` jobs run the browser suite at the same time (four
+# `verify` job runs every non-browser step once (a records-only PR skips its tests and builds, F-093-T01), five `browser` jobs run the browser suite at the same time (four
 # catalogue shards and the other spec files), and the `check` job, which branch protection requires, passes only when
 # all of them passed. A `plan` job first says whether the browser jobs are needed (B-084-T07, tools/browser-plan.mjs).
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
