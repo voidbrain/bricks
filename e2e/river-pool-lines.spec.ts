@@ -235,6 +235,36 @@ for (const width of [1440, 390])
     );
   });
 
+for (const width of [1100, 820])
+  test(`a line runs straight down a narrow gap past batches of different heights, at ${width} px (F-033-T61) @one-theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]').first();
+    for (const batch of ['lb-b', 'lb-b2']) {
+      const card = river.locator(`[data-batch-id="${batch}"]`).first();
+      await card.scrollIntoViewIfNeeded();
+      await card.hover();
+      const line = river.locator(`.bx-wg-line[data-line="${batch}->S-93"] .bx-wg-edge`).first();
+      await expect(line).toBeAttached();
+      const d = (await line.getAttribute('d'))!;
+      const at = await river.evaluate((root, id) => {
+        const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+        return (
+          root.querySelector(`[data-batch-id="${id}"]`)!.getBoundingClientRect().left - origin.left
+        );
+      }, batch);
+      const p = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!] as const);
+      // The gap left of the batch is 12 px wide.
+      const runs = p
+        .slice(1)
+        .flatMap(([x], n) => (x === p[n]![0] && x < at && x > at - 12 ? [x] : []));
+      expect(runs, `${batch}: ${d}`).toHaveLength(1);
+      expect(Math.abs(at - runs[0]! - 6), `${batch} in the middle`).toBeLessThanOrEqual(1);
+    }
+  });
+
 for (const theme of LAYOUT_THEMES)
   test(`a long date wraps beside the lane, and no line covers it, in ${theme} (F-033-T60) @one-theme`, async ({
     page,

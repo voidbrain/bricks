@@ -437,4 +437,58 @@ describe('routeLines to the steps in no batch, with a lane (F-033-T60)', () => {
     expect(x! - 100).toBeGreaterThanOrEqual(6);
     expect(140 - x!).toBeGreaterThanOrEqual(6);
   });
+
+  // Review of #662: batches of different heights in two queues 12 px apart, as on a plan with start times. The bounds
+  // leave no way but the gap.
+  const uneven = (from: readonly string[], tracks: readonly number[] = []) => {
+    const cards = new Map<string, LineBox>([
+      ['a1', box(0, 0, 100, 60)],
+      ['a2', box(0, 100, 100, 40)],
+      ['a3', box(0, 160, 100, 30)],
+      ['b1', box(112, 0, 100, 25)],
+      ['b2', box(112, 68, 100, 60)],
+      ['b3', box(112, 150, 100, 25)],
+      ...[0, 1, 2, 3, 4, 5].map((i) => [`S-${i}`, box(60, 230 + 30 * i, 80, 20)] as const),
+    ]);
+    return routeLines(
+      from.map((id, i) => ({ from: id, to: `S-${i}` })),
+      cards,
+      [104, 108],
+      { left: 0, top: -12, right: 212, bottom: 420 },
+      [],
+      {
+        steps: new Set([0, 1, 2, 3, 4, 5].map((i) => `S-${i}`)),
+        trunks: [42, 38, 34],
+        top: 215,
+        above: 205,
+        gaps: [{ left: 100, right: 112 }],
+        tracks,
+      },
+    ).map((d) =>
+      segments(points(d!))
+        .filter(([p, q]) => p[0] === q[0] && p[0] > 100 && p[0] < 112)
+        .map(([p]) => p[0]),
+    );
+  };
+
+  it('runs down a narrow gap in one straight run past cards of different heights (F-033-T61)', () => {
+    expect(uneven(['b1'])).toEqual([[106]]);
+    expect(uneven(['b2'])).toEqual([[106]]);
+  });
+
+  it('keeps up to five lines in a narrow gap straight and at least 2 px apart (F-033-T61)', () => {
+    for (const from of [
+      ['a1', 'b1'],
+      ['a1', 'b1', 'b2'],
+      ['a1', 'a2', 'b1', 'b2'],
+      ['a1', 'a2', 'a3', 'b1', 'b2'],
+    ]) {
+      const ways = uneven(from);
+      for (const way of ways) expect(way, from.join()).toHaveLength(1);
+      const xs = ways.map((w) => w[0]!).sort((a, b) => a - b);
+      xs.slice(1).forEach((x, i) =>
+        expect(x - xs[i]!, `${from.join()}: ${xs.join()}`).toBeGreaterThanOrEqual(2),
+      );
+    }
+  });
 });
