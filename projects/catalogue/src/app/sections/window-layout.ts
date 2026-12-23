@@ -92,7 +92,7 @@ import { CatalogueState } from '../catalogue-state';
           <bx-form-field label="Note" style="padding: var(--bx-space-2)"><bx-input value="Relay north answers again." /></bx-form-field>
         </ng-template>
         <ng-template bxWindow="checks" bxWindowTitle="Checks"><p class="hint">42 passed, 1 failed</p></ng-template>
-        <ng-template bxWindow="notes" bxWindowTitle="Relay notes"><p class="hint">Two relays left to visit.</p></ng-template>
+        <ng-template bxWindow="visits" bxWindowTitle="Visits"><p class="hint">Two relays left to visit.</p></ng-template>
       </bx-window-layout>
       <ng-template #draftBadge><bx-badge tone="warn">not saved</bx-badge></ng-template>
     </div>
@@ -134,7 +134,7 @@ export class CatWindowLayoutSection {
   protected readonly roomPlaces: readonly WindowRect[] = [
     { id: 'draft', x: 0, y: 0, width: 0.5, height: 1 },
     { id: 'checks', x: 0.5, y: 0, width: 0.5, height: 0.5 },
-    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+    { id: 'visits', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
   ];
   protected close(id: string): void {
     this.open.update((all) => all.filter((w) => w.id !== id));

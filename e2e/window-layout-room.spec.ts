@@ -78,7 +78,7 @@ test('F-095-T03: at 320 px every window has its tab and there are no buttons to 
   await page.setViewportSize({ width: 320, height: 800 });
   await openTheme(page, 'base');
   const demo = demoOf(page, 'base');
-  await expect(demo.getByRole('tab')).toHaveText(['Draft', 'Checks', 'Relay notes']);
+  await expect(demo.getByRole('tab')).toHaveText(['Draft', 'Checks', 'Visits']);
   await expect(demo.getByRole('button', { name: /Maximize|Minimize/ })).toHaveCount(0);
   expect(await axe(page, 'base')).toEqual([]);
 });
