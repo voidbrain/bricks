@@ -112,6 +112,7 @@ export interface SurfaceLabels {
           <bx-board-card
             [surface]="r.surface"
             [labels]="labels().board ?? {}"
+            [imageUrlPattern]="imageUrlPattern()"
             (changed)="answered.emit({ component: 'nerv-board-card', answer: $event })"
           />
         }

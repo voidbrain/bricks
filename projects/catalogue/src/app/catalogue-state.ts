@@ -1418,6 +1418,8 @@ export class CatalogueState {
       actualHours: null,
       slack: 0,
       state: 'locked',
+      selectable: false,
+      menu: false,
       critical: true,
     },
   ];

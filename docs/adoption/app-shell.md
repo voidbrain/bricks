@@ -7,12 +7,12 @@ The shell every new Angular project in the ecosystem starts from: which Bricks v
 | What | Value |
 |---|---|
 | Package | `@voidbrain/bricks`, from the public npm registry |
-| Range | `^0.34.0`, the latest published version. Before 1.0.0 a minor version may break: read the [changelog](../../CHANGELOG.md) before raising it |
+| Range | `^0.40.0`, the latest published version. Before 1.0.0 a minor version may break: read the [changelog](../../CHANGELOG.md) before raising it |
 | Peers | `@angular/core` and `@angular/common` `^22.3.0` |
 | Node | 24 or later |
 
 ```bash
-npm install @voidbrain/bricks@^0.34.0
+npm install @voidbrain/bricks@^0.40.0
 ```
 
 ## 2. Theme tokens
@@ -23,15 +23,15 @@ Load the CSS once, in `angular.json` under `projects.<app>.architect.build.optio
 "styles": ["node_modules/@voidbrain/bricks/styles/bricks.css", "src/styles.css"]
 ```
 
-`bricks.css` holds the tokens, the four themes (`base`, `plain`, `eva`, `simple`) with their accents, and the foundations (type, focus, motion, layout classes). A project that wants only one theme imports `tokens.css`, `themes/<name>.css` (with `themes/accents.css` for `simple` and `eva`) and `foundations.css` instead.
+`bricks.css` holds the tokens, the five themes (`base`, `plain`, `eva`, `simple`, `blueprint`) with their accents, and the foundations (type, focus, motion, layout classes). A project that wants only one theme imports `tokens.css`, `themes/<name>.css` (with `themes/accents.css` for `simple` and `eva`) and `foundations.css` instead.
 
 The theme comes from three attributes on one root element. Everything inside it reads the theme's tokens; the root itself gets the theme's font, text colour and page ground.
 
 | Attribute | Values | Start with |
 |---|---|---|
-| `data-bx-theme` | `base`, `plain`, `eva`, `simple` | `simple` |
+| `data-bx-theme` | `base`, `plain`, `eva`, `simple`, `blueprint` | `simple` |
 | `data-bx-mode` | `dark`, `light` (set by `applyThemeChoice`, which also follows the system for `auto`) | `auto` through `applyThemeChoice` |
-| `data-bx-accent` | `orange`, `blue`, `green`, `violet`, `ochre`, `mono` | `blue` |
+| `data-bx-accent` | `orange`, `blue`, `green`, `violet`, `ochre`, `mono` (`blueprint` takes `blue` only; `mono` is for `simple` and `eva`) | `blue` |
 
 The app's own styles use the semantic tokens only, never a literal colour: `--bx-surface`, `--bx-surface-raised`, `--bx-surface-sunken`, `--bx-border`, `--bx-text`, `--bx-text-muted`, `--bx-accent`, `--bx-on-accent`, `--bx-focus`, the status tones `--bx-ok`, `--bx-warn`, `--bx-danger`, `--bx-info` with `--bx-on-status`, and spacing `--bx-space-1` to `--bx-space-8`. The full list and each token's use is in the [style guide](../STYLE-GUIDE.md), "Tokens" and "Foundations".
 
@@ -105,6 +105,9 @@ import { applyThemeChoice } from '@voidbrain/bricks/themes';
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
     .shell {
       --bx-safe-min: var(--bx-space-4);
       min-block-size: 100dvh;
@@ -126,7 +129,7 @@ export class App {
 }
 ```
 
-The theme root is the app element, so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
+The theme root is the app element, a block so that it draws the theme's page ground (without it a dark page stays white), so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
 
 ## 5. After the start
 

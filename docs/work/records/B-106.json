@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-106",
+  "kind": "bug",
+  "title": "bx-river: with every dependency line on, a real plan is a grey slab",
+  "priority": "P1",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

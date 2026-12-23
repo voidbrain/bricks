@@ -4,13 +4,20 @@
   "parent": "B-077",
   "title": "A step card's meta line runs past the card's edge",
   "goal": "A step card's meta line runs past the card's edge",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px"
+    "A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px",
+    "2026-12-23, closed (derived closing, F-034-T02): #470 merged 2026-12-17 and #621 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "e2e/step-card-meta.spec.ts",
+    "projects/catalogue/src/app/sections/step-card-five-sizes.ts",
+    "changelog/unreleased/B-077-T01-step-card-meta.md",
+    "docs/work/records/B-077.md",
+    "docs/work/tasks/B-077-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,13 +34,21 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
     "reviewed": "2026-12-17",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 470,
       "note": "recorded"
+    },
+    {
+      "pr": 621,
+      "note": "recorded"
+    },
+    {
+      "pr": 631,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [

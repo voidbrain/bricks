@@ -58,6 +58,7 @@ import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
 import { CatRiverLandingBoardSection } from './sections/river-landing-board';
 import { CatRiverQueueStatusSection } from './sections/river-queue-status';
 import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
+import { CatRiverLiveSizeSection } from './sections/river-live-size';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
 import { CatTopologyMapSection } from './sections/topology-map';
 import { CatRiverWhatIfSection } from './sections/river-what-if';
@@ -81,6 +82,7 @@ import { CatSideSheetSection } from './sections/side-sheet';
 import { CatToastSection } from './sections/toast';
 import { CatChartsSection } from './sections/charts';
 import { CatThemeSwitchSection } from './sections/theme-switch';
+import { CatBlueprintPagesSection } from './sections/blueprint-pages';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-the-pages-words';
 
@@ -150,6 +152,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatRiverLandingBoardSection,
     CatRiverQueueStatusSection,
     CatRiverStackedNoteSection,
+    CatRiverLiveSizeSection,
     CatRiverAsTheApprovedMockSection,
     CatTopologyMapSection,
     CatRiverWhatIfSection,
@@ -173,6 +176,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatToastSection,
     CatChartsSection,
     CatThemeSwitchSection,
+    CatBlueprintPagesSection,
     CatSurfacesSection,
     CatStatusCardInThePagesWordsSection,
   ],
@@ -377,6 +381,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       @defer (on immediate) {
         <cat-river-queue-status-section />
         <cat-river-stacked-note-section />
+        <cat-river-live-size-section />
         <cat-river-landing-board-section />
       }
       @defer (on immediate) {
@@ -449,6 +454,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-theme-switch-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-blueprint-pages-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-surfaces-section [key]="key" />

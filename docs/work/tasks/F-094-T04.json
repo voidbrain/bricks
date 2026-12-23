@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-094-T04",
+  "parent": "F-094",
+  "title": "bx-segmented: one choice of a few words, as radios",
+  "goal": "Pick one of a few words in one row",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R2 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-060-T04 (7 segmented controls and the one radio)",
+    "🪴 Grover has the same gap, G2 of docs/inventories/2026-12-02-grover-ui.md: room mode and chart time range, three surfaces. The change marks G2 there with this step",
+    "A radio group with a name: arrow keys choose, Tab enters and leaves once, one option may be disabled; the chosen one differs by more than colour",
+    "Value in and out, and it works in a form as `bx-select` does; `size=\"sm\"` as in F-094-T03",
+    "Options that do not fit wrap or scroll inside the control, never the page, at 320 px",
+    "`bx-language-switch` is this control for languages: it uses the new part inside, with its own tests unchanged, or the reason why not is written here. `bx-tabs` stays for views",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [
+    "F-094-T03"
+  ],
+  "resources": [
+    "projects/bricks/components/language-switch.ts",
+    "projects/bricks/components/public-api.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

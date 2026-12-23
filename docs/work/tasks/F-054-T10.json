@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-054-T10",
+  "parent": "F-054",
+  "title": "Board: a tight second row still gets its arrows around the cards",
+  "goal": "The diagram look keeps every arrow off the cards when the map grows by 8 to 12 projects in a second row",
+  "status": "planned",
+  "acceptance": [
+    "Measured 2026-12-22 at 7b0a6a31 on a 12-card, 57-arrow map with new cards (190 by 62, five arrows each) 78 units under the last row, six to a row and 28 units between rows: with 3 and 5 more every arrow is routed and none crosses a card; with 8 more (97 arrows) two arrows cross two cards and six runs lie on another; with 12 more (117 arrows) the steps run out before each arrow has a route and all go straight. To the right of the row instead, 8 more are clean and 12 more leave one overfull side straight. No open step covers it (searched F-054, F-080, F-082)",
+    "Specs committed failing first for 8 and 12 more in the second row: no arrow through a card or on another, or the arrows with no room drawn straight while the rest stay routed",
+    "Routing the map takes no longer than the present limit of STEPS allows; the present specs pass unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

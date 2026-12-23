@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "F-090-T01",
+  "parent": "F-090",
+  "title": "Wiring board: names above the parts, a board that fits the phone and its drawing's height, a heading level, and page scrolling by finger",
+  "goal": "The drawing reads at 390 and 1440 px without cut names or empty space",
+  "status": "implemented",
+  "acceptance": [
+    "Each point has a test committed failing first. A part's name stands above its box, never over a pad or its label; the box holds only pads",
+    "A read-only board takes the height of its drawing at the width it is given, so the drawing is neither cut nor padded with empty space; at 390 px every pad label stays readable without sideways page scrolling. An editable board keeps its height unless the host asks",
+    "The host gives the title's heading level (h2 to h6; h3 when it says nothing), the way other Bricks parts take one if they do",
+    "A read-only board lets a finger scroll the page over it; an editable board keeps its own drag",
+    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/surfaces/wiring-board.ts",
+    "projects/bricks/surfaces/wiring-board.spec.ts",
+    "projects/catalogue/src/app/wiring-drawing.ts",
+    "projects/catalogue/src/app/sections/wiring-board.ts",
+    "e2e/wiring-drawing.spec.ts",
+    "docs/work/records/F-090.md",
+    "docs/work/tasks/F-090-T01.json",
+    "changelog/unreleased/F-090-T01-wiring-board.md",
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/contract/wiring.spec.ts",
+    "docs/work/tasks/F-090-T02.json",
+    "changelog/unreleased/F-090-T02-wiring-board.md",
+    "projects/bricks/surfaces/wiring-lanes.ts",
+    "projects/bricks/surfaces/wiring-lanes.spec.ts",
+    "projects/bricks/surfaces/board-routes.ts",
+    "docs/work/tasks/F-090-T03.json",
+    "changelog/unreleased/F-090-T03-wiring-board.md",
+    "docs/work/tasks/F-090-T04.json",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

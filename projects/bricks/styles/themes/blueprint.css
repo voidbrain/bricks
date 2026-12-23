@@ -35,6 +35,10 @@
   --bx-series-blue: #0b4f9c;
   --bx-series-violet: #5b3a99;
   --bx-series-neutral: #52525b;
+  --bx-series-teal: #04697a;
+  --bx-series-pink: #ab0a92;
+  --bx-series-yellow: #584200;
+  --bx-series-lime: #567500;
   --bx-font: 'Special Elite', var(--bx-font-mono);
   --bx-font-display: var(--bx-font);
   --bx-radius: 0;
@@ -62,6 +66,10 @@
   --bx-series-blue: #9be1ff;
   --bx-series-violet: #d3b8ff;
   --bx-series-neutral: #c8ccd4;
+  --bx-series-teal: #3fd6e8;
+  --bx-series-pink: #ff94f0;
+  --bx-series-yellow: #fff04a;
+  --bx-series-lime: #a4ff3d;
   --bx-blueprint-grid: rgb(244 248 255 / 0.1);
 }
 /*
@@ -73,4 +81,130 @@
     linear-gradient(var(--bx-blueprint-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--bx-blueprint-grid) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+/*
+ * F-053-T02: a page reads as a typed report and a drawing sheet. Theme styles on classes the host sets (other themes
+ * draw nothing for them), no new component. Lines are --bx-border (3:1 on the sheet) and marks --bx-text-muted;
+ * the generated marks are decorative: their alternative text is empty, so a screen reader skips them.
+ */
+
+/*
+ * Title block: ruled cells, the title across the top, then revision, date and sheet. Markup: dl > div > dt + dd. The
+ * cells of a row grow to fill it, so the ruling colour behind them shows only as hairlines.
+ */
+[data-bx-theme='blueprint'] .bx-title-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bx-line-width);
+  margin: 0;
+  border: calc(var(--bx-line-width) * 2) solid var(--bx-border);
+  background: var(--bx-border);
+}
+[data-bx-theme='blueprint'] .bx-title-block > div {
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: var(--bx-space-2) var(--bx-space-3);
+  background: var(--bx-surface);
+}
+[data-bx-theme='blueprint'] .bx-title-block > div:first-child {
+  flex-basis: 100%;
+}
+[data-bx-theme='blueprint'] .bx-title-block dt {
+  color: var(--bx-text-muted);
+  font-size: var(--bx-font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+[data-bx-theme='blueprint'] .bx-title-block dd {
+  margin: 0;
+}
+
+/* Numbered report sections: every .bx-report-heading in a bx-report (any heading level) counts 01, 02, ... */
+[data-bx-theme='blueprint'] .bx-report {
+  counter-reset: bx-section;
+}
+[data-bx-theme='blueprint'] .bx-report .bx-report-heading {
+  counter-increment: bx-section;
+  padding-block-end: var(--bx-space-1);
+  border-block-end: var(--bx-line-width) solid var(--bx-border);
+}
+[data-bx-theme='blueprint'] .bx-report .bx-report-heading::before {
+  content: counter(bx-section, decimal-leading-zero) '.\00a0';
+  content: counter(bx-section, decimal-leading-zero) '.\00a0' / '';
+  color: var(--bx-accent);
+}
+
+/* Ruled tables: a heavy rule under the head, hairlines between rows, no verticals. */
+[data-bx-theme='blueprint'] .bx-report table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+[data-bx-theme='blueprint'] .bx-report th {
+  text-align: start;
+  border-block-end: calc(var(--bx-line-width) * 2) solid var(--bx-text);
+}
+[data-bx-theme='blueprint'] .bx-report td {
+  border-block-end: var(--bx-line-width) solid var(--bx-border);
+}
+[data-bx-theme='blueprint'] .bx-report th,
+[data-bx-theme='blueprint'] .bx-report td {
+  padding: var(--bx-space-1) var(--bx-space-2);
+}
+
+/* A drawing frame: a hairline border with a second one set outside it, as on a drawing sheet. */
+[data-bx-theme='blueprint'] .bx-drawing {
+  margin: var(--bx-space-2);
+  border: var(--bx-line-width) solid var(--bx-border);
+  outline: var(--bx-line-width) solid var(--bx-border);
+  outline-offset: var(--bx-space-1);
+}
+
+/*
+ * A dimension mark under a card or figure: extension lines at both ends, a dimension line with arrowheads and the
+ * measure in the middle, from data-bx-measure ("120 mm"). It makes room for itself below the element.
+ */
+[data-bx-theme='blueprint'] .bx-dimension {
+  position: relative;
+  padding-block-end: var(--bx-space-6);
+}
+[data-bx-theme='blueprint'] .bx-dimension::before,
+[data-bx-theme='blueprint'] .bx-dimension::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  color: var(--bx-text-muted);
+  pointer-events: none;
+}
+[data-bx-theme='blueprint'] .bx-dimension::before {
+  content: '';
+  content: '' / '';
+  block-size: var(--bx-space-4);
+  background:
+    linear-gradient(currentcolor, currentcolor) 0 0 / var(--bx-line-width) 100% no-repeat,
+    linear-gradient(currentcolor, currentcolor) 100% 0 / var(--bx-line-width) 100% no-repeat,
+    linear-gradient(currentcolor, currentcolor) 0 50% / 100% var(--bx-line-width) no-repeat,
+    conic-gradient(from 56deg at 0 50%, currentcolor 68deg, transparent 0) 0 50% / 8px 8px no-repeat,
+    conic-gradient(from 236deg at 100% 50%, currentcolor 68deg, transparent 0) 100% 50% / 8px 8px
+      no-repeat;
+}
+[data-bx-theme='blueprint'] .bx-dimension::after {
+  content: attr(data-bx-measure);
+  content: attr(data-bx-measure) / '';
+  box-sizing: border-box;
+  inline-size: fit-content;
+  /* Both arrowheads stay in sight. */
+  max-inline-size: calc(100% - 2 * var(--bx-space-4));
+  margin-inline: auto;
+  padding-inline: var(--bx-space-2);
+  block-size: var(--bx-space-4);
+  line-height: var(--bx-space-4);
+  text-align: center;
+  /* One line, cut with an ellipsis; "120 mm" reads the same on a right-to-left page. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  font-size: var(--bx-font-size-sm);
+  background: var(--bx-surface);
 }

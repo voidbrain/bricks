@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-104",
+  "kind": "bug",
+  "title": "bx-river writes the id \"null\" on a part that needs none",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

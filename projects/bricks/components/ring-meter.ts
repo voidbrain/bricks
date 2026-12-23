@@ -38,6 +38,7 @@ const optionalNumber = (v: unknown): number | null =>
         />
       }
       @if (mark() !== null) {
+        <line class="bx-ring-meter-gap" x1="18" y1="0" x2="18" y2="6" [attr.transform]="'rotate(' + mark() + ' 18 18)'" />
         <line class="bx-ring-meter-mark" x1="18" y1="0" x2="18" y2="6" [attr.transform]="'rotate(' + mark() + ' 18 18)'" />
       }
     </svg>
@@ -86,6 +87,11 @@ const optionalNumber = (v: unknown): number | null =>
     .bx-ring-meter-arc {
       stroke: var(--tone);
       transition: stroke-dasharray var(--bx-duration-base) var(--bx-easing-standard);
+    }
+    /* B-098-T01: the surface shows on both sides of the tick, so it reads on the arc in any tone. */
+    .bx-ring-meter-gap {
+      stroke: var(--bx-meter-gap, var(--bx-surface));
+      stroke-width: 5;
     }
     .bx-ring-meter-mark {
       stroke: var(--bx-meter-mark);

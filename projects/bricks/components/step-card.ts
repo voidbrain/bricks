@@ -151,9 +151,19 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               type="checkbox"
               class="bx-sc-check"
               [checked]="selected()"
-              [attr.aria-label]="selectLabel() + ' ' + item().id + ' ' + item().title"
+              [attr.aria-label]="
+                selectLabel() +
+                ' ' +
+                item().id +
+                ' ' +
+                item().title +
+                (pickNumber() ? ', ' + pickLabel() + ' ' + pickNumber() : '')
+              "
               (click)="onToggle($event)"
             />
+            @if (pickNumber()) {
+              <span class="bx-sc-pick" aria-hidden="true">{{ pickNumber() }}</span>
+            }
           }
           @if (menu()) {
             <button
@@ -277,7 +287,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
           </span>
           &ngsp;<span class="bx-sc-line">
-            <span class="bx-sc-row-state">{{ item().stateWord }}</span>
+            <span class="bx-sc-row-state" [attr.title]="item().stateWord || null">{{ item().stateWord }}</span>
             @if (item().meta) {
               <!-- F-033-T33: a long meta is cut with an ellipsis; its whole text in the tooltip and the name. -->
               &ngsp;<span class="bx-sc-meta-text" [attr.title]="item().meta">{{ item().meta }}</span>
@@ -589,6 +599,11 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       accent-color: var(--bx-accent);
       cursor: pointer;
     }
+    .bx-sc-pick {
+      padding-inline: 2px;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+    }
     .bx-sc-more {
       display: inline-grid;
       place-items: center;
@@ -637,6 +652,12 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       min-width: 0;
       overflow-wrap: anywhere;
     }
+    /* B-077-T01: a state word longer than the row wraps inside it. */
+    .bx-sc-row-btn .bx-sc-row-state {
+      min-inline-size: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .bx-sc-row-btn .bx-sc-meta-text {
       min-inline-size: 0;
       white-space: normal;
@@ -678,12 +699,15 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
     }
-    /* F-033-T33: the state word keeps its place; a meta too long for the card is cut inside it. */
+    /* B-077-T01: each is as wide as its words; when both do not fit, the state word keeps up to 60% and the meta 40%. */
     .bx-sc-two .bx-sc-row-state {
-      flex: none;
+      flex: 3 1 0;
+      max-inline-size: max-content;
+      white-space: nowrap;
     }
     .bx-sc-two .bx-sc-meta-text {
-      flex: 0 1 auto;
+      flex: 2 1 0;
+      max-inline-size: max-content;
       margin-inline-start: auto;
       white-space: nowrap;
     }
@@ -691,11 +715,14 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc-two[data-wrap-meta] .bx-sc-line:last-child {
       align-items: flex-start;
     }
+    .bx-sc-two[data-wrap-meta] .bx-sc-row-state,
     .bx-sc-two[data-wrap-meta] .bx-sc-meta-text {
       overflow: visible;
       text-overflow: clip;
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+    .bx-sc-two[data-wrap-meta] .bx-sc-meta-text {
       text-align: end;
     }
     .bx-sc-row-state {
@@ -886,6 +913,9 @@ export class BxStepCard {
   readonly highlight = input<WorkGraphHighlight | null>(null);
   readonly role = input<WorkGraphRole | null>(null);
   readonly selectLabel = input('Select');
+  /** F-017-T32: the place the host picked this card in (1 first), shown beside the checkbox; null shows none. */
+  readonly pickNumber = input<number | null>(null);
+  readonly pickLabel = input('picked as');
   readonly menuLabel = input('More actions for');
   readonly buttonTestId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
