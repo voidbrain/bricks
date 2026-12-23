@@ -1647,7 +1647,9 @@ describe('BxRiver lines after a live switch (B-052)', () => {
     !!p && p[0]! >= left && p[0]! <= left + width && p[1]! >= top && p[1]! <= top + height;
 
   // F-033-T54 (found by 𖣂 NERV's own line test): beside the head's words there were two tracks, so a third line shared.
-  it('gives each line that passes beside the words of the list its own track', () => {
+  // F-033-T60 (deliberate change, the owner of 𖣂 NERV 2026-12-23): the lines of one card are one way until they split,
+  // where each had its own track.
+  it('takes the lines of one card past the words of the list as one, into the lane beside its steps', () => {
     // B-106 (deliberate change): the pool's lines come with a card, so four steps that wait for the picked one.
     const steps = [0, 1, 2, 3].map((i) => ({ id: `S-${i}`, title: 'Step', dependsOn: ['a2'] }));
     const layout: Record<string, Box> = {
@@ -1664,6 +1666,7 @@ describe('BxRiver lines after a live switch (B-052)', () => {
       this: Element,
     ) {
       if (this.matches('.bx-rv')) return rect([0, 0, 900, 400]);
+      if (this.matches('.bx-rv-pool')) return rect([0, 180, 900, 140]);
       if (this.matches('.bx-rv-pool-title')) return rect([0, 140, 438, 20]);
       if (this.matches('.bx-rv-pool-head > :not(.bx-rv-pool-title)'))
         return rect([700, 140, 200, 20]);
@@ -1684,10 +1687,8 @@ describe('BxRiver lines after a live switch (B-052)', () => {
         // The x of the run that passes the head's height.
         return p.find((q, i) => p[i + 1] && q[1]! < 140 && p[i + 1]![1]! > 160)?.[0];
       });
-      for (const [i, x] of passing.entries()) {
-        expect(x! > 438 && x! < 700, `${i} at ${x}`).toBe(true);
-        for (const y of passing.slice(i + 1)) expect(Math.abs(x! - y!)).toBeGreaterThanOrEqual(2);
-      }
+      expect(passing[0]! > 438 && passing[0]! < 700, `at ${passing[0]}`).toBe(true);
+      expect(new Set(passing).size).toBe(1);
     } finally {
       mock.mockRestore();
     }
@@ -1838,7 +1839,9 @@ describe('BxRiver folds (F-033-T15)', () => {
           : null);
       const [left, top, width, height] = this.classList.contains('bx-rv')
         ? [0, 0, 1000, 1000]
-        : ((id ? boxes[id] : undefined) ?? [0, 0, 0, 0]);
+        : this.matches('.bx-rv-pool')
+          ? [0, 250, 1000, 200]
+          : ((id ? boxes[id] : undefined) ?? [0, 0, 0, 0]);
       return { left, top, width, height, right: left! + width!, bottom: top! + height! } as DOMRect;
     });
     try {

@@ -329,3 +329,80 @@ describe('routeLines past a full-width text (B-056)', () => {
     }
   });
 });
+
+// F-033-T60 (the owner of 𖣂 NERV, 2026-12-23: "wouldnt be better all lines btwn dates and items").
+describe('routeLines to the steps in no batch, with a lane (F-033-T60)', () => {
+  const all = new Map<string, LineBox>([
+    ['a1', box(0, 0)],
+    ['b1', box(112, 0)],
+    ['S-1', box(60, 100, 50, 20)],
+    ['S-2', box(114, 100, 50, 20)],
+    ['S-3', box(60, 140, 80, 20)],
+    ['S-4', box(60, 180, 80, 20)],
+  ]);
+  const lane = {
+    steps: new Set(['S-1', 'S-2', 'S-3', 'S-4']),
+    trunks: [42, 38, 34],
+    top: 80,
+    above: 72,
+  };
+  const route = (lines: readonly { from: string; to: string }[]) =>
+    routeLines(
+      lines,
+      all,
+      [-6, 106, 218],
+      { left: -12, top: -12, right: 230, bottom: 220 },
+      [],
+      lane,
+    ).map((d) => points(d!));
+
+  it('runs from a step to the next rows on one trunk, out of its row and into theirs at the left', () => {
+    const [near, far] = route([
+      { from: 'S-2', to: 'S-3' },
+      { from: 'S-2', to: 'S-4' },
+    ]);
+    // S-2 is second on its row: the line leaves the row, not the step.
+    expect(near).toEqual([
+      [60, 110],
+      [42, 110],
+      [42, 150],
+      [57, 150],
+    ]);
+    expect(far!.at(-1)).toEqual([57, 190]);
+    expect(far!.at(-2)![0]).toBe(42);
+  });
+
+  it('gives a row that lines leave and enter a place for each, and what a step needs a trunk of its own', () => {
+    const [into, same, on] = route([
+      { from: 'a1', to: 'S-1' },
+      { from: 'S-1', to: 'S-2' },
+      { from: 'S-1', to: 'S-4' },
+    ]);
+    expect(into!.at(-1)).toEqual([57, 106]);
+    // On one row: out and in again.
+    expect(same!.at(-1)).toEqual([57, 106]);
+    expect(same![0]![1]).toBeGreaterThan(114);
+    expect(into!.at(-2)![0]).not.toBe(on!.at(-2)![0]);
+  });
+
+  it("brings a batch's lines in over the lane, as one line until they split", () => {
+    const [near, far] = route([
+      { from: 'b1', to: 'S-3' },
+      { from: 'b1', to: 'S-4' },
+    ]);
+    expectSide(near!, all.get('b1')!, 'leaves');
+    expect(near!.slice(0, -2)).toEqual(far!.slice(0, -2));
+    const across = near!.at(-3)![1];
+    expect(across).toBeGreaterThan(72);
+    expect(across).toBeLessThan(80);
+    for (const s of [...segments(near!), ...segments(far!)])
+      for (const [id, b] of all) expect(inside(s, b), id).toBe(false);
+  });
+
+  it('takes a step a batch waits for up the lane to the side of that batch', () => {
+    const [up] = route([{ from: 'S-4', to: 'a1' }]);
+    expect(up![0]).toEqual([60, 190]);
+    expect(up![1]).toEqual([42, 190]);
+    expectSide([...up!].reverse(), all.get('a1')!, 'enters');
+  });
+});
