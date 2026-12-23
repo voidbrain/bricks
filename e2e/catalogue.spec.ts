@@ -9498,9 +9498,11 @@ test.describe('catalogue', () => {
   test.describe('bx-work-graph (F-017-T19): a treemap coloured by category with its icon on each box, sized by hours or steps, axe clean in every theme and at 320 px', () => {
     failPastHalfBudget();
     for (const w of [1280, 320])
-      test(`the treemap legend, icons and sizes, axe clean in base at ${w} px`, async ({
+      // B-084-T21: on the page of every theme one size took over a second on CI, and the poll's four its whole 5 s.
+      test(`the treemap legend, icons and sizes, axe clean in base at ${w} px @one-theme`, async ({
         page,
       }) => {
+        await openTheme(page, 'base');
         const section = page.locator('section[data-bx-theme="base"]');
         const graph = section.locator('[data-testid="work-graph-board"]');
         await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
@@ -9511,13 +9513,19 @@ test.describe('catalogue', () => {
         ]);
         const tile = (id: string) => graph.locator(`.bx-wg-tm-tile[data-node-id="${id}"]`);
         await expect(tile('K-03').locator('.bx-sc-cat')).toHaveAttribute('title', 'Design');
-        const size = async (id: string) =>
-          (await tile(id).boundingBox())!.width * (await tile(id).boundingBox())!.height;
-        expect(await size('K-01')).toBeGreaterThan(await size('K-02'));
+        // K-01's size over K-02's, both from one read.
+        const ratio = () =>
+          graph.evaluate((el) => {
+            const size = (id: string) => {
+              const box = el.querySelector(`.bx-wg-tm-tile[data-node-id="${id}"]`)!;
+              const { width, height } = box.getBoundingClientRect();
+              return width * height;
+            };
+            return size('K-01') / size('K-02');
+          });
+        expect(await ratio()).toBeGreaterThan(1);
         await section.locator('[data-testid="work-graph-size-by"]').click();
-        await expect
-          .poll(async () => Math.abs((await size('K-01')) / (await size('K-02')) - 1))
-          .toBeLessThan(0.01);
+        await expect.poll(async () => Math.abs((await ratio()) - 1)).toBeLessThan(0.01);
         await page.setViewportSize({ width: w, height: 900 });
         const results = await new AxeBuilder({ page })
           .include('section[data-bx-theme="base"] [data-testid="work-graph-board"]')

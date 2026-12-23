@@ -4,11 +4,12 @@
   "parent": "B-084",
   "title": "The treemap size test opens one theme and reads both sizes at once",
   "goal": "The treemap size test opens one theme and reads both sizes at once",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "Cause (CI run 51251782920 on #640, browser catalogue 6 of 7): with the whole catalogue open, six themes now, each size read took 0.9 to 1.6 s on the runner. The test's poll needs four reads for one answer, 5.2 s together, and has 5 s: it ran out before its first answer. No wrong size was measured",
+    "Cause (CI run 51251782920 on #640, browser catalogue 6 of 7): with the whole catalogue open, six themes now, each size read took 1.0 to 1.6 s on the runner. The test's poll needs four reads for one answer, 5.2 s together, and has 5 s: it ran out before its first answer. No wrong size was measured",
     "bx-work-graph (F-017-T19), legend, icons and sizes at 1280 and 320 px: every check stays and no limit is raised; the page shows base alone (@one-theme) and one read gives both sizes",
-    "No other poll in catalogue.spec.ts needs more than one read for an answer (all read through on 2026-12-23)"
+    "No other poll in catalogue.spec.ts needs more than one read for an answer (all read through on 2026-12-23)",
+    "2026-12-23, 20 runs each with CI's settings on one Mac: the old test passes on #640's code and on main; its four reads take 1.6 s with six themes and 1.4 s with main's five (medians). After the change: 20 runs at each width pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,5 +38,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 640,
+      "note": "recorded"
+    }
+  ]
 }
