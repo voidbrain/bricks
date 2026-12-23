@@ -350,6 +350,8 @@ export class BxTimelineDetail {
     .bx-tl-follow {
       max-block-size: var(--bx-log-max-height);
       overflow-y: auto;
+      /* A scrollbar that takes up space has it from the start: one that comes later would wrap the rows. */
+      scrollbar-gutter: stable;
       /* A row brought into view stays clear of the button laid over the end. */
       scroll-padding-block-end: calc(24px + 2 * var(--bx-space-2));
     }
@@ -668,8 +670,9 @@ export class BxTimeline {
     for (const row of list.querySelectorAll<HTMLElement>('[data-action-id]')) {
       const id = row.dataset['actionId']!;
       const was = this.reading.get(id);
+      if (was === undefined) continue;
       const { top, width, height } = row.getBoundingClientRect();
-      if (was === undefined || !height) continue;
+      if (!height) continue;
       this.reading.set(id, { width, height });
       if (was && was.width === width && height > was.height)
         grew ||= top + was.height > list.getBoundingClientRect().top;

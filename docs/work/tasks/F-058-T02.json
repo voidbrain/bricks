@@ -21,6 +21,7 @@
     "changelog/unreleased/F-058-T02-live-timeline.md",
     "docs/STYLE-GUIDE.md",
     "e2e/catalogue.spec.ts",
+    "e2e/timeline-scrollbar.spec.ts",
     "projects/bricks/components/timeline-ticks.ts",
     "projects/bricks/components/timeline.ts"
   ],
