@@ -9,7 +9,7 @@
     "Tests first. In every theme, dark, light and mono, no pixel of a patterned edge is the card's background, and each of the six patterns differs from the others",
     "The edge of a row is 8 px wide (the NERV owner, 2026-12-23: \"try 8px\"); the rest of the card stays as it is",
     "`StepCardItem.areaLabel`: one ready text from the host (\"Area: Garden · 5 steps left\"), said in the row's accessible name; the hover stays the host's `tooltip`",
-    "Real screenshots at 1440 and 390 px, dark and light, beside today's edge; the owner sees them before it lands"
+    "Real screenshots at 1440 and 390 px, dark and light, beside today's edge; the owner sees them before it lands. He saw the picture and said yes (chat, 2026-12-23: \"8px edge ok\"); each title shows at most 1 letter less"
   ],
   "dependsOn": [],
   "resources": [
