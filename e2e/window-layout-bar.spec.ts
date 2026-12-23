@@ -284,3 +284,62 @@ test('F-095-T02: a window closed through a confirm dialog gives the focus to the
   await expect(winOf(demo, 'agent')).toHaveCount(0);
   await expect(winOf(demo, 'editor')).toBeFocused();
 });
+
+test('F-095-T04: a click inside an iframe marks its window, also from one iframe to the next', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openTheme(page, 'simple');
+  const demo = demoOf(page, 'simple');
+  for (const id of ['editor', 'notes'])
+    await winOf(demo, id)
+      .locator('.bx-wl-body')
+      .evaluate((body) => {
+        const frame = document.createElement('iframe');
+        frame.srcdoc = '<p>A page of its own</p><input>';
+        frame.title = 'Preview';
+        body.replaceChildren(frame);
+      });
+  await demo.locator('.xterm-screen').click();
+  await expect(winOf(demo, 'agent')).toHaveAttribute('aria-current', 'true');
+  for (const id of ['editor', 'notes', 'editor']) {
+    await winOf(demo, id).frameLocator('iframe').locator('input').click();
+    await expect(winOf(demo, id)).toHaveAttribute('aria-current', 'true');
+    await expect(demo.locator('[aria-current="true"]')).toHaveCount(1);
+  }
+  // The window's own title leaves the focus in its iframe.
+  await winOf(demo, 'editor').locator('.bx-wl-name').click();
+  await expect(winOf(demo, 'editor').locator('iframe')).toBeFocused();
+  await demo.locator('.xterm-screen').click();
+  await expect(winOf(demo, 'agent')).toHaveAttribute('aria-current', 'true');
+});
+
+test('F-095-T02: a panel that is no modal dialog, such as a chat, is a place the reader has gone to', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openTheme(page, 'simple');
+  const demo = demoOf(page, 'simple');
+  await page.evaluate(() => {
+    const panel = document.createElement('div');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'false');
+    panel.setAttribute('aria-label', 'Chat');
+    panel.style.cssText = 'position: fixed; inset: auto 0 0 auto; z-index: 99';
+    panel.innerHTML = '<input aria-label="Message">';
+    document.body.append(panel);
+  });
+  await winOf(demo, 'notes').locator('.bx-wl-body').click();
+  await page.getByLabel('Message').click();
+  await winOf(demo, 'notes')
+    .locator('.bx-wl-actions button')
+    .evaluate((el: HTMLElement) => el.click());
+  await expect(winOf(demo, 'notes')).toHaveCount(0);
+  await expect(page.getByLabel('Message')).toBeFocused();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  // Two frames: a hand-over still waiting would act now.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+});

@@ -114,6 +114,21 @@ describe('BxWindowLayout: the active window (F-095-T04)', () => {
     expect(document.activeElement).toBe(win('b'));
   });
 
+  it('a press on the title bar of the window whose Close has the focus takes the focus off it', () => {
+    const { el, win } = setup();
+    const typed = el.querySelector<HTMLInputElement>('.typed-b')!;
+    win('b').querySelector<HTMLElement>('.close')!.focus();
+    press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    expect(document.activeElement).toBe(win('b'));
+    typed.focus();
+    win('b').querySelector<HTMLElement>('.close')!.focus();
+    press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    expect(document.activeElement).toBe(typed);
+    // Where the focus is in the content already, it stays.
+    press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    expect(document.activeElement).toBe(typed);
+  });
+
   it('stays marked while the focus is elsewhere on the page', () => {
     const { f, el, win, current } = setup();
     win('a').focus();
