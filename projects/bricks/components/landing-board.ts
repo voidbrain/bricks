@@ -350,6 +350,7 @@ function path(
                 </p>
               }
               @if (l.waiting.length && !isStacked(l.id)) {
+                <div class="bx-lb-chiprow">
                 <ul class="bx-lb-chips" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id, chipCap); track w.label) {
                     <li class="bx-lb-chip" [attr.data-state]="w.state ?? 'waiting'" [attr.data-nobody]="nobodyOn(l.id, w.label) ? '' : null" [attr.title]="chipTitle(w)">
@@ -358,14 +359,11 @@ function path(
                       />&ngsp;<span class="bx-lb-chip-words bx-sr-only">· {{ chipWords(w) }}</span>
                     </li>
                   }
-                  @if (l.waiting.length > chipCap) {
-                    <li>
-                      <ng-container
-                        *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id, chips: true }"
-                      />
-                    </li>
-                  }
                 </ul>
+                <ng-container
+                  *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id, chips: true }"
+                />
+                </div>
               } @else if (l.waiting.length) {
                 <ul class="bx-lb-list" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id); track w.label) {
@@ -732,16 +730,26 @@ function path(
       flex: none;
       max-inline-size: 100%;
     }
+    /* B-121: three chips with four digits and "+N" in one row of a queue's column. "+N" keeps its place on the first
+       row whatever the font: a chip with no room left goes below. */
+    .bx-lb-chiprow,
     .bx-lb-chips {
       display: flex;
+      gap: 3px;
+    }
+    /* All of them shown: "show less" stands under them. */
+    .bx-lb-chiprow:has(> [aria-expanded='true']) {
+      display: grid;
+    }
+    .bx-lb-chips {
       flex-wrap: wrap;
-      gap: 3px; /* B-121: three chips with four digits and "+N" in one row of a queue's column. */
       min-inline-size: 0;
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .bx-lb-chips .bx-lb-more {
+    .bx-lb-chiprow > .bx-lb-more {
+      flex: none;
       min-inline-size: 24px;
       text-align: center;
     }

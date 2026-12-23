@@ -3293,7 +3293,8 @@ export class BxRiver {
       .filter((t) => !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more'))
       .map((t) => local(t.getBoundingClientRect()));
     const { routes, tracks } = this.routeBack(boxes, cols, local);
-    const { ways, words } = this.routeNeeds(needs, boxes, cols, texts, routes);
+    const followed = new Set(links.flatMap((l) => (l.kind === 'queue' ? [l.from] : [])));
+    const { ways, words } = this.routeNeeds(needs, boxes, cols, texts, routes, followed);
     for (const way of ways ?? [])
       for (const [n, p] of (way ?? []).entries())
         if (n && way![n - 1]![0] === p[0]) tracks.push(p[0]);
@@ -3394,6 +3395,7 @@ export class BxRiver {
     cols: readonly LineBox[],
     texts: readonly LineBox[],
     back: readonly (readonly LinePoint[] | null)[],
+    followed: ReadonlySet<string>,
   ) {
     const columns = this.columns();
     const columnOf = new Map(
@@ -3409,19 +3411,21 @@ export class BxRiver {
     if (this.worded.of !== of) this.worded = { of, needs: new Set() };
     const said = this.worded.needs;
     const open = needs.map((l) => (said.has(`${l.from}\t${l.to}`) ? { from: '', to: '' } : l));
-    const key = JSON.stringify([open, [...boxes], cols, texts, back]);
+    const key = JSON.stringify([open, [...boxes], cols, texts, back, [...followed]]);
     if (this.needsRouted?.key !== key) {
       const taken = back.flatMap((w) => (w ? [w] : []));
-      let ways = routeNeeds(open, boxes, columnOf, cols, texts, taken);
+      const route = (some: readonly RiverNeed[], off = taken, room?: typeof TIGHT) =>
+        routeNeeds(some, boxes, columnOf, cols, texts, off, room, followed);
+      let ways = route(open);
       // Only a card's own lines: with no room at the usual distance they stand closer, so the card still shows them.
       if (!this.allLines() && ways.some((w) => !w)) {
         const full = new Set(open.flatMap((l, i) => (ways[i] ? [] : [l.from])));
         const [kept, left] = [false, true].map((is) =>
           open.map((l) => (full.has(l.from) === is ? l : { from: '', to: '' })),
         ) as [RiverNeed[], RiverNeed[]];
-        const first = routeNeeds(kept, boxes, columnOf, cols, texts, taken);
+        const first = route(kept);
         const drawn = first.flatMap((w) => (w ? [w] : []));
-        const rest = routeNeeds(left, boxes, columnOf, cols, texts, [...taken, ...drawn], TIGHT);
+        const rest = route(left, [...taken, ...drawn], TIGHT);
         ways = open.map((_, i) => first[i] ?? rest[i] ?? null);
       }
       this.needsRouted = { key, ways };
