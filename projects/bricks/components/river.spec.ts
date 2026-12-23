@@ -2126,6 +2126,8 @@ describe('BxRiver past by train (F-033-T19)', () => {
         {
           kind: 'carry',
           what: 'S-5',
+          // B-120: as the approved drawing, a carried step has no mark, so its words have the room.
+          mark: '●',
           from: { id: 'b1', label: 'B·2' },
           to: { id: 'b-9', label: 'B·9' },
         },

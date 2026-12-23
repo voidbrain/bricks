@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-120-T01",
+  "parent": "B-120",
+  "title": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
+  "goal": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
+  "status": "planned",
+  "acceptance": [
+    "Tests first. A step's \"carried from\" line has no project mark, as in the drawing, and wraps where it is still too long; so do the lander's words. \"+N\" stands in the row of three chips with four-digit numbers in a column 213 px wide, with a target of 24 px",
+    "The sent-back icon is a raised hand of Bricks' own set",
+    "`RiverReturn.outside`: the card says \"#1962 fixed outside the queues\" (new word `outside`), the chip keeps its plain red border, no line. With neither `to` nor `outside`: \"#1958 sent back · not in a queue\", dashed chip",
+    "The NERV owner, 2026-12-23, after the picture river-outside-the-queues-mockup.png: \"\\\"not in a queue\\\" ok\". He said nothing about the \"fixed outside the queues\" line; the coordinator told him it is taken as fine as drawn",
+    "Real screenshots at 1440 and 390 px beside the drawing before it lands"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/landing-board.ts",
+    "projects/bricks/components/landing-board.spec.ts",
+    "projects/bricks/components/river-returns.ts",
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/foundations/icons.ts",
+    "projects/catalogue/src/app/sections/river-landing-board.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/B-120-river-returns.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -6103,6 +6103,39 @@ test.describe('catalogue', () => {
       }
     });
 
+  // B-120: the drawing the owner of 𖣂 NERV approved (return lines, 2026-12-22), in a column as wide as there.
+  test('river return lines (B-120): the count of more PRs stands in the row of the chips, and the words of what went back are whole @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const at = 'section[data-bx-theme="base"]';
+    const river = page.locator(`${at} [data-testid="river-fit"] bx-river`);
+    await river.scrollIntoViewIfNeeded();
+    for (const toggle of ['[data-return-lines]', '[data-stack-all]'])
+      await page.locator(`${at} ${toggle}`).evaluate((b: HTMLElement) => b.click());
+    await expect(river.locator('.bx-lb-chip').first()).toBeVisible();
+    const seen = await river.evaluate((el) => {
+      const lander = el.querySelector<HTMLElement>('[data-lander-id="red"]')!;
+      const band = el.querySelector<HTMLElement>('.bx-bb-return[data-kind="carry"]:not(.bx-sr-only)')!;
+      lander.style.width = '213px';
+      band.style.width = '210px';
+      for (const n of lander.querySelectorAll('.bx-lb-chips .bx-lb-label')) n.textContent = '#1965';
+      const long = 'F-171-T05 carried from Q-01·14, a batch with a long name';
+      band.lastChild!.textContent = long;
+      const chips = [...lander.querySelectorAll('.bx-lb-chips > li')];
+      const more = lander.querySelector('.bx-lb-chips .bx-lb-more')!.getBoundingClientRect();
+      const words = [band, ...lander.querySelectorAll<HTMLElement>('.bx-lb-return:not(.bx-sr-only)')];
+      return {
+        more: chips.length,
+        rows: new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+        target: more.width >= 24 && more.height >= 24,
+        whole: words.map((w) => w.scrollWidth <= w.clientWidth + 1 && getComputedStyle(w).whiteSpace),
+      };
+    });
+    expect(seen).toEqual({ more: 4, rows: 1, target: true, whole: ['normal', 'normal', 'normal'] });
+  });
+
   // F-033-T54: a number on a title line is never cut; the word for done, the hours or the status gives way first.
   for (const theme of LAYOUT_THEMES)
     test(`river compact (F-033-T54): a batch's count of steps is never cut, nor a train's checks beside five digits, with return lines and without, stacked or in full, in ${theme} @one-theme`, async ({
@@ -6440,7 +6473,9 @@ test.describe('catalogue', () => {
         /↩\s*fixing\s*\S+\s*#965/,
       ]);
       await expect(river.locator('.bx-lb-return:not(.bx-sr-only)')).toHaveText([
-        '#967 sent back · nobody on it',
+        // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
+        '#967 sent back · not in a queue',
+        '#972 fixed outside the queues',
       ]);
       await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveText([
         '#965 fixed in C·31',
