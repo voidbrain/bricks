@@ -15,7 +15,19 @@ export default defineConfig({
   // failure seen only on CI then shows the page as it was.
   reporter: process.env['CI'] ? [['line'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: url, trace: process.env['CI'] ? 'retain-on-failure' : 'off' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // B-096-T03: Safari and every browser on an iPhone scroll with WebKit. On CI, and on a Mac that has it, when asked.
+    ...(process.env['CI'] || process.env['BRICKS_E2E_WEBKIT']
+      ? [
+          {
+            name: 'webkit',
+            testMatch: 'river-past-scroll.spec.ts',
+            use: { ...devices['Desktop Safari'] },
+          },
+        ]
+      : []),
+  ],
   webServer: {
     command: 'node e2e/serve.mjs',
     url,
