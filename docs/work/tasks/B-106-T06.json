@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-106-T06",
+  "parent": "B-106",
+  "title": "The River keeps room for its dependency lines where it scrolls sideways",
+  "goal": "With every line on and more queues than fit, bx-river widens the gaps between its columns itself",
+  "status": "planned",
+  "acceptance": [
+    "With more queues than fit, the gaps shrink to the least size and no dependency line has room, though the river scrolls sideways anyway (five queues at 1440 px, found in the review of NERV #2494): then the gaps keep room for three lines; where the queues fit, nothing changes",
+    "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
