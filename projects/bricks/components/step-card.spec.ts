@@ -126,7 +126,9 @@ describe('BxStepCard', () => {
     });
     fixture.detectChanges();
     const button = fixture.nativeElement.querySelector('button.bx-sc-row-btn')!;
-    expect(button.getAttribute('aria-label')).toBe('S-1 · One · to do · Area: Garden · 5 steps left');
+    expect(button.getAttribute('aria-label')).toBe(
+      'S-1 · One · to do · Area: Garden · 5 steps left',
+    );
     expect(button.textContent).not.toContain('Garden');
   });
 

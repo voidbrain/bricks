@@ -1,5 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { BxStepCard, WORK_GRAPH_AREA_PATTERNS, type StepCardItem } from '@voidbrain/bricks/components';
+import {
+  BxStepCard,
+  WORK_GRAPH_AREA_PATTERNS,
+  type StepCardItem,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
