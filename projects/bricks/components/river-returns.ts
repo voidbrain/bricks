@@ -16,7 +16,7 @@ export interface RiverReturn {
   readonly kind: 'fix' | 'carry';
   /** The PR or step, in the host's words ("#507"), as the board's PR `label`. */
   readonly what: string;
-  /** Its project's mark, before `what` on the batch. */
+  /** Its project's mark, before `what` on the batch that fixes it. */
   readonly mark?: string;
   readonly from: RiverReturnEnd;
   readonly to?: RiverReturnEnd;

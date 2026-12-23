@@ -125,8 +125,10 @@ export interface LandingBoardLabels {
   readonly details: string;
   /** F-033-T54: names a card's Stack button, before the card's name. */
   readonly stack: string;
-  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or nobody. */
+  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or none has it. */
   readonly fixedIn: string;
+  /** B-120: neither: somebody fixes it, but no batch the river draws. */
+  readonly outside: string;
   readonly nobody: string;
 }
 
@@ -153,7 +155,8 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   details: 'details',
   stack: 'Stack',
   fixedIn: '{what} fixed in {batch}',
-  nobody: '{what} sent back · nobody on it',
+  outside: '{what} fixed outside the queues',
+  nobody: '{what} sent back · not in a queue',
 };
 
 const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
@@ -732,21 +735,25 @@ function path(
     .bx-lb-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--bx-space-1);
+      gap: 3px; /* B-120: three chips with four digits and "+N" in one row of a queue's column. */
       min-inline-size: 0;
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+    .bx-lb-chips .bx-lb-more {
+      min-inline-size: 24px;
+      text-align: center;
     }
     .bx-lb-chip {
       --bx-icon-size: 1em;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       max-inline-size: 100%;
       min-block-size: 24px;
-      padding-inline: var(--bx-space-1);
+      padding-inline: 2px;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
       font-size: var(--bx-font-size-xs);
@@ -765,11 +772,9 @@ function path(
     }
     .bx-lb-return {
       margin: 0;
-      overflow: hidden;
+      overflow-wrap: anywhere;
       color: var(--bx-danger);
       font-size: var(--bx-font-size-xs);
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bx-lb-stack {
       flex: none;
@@ -1071,15 +1076,17 @@ export class BxLandingBoard {
   protected returnWords(id: string): { readonly text: string; readonly quiet: boolean }[] {
     return (this.river?.returnsFrom(id) ?? []).map(({ of, drawn }) => ({
       text: this.words()
-        [of.to ? 'fixedIn' : 'nobody'].replace('{what}', of.what)
+        [of.to ? 'fixedIn' : of.outside ? 'outside' : 'nobody'].replace('{what}', of.what)
         .replace('{batch}', of.to?.label ?? ''),
       quiet: drawn,
     }));
   }
 
-  /** Whether a waiting PR was sent back with nobody on it. */
+  /** Whether a waiting PR was sent back and is not known to be fixed anywhere. */
   protected nobodyOn(lander: string, pr: string): boolean {
-    return (this.river?.returnsFrom(lander) ?? []).some(({ of }) => of.what === pr && !of.to);
+    return (this.river?.returnsFrom(lander) ?? []).some(
+      ({ of }) => of.what === pr && !of.to && !of.outside,
+    );
   }
 
   /** Whether the river draws every queue of this lander, so that the arrows say what feeds it. */

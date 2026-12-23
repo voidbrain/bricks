@@ -401,6 +401,11 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-return[data-kind='carry'] {
       color: var(--bx-warn);
     }
+    /* B-120: where the work went is never cut. */
+    .bx-bb-return:not([data-kind='waits']) {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
     .bx-bb-return[data-kind='waits'] {
       color: var(--bx-text-muted);
     }

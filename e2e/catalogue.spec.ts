@@ -6117,7 +6117,9 @@ test.describe('catalogue', () => {
     await expect(river.locator('.bx-lb-chip').first()).toBeVisible();
     const seen = await river.evaluate((el) => {
       const lander = el.querySelector<HTMLElement>('[data-lander-id="red"]')!;
-      const band = el.querySelector<HTMLElement>('.bx-bb-return[data-kind="carry"]:not(.bx-sr-only)')!;
+      const band = el.querySelector<HTMLElement>(
+        '.bx-bb-return[data-kind="carry"]:not(.bx-sr-only)',
+      )!;
       lander.style.width = '213px';
       band.style.width = '210px';
       for (const n of lander.querySelectorAll('.bx-lb-chips .bx-lb-label')) n.textContent = '#1965';
@@ -6125,12 +6127,17 @@ test.describe('catalogue', () => {
       band.lastChild!.textContent = long;
       const chips = [...lander.querySelectorAll('.bx-lb-chips > li')];
       const more = lander.querySelector('.bx-lb-chips .bx-lb-more')!.getBoundingClientRect();
-      const words = [band, ...lander.querySelectorAll<HTMLElement>('.bx-lb-return:not(.bx-sr-only)')];
+      const words = [
+        band,
+        ...lander.querySelectorAll<HTMLElement>('.bx-lb-return:not(.bx-sr-only)'),
+      ];
       return {
         more: chips.length,
         rows: new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size,
         target: more.width >= 24 && more.height >= 24,
-        whole: words.map((w) => w.scrollWidth <= w.clientWidth + 1 && getComputedStyle(w).whiteSpace),
+        whole: words.map(
+          (w) => w.scrollWidth <= w.clientWidth + 1 && getComputedStyle(w).whiteSpace,
+        ),
       };
     });
     expect(seen).toEqual({ more: 4, rows: 1, target: true, whole: ['normal', 'normal', 'normal'] });
