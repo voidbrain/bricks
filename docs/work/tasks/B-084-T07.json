@@ -4,12 +4,13 @@
   "parent": "B-084",
   "title": "Records and docs PRs run no browser job; main skips a tree its train or PR passed in full; trains run everything",
   "goal": "Part 1 of B-084-T06",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A PR whose every file is under docs/ or changelog/, a root Markdown file or LICENSE runs no browser job; a train/* branch, a release and every doubt run all of them",
     "A push to main skips the browser jobs only when the PR run of the merged head passed all eight on exactly this tree, and the main it landed on is an ancestor of that head (review of #608: main held a change while the PR ran and took it back)",
     "The required check passes on skipped browser jobs only with the plan job's own none; tests first; an independent review before landing",
-    "2026-12-22, implemented (tools/browser-plan.mjs, the plan job in ci.yml), tests first. Replayed: 8 of the last 20 merged PRs run no browser job (#568 #597 #594 #583 #586 #580 #581 #576), 11 of their 35 completed runs, about 948 runner min; each of main's last 13 pushes repeated a tree already passed in full. Two of those 13 (#576, #594) were records PRs landed alone: with this rule their PR run has no browser job, so main runs everything once"
+    "2026-12-22, implemented (tools/browser-plan.mjs, the plan job in ci.yml), tests first. Replayed: 8 of the last 20 merged PRs run no browser job (#568 #597 #594 #583 #586 #580 #581 #576), 11 of their 35 completed runs, about 948 runner min; each of main's last 13 pushes repeated a tree already passed in full. Two of those 13 (#576, #594) were records PRs landed alone: with this rule their PR run has no browser job, so main runs everything once",
+    "2026-12-23, closed (closing sweep): #608 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [

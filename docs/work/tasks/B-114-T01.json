@@ -4,11 +4,12 @@
   "parent": "B-114",
   "title": "The prune step keeps every next build younger than 14 days (failing test first)",
   "goal": "A project can pin a next build for up to 14 days without it disappearing",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests that fail first run the prune step's own script with a fake gh: 30 builds of one day are all kept; of builds older than 14 days only the newest 10 stay; a build put back counts from the day it was put back; nothing but next-<shortsha> prereleases is deleted",
     "The age is the publishing time: GitHub's createdAt is the date of the commit. The list is read up to 1,000 releases instead of 200, because 14 days of merges can be more than 200 builds",
-    "docs/agents/areas.md says how long a build is kept. A consumer's own limit (𖣂 NERV: 3 days, F-178-T18) stays below it"
+    "docs/agents/areas.md says how long a build is kept. A consumer's own limit (𖣂 NERV: 3 days, F-178-T18) stays below it",
+    "2026-12-23, closed (closing sweep): #634 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

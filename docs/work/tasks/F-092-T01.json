@@ -4,10 +4,11 @@
   "parent": "F-092",
   "title": "Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp",
   "goal": "Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.14.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green.",
-    "2026-12-22, implemented: 14.9.1 -> 14.14.0; check-harness --strict matches v14.14.0. the copied files byte for byte; the adapted files carry the template diff with every project line kept: .github/workflows/ci.yml, AGENTS.md, docs/BACKLOG-RULES.md, docs/archive/README.md, closure.md, feature-plans.md, ledger-header.md, records-json.md, records.md, step-fields.md. .harness.json: version, three new copied files, the records level of the planner (F-093-T01), conventions.uiReconciled 6 (F-040-T01)"
+    "2026-12-22, implemented: 14.9.1 -> 14.14.0; check-harness --strict matches v14.14.0. the copied files byte for byte; the adapted files carry the template diff with every project line kept: .github/workflows/ci.yml, AGENTS.md, docs/BACKLOG-RULES.md, docs/archive/README.md, closure.md, feature-plans.md, ledger-header.md, records-json.md, records.md, step-fields.md. .harness.json: version, three new copied files, the records level of the planner (F-093-T01), conventions.uiReconciled 6 (F-040-T01)",
+    "2026-12-23, closed (closing sweep): #637 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

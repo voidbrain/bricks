@@ -299,3 +299,7 @@ Merge train #617: #611, #615, #616, merged together from main and tested by one 
 ## 2026-12-23 — merge train #639
 
 Merge train #639: #638, #637, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-23 — main `339c5ba`
+
+Closing sweep, records only: PRs #617–#642 merged. Closed B-113, B-114, F-092 and the steps of B-084 and F-040 that need no release; library steps wait for 0.41.0 on npm.

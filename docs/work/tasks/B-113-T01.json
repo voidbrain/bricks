@@ -4,10 +4,11 @@
   "parent": "B-113",
   "title": "README describes blocks and the npm package as they are",
   "goal": "README describes blocks and the npm package as they are",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "None of the three sentences is left; the documentation index test (npm run test:tools) passes.",
-    "2026-12-23, implemented: checked against the package.json files of the projects and npm (@voidbrain/bricks 0.40.0, @voidbrain/web-push 0.1.0)."
+    "2026-12-23, implemented: checked against the package.json files of the projects and npm (@voidbrain/bricks 0.40.0, @voidbrain/web-push 0.1.0).",
+    "2026-12-23, closed (closing sweep): #640 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
