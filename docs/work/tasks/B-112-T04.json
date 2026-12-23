@@ -50,6 +50,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 663,
+      "note": "derived closing 2026-12-24"
     }
   ],
   "category": "code",
