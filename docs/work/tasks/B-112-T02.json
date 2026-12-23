@@ -40,7 +40,12 @@
     "reviewed": "2026-12-22",
     "agentHours": 0.75
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 638,
+      "note": "recorded"
+    }
+  ],
   "category": "code",
   "areas": [
     "library"
