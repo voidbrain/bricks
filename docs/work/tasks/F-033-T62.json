@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: with five or more batches a step needs, no line loops around the first date's heading",
   "goal": "bx-river: with five or more batches a step needs, no line loops around the first date's heading",
-  "status": "ready",
+  "status": "planned",
   "acceptance": [
     "Seen by the review of #662, 2026-12-23, not new there: when a step in no batch needs five or more batches, some of their lines run round the heading of the first date and frame it.",
     "A failing browser test first, with invented data and five or more needed batches, at 1440 and 390 px: no line runs on more than one side of a date's heading.",
