@@ -1395,13 +1395,14 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
           const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting, allLines: true });
           watched.get(el)!();
           settle(fixture);
+          // B-119 (deliberate change): the later card's top edge is where the line starts, no longer where it ends.
           const end = () =>
             [
               ...el
                 .querySelector('[data-line="a1->a2"] .bx-wg-edge')!
                 .getAttribute('d')!
                 .matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
-            ].at(-1)![2];
+            ][0]![2];
           expect(end()).toBe('340');
           // Opened, stacked, or its font came late: the river is told by the card alone.
           height = 150;
