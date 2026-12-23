@@ -174,3 +174,34 @@ test('F-095-T02: at 320 px the state and the close button stand above the shown 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await axe(page, 'simple')).toEqual([]);
 });
+
+test('F-095-T01: a snapped edge has a 2 px accent line across the area while dragging, axe clean, in every theme @one-theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const theme of THEMES) {
+    await openTheme(page, theme);
+    const demo = demoOf(page, theme);
+    await demo.scrollIntoViewIfNeeded();
+    const area = (await demo.locator('.bx-wl-area').boundingBox())!;
+    const bar = (await winOf(demo, 'notes').locator('.bx-wl-name').boundingBox())!;
+    await page.mouse.move(bar.x + 5, bar.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + 9, bar.y - 60, { steps: 4 });
+    const lines = demo.locator('.bx-wl-line');
+    // Its left edge is on the agent's right one, its right edge on the area's; top and bottom are on nothing.
+    await expect(lines).toHaveCount(2);
+    for (const line of await lines.all()) {
+      const box = (await line.boundingBox())!;
+      expect(box.width, theme).toBeCloseTo(2, 1);
+      expect(box.height, theme).toBeCloseTo(area.height, 1);
+      expect(box.x, theme).toBeGreaterThanOrEqual(area.x - 0.1);
+      expect(box.x + box.width, theme).toBeLessThanOrEqual(area.x + area.width + 0.1);
+      await expect(line).toHaveCSS('pointer-events', 'none');
+    }
+    expect(await contrast(lines.first(), 'background-color', '--bx-surface')).toBeGreaterThan(3);
+    expect(await axe(page, theme), theme).toEqual([]);
+    await page.mouse.up();
+    await expect(lines).toHaveCount(0);
+  }
+});
