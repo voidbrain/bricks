@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 231.25 h agent + 0.25 h owner across 158 open steps of 37 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 232.25 h agent + 0.25 h owner across 161 open steps of 37 features and 35 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1949,6 +1949,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-120"></a>[🐞 B-120](#top)
+
+**bx-river: the arrow between a queue's batches points down, while the page reads up**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-120-T01 — Turn the arrows between a queue's batches to point up (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The grey line between a queue's batches (B-105-T01) runs from the earlier batch's bottom edge down to the later one's top edge. NERV's River reads from the bottom up and its arrows go up (NERV docs/design/river-v2.md), so this one points against all the others. The NERV owner said yes on 2026-12-23 to turning it around. |
+| **Reproduce** | Open the catalogue's River at a live plan's size, and the what-if river: the arrowheads of the grey lines point down |
+| **Check** | Every grey line starts at the later batch's top edge and has its arrowhead at the earlier one's bottom edge, for every queue, with the dependency lines on or off and beside a what-if; still grey, 2 px and straight; the red and amber lines are unchanged, and no other line runs through an arrowhead |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-120-t01"></a>B-120-T01 — Turn the arrows between a queue's batches to point up (failing test first) | — | 0 h | 0 h | Implemented; verification pending | library | [PR #650](https://github.com/voidbrain/bricks/pull/650) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-120.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-120-T01: [PR #650](https://github.com/voidbrain/bricks/pull/650) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-121"></a>[🐞 B-121](#top)
+
+**River: what goes back is not said and drawn as the approved drawing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-121-T01 — River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Beside the return-lines drawing the NERV owner approved on 2026-12-22 (NERV docs/design/river-v2/return-lines-1440.png), with a plan as large as the live one: "carried from Q-01·1" is cut at 1440 px, the "+1" of more PRs stands on a row of its own, a PR sent back has an arrow in place of the hand, and a PR that is fixed outside the queues has no words. The owner on 2026-12-23: "nobody on it" becomes "not in a queue". |
+| **Reproduce** | Open NERV's River at 1440 px with a lander that waits on four PRs, one of them sent back, and a step carried to the next batch |
+| **Check** | The words of what went back are whole at 1440 and 390 px; "+N" stands in the chips' row; the sent-back icon is a hand; with no batch on it the card says "not in a queue" (dashed chip), or "fixed outside the queues" (plain red border) when the host says so |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-121-t01"></a>B-121-T01 — River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues | — | 0 h | 0 h | Implemented; verification pending | library | [PR #650](https://github.com/voidbrain/bricks/pull/650) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-121.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-121-T01: [PR #650](https://github.com/voidbrain/bricks/pull/650) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="b-122"></a>[🐞 B-122](#top)
 
 **A step card's edge with a pattern looks dashed, as if it were a state**
@@ -1980,6 +2062,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-122-T01: [PR #652](https://github.com/voidbrain/bricks/pull/652) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-124"></a>[🐞 B-124](#top)
+
+**With forced colours (Windows high contrast) every step card edge looks the same**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-124-T01 — A step card's edge keeps its area's pattern with forced colours (Planned).
+
+| | |
+|---|---|
+| **Issue** | The edge of `bx-step-card` shows an area by colour and pattern. With forced colours (Windows high contrast) all six patterns look the same, so only the card's name says the area. Older than B-122; found by the review of #652 (2026-12-23). |
+| **Reproduce** | The catalogue's step card section, "The edge: an area's colour and pattern" (B-122), with `forced-colors: active` emulated |
+| **Check** | With forced colours each of the six patterns differs from the others |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-124-t01"></a>B-124-T01 — A step card's edge keeps its area's pattern with forced colours | — | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-124.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |

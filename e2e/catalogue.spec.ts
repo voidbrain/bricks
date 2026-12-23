@@ -4543,10 +4543,11 @@ test.describe('catalogue', () => {
         const [x1, y1] = l.points[0]!;
         const [x2, y2] = l.points.at(-1)!;
         if (l.kind === 'queue') {
-          expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
-          expect(x1 > from.left && x1 < from.right).toBe(true);
-          expect(Math.abs(y2 - to.top)).toBeLessThan(1);
-          expect(x2 > to.left && x2 < to.right).toBe(true);
+          // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): from the later batch.
+          expect(Math.abs(y1 - to.top)).toBeLessThan(1);
+          expect(x1 > to.left && x1 < to.right).toBe(true);
+          expect(Math.abs(y2 - from.bottom)).toBeLessThan(1);
+          expect(x2 > from.left && x2 < from.right).toBe(true);
         } else {
           // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
           side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
@@ -4598,7 +4599,7 @@ test.describe('catalogue', () => {
     };
 
     const LINES =
-      'side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths';
+      'side rails from row edge to row edge, order lines up from top to bottom edge, in the gutters inside the river, never over a card, a text or the time axis, no shared paths';
     // One test per theme, and the narrow one apart: together they took 18.7 s under load.
     for (const theme of LAYOUT_THEMES)
       test(`river lines (B-040, B-049, F-033-T16): ${LINES}, in ${theme} at 1440 px @one-theme`, async ({
@@ -4634,7 +4635,7 @@ test.describe('catalogue', () => {
     });
 
     // B-105: on a plan as large as a host's live one, where the small samples hid the bug.
-    test('river follow lines (B-105): every batch is joined to the next of its queue, straight from edge to edge and plain to see, with the dependency lines on or off @one-theme', async ({
+    test('river follow lines (B-105, B-120): every batch is joined to the one before it in its queue, straight up from edge to edge and plain to see, with the dependency lines on or off @one-theme', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 1100 });
@@ -4656,11 +4657,39 @@ test.describe('catalogue', () => {
           const [from, to] = [box.get(l.from)!, box.get(l.to)!];
           const name = `${l.from}->${l.to}, dependency lines ${on ? 'on' : 'off'}`;
           expect(l.points.length, `${name} is straight`).toBe(2);
-          expect(Math.abs(l.points[0]![1] - from.bottom), name).toBeLessThan(1);
-          expect(Math.abs(l.points[1]![1] - to.top), name).toBeLessThan(1);
+          // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: the arrows go up): the arrowhead at the earlier.
+          expect(Math.abs(l.points[0]![1] - to.top), name).toBeLessThan(1);
+          expect(Math.abs(l.points[1]![1] - from.bottom), name).toBeLessThan(1);
         }
         if (!on) expect(lines.length, 'no dependency line until asked').toBe(16);
       }
+      // B-120 (review of #649): no other line runs through an arrowhead, 12 px of which stand under the card.
+      const { heads, through } = await river.evaluate((el) => {
+        const edges = [...el.querySelectorAll<SVGPathElement>('.bx-wg-edge, .bx-rv-return-line')];
+        const order = '.bx-wg-line[data-edge-kind="queue"]';
+        const heads = edges
+          .filter((e) => e.closest(order))
+          .map((e) => ({
+            id: e.closest('[data-line]')!.getAttribute('data-line')!,
+            tip: e.getPointAtLength(e.getTotalLength()),
+          }));
+        const through = edges
+          .filter((e) => !e.closest(order))
+          .flatMap((e) => {
+            const met = new Set<string>();
+            for (let at = 0; at <= e.getTotalLength(); at++) {
+              const p = e.getPointAtLength(at);
+              for (const { id, tip } of heads)
+                if (Math.abs(p.x - tip.x) < 6 && p.y > tip.y - 3 && p.y < tip.y + 10.5) met.add(id);
+            }
+            return [...met].map(
+              (id) => `${e.closest('[data-line]')?.getAttribute('data-line')} through ${id}`,
+            );
+          });
+        return { heads: heads.length, through };
+      });
+      expect(heads).toBe(16);
+      expect(through).toEqual([]);
       // Not the border's colour, which is too faint for a line that is always there.
       const line = river.locator('.bx-wg-line[data-edge-kind="queue"] .bx-wg-edge').first();
       await expect(line).toHaveCSS('stroke-width', '2px');
@@ -6189,6 +6218,73 @@ test.describe('catalogue', () => {
       }
     });
 
+  // B-121: the drawing the owner of 𖣂 NERV approved (return lines, 2026-12-22), in a column as wide as there.
+  test('river return lines (B-121): the count of more PRs stands in the row of the chips, and the words of what went back are whole @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const at = 'section[data-bx-theme="base"]';
+    const river = page.locator(`${at} [data-testid="river-fit"] bx-river`);
+    await river.scrollIntoViewIfNeeded();
+    for (const toggle of ['[data-return-lines]', '[data-stack-all]'])
+      await page.locator(`${at} ${toggle}`).evaluate((b: HTMLElement) => b.click());
+    await expect(river.locator('.bx-lb-chip').first()).toBeVisible();
+    const seen = await river.evaluate((el) => {
+      const lander = el.querySelector<HTMLElement>('[data-lander-id="red"]')!;
+      const band = el.querySelector<HTMLElement>(
+        '.bx-bb-return[data-kind="carry"]:not(.bx-sr-only)',
+      )!;
+      // Arial is as wide on GitHub's Linux (Liberation Sans) as on a Mac.
+      lander.style.fontFamily = 'Arial';
+      lander.style.width = '213px';
+      band.style.width = '210px';
+      for (const n of lander.querySelectorAll('.bx-lb-chips .bx-lb-label')) n.textContent = '#1965';
+      const long = 'F-171-T05 carried from Q-01·14, a batch with a long name';
+      band.lastChild!.textContent = long;
+      const chips = [...lander.querySelectorAll('.bx-lb-chip, .bx-lb-more')];
+      const more = lander.querySelector('.bx-lb-more')!.getBoundingClientRect();
+      const words = [
+        band,
+        ...lander.querySelectorAll<HTMLElement>('.bx-lb-return:not(.bx-sr-only)'),
+      ];
+      return {
+        more: chips.length,
+        rows: new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+        target: more.width >= 24 && more.height >= 24,
+        whole: words.map(
+          (w) => w.scrollWidth <= w.clientWidth + 1 && getComputedStyle(w).whiteSpace,
+        ),
+      };
+    });
+    expect(seen).toEqual({ more: 4, rows: 1, target: true, whole: ['normal', 'normal', 'normal'] });
+    // Review of #650: whatever the font, "+N" keeps its place on the first row, and a chip with no room goes below.
+    for (const [font, width] of [
+      ['Arial', 200],
+      ["'DejaVu Sans', Verdana", 213],
+      ["'DejaVu Sans', Verdana", 200],
+    ] as const) {
+      const row = await river.evaluate(
+        (el, [font, width]) => {
+          const lander = el.querySelector<HTMLElement>('[data-lander-id="red"]')!;
+          lander.style.fontFamily = font;
+          lander.style.width = `${width}px`;
+          const box = (e: Element) => e.getBoundingClientRect();
+          const chips = [...lander.querySelectorAll('.bx-lb-chip')].map(box);
+          const more = box(lander.querySelector('.bx-lb-more')!);
+          return {
+            chips: chips.length,
+            first: Math.abs(more.top - chips[0]!.top) < 1,
+            inside: more.right <= box(lander).right && more.width >= 24,
+            over: chips.filter((c) => c.right > more.left && c.top < more.bottom - 1).length,
+          };
+        },
+        [font, width] as const,
+      );
+      expect(row, `${font} ${width}`).toEqual({ chips: 3, first: true, inside: true, over: 0 });
+    }
+  });
+
   // F-033-T54: a number on a title line is never cut; the word for done, the hours or the status gives way first.
   for (const theme of LAYOUT_THEMES)
     test(`river compact (F-033-T54): a batch's count of steps is never cut, nor a train's checks beside five digits, with return lines and without, stacked or in full, in ${theme} @one-theme`, async ({
@@ -6526,7 +6622,9 @@ test.describe('catalogue', () => {
         /↩\s*fixing\s*\S+\s*#965/,
       ]);
       await expect(river.locator('.bx-lb-return:not(.bx-sr-only)')).toHaveText([
-        '#967 sent back · nobody on it',
+        // B-121 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
+        '#967 sent back · not in a queue',
+        '#972 fixed outside the queues',
       ]);
       await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveText([
         '#965 fixed in C·31',
@@ -6876,7 +6974,8 @@ test.describe('catalogue', () => {
         'checks 12 of 14 · ~11:20',
         'checks 3 of 14 · ~11:45',
       ]);
-      const row = river.locator('.bx-lb-row[data-state="sent-back"]');
+      // B-121: the sample has a second PR sent back, #972.
+      const row = river.locator('.bx-lb-row[data-state="sent-back"]').filter({ hasText: '#965' });
       const hit = await row.evaluate((el) => {
         el.querySelector('.bx-lb-why')!.textContent = 'a very long reason '.repeat(9);
         const name = el.querySelector('.bx-lb-checked')!.getBoundingClientRect();
