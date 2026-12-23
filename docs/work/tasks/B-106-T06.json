@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "With more queues than fit, the gaps shrink to the least size and no dependency line has room, though the river scrolls sideways anyway (five queues at 1440 px, found in the review of NERV #2494): then the gaps keep room for three lines; where the queues fit, nothing changes",
-    "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)"
+    "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)",
+    "2026-12-23, seen in NERV F-238-T13: a third line can miss a 46 px gap by about 2 px, as the first two take their tracks from one edge; pack them so that three fit"
   ],
   "dependsOn": [],
   "resources": [
