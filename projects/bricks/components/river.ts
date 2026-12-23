@@ -833,10 +833,18 @@ export function riverAllLinks(
             [attr.data-zone]="zone"
             [attr.aria-label]="zone === 'queued' && nextBand() ? next() : words()[zone]"
           >
-            @if (zone === 'queued' && nextBand()) {
+            @if (zone === 'past') {
+              <!-- B-096-T02 (owner 2026-12-23): at the very top of the past; it scrolls with it. -->
+              <div class="bx-rv-past-head">
+                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>
+                @if (landed().length; as count) {
+                  &ngsp;<span class="bx-rv-past-count">· {{ words().pastCount.replace('{count}', '' + count) }}</span>
+                }
+              </div>
+            } @else if (zone === 'queued' && nextBand()) {
               <!-- F-033-T41: the timed bands after the running ones, under the host's Next words. -->
               <p class="bx-rv-next" aria-hidden="true"><span>{{ next() }}</span></p>
-            } @else if (zone !== 'past' && (zone !== 'running' || !timed()) && (zone !== 'future' || !pool().length)) {
+            } @else if ((zone !== 'running' || !timed()) && (zone !== 'future' || !pool().length)) {
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
@@ -930,15 +938,6 @@ export function riverAllLinks(
                       }
                     }
                   </div>
-                }
-              </div>
-            }
-            @if (zone === 'past') {
-              <!-- B-096-T02: under the past, so that it is the first line in view and the past is above it, a scroll away. -->
-              <div class="bx-rv-past-head">
-                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>
-                @if (landed().length; as count) {
-                  &ngsp;<span class="bx-rv-past-count">· {{ words().pastCount.replace('{count}', '' + count) }}</span>
                 }
               </div>
             }
@@ -3038,7 +3037,7 @@ export class BxRiver {
   /**
    * B-096: what arrived or grew above moved the reader's place in the river: the area scrolls by as much, at once. The
    * step is relative, so it never undoes a scroll under way, and a drag goes on from where the pointer is. A river drawn
-   * for the first time starts under its past (B-096-T02), where its now line would be without one.
+   * for the first time starts with its now line where it would be with no past (B-096-T02).
    */
   private keepPlace(): void {
     const area = this.scrollArea()?.nativeElement;
@@ -3066,16 +3065,17 @@ export class BxRiver {
       if (lost)
         to = Math.max(0, mark[0].getBoundingClientRect().top - origin - area.clientHeight / 2);
       this.settle(to, moved || !!blockSize);
-      if (lost) this.checkNow();
       if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
       if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
     } else this.rest = by;
     this.lookAt();
+    // Landers or a past that changed may have brought the now line back, with nothing scrolled.
+    this.checkNow();
   }
 
   /**
    * The first draw takes some frames: the widths are read, and a phone's layout replaces the wide one. Until its height
-   * has held for two frames (or for ten in all), or the reader scrolls, each render starts under the past anew.
+   * has held for two frames (or for ten in all), or the reader scrolls, each render finds that start anew.
    */
   private starting: Element | null = null;
   private whenStill(river: Element, height = 0, still = 0, frames = 0): void {
@@ -3089,11 +3089,13 @@ export class BxRiver {
     });
   }
 
-  /** The height of the past's rows, which its head line stands under. */
+  /** The height of the past under its head line: how much higher the river is than one with no past. */
   private pastAbove(river: Element): number {
     const head = river.querySelector('.bx-rv-past-head');
-    const first = head?.parentElement?.firstElementChild;
-    return head && first ? head.getBoundingClientRect().top - first.getBoundingClientRect().top : 0;
+    const last = head?.parentElement?.lastElementChild;
+    return head && last
+      ? last.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom
+      : 0;
   }
 
   private spareAbove(area: HTMLElement): number {
