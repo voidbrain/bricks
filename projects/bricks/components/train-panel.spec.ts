@@ -113,6 +113,53 @@ describe('BxTrainPanel (F-033-T37)', () => {
     expect(make({ batches: [] }).el.querySelector('.bx-tp-batches')).toBeNull();
   });
 
+  // B-126 (for 𖣂 NERV:F-238-T10): the panel drew neither the CI jobs nor the reruns it was given.
+  it('names each CI job with its state in words, a failed one as a link to its run, and the reruns', () => {
+    const jobs: RiverTrain['jobs'] = [
+      { name: 'lint', state: 'passed', href: 'https://example.test/run/1' },
+      {
+        name: 'browser',
+        state: 'failed',
+        detail: 'focus ring',
+        href: 'https://example.test/run/2',
+      },
+      { name: 'unit', state: 'cancelled' },
+    ];
+    const { fixture, el } = make({ train: { ...train, jobs, reruns: 2 } });
+    const rows = () => [...el.querySelectorAll('.bx-tp-job')].map((r) => flat(r));
+    expect(rows()).toEqual([
+      'lint · passed',
+      'browser opens in a new tab · failed focus ring',
+      'unit · cancelled with no runner',
+    ]);
+    const links = [...el.querySelectorAll('.bx-tp-job a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.test/run/2']);
+    expect(links[0]!.getAttribute('target')).toBe('_blank');
+    expect(links[0]!.getAttribute('rel')).toBe('noopener');
+    const facts = () => [...el.querySelectorAll('.bx-tp-facts > div')].map((d) => flat(d));
+    expect(facts()).toEqual(['Checks running', '2 reruns', 'Started 22:10', 'Merge about 22:40']);
+    expect([...el.querySelectorAll('h3')].map((h) => flat(h))).toEqual([
+      'CI jobs',
+      'Pull requests',
+      'Batches',
+    ]);
+    fixture.componentRef.setInput('train', { ...train, jobs, reruns: 1 });
+    fixture.componentRef.setInput('labels', {
+      jobs: 'Lavori CI',
+      jobStates: { failed: 'fallito' },
+      rerun: 'riesecuzione',
+    });
+    fixture.detectChanges();
+    expect(facts()[1]).toBe('1 riesecuzione');
+    expect(rows()[1]).toBe('browser opens in a new tab · fallito focus ring');
+    expect(flat(el.querySelector('h3'))).toBe('Lavori CI');
+    // Given neither, it says neither.
+    fixture.componentRef.setInput('train', train);
+    fixture.detectChanges();
+    expect(rows()).toEqual([]);
+    expect(facts()).toHaveLength(3);
+  });
+
   it('emits closed from its Close button and from Escape', () => {
     const { el, closed } = make();
     const close = el.querySelector<HTMLButtonElement>('bx-icon-button button')!;

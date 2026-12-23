@@ -3556,6 +3556,14 @@ test.describe('catalogue', () => {
         await expect(
           italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
         ).toHaveAttribute('target', '_blank');
+        // B-126: its CI jobs, the failed one as a link to its run, and its reruns.
+        await expect(italian.locator('.bx-tp-job')).toHaveText([
+          /lint\s*·\s*superato/,
+          /browser.*·\s*fallito\s*anello del focus/,
+          /build\s*·\s*in corso/,
+        ]);
+        await expect(italian.locator('.bx-tp-job a')).toHaveCount(1);
+        await expect(italian.locator('.bx-tp-facts')).toContainText('2 riesecuzioni');
       });
     test('Close focused by script shows no tooltip over the facts; Tab shows it clear of them (F-033-T39) @one-theme', async ({
       page,
@@ -5597,6 +5605,20 @@ test.describe('catalogue', () => {
 
   // F-033-T30, F-033-T31, B-061 (owner 2026-12-14 on NERV's River against mock2-1440.png).
   // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps each band's note line.
+  test('river stacked notes (B-106-T07): a shortened note shows its whole text on hover and on a press @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-stacked-note"]');
+    const note = river.locator('bx-batch-band[data-batch-id="sn-1"] .bx-bb-note');
+    const all = 'waiting for review by two people · S-82 ~18:10, S-83 ~19:00';
+    await expect(note).toHaveAttribute('title', all);
+    await note.getByRole('button').focus();
+    await page.keyboard.press('Enter');
+    await expect(note.locator('bx-popover')).toHaveText(all);
+    await expect(note.locator('bx-popover')).toBeInViewport({ ratio: 0.99 });
+  });
+
   test('river stacked notes (F-033-T45): each stacked band keeps its note between the head and the cards, no meter; axe clean in base, light and dark @one-theme', async ({
     page,
   }) => {
