@@ -7,7 +7,9 @@
   "status": "implemented",
   "acceptance": [
     "e2e/eva-old-look.spec.ts: eva has the old page's sizes, corners, spacing and letters in dark and light; base is unchanged; chart text keeps B-005's sizes",
-    "2026-12-23, implemented: 44 changed or neighbouring browser tests and 1437 unit tests pass locally; the whole theme run is CI's. NERV's side is NERV:B-405"
+    "2026-12-23, implemented: 44 changed or neighbouring browser tests and 1437 unit tests pass locally; the whole theme run is CI's. NERV's side is NERV:B-405",
+    "2026-12-23, the owner on the comparison of old and new eva: \"sizes seems fine\"",
+    "A host wrapper (data-bx-host) in eva has the same sizes as outside it at 1440 and 390 px, and fields follow a --bx-font-size-md set around them"
   ],
   "dependsOn": [],
   "resources": [

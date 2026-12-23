@@ -35,7 +35,10 @@ export const SEMANTIC_TOKENS = [
 ] as const;
 export type SemanticToken = (typeof SEMANTIC_TOKENS)[number];
 
-/** Component tokens (styles/tokens.css): one component's slots, each defined from semantic tokens. */
+/**
+ * Component tokens (styles/tokens.css): one component's slots, each defined from semantic tokens. `--bx-control-font-size`
+ * is not listed: it is unset unless a theme sets it.
+ */
 export const COMPONENT_TOKENS = [
   '--bx-card-bg',
   '--bx-card-fg',
@@ -66,7 +69,6 @@ export const COMPONENT_TOKENS = [
   '--bx-control-fg',
   '--bx-control-border',
   '--bx-control-radius',
-  '--bx-control-font-size',
   '--bx-control-letter-spacing',
   '--bx-control-height',
   '--bx-control-padding',

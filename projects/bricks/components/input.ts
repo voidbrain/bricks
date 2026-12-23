@@ -74,7 +74,7 @@ export type InputValue = string | number | null;
       background: var(--bx-control-bg);
       color: var(--bx-control-fg);
       font: inherit;
-      font-size: var(--bx-control-font-size);
+      font-size: var(--bx-control-font-size, var(--bx-font-size-md));
       line-height: var(--bx-line-height-tight);
     }
     .bx-input::placeholder {
