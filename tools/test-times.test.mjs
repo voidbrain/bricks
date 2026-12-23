@@ -37,6 +37,7 @@ test('a passed browser test over half its own limit is listed with its time, a q
   const { times, summary } = run('browser', (r) => {
     r.onTestEnd(browserTest('slow | one', 120_000), { duration: 61_700, status: 'passed' });
     r.onTestEnd(browserTest('quick', 120_000), { duration: 59_900, status: 'passed' });
+    r.onTestEnd(browserTest('stopped', 120_000), { duration: 120_000, status: 'timedOut' });
     r.onTestEnd(browserTest('left out', 120_000), { duration: 0, status: 'skipped' });
     r.onEnd();
   });
@@ -45,10 +46,12 @@ test('a passed browser test over half its own limit is listed with its time, a q
     [
       ['catalogue › slow | one', 61.7, 120, 'passed'],
       ['catalogue › quick', 59.9, 120, 'passed'],
+      ['catalogue › stopped', 120, 120, 'timedOut'],
     ],
   );
   assert.match(times[0].at, /a\.spec\.ts:7$/);
-  assert.match(summary, /1 of 2 tests took more than half/);
+  assert.match(summary, /2 of 3 tests took more than half/);
+  assert.match(summary, /\| 120 \(failed\) \| 120 \|/);
   assert.match(summary, /\| 61\.7 \| 120 \| .*slow \\\| one/);
   assert.doesNotMatch(summary, /quick/);
 });

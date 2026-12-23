@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-084-T26",
+  "parent": "B-084",
+  "title": "Compare a test's time with a week of its own times",
+  "goal": "Compare a test's time with a week of its own times",
+  "status": "planned",
+  "acceptance": [
+    "The next decision after B-084-T18: with a week of saved times (the runs' test-times artifacts, from the day it lands), see how much one test's time varies between GitHub machines, and whether a PR that made a test slower can be told apart from a slow machine",
+    "If it can, that PR alone is stopped or warned, with a test for both cases; if not, the list stays as it is and the reason is recorded",
+    "2026-12-23: waits for the week of times"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "research",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

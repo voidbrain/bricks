@@ -176,7 +176,17 @@ jobs:
       - name: Test, with coverage
         if: steps.plan.outputs.records_only != 'true'
         # every library source file is included, so a file no test runs shows at 0 % instead of being left out
-        run: npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' && npx ng test catalogue --watch=false
+        run: npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' --reporters=default --reporters=./tools/test-times.mjs && npx ng test catalogue --watch=false --reporters=default --reporters=./tools/test-times.mjs
+
+      # Project step (B-084-T18): every test's time and limit, also of a run that passes.
+      - name: Times of the unit tests
+        if: ${{ !cancelled() && steps.plan.outputs.records_only != 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-times-unit
+          path: test-times
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Code coverage table (enforced since 2026-11-26)
         if: steps.plan.outputs.records_only != 'true'
@@ -249,7 +259,17 @@ jobs:
             node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
             select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
-          npm run test:browser -- "${select[@]}" --reporter=line,html --trace=retain-on-failure
+          npm run test:browser -- "${select[@]}" --reporter=line,html,./tools/test-times.mjs --trace=retain-on-failure
+
+      # B-084-T18: every test's time and limit, also of a part that passes; the slow ones are in the summary.
+      - name: Times of the browser tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-times-${{ matrix.part }}
+          path: test-times
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Browser report and traces on failure
         if: failure()
