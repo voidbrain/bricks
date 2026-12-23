@@ -6,6 +6,7 @@ import {
   ElementRef,
   TemplateRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   contentChildren,
   inject,
@@ -13,6 +14,7 @@ import {
   linkedSignal,
   model,
   signal,
+  untracked,
 } from '@angular/core';
 import { BxTabPanel, BxTabs, type TabItem } from './tabs';
 
@@ -196,13 +198,30 @@ export function presetLayout(preset: WindowPreset, ids: readonly string[]): Wind
   }));
 }
 
-/** One window of a `bx-window-layout`: `<ng-template bxWindow="shell-1" bxWindowTitle="Shell">…</ng-template>`. */
+/**
+ * One window of a `bx-window-layout`: `<ng-template bxWindow="shell-1" bxWindowTitle="Shell">…</ng-template>`. The
+ * page may fill the end of its title bar (F-095-T02): `bxWindowState` stands after the title (a state badge, the last
+ * message in a `bxWindowMessage`), `bxWindowActions` last in the bar (its buttons, such as Close).
+ */
 @Directive({ selector: 'ng-template[bxWindow]' })
 export class BxWindow {
   readonly bxWindow = input.required<string>();
   readonly bxWindowTitle = input.required<string>();
+  readonly bxWindowState = input<TemplateRef<unknown> | null>(null);
+  readonly bxWindowActions = input<TemplateRef<unknown> | null>(null);
   readonly template = inject(TemplateRef);
 }
+
+/** The text in a `bxWindowState` that gives way first, with an ellipsis, when the title bar has no room for all. */
+@Directive({
+  selector: '[bxWindowMessage]',
+  host: {
+    // It asks for no width of its own, so the title keeps its room until nothing is left of the message.
+    style:
+      'flex: 1 1 0; min-inline-size: 0; contain: inline-size; overflow: hidden; text-overflow: ellipsis; white-space: nowrap',
+  },
+})
+export class BxWindowMessage {}
 
 type Drag = {
   readonly id: string;
@@ -223,6 +242,18 @@ const EDGES = [
   'bottom-right',
 ] as const;
 
+/** What a press in the title bar acts on by itself: it starts no drag. */
+const CONTROLS =
+  'a[href], button, input, select, textarea, summary, label, [tabindex], [role="button"], [contenteditable]';
+
+/** The window that takes over from `gone`: the next one of `before` that is still in `ids`, else the one before it. */
+function heir(before: readonly string[], gone: string, ids: readonly string[]): string | undefined {
+  const at = before.indexOf(gone);
+  return [...before.slice(at + 1), ...before.slice(0, Math.max(at, 0)).reverse()].find((id) =>
+    ids.includes(id),
+  );
+}
+
 const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -238,15 +269,24 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
  * resize it, Alt+1…3 pick a preset (`one`, `side`, `grid`). The layout comes in and goes out as `[(layout)]`
  * (fractions of the area). Below `narrowWidth` px it shows one window at a time under `bx-tabs` and never changes the
  * layout. No animation.
+ *
+ * The active window, the last one clicked, typed or focused in, has an accent frame, a tinted title bar and
+ * `aria-current`; the other titles are muted (F-095-T04). When a window with the focus goes away, the focus goes to
+ * the next one, or to the area (F-095-T02).
  */
 @Component({
   selector: 'bx-window-layout',
   imports: [NgTemplateOutlet, BxTabs, BxTabPanel],
   template: `
     @if (narrow()) {
-      <bx-tabs [tabs]="tabs()" [label]="label()" [(selected)]="tab">
+      <bx-tabs [tabs]="tabs()" [label]="label()" [(selected)]="tab" (focusin)="focused = tab()">
         @for (w of windows(); track w.bxWindow()) {
           <ng-template [bxTabPanel]="w.bxWindow()">
+            @if (w.bxWindowState() || w.bxWindowActions()) {
+              <div class="bx-wl-strip">
+                <ng-container [ngTemplateOutlet]="barEnd" [ngTemplateOutletContext]="{ $implicit: w }" />
+              </div>
+            }
             <ng-container [ngTemplateOutlet]="w.template" />
           </ng-template>
         }
@@ -255,6 +295,8 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       <div
         class="bx-wl-area"
         role="group"
+        tabindex="-1"
+        [class.bx-wl-marked]="active() !== null"
         [class.bx-wl-dragging]="dragged() !== null"
         [attr.aria-label]="label()"
       >
@@ -264,17 +306,22 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               class="bx-wl-window"
               tabindex="0"
               [class.bx-wl-top]="dragged() === w.bxWindow()"
+              [class.bx-wl-active]="active() === w.bxWindow()"
+              [attr.aria-current]="active() === w.bxWindow() || null"
               [attr.aria-label]="w.bxWindowTitle()"
               [attr.data-window-id]="w.bxWindow()"
               [style.left.%]="r.x * 100"
               [style.top.%]="r.y * 100"
               [style.width.%]="r.width * 100"
               [style.height.%]="r.height * 100"
+              (focusin)="active.set(w.bxWindow()); focused = w.bxWindow()"
+              (pointerdown)="active.set(w.bxWindow())"
               (keydown)="onKey($event, w.bxWindow())"
             >
-              <header class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
-                {{ w.bxWindowTitle() }}
-              </header>
+              <div class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
+                <span class="bx-wl-name">{{ w.bxWindowTitle() }}</span>
+                <ng-container [ngTemplateOutlet]="barEnd" [ngTemplateOutletContext]="{ $implicit: w }" />
+              </div>
               <div class="bx-wl-body">
                 <ng-container [ngTemplateOutlet]="w.template" />
               </div>
@@ -289,8 +336,26 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
             </section>
           }
         }
+        @if (activeRect(); as r) {
+          <div
+            class="bx-wl-frame"
+            aria-hidden="true"
+            [style.left.%]="r.x * 100"
+            [style.top.%]="r.y * 100"
+            [style.width.%]="r.width * 100"
+            [style.height.%]="r.height * 100"
+          ></div>
+        }
       </div>
     }
+    <ng-template #barEnd let-w>
+      @if (w.bxWindowState(); as state) {
+        <div class="bx-wl-state"><ng-container [ngTemplateOutlet]="state" /></div>
+      }
+      @if (w.bxWindowActions(); as actions) {
+        <div class="bx-wl-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
+      }
+    </ng-template>
   `,
   styles: `
     :host {
@@ -327,6 +392,37 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
+    /* F-095-T04: over the window's border, so nothing moves; the window's own overflow would cut it off. */
+    .bx-wl-frame {
+      position: absolute;
+      z-index: 1;
+      box-sizing: border-box;
+      border: 2px solid var(--bx-accent);
+      border-radius: var(--bx-radius-sm);
+      pointer-events: none;
+    }
+    /* The accent and the focus colour are the same: the ring stands inside the frame, 2 px apart. */
+    .bx-wl-active:focus-visible {
+      outline: none;
+    }
+    .bx-wl-active:focus-visible ~ .bx-wl-frame {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: calc(-4px - var(--bx-focus-width));
+    }
+    .bx-wl-area:focus {
+      outline: none;
+    }
+    .bx-wl-area:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+    }
+    .bx-wl-title,
+    .bx-wl-strip,
+    .bx-wl-state,
+    .bx-wl-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
     .bx-wl-title {
       flex: none;
       padding: var(--bx-space-1) var(--bx-space-2);
@@ -334,12 +430,37 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       background: var(--bx-surface-sunken);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       cursor: move;
       user-select: none;
       touch-action: none;
+    }
+    .bx-wl-marked .bx-wl-title {
+      color: var(--bx-text-muted);
+    }
+    .bx-wl-marked .bx-wl-active .bx-wl-title {
+      background: color-mix(in srgb, var(--bx-accent) 20%, var(--bx-surface-sunken));
+      color: var(--bx-text);
+    }
+    .bx-wl-name {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-wl-strip {
+      padding-block-end: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wl-state {
+      flex: 1 0 auto;
+      font-weight: var(--bx-font-weight-regular);
+    }
+    /* Above the resize handles, whose corners reach into the bar. */
+    .bx-wl-actions {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      margin-inline-start: auto;
     }
     .bx-wl-body {
       flex: 1;
@@ -414,7 +535,26 @@ export class BxWindowLayout {
   protected readonly tabs = computed<TabItem[]>(() =>
     this.windows().map((w) => ({ id: w.bxWindow(), label: w.bxWindowTitle() })),
   );
-  protected readonly tab = linkedSignal<string>(() => this.windows()[0]?.bxWindow() ?? '');
+  private readonly ids = computed(() => this.windows().map((w) => w.bxWindow()));
+  protected readonly tab = linkedSignal<readonly string[], string>({
+    source: this.ids,
+    computation: (ids, last) =>
+      last && ids.includes(last.value)
+        ? last.value
+        : ((last && heir(last.source, last.value, ids)) ?? ids[0] ?? ''),
+  });
+  /** F-095-T04: the window last clicked, typed or focused in; null before, and once it is gone. */
+  protected readonly active = linkedSignal<readonly string[], string | null>({
+    source: this.ids,
+    computation: (ids, last) => (last?.value && ids.includes(last.value) ? last.value : null),
+  });
+  protected readonly activeRect = computed(() => {
+    const id = this.active();
+    return id === null ? undefined : this.rectOf(id);
+  });
+  /** The window that last had the focus, and the windows of the last render: for a window that goes away with it. */
+  protected focused: string | null = null;
+  private rendered: readonly string[] = [];
 
   constructor() {
     let observer: ResizeObserver | undefined;
@@ -433,6 +573,30 @@ export class BxWindowLayout {
     this.host.addEventListener('pointerup', end);
     this.host.addEventListener('pointercancel', end);
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    afterRenderEffect(() => {
+      const ids = this.ids();
+      untracked(() => this.keepFocus(ids));
+    });
+  }
+
+  /** F-095-T02: when the window with the focus is gone, the next one gets it (its tab, under tabs), else the area. */
+  private keepFocus(ids: readonly string[]): void {
+    const [gone, before] = [this.focused, this.rendered];
+    this.rendered = ids;
+    if (gone === null || ids.includes(gone)) return;
+    this.focused = null;
+    const at = document.activeElement;
+    if (at && at !== document.body) return;
+    const next = this.narrow() ? null : heir(before, gone, ids);
+    const target =
+      this.host.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+      (next ? this.frameOf(next) : null) ??
+      this.host.querySelector<HTMLElement>('.bx-wl-area');
+    target?.focus();
+  }
+
+  private frameOf(id: string): HTMLElement | null {
+    return this.host.querySelector(`.bx-wl-window[data-window-id="${CSS.escape(id)}"]`);
   }
 
   /** Sets the area's size in px (the layout measures its own box; a host or a test may set it). */
@@ -444,10 +608,13 @@ export class BxWindowLayout {
     return this.live().find((r) => r.id === id);
   }
 
+  /** The windows on screen: a closed one that keeps its place in the layout holds nothing off. */
   private px(): Map<string, PxRect> {
     const { width, height } = this.area();
+    const ids = this.ids();
+    const shown = this.live().filter((r) => ids.includes(r.id));
     return new Map(
-      this.live().map((r) => [
+      shown.map((r) => [
         r.id,
         { x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height },
       ]),
@@ -457,7 +624,8 @@ export class BxWindowLayout {
   private toFractions(rects: ReadonlyMap<string, PxRect>): WindowRect[] {
     const { width, height } = this.area();
     return this.live().map((r) => {
-      const p = rects.get(r.id)!;
+      const p = rects.get(r.id);
+      if (!p) return r;
       return {
         id: r.id,
         x: p.x / width,
@@ -511,6 +679,9 @@ export class BxWindowLayout {
 
   protected startDrag(ev: PointerEvent, id: string, kind: Drag['kind']): void {
     if (ev.button !== 0 || this.narrow()) return;
+    const bar = ev.currentTarget as Element;
+    const control = (ev.target as Element).closest(CONTROLS);
+    if (control && bar.contains(control)) return;
     ev.preventDefault();
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
@@ -554,12 +725,8 @@ export class BxWindowLayout {
     const preset = digit ? WINDOW_PRESETS[Number(digit) - 1] : undefined;
     if (preset) {
       ev.preventDefault();
-      this.layout.set(
-        presetLayout(
-          preset,
-          this.live().map((r) => r.id),
-        ),
-      );
+      const tiled = presetLayout(preset, [...this.px().keys()]);
+      this.layout.set(this.live().map((r) => tiled.find((t) => t.id === r.id) ?? r));
       return;
     }
     const delta = KEY_DELTA[ev.key];

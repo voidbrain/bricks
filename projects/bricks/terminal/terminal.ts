@@ -82,6 +82,10 @@ function themeFrom(host: HTMLElement): ITheme {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
+    /* F-095-T04: in the marked window of a bx-window-layout its frame says it; the window would cut this ring off. */
+    :host-context(.bx-wl-active):focus-within {
+      outline: none;
+    }
     .bx-terminal-screen {
       block-size: 100%;
       inline-size: 100%;

@@ -168,7 +168,8 @@ test('F-095-T02: at 320 px the state and the close button stand above the shown 
   await expect(strip).toBeVisible();
   const [s, t] = [(await strip.boundingBox())!, (await demo.locator('bx-terminal').boundingBox())!];
   expect(s.y + s.height).toBeLessThanOrEqual(t.y);
-  await expect(strip.getByRole('button', { name: 'Close' })).toBeInViewport();
+  await strip.scrollIntoViewIfNeeded();
+  await expect(strip.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
   await expect(demo.locator('.bx-wl-frame')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await axe(page, 'simple')).toEqual([]);

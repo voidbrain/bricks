@@ -1,0 +1,8 @@
+### Added
+
+- `bx-window-layout` marks the active window, the last one clicked, typed or focused in, with an accent frame, a tinted title bar and `aria-current="true"`; the titles of the others are muted. Nothing moves when it changes, and a `bx-terminal` in the marked window shows no focus ring of its own (F-095-T04, for 𖣂 NERV F-174-T03).
+- `bxWindow`: `bxWindowState` and `bxWindowActions` fill the end of a window's title bar with the page's state, last message (`bxWindowMessage`, cut first in a narrow window) and buttons such as Close; under tabs the same row stands above the shown window (F-095-T02, for 𖣂 NERV F-174-T05).
+
+### Changed
+
+- `bx-window-layout`: the title bar is a `<div>`, no longer a `<header>`, so a page's style for page headers does not reach it. When a window with the focus goes away, the focus goes to the next one or to the area; under tabs the shown tab stays when another window opens or closes. A closed window that keeps its place in the layout no longer holds the others off (F-095-T02).
