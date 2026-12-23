@@ -8,7 +8,8 @@
   "acceptance": [
     "Picture the owner approved 2026-12-22 (compact-1440, for 𖣂 NERV:F-238-T04). A batch's Stack button stands on its title line in both looks, a 24 px target that costs no height; the hours left are never cut. A lander has a compact look (name, how many wait, a chip per PR with its state, \"+N\") and a train one (name, checks, finish time, bar, only the PR and check that failed), each with the same button; the host keeps the state (stacked, stackToggle), so its Stack all switches them with the batches. Every train shows its project's mark before its name (owner: \"if train is project related should have icon too, like landers\"). Switching moves nothing in view. Specs failing first; browser test in every theme; a screenshot compared with the picture",
     "2026-12-22: implemented; specs committed failing first. The train mark, asked by the owner the same day, is in this step.",
-    "Owner, 2026-12-22, asked in chat whether a batch keeps its progress bar above the step icons or shows only the icons as in the approved picture: \"i'd keep the progress bar\". An accepted difference from the picture: the bar stays, and a review does not send it back."
+    "Owner, 2026-12-22, asked in chat whether a batch keeps its progress bar above the step icons or shows only the icons as in the approved picture: \"i'd keep the progress bar\". An accepted difference from the picture: the bar stays, and a review does not send it back.",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-033-T52",
@@ -38,6 +39,10 @@
   "prs": [
     {
       "pr": 614,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

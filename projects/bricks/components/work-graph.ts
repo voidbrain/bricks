@@ -601,10 +601,14 @@ const HOVER_GRACE_MS = 150;
                 />
                 <span class="bx-wg-item-meta">
                   <ng-container
-                    [ngTemplateOutlet]="rowWords"
+                    [ngTemplateOutlet]="rowTemplate() ?? rowWords"
                     [ngTemplateOutletContext]="{ $implicit: row.node }"
                   />
                 </span>
+                <ng-container
+                  [ngTemplateOutlet]="rowActions"
+                  [ngTemplateOutletContext]="{ $implicit: row.node }"
+                />
               </li>
             }
           </ul>
@@ -626,7 +630,7 @@ const HOVER_GRACE_MS = 150;
               />
               <span class="bx-wg-item-meta">
                 <ng-container
-                  [ngTemplateOutlet]="rowWords"
+                  [ngTemplateOutlet]="rowTemplate() ?? rowWords"
                   [ngTemplateOutletContext]="{ $implicit: row.node }"
                 />
                 @if (row.dependsOn.length) {
@@ -636,6 +640,10 @@ const HOVER_GRACE_MS = 150;
                   · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
                 }
               </span>
+              <ng-container
+                [ngTemplateOutlet]="rowActions"
+                [ngTemplateOutletContext]="{ $implicit: row.node }"
+              />
             </li>
           }
         </ul>
@@ -667,6 +675,29 @@ const HOVER_GRACE_MS = 150;
       {{ rowNames(node) }}
       @if (node.queue) {
         <span class="bx-wg-queue"><bx-icon name="runner" />{{ node.queue }}</span>
+      }
+    </ng-template>
+
+    <!-- F-017-T22: a tree or list row offers the card menu and, on an open row, the move buttons, like a card. -->
+    <ng-template #rowActions let-node>
+      @if (hasMenu(node) || (movable() && node.state !== 'done')) {
+        <span class="bx-wg-row-actions">
+          @if (hasMenu(node)) {
+            <button
+              type="button"
+              class="bx-sc-more bx-wg-row-more"
+              aria-haspopup="menu"
+              [attr.aria-label]="words().moreActionsFor + ' ' + node.id + ' ' + node.label"
+              (click)="menuRequest.emit(node.id)"
+            >
+              <bx-icon name="more" />
+            </button>
+          }
+          <ng-container
+            [ngTemplateOutlet]="moveControls"
+            [ngTemplateOutletContext]="{ $implicit: node }"
+          />
+        </span>
       }
     </ng-template>
 
@@ -1061,6 +1092,33 @@ const HOVER_GRACE_MS = 150;
       color: var(--bx-text-muted);
       overflow-wrap: anywhere;
     }
+    .bx-wg-row-actions {
+      grid-column: -2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--bx-space-1);
+    }
+    .bx-wg-row-actions .bx-wg-move {
+      margin-inline-start: 0;
+    }
+    .bx-wg-row-more {
+      box-sizing: border-box;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      cursor: pointer;
+    }
+    .bx-wg-row-more:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
+      outline-offset: 1px;
+    }
     .bx-wg-rank {
       display: inline-block;
       min-inline-size: 1.5em;
@@ -1138,6 +1196,8 @@ export class BxWorkGraph {
   readonly cardHeight = input<number | null>(null);
   /** F-017-T27: edge kinds drawn dotted (for example order lines), so they do not read as dependencies. */
   readonly dashedKinds = input<readonly string[]>([]);
+  /** F-017-T22: the host's words under each tree and list row's card, instead of project, area and queue. */
+  readonly rowTemplate = input<TemplateRef<{ $implicit: WorkGraphNode }> | null>(null);
   /** A card's move button was pressed; the host decides the new order. */
   readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
   /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */

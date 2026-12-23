@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-095-T03",
+  "parent": "F-095",
+  "title": "bx-window-layout: a window maximizes, and minimizes to a small bar",
+  "goal": "Make room for one window without losing the others",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T31. Its owner, 2026-12-22 about 23:15 in chat: \"can also maximize minimize?\"",
+    "Each window can have a maximize and a minimize button in its title bar, beside the page's own content there (F-095-T02); an input turns them on, off by default",
+    "Maximized, a window fills the area above the others; the same button, or Escape with the focus on the window's frame, puts it back. Its place in `[(layout)]` does not change meanwhile, and it cannot be dragged",
+    "Minimized, it goes to a bar at the bottom of the area with its title and a small template of the page (a state badge); a press brings it back to its place, or to the nearest free one. Its content stays alive: it is hidden, never destroyed, so a terminal keeps its text",
+    "Which window is maximized and which are minimized go in and out as data, apart from the fractions, so that a saved layout of today still loads",
+    "Presets and snapping leave minimized windows out; the bar takes its height from the area only while it has something in it",
+    "The words are inputs with English defaults. `bx-floating-panel` minimizes by a click on its title bar and has no button and no maximize: use its word (`minimized`), and add maximize, restore and minimize icons to the set if it has none that fit",
+    "The focus goes to the bar's button on minimize and back to the window on restore; both are announced. Below `narrowWidth`, with tabs, there are no buttons and every window has its tab",
+    "Failing tests first, one of them that the content of a minimized window is the same element after it comes back; every theme and mode, axe clean, 320 px; off, nothing changes; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [
+    "F-095-T02"
+  ],
+  "resources": [
+    "projects/bricks/components/window-layout.ts",
+    "projects/bricks/components/window-layout.spec.ts",
+    "projects/bricks/foundations/icons.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 642,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,6 +1,19 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
-import { isIconName } from '@voidbrain/bricks/foundations';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+  type TemplateRef,
+} from '@angular/core';
+import { isIconName, type IconName } from '@voidbrain/bricks/foundations';
 import {
   AREA_COLOR_TOKEN,
   BxIcon,
@@ -88,12 +101,18 @@ export interface TableTextMark {
 /**
  * F-044-T05: text that keeps a longer form: `label` is the visible text (it sorts the cell unless the row's `sort`
  * says otherwise), `hint` the full form as its title and a visually hidden line, `marks` follow the text, each
- * named. Without a hint or marks it draws as a string cell does.
+ * named. Without a hint, marks or an icon it draws as a string cell does.
  */
 export interface TableTextCell {
   readonly kind: 'text';
   readonly label: string;
+  /** F-044-T08: an icon before the text, hidden from screen readers: the word says the same. */
+  readonly icon?: IconName;
+  /** The icon's status colour, muted by default. */
+  readonly tone?: 'ok' | 'danger' | 'warn' | 'accent' | 'muted';
   readonly hint?: string;
+  /** F-044-T09: the cell takes focus and shows its `hint` in a tip on hover and focus, instead of as its title. */
+  readonly tip?: boolean;
   readonly marks?: readonly TableTextMark[];
 }
 
@@ -153,6 +172,14 @@ export interface TableCellActionEvent {
   readonly actionId: string;
 }
 
+/** F-044-T09: a text cell on the page. */
+interface CellAt {
+  readonly by: 'pointer' | 'focus';
+  readonly cell: HTMLElement;
+  readonly rowId: string;
+  readonly columnId: string;
+}
+
 const MARK_GLYPHS: Readonly<Record<TableMarkState, string>> = {
   fine: '✓',
   due: '•',
@@ -176,10 +203,12 @@ function cellSortKey(cell: TableCell | undefined): string | number {
   return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
 }
 
-/** The text of a cell that draws as a string: a string, or a text cell with no hint and no marks; else null. */
+/** The text of a cell that draws as a string: a string, or a text cell with no hint, marks or icon; else null. */
 function plainText(cell: TableCell | undefined): string | null {
   if (cell === undefined || typeof cell === 'string') return cell ?? '';
-  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length ? cell.label : null;
+  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length && !cell.icon
+    ? cell.label
+    : null;
 }
 
 function tokenColor(token: string | undefined): string | null {
@@ -279,7 +308,18 @@ function tokenColor(token: string | undefined): string | null {
                   @if (cell && typeof cell !== 'string' && plain === null) {
                     @switch (cell.kind) {
                       @case ('text') {
-                        <span class="bx-data-table-text-cell" [attr.title]="cell.hint ?? null">
+                        <span
+                          class="bx-data-table-text-cell"
+                          [attr.title]="cell.tip ? null : (cell.hint ?? null)"
+                          [attr.tabindex]="cell.tip && cell.hint ? 0 : null"
+                          (mouseenter)="reachCell('pointer', $event, row.id, column.id)"
+                          (focus)="reachCell('focus', $event, row.id, column.id)"
+                          (mouseleave)="leaveCellTip($event)"
+                          (blur)="leaveCell('focus')"
+                        >
+                          @if (cell.icon) {
+                            <bx-icon [name]="cell.icon" [attr.data-tone]="cell.tone ?? 'muted'" />
+                          }
                           {{ cell.label }}
                           @if (cell.hint) {
                             <span class="bx-data-table-sr-only">{{ cell.hint }}</span>
@@ -446,6 +486,9 @@ function tokenColor(token: string | undefined): string | null {
         </tbody>
       </table>
     </div>
+    @if (shownTip(); as shown) {
+      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ shown.hint }}</div>
+    }
     <!-- F-044-T06: an icon head shows the icon alone; its label is read, and label and hint show in a tooltip. -->
     <ng-template #headLabel let-column>
       @if (column.icon) {
@@ -641,6 +684,47 @@ function tokenColor(token: string | undefined): string | null {
     .bx-data-table-text-mark {
       flex: none;
     }
+    /* The word keeps the line of its row; the icon stands beside its middle. */
+    .bx-data-table-text-cell:has(> bx-icon) {
+      align-items: baseline;
+    }
+    .bx-data-table-text-cell bx-icon {
+      flex: none;
+      align-self: center;
+      color: var(--bx-text-muted);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='ok'] {
+      color: var(--bx-ok);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='danger'] {
+      color: var(--bx-danger);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='warn'] {
+      color: var(--bx-warn);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='accent'] {
+      color: var(--bx-accent);
+    }
+    .bx-data-table-text-cell:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    /* F-044-T09: in the browser's top layer, so the table's scroll box never cuts it; drawn as an icon head's tip. */
+    .bx-data-table-tip {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      inline-size: max-content;
+      max-inline-size: min(22rem, calc(100vw - 2 * var(--bx-space-2)));
+      margin: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+      overflow-wrap: anywhere;
+    }
     /* F-042-T02: a tone swatch before the icon, bordered as the area square so it keeps 3:1 on the surface. */
     .bx-data-table-icon-tone {
       flex: none;
@@ -804,11 +888,79 @@ export class BxDataTable {
 
   /** WCAG 1.4.13: Escape anywhere hides a shown tooltip without moving the pointer or focus; nothing else hears it. */
   protected hideTip(event: Event): void {
+    if (this.shownTip()) {
+      this.reached.set([]);
+      event.stopPropagation();
+      return;
+    }
     const open = this.tipOpen();
     if (open === null || this.tipHidden() === open) return;
     this.tipHidden.set(open);
     event.stopPropagation();
   }
+
+  /** F-044-T09: the text cells under the pointer and with the focus, the one reached last first. */
+  private readonly reached = signal<readonly CellAt[]>([]);
+  /** The first of them whose row gives a reason now, and that reason. */
+  protected readonly shownTip = computed(() => {
+    for (const at of this.reached()) {
+      const cell = this.rows().find((row) => row.id === at.rowId)?.cells[at.columnId];
+      if (cell && typeof cell !== 'string' && cell.kind === 'text' && cell.tip && cell.hint)
+        return { cell: at.cell, hint: cell.hint };
+    }
+    return null;
+  });
+  private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.sortedRows();
+      this.placeTip();
+    });
+    // Any scroll moves the cell: the page's, the table's, or a box's around it.
+    const move = () => this.placeTip();
+    document.addEventListener('scroll', move, { capture: true, passive: true });
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('scroll', move, true));
+  }
+
+  protected reachCell(by: CellAt['by'], event: Event, rowId: string, columnId: string): void {
+    const cell = event.currentTarget as HTMLElement;
+    this.reached.update((all) => [
+      { by, cell, rowId, columnId },
+      ...all.filter((at) => at.by !== by),
+    ]);
+  }
+
+  protected leaveCell(by: CellAt['by']): void {
+    this.reached.update((all) => all.filter((at) => at.by !== by));
+  }
+
+  /** The pointer may go from the cell to its tip and back. */
+  protected leaveCellTip(event: MouseEvent): void {
+    const to = event.relatedTarget as Node | null;
+    const pointed = this.reached().find((at) => at.by === 'pointer');
+    if (pointed?.cell.contains(to) || this.tip()?.nativeElement.contains(to)) return;
+    this.leaveCell('pointer');
+  }
+
+  /** Under its cell, or above it where there is no room, inside the window; gone with its row. */
+  private placeTip(): void {
+    if (this.reached().some((at) => !at.cell.isConnected))
+      this.reached.update((all) => all.filter((at) => at.cell.isConnected));
+    const cell = this.shownTip()?.cell;
+    const tip = this.tip()?.nativeElement;
+    if (!cell || !tip) return;
+    // Without the top layer (a test's page) it stands where it is.
+    if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
+    const at = cell.getBoundingClientRect();
+    // A cell scrolled out of the table's own box takes its tip along.
+    const box = cell.closest('.bx-data-table-scroll')!.getBoundingClientRect();
+    tip.style.visibility = at.right < box.left || at.left > box.right ? 'hidden' : '';
+    const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+    tip.style.left = `${Math.max(4, Math.min(at.left, innerWidth - w - 4))}px`;
+    tip.style.top = `${at.bottom + h > innerHeight - 4 ? Math.max(4, at.top - h) : at.bottom}px`;
+  }
+
   protected readonly isIcon = isIconName;
   private readonly tableUid = `bx-dt-${++nextTableId}`;
   private panelTrigger: HTMLElement | null = null;

@@ -8,7 +8,8 @@
   "acceptance": [
     "Found 2026-12-14 by FPVBuddy:F-008-T03: bx-button's host is inline-block and its inner button sizes to its content, so a host class (flex-1, w-full) widens the host but not the button; FPVBuddy's full-width primary buttons shrank to their text",
     "An optional input (block, boolean) makes the host and its button take the container's width; unset keeps today's look",
-    "A spec committed failing first; a catalogue sample; axe clean in every theme; CHANGELOG under Unreleased; released only with the owner's OK"
+    "A spec committed failing first; a catalogue sample; axe clean in every theme; CHANGELOG under Unreleased; released only with the owner's OK",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -54,6 +55,10 @@
     {
       "pr": 526,
       "note": "queue coding job"
+    },
+    {
+      "pr": 642,
+      "note": "recorded"
     }
   ]
 }
