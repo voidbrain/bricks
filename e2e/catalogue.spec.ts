@@ -7328,12 +7328,13 @@ test.describe('catalogue', () => {
             await expect
               .poll(async () => {
                 const { point, head } = await end(river, 'r-4->S-51', 'g-1');
+                // F-033-T60 (deliberate change): from the left, its arrowhead over the last 3 px to the head.
                 return (
                   !!point &&
-                  point.x >= head.left - 2 &&
-                  point.x <= head.right + 2 &&
-                  point.y >= head.top - 2 &&
-                  point.y <= head.bottom + 2
+                  point.x >= head.left - 4 &&
+                  point.x <= head.left &&
+                  point.y >= head.top &&
+                  point.y <= head.bottom
                 );
               })
               .toBe(true);
