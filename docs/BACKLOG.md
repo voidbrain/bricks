@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 226.25 h agent + 0.25 h owner across 152 open steps of 37 features and 26 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 226.25 h agent + 0.25 h owner across 153 open steps of 37 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -5211,6 +5211,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-116"></a>[🐞 B-116](#top)
+
+**A timeline row that wraps leaves its time alone under the icon**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-116-T01 — Note and time wrap together at the end of the row (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On a phone an action row with a note ('212 passed') has no room for note and time: the time alone wraps and stands at the row's start, under the icon, while the other rows keep it at the end. Found on 2026-12-23 by the coordinator in the pictures of NERV F-216-T10 |
+| **Reproduce** | Open the catalogue's Timeline actions at 390 px; e2e/timeline-row-end.spec.ts measures it |
+| **Check** | e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-116-t01"></a>B-116-T01 — Note and time wrap together at the end of the row (failing test first) | — | 0 h | 0 h | Implemented; verification pending | library | [PR #641](https://github.com/voidbrain/bricks/pull/641) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-116.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-116-T01: [PR #641](https://github.com/voidbrain/bricks/pull/641) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
