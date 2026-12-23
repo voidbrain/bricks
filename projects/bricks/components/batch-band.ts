@@ -223,8 +223,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             ></span>
           }
         </span>
-      } @else if (!stacked()) {
-        <!-- F-033-T30: a stacked band is its head and its cards, as NERV's mock (B·7): no meter. -->
+      } @else {
+        <!-- F-033-T59 (owner 2026-12-23): the bar stays when the band is stacked, which F-033-T30 left out. -->
         <bx-meter
           aria-hidden="true"
           label=""
@@ -746,8 +746,8 @@ export class BxBatchBand {
    */
   readonly stacked = input(false);
   /**
-   * F-033-T45 (owner 2026-12-19): a stacked band keeps its note line under the head, above the cards (still no meter),
-   * for a host that stacks by default. Off, a stacked band draws no note (F-033-T30).
+   * F-033-T45 (owner 2026-12-19): a stacked band keeps its note line under the head, above the cards, for
+   * a host that stacks by default. Off, a stacked band draws no note (F-033-T30).
    */
   readonly stackedNote = input(false);
   /** B-077-T02: the stacked cards' second line wraps instead of being cut, so a long meta ends visible. */
