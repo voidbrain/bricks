@@ -476,3 +476,8 @@ describe('bx-timeline-ticks (F-058-T02)', () => {
     expect(name()).toBe('At a glance: 2 actions');
   });
 });
+
+// B-084-T20: the spec files of a worker share one window; the next ones need its frames.
+it('gives the window its frames back after the fake time (B-084-T20)', async () => {
+  await new Promise((done) => requestAnimationFrame(done));
+});
