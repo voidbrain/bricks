@@ -1094,18 +1094,52 @@ describe('BxDataTable text cell with an icon and a tip (F-044-T08, F-044-T09)', 
     expect(tip()).toBeNull();
   });
 
-  it("the pointer's cell comes first; when it leaves, the focused cell's tip is back", () => {
+  /** Two rows with a reason each, and one with only an icon. */
+  const threeCells = () => {
     const { fixture, el, tip } = setupCell(failed);
     fixture.componentInstance.rows.set([
       { id: 'a', cells: { name: 'Relay', channel: failed, queue: '1' } },
       { id: 'b', cells: { name: 'Mast', channel: { ...failed, hint: 'No signal.' }, queue: '2' } },
+      {
+        id: 'c',
+        cells: {
+          name: 'Tent',
+          channel: { kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' },
+          queue: '3',
+        },
+      },
     ]);
     fixture.detectChanges();
-    const [one, two] = [...el.querySelectorAll<HTMLElement>('.bx-data-table-text-cell')];
+    const [one, two, plain] = [...el.querySelectorAll<HTMLElement>('.bx-data-table-text-cell')];
     const send = (to: HTMLElement, event: Event) => {
       to.dispatchEvent(event);
       fixture.detectChanges();
     };
+    return { one, two, plain, tip, send };
+  };
+
+  it('a pointer resting on a cell with no reason leaves the focused cell its tip', () => {
+    const { one, two, plain, tip, send } = threeCells();
+    send(one!, new FocusEvent('focus'));
+    send(plain!, new MouseEvent('mouseenter'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+    send(one!, new FocusEvent('blur'));
+    expect(tip()).toBeNull();
+    send(two!, new FocusEvent('focus'));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+  });
+
+  it('the cell reached last shows its tip, by pointer or by focus', () => {
+    const { one, two, tip, send } = threeCells();
+    send(one!, new MouseEvent('mouseenter'));
+    send(two!, new FocusEvent('focus'));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+    send(two!, new FocusEvent('blur'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+  });
+
+  it("when the pointer leaves, the focused cell's tip is back", () => {
+    const { one, two, tip, send } = threeCells();
     send(two!, new FocusEvent('focus'));
     send(one!, new MouseEvent('mouseenter'));
     expect(tip()!.textContent!.trim()).toBe(failed.hint);
