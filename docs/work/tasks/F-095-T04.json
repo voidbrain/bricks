@@ -4,7 +4,7 @@
   "parent": "F-095",
   "title": "bx-window-layout: the active window is clearly marked",
   "goal": "The reader sees at a glance which window they type in",
-  "status": "ready",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03. Its owner, 2026-12-23 about 00:38 in chat: \"code page windows, will the one with focus be more evident?\". Today only a window whose own frame has the keyboard focus gets a ring; typing inside one marks nothing",
     "The owner said yes to the picture coding-page-active-1440.png (the approved Coding page with the Claude Code terminal active), 2026-12-23 in chat: \"seven Coding pictures ok\". Build it as drawn there",
@@ -16,7 +16,10 @@
     "Not by colour alone: the frame is thicker and the title bar filled; in forced colours the frame stays. For screen readers the active window's section has `aria-current=\"true\"`, not announced at each change",
     "Below `narrowWidth`, with tabs, there is no mark: the selected tab says it",
     "Only existing tokens; the title keeps 4.5:1 and the frame 3:1 in every theme and mode",
-    "Failing tests first, one of them with a real terminal that has the focus and one that measures every window before and after a change; axe clean, 320 px; existing tests unchanged; catalogue example, style guide and changelog in the same change"
+    "Failing tests first, one of them with a real terminal that has the focus and one that measures every window before and after a change; axe clean, 320 px; existing tests unchanged; catalogue example, style guide and changelog in the same change",
+    "2026-12-23, built on feat/f-095-windows: a frame over the border drawn beside the window, checked with a focused terminal, every window's box before and after, contrast and axe in all six themes, light and dark (set with data-bx-mode); compared with coding-page-active-1440.png",
+    "2026-12-23, Review of ba26c4b6: a press on another window's title bar marked it while the typing still went to the old one. Fixed: the mark follows the focus, and such a press takes the focus into the window, where it was last. The first light and dark test never changed the mode (it set the system's colour scheme, which these themes do not read); fixed. No other test has that mistake",
+    "2026-12-23, closed: #647 merged as 7b65d62e with every check green (CI run 51313336309) after two fresh-context reviews; in the next build next-7b65d62, and in the next release"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,15 +38,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 642,
+      "note": "recorded"
+    },
+    {
+      "pr": 647,
       "note": "recorded"
     }
   ],
