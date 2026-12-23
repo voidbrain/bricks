@@ -869,7 +869,10 @@ test.describe('catalogue', () => {
       page,
     }) => {
       const demo = await openCodeViews(page, 'simple', mode);
-      for (const view of [demo.locator('bx-code-view').first(), demo.getByTestId('code-view-inline')]) {
+      for (const view of [
+        demo.locator('bx-code-view').first(),
+        demo.getByTestId('code-view-inline'),
+      ]) {
         await view.scrollIntoViewIfNeeded();
         const wrong = () =>
           view.evaluate((el) => {

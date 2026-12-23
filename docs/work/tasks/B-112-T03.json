@@ -4,13 +4,23 @@
   "parent": "B-112",
   "title": "bx-code-view: a new or deleted file's diff shows no empty line of the other side",
   "goal": "A new file reads as added lines only",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing browser test first: with an empty original no deleted line is shown, with an empty code no added line; an original of one empty line still counts as a line"
   ],
   "dependsOn": [],
   "resources": [
-    "projects/bricks/code-view/code-view.ts"
+    "changelog/unreleased/B-112-code-view-diff.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-112.md",
+    "docs/work/tasks/B-112-T01.json",
+    "docs/work/tasks/B-112-T02.json",
+    "docs/work/tasks/B-112-T03.json",
+    "docs/work/tasks/B-112-T04.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.spec.ts",
+    "projects/bricks/code-view/code-view.ts",
+    "projects/catalogue/src/app/sections/code-view.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,5 +39,9 @@
     "reviewed": "2026-12-22",
     "agentHours": 0.75
   },
-  "prs": []
+  "prs": [],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
 }

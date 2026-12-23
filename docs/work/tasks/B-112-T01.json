@@ -4,13 +4,23 @@
   "parent": "B-112",
   "title": "bx-code-view: brackets take a --bx-code-* colour in every theme",
   "goal": "Read the brackets of a file or diff on any theme",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing browser test first: every bracket's computed colour in a file and in a diff is one of the --bx-code-* tokens, in a dark and a light theme"
   ],
   "dependsOn": [],
   "resources": [
-    "projects/bricks/code-view/code-view.ts"
+    "changelog/unreleased/B-112-code-view-diff.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-112.md",
+    "docs/work/tasks/B-112-T01.json",
+    "docs/work/tasks/B-112-T02.json",
+    "docs/work/tasks/B-112-T03.json",
+    "docs/work/tasks/B-112-T04.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.spec.ts",
+    "projects/bricks/code-view/code-view.ts",
+    "projects/catalogue/src/app/sections/code-view.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,5 +39,9 @@
     "reviewed": "2026-12-22",
     "agentHours": 0.75
   },
-  "prs": []
+  "prs": [],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
 }

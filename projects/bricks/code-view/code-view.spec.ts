@@ -155,6 +155,19 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
   });
 
+  it('draws no box around the line of the cursor (B-112-T04)', async () => {
+    const { f } = await setup((h) => h.diff.set(true));
+    const css = [...document.querySelectorAll('style.monaco-colors')]
+      .map((s) => s.textContent)
+      .join('\n');
+    const boxes = [...css.matchAll(/\.current-line-exact[^{]*\{ border: 2px solid ([^;]+);/g)];
+    expect(css).toContain('.monaco-editor');
+    expect(boxes.map(([, c]) => c).filter((c) => !/^(rgba\(.*, 0\)|#\w{6}00)$/.test(c!))).toEqual(
+      [],
+    );
+    f.destroy();
+  });
+
   // B-091: an error Monaco throws after dispose() is nobody's to catch, so Vitest fails the run with it.
   it('a diff destroyed as soon as it has drawn leaves nothing of Monaco running (B-091)', async () => {
     const { f, el, loaded } = await setup((h) => h.diff.set(true));

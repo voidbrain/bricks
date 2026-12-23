@@ -4,14 +4,24 @@
   "parent": "B-112",
   "title": "bx-code-view: a narrow or no scroll strip beside a diff on a phone",
   "goal": "Give a phone's width to the code",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing browser test first: at 390 px the strip beside an inline diff is at most 10 px wide or absent; long lines scroll inside the diff or wrap, and the page never scrolls sideways",
     "B-091's order at closing still holds: its test passes unchanged"
   ],
   "dependsOn": [],
   "resources": [
-    "projects/bricks/code-view/code-view.ts"
+    "changelog/unreleased/B-112-code-view-diff.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-112.md",
+    "docs/work/tasks/B-112-T01.json",
+    "docs/work/tasks/B-112-T02.json",
+    "docs/work/tasks/B-112-T03.json",
+    "docs/work/tasks/B-112-T04.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.spec.ts",
+    "projects/bricks/code-view/code-view.ts",
+    "projects/catalogue/src/app/sections/code-view.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -30,5 +40,9 @@
     "reviewed": "2026-12-22",
     "agentHours": 0.75
   },
-  "prs": []
+  "prs": [],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
 }
