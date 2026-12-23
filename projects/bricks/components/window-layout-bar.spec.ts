@@ -73,7 +73,7 @@ describe('BxWindowLayout: the active window (F-095-T04)', () => {
     expect(el.querySelector('.bx-wl-marked')).toBeNull();
   });
 
-  it('marks the window last focused or pressed in, anywhere inside it, with a frame at its place', () => {
+  it('marks the window last focused in, anywhere inside it, with a frame at its place', () => {
     const { f, el, win, current } = setup();
     el.querySelector<HTMLInputElement>('.typed-b')!.focus();
     f.detectChanges();
@@ -87,12 +87,31 @@ describe('BxWindowLayout: the active window (F-095-T04)', () => {
       '50%',
     ]);
     expect(frame.getAttribute('aria-hidden')).toBe('true');
-    press(el.querySelector('.text-c')!, 'pointerdown', 0, 0);
-    f.detectChanges();
-    expect(current()).toEqual(['c']);
     win('a').focus();
     f.detectChanges();
     expect(current()).toEqual(['a']);
+  });
+
+  it('a press on a title bar takes the focus into its window: where it was last, else on its frame', () => {
+    const { f, el, win, current } = setup();
+    const typed = el.querySelector<HTMLInputElement>('.typed-b')!;
+    typed.focus();
+    press(win('c').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    f.detectChanges();
+    expect(document.activeElement).toBe(win('c'));
+    expect(current()).toEqual(['c']);
+    press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    f.detectChanges();
+    expect(document.activeElement).toBe(typed);
+    expect(current()).toEqual(['b']);
+  });
+
+  it('a press on a title bar never gives the focus back to a button in it', () => {
+    const { win } = setup();
+    win('b').querySelector<HTMLElement>('.close')!.focus();
+    win('c').focus();
+    press(win('b').querySelector('.bx-wl-name')!, 'pointerdown', 0, 0);
+    expect(document.activeElement).toBe(win('b'));
   });
 
   it('stays marked while the focus is elsewhere on the page', () => {

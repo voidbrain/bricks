@@ -50,11 +50,13 @@ for (const mode of ['light', 'dark'] as const)
   test(`F-095-T04: the window with the terminal's focus is marked, and nothing moves, in every theme (${mode}) @one-theme`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: mode });
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const theme of THEMES) {
       await openTheme(page, theme);
       const demo = demoOf(page, theme);
+      await page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
       await demo.scrollIntoViewIfNeeded();
       await expect(demo.locator('.xterm-screen')).toBeVisible();
       await expect(demo.locator('.bx-wl-frame')).toHaveCount(0);
@@ -204,4 +206,81 @@ test('F-095-T01: a snapped edge has a 2 px accent line across the area while dra
     await page.mouse.up();
     await expect(lines).toHaveCount(0);
   }
+});
+
+test.describe('F-095-T04: the marked window is the one that takes the typing', () => {
+  test.use({ hasTouch: true });
+  for (const by of ['click', 'tap'] as const)
+    test(`after a ${by} on a title bar`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await openTheme(page, 'simple');
+      const demo = demoOf(page, 'simple');
+      const press = (at: Locator) => (by === 'click' ? at.click() : at.tap());
+      const typed = demo.locator('.xterm-rows');
+      await demo.locator('.xterm-screen').click();
+      await page.keyboard.type('first');
+      await expect(typed).toContainText('first');
+      // Another window's title: the terminal gets nothing more.
+      await press(winOf(demo, 'editor').locator('.bx-wl-name'));
+      await expect(winOf(demo, 'editor')).toHaveAttribute('aria-current', 'true');
+      await expect(winOf(demo, 'editor')).toBeFocused();
+      await page.keyboard.type('second');
+      // The terminal's own title: it takes the typing at once.
+      await press(winOf(demo, 'agent').locator('.bx-wl-name'));
+      await expect(winOf(demo, 'agent')).toHaveAttribute('aria-current', 'true');
+      await page.keyboard.type('third');
+      await expect(typed).toContainText('firstthird');
+      // An edge too, and a window that has the focus keeps it where it is.
+      await winOf(demo, 'agent').locator('.bx-wl-name').click();
+      await expect(demo.locator('.xterm-helper-textarea')).toBeFocused();
+      const edge = (await winOf(demo, 'notes').boundingBox())!;
+      await page.mouse.click(edge.x + edge.width / 2, edge.y + edge.height - 2);
+      await expect(winOf(demo, 'notes')).toBeFocused();
+    });
+});
+
+test('F-095-T02: a window that closes by itself leaves a reader who has gone elsewhere alone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openTheme(page, 'simple');
+  const demo = demoOf(page, 'simple');
+  await winOf(demo, 'notes').locator('.bx-wl-body').click();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.mouse.click(2, 2);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await winOf(demo, 'notes')
+    .locator('.bx-wl-actions button')
+    .evaluate((el: HTMLElement) => el.click());
+  await expect(winOf(demo, 'notes')).toHaveCount(0);
+  expect(await page.evaluate(() => [scrollY, document.activeElement?.tagName])).toEqual([
+    0,
+    'BODY',
+  ]);
+});
+
+test('F-095-T02: a window closed through a confirm dialog gives the focus to the next one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openTheme(page, 'simple');
+  const demo = demoOf(page, 'simple');
+  const close = winOf(demo, 'agent').locator('.bx-wl-actions button');
+  await close.focus();
+  // The page asks first, and closes the window while its dialog is still open.
+  await close.evaluate((el: HTMLElement) => {
+    const dialog = document.createElement('dialog');
+    const yes = document.createElement('button');
+    yes.textContent = 'Yes, close it';
+    yes.onclick = () => {
+      el.click();
+      setTimeout(() => dialog.close(), 200);
+    };
+    dialog.append(yes);
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+  await page.getByRole('button', { name: 'Yes, close it' }).click();
+  await expect(winOf(demo, 'agent')).toHaveCount(0);
+  await expect(winOf(demo, 'editor')).toBeFocused();
 });
