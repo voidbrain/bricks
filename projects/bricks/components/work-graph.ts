@@ -1356,16 +1356,21 @@ export class BxWorkGraph {
   }
 
   /** Open cards in queue order: the first cannot move earlier, the last cannot move later. */
-  private readonly openOrder = computed(() =>
-    this.graph().heads.size
+  private readonly openOrder = computed(() => {
+    // B-117: the text list stands in its own order, whatever the layout behind it.
+    if (this.display() === 'text')
+      return this.orderedRows()
+        .filter((r) => r.node.state !== 'done')
+        .map((r) => r.node.id);
+    return this.graph().heads.size
       ? this.stepOrder()
           .filter((n) => n.state !== 'done')
           .map((n) => n.id)
       : [...this.layout().nodes]
           .filter((p) => p.node.state !== 'done')
           .sort((a, b) => a.index - b.index)
-          .map((p) => p.node.id),
-  );
+          .map((p) => p.node.id);
+  });
 
   protected canMove(id: string, direction: 'earlier' | 'later'): boolean {
     const order = this.openOrder();

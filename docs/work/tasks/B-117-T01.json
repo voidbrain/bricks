@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-117-T01",
+  "parent": "B-117",
+  "title": "The move limits follow the list while it shows (failing test first)",
+  "goal": "The move limits follow the list while it shows (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "While the text list shows, only its first open row cannot move earlier and only its last open row cannot move later, in every layout; the drawn layouts are unchanged",
+    "2026-12-23, fixed on feat/f-095-windows: while the text list shows, the limits follow its own rows; the test failed before (B could not move earlier, instead of A)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/work-graph.ts",
+    "projects/bricks/components/work-graph-layouts.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 647,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
