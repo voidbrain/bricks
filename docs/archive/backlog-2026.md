@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 1 | 2 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 2 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
@@ -2311,6 +2311,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-23: its steps are closed, their PRs merged on green CI. 2026-12-22: opened; first step F-092-T01. 2026-12-23: prepared for 14.13.0, moved to 14.14.0 before it was pushed, for the fix of the worktree sweep (project-harness B-224).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-093
+
+**A PR that changes only records skips every heavy CI step, not only the browser jobs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #637 and #645 CI runs, one of each kind.
+
+| | |
+|---|---|
+| **Issue** | The browser jobs already skip on a records-only PR (B-084-T07), but the verify job still runs the unit tests, coverage, type check, both builds and the consumer test: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/**: verify runs every step. |
+| **Check** | A records-only PR skips the heavy steps of verify, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything in verify. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #637 and #645 CI runs, one of each kind. 2026-12-22: opened; first step F-093-T01.
 
 **Estimates:** No remaining effort.
 
