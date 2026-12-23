@@ -172,6 +172,13 @@ export interface TableCellActionEvent {
   readonly actionId: string;
 }
 
+/** F-044-T09: a text cell on the page. */
+interface CellAt {
+  readonly cell: HTMLElement;
+  readonly rowId: string;
+  readonly columnId: string;
+}
+
 const MARK_GLYPHS: Readonly<Record<TableMarkState, string>> = {
   fine: '✓',
   due: '•',
@@ -304,10 +311,10 @@ function tokenColor(token: string | undefined): string | null {
                           class="bx-data-table-text-cell"
                           [attr.title]="cell.tip ? null : (cell.hint ?? null)"
                           [attr.tabindex]="cell.tip && cell.hint ? 0 : null"
-                          (mouseenter)="openCellTip($event, cell)"
-                          (focus)="openCellTip($event, cell)"
+                          (mouseenter)="pointed.set(tipAt($event, row.id, column.id))"
+                          (focus)="focused.set(tipAt($event, row.id, column.id))"
                           (mouseleave)="leaveCellTip($event)"
-                          (blur)="cellTip.set(null)"
+                          (blur)="focused.set(null)"
                         >
                           @if (cell.icon) {
                             <bx-icon [name]="cell.icon" [attr.data-tone]="cell.tone ?? 'muted'" />
@@ -478,8 +485,8 @@ function tokenColor(token: string | undefined): string | null {
         </tbody>
       </table>
     </div>
-    @if (cellTip(); as shown) {
-      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ shown.hint }}</div>
+    @if (tipHint(); as hint) {
+      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ hint }}</div>
     }
     <!-- F-044-T06: an icon head shows the icon alone; its label is read, and label and hint show in a tooltip. -->
     <ng-template #headLabel let-column>
@@ -676,8 +683,13 @@ function tokenColor(token: string | undefined): string | null {
     .bx-data-table-text-mark {
       flex: none;
     }
+    /* The word keeps the line of its row; the icon stands beside its middle. */
+    .bx-data-table-text-cell:has(> bx-icon) {
+      align-items: baseline;
+    }
     .bx-data-table-text-cell bx-icon {
       flex: none;
+      align-self: center;
       color: var(--bx-text-muted);
     }
     .bx-data-table-text-cell bx-icon[data-tone='ok'] {
@@ -875,8 +887,9 @@ export class BxDataTable {
 
   /** WCAG 1.4.13: Escape anywhere hides a shown tooltip without moving the pointer or focus; nothing else hears it. */
   protected hideTip(event: Event): void {
-    if (this.cellTip()) {
-      this.cellTip.set(null);
+    if (this.tipHint()) {
+      this.pointed.set(null);
+      this.focused.set(null);
       event.stopPropagation();
       return;
     }
@@ -886,8 +899,17 @@ export class BxDataTable {
     event.stopPropagation();
   }
 
-  /** F-044-T09: the text cell whose hint shows as a tip. */
-  protected readonly cellTip = signal<{ cell: HTMLElement; hint: string } | null>(null);
+  /** F-044-T09: the text cells under the pointer and with the focus; the pointer's comes first. */
+  protected readonly pointed = signal<CellAt | null>(null);
+  protected readonly focused = signal<CellAt | null>(null);
+  /** The reason that cell has now, shown as a tip; null when it has none any more. */
+  protected readonly tipHint = computed(() => {
+    const at = this.pointed() ?? this.focused();
+    const cell = at && this.rows().find((row) => row.id === at.rowId)?.cells[at.columnId];
+    return cell && typeof cell !== 'string' && cell.kind === 'text' && cell.tip
+      ? (cell.hint ?? null)
+      : null;
+  });
   private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
 
   constructor() {
@@ -901,31 +923,33 @@ export class BxDataTable {
     inject(DestroyRef).onDestroy(() => document.removeEventListener('scroll', move, true));
   }
 
-  protected openCellTip(event: Event, cell: TableTextCell): void {
-    if (cell.tip && cell.hint)
-      this.cellTip.set({ cell: event.currentTarget as HTMLElement, hint: cell.hint });
+  protected tipAt(event: Event, rowId: string, columnId: string): CellAt {
+    return { cell: event.currentTarget as HTMLElement, rowId, columnId };
   }
 
-  /** The pointer may go from the cell to its tip and back; the focused cell keeps it. */
+  /** The pointer may go from the cell to its tip and back. */
   protected leaveCellTip(event: MouseEvent): void {
     const to = event.relatedTarget as Node | null;
-    const cell = this.cellTip()?.cell;
-    if (cell?.contains(to) || this.tip()?.nativeElement.contains(to)) return;
-    if (cell !== document.activeElement) this.cellTip.set(null);
+    if (this.pointed()?.cell.contains(to) || this.tip()?.nativeElement.contains(to)) return;
+    this.pointed.set(null);
   }
 
   /** Under its cell, or above it where there is no room, inside the window; gone with its row. */
   private placeTip(): void {
-    const cell = this.cellTip()?.cell;
+    for (const at of [this.pointed, this.focused])
+      if (at()?.cell.isConnected === false) at.set(null);
+    const cell = (this.pointed() ?? this.focused())?.cell;
     const tip = this.tip()?.nativeElement;
     if (!cell || !tip) return;
-    if (!cell.isConnected) return this.cellTip.set(null);
     // Without the top layer (a test's page) it stands where it is.
     if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
     const at = cell.getBoundingClientRect();
+    // A cell scrolled out of the table's own box takes its tip along.
+    const box = cell.closest('.bx-data-table-scroll')!.getBoundingClientRect();
+    tip.style.visibility = at.right < box.left || at.left > box.right ? 'hidden' : '';
     const [w, h] = [tip.offsetWidth, tip.offsetHeight];
     tip.style.left = `${Math.max(4, Math.min(at.left, innerWidth - w - 4))}px`;
-    tip.style.top = `${at.bottom + h > innerHeight - 4 ? at.top - h : at.bottom}px`;
+    tip.style.top = `${at.bottom + h > innerHeight - 4 ? Math.max(4, at.top - h) : at.bottom}px`;
   }
 
   protected readonly isIcon = isIconName;
