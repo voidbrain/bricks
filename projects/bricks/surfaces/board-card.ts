@@ -650,7 +650,7 @@ function clampSize(i: BoardItem, v: number): number {
       gap: var(--bx-space-1);
     }
     .bx-board-card-project-icon {
-      font-size: var(--bx-font-size-md);
+      font-size: var(--bx-chart-font-size-md);
     }
     .bx-board-card-project-description {
       margin: var(--bx-space-1) 0 0;
@@ -802,7 +802,7 @@ function clampSize(i: BoardItem, v: number): number {
     }
     .bx-board-card-diagram .bx-board-card-project-head {
       justify-content: center;
-      font-size: var(--bx-font-size-lg);
+      font-size: var(--bx-chart-font-size-lg);
     }
     .bx-board-card-diagram .bx-board-card-project-description {
       margin: 0;
@@ -817,10 +817,11 @@ function clampSize(i: BoardItem, v: number): number {
     .bx-board-card-diagram .bx-board-card-group text {
       fill: var(--bx-text-muted);
     }
+    /* B-123: the board is drawn smaller on a phone, so its text keeps the charts' sizes in every theme. */
     text {
       fill: var(--bx-text);
       font-family: var(--bx-font);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
     }
     .bx-board-card-link {
       fill: none;
@@ -843,7 +844,7 @@ function clampSize(i: BoardItem, v: number): number {
       padding: var(--bx-space-2);
       overflow: hidden;
       color: var(--bx-text);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-chart-font-size-sm);
       overflow-wrap: anywhere;
     }
     .bx-board-card-muted {

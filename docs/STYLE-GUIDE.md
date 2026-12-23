@@ -119,7 +119,7 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 
 ## Foundations
 
-- **Type:** sizes `--bx-font-size-xs` 11 px to `--bx-font-size-2xl` 23 px; body line height 1.5; eva has the scale and the 1.4 line height of 𖣂 NERV's old EVA dashboard (B-123): 9, 10, 11, 12, 18 and 20 px. Charts read `--bx-chart-font-size-xs` to `-lg` (11, 12, 14 and 16 px in every theme), so their text stays readable (B-005) and fits the layout made for it; weights regular 400, medium 500, bold 700.
+- **Type:** sizes `--bx-font-size-xs` 11 px to `--bx-font-size-2xl` 23 px; body line height 1.5; eva has the scale and the 1.4 line height of 𖣂 NERV's old EVA dashboard (B-123): 9, 10, 11, 12, 18 and 20 px. Charts and the drawing in `bx-board-card` read `--bx-chart-font-size-xs` to `-lg` (11, 12, 14 and 16 px in every theme), so their text stays readable (B-005) and fits the layout made for it; weights regular 400, medium 500, bold 700.
 - **Spacing:** a 4 px grid, `--bx-space-1` 4 px to `--bx-space-8` 32 px.
 - **Radii and lines:** `--bx-radius-0`, `-sm` 3 px, `-md` 6 px, `-lg` 8 px; 1 px lines.
 - **Focus:** a 3 px `--bx-focus` outline, 2 px offset, on `:focus-visible`, inside any themed root (`foundations.css`).
