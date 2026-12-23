@@ -127,7 +127,7 @@ export interface LandingBoardLabels {
   readonly stack: string;
   /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or none has it. */
   readonly fixedIn: string;
-  /** B-120: neither: somebody fixes it, but no batch the river draws. */
+  /** B-121: neither: somebody fixes it, but no batch the river draws. */
   readonly outside: string;
   readonly nobody: string;
 }
@@ -735,7 +735,7 @@ function path(
     .bx-lb-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 3px; /* B-120: three chips with four digits and "+N" in one row of a queue's column. */
+      gap: 3px; /* B-121: three chips with four digits and "+N" in one row of a queue's column. */
       min-inline-size: 0;
       margin: 0;
       padding: 0;

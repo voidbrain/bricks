@@ -20,7 +20,7 @@ export interface RiverReturn {
   readonly mark?: string;
   readonly from: RiverReturnEnd;
   readonly to?: RiverReturnEnd;
-  /** B-120: a `fix` with no `to` that somebody works on where the river draws no batch. */
+  /** B-121: a `fix` with no `to` that somebody works on where the river draws no batch. */
   readonly outside?: boolean;
   /** B-106-T03: why, in the host's words, one plain sentence ("#507 failed: browser 3"): shown at the line pointed at. */
   readonly reason?: string;

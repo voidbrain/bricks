@@ -2905,7 +2905,7 @@ export class BxRiver {
       const note = { kind: r.kind, before, after, what: r.what, title: before + r.what + after };
       out.set(id, [
         ...(out.get(id) ?? []),
-        // B-120: a carried step without its mark, as drawn.
+        // B-121: a carried step without its mark, as drawn.
         { ...note, quiet, ...(r.mark && r.kind === 'fix' ? { mark: r.mark } : {}) },
       ]);
     };

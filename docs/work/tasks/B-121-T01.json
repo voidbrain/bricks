@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "B-120-T01",
-  "parent": "B-120",
+  "id": "B-121-T01",
+  "parent": "B-121",
   "title": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
   "goal": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
   "status": "planned",
@@ -24,7 +24,7 @@
     "projects/catalogue/src/app/sections/river-landing-board.ts",
     "e2e/catalogue.spec.ts",
     "docs/STYLE-GUIDE.md",
-    "changelog/unreleased/B-120-river-returns.md"
+    "changelog/unreleased/B-121-river-returns.md"
   ],
   "capabilities": [
     "bounded-edit"

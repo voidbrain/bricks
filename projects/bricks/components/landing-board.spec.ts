@@ -230,7 +230,7 @@ describe('BxLandingBoard in a river (F-033-T49)', () => {
         words(p),
         p.classList.contains('bx-sr-only'),
       ]);
-    // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
+    // B-121 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
     expect(said('[data-lander-id="red"]')).toEqual([
       ['#8 sent back · not in a queue', false],
       ['#9 fixed outside the queues', false],

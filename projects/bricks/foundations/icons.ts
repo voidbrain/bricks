@@ -145,7 +145,7 @@ export const ICONS = {
   zoom: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4', 'M11 8v6', 'M8 11h6'],
   // F-033-T36: a waiting PR cell on the river (𖣂 NERV F-181-T46's mock): a clock face.
   clock: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7v5l3 2'],
-  // F-033-T49: a PR sent back by its lander (bx-landing-board), apart from a failed one: a raised hand (B-120).
+  // F-033-T49: a PR sent back by its lander (bx-landing-board), apart from a failed one: a raised hand (B-121).
   'sent-back': [
     'M8 12V6a1.5 1.5 0 0 1 3 0v5',
     'M11 11V4.5a1.5 1.5 0 0 1 3 0V11',

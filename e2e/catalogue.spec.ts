@@ -6103,8 +6103,8 @@ test.describe('catalogue', () => {
       }
     });
 
-  // B-120: the drawing the owner of 𖣂 NERV approved (return lines, 2026-12-22), in a column as wide as there.
-  test('river return lines (B-120): the count of more PRs stands in the row of the chips, and the words of what went back are whole @one-theme', async ({
+  // B-121: the drawing the owner of 𖣂 NERV approved (return lines, 2026-12-22), in a column as wide as there.
+  test('river return lines (B-121): the count of more PRs stands in the row of the chips, and the words of what went back are whole @one-theme', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -6480,7 +6480,7 @@ test.describe('catalogue', () => {
         /↩\s*fixing\s*\S+\s*#965/,
       ]);
       await expect(river.locator('.bx-lb-return:not(.bx-sr-only)')).toHaveText([
-        // B-120 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
+        // B-121 (deliberate change, the owner of 𖣂 NERV 2026-12-23: "not in a queue"): it said "nobody on it".
         '#967 sent back · not in a queue',
         '#972 fixed outside the queues',
       ]);
