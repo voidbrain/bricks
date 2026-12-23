@@ -159,6 +159,17 @@ describe('BxWindowLayout: the active window (F-095-T04)', () => {
     expect(document.activeElement).toBe(win('d'));
   });
 
+  it('show(id) does not mark a window that cannot take the focus, as behind a modal dialog (F-095-T06)', () => {
+    const { f, el, layout, win, current } = setup();
+    el.querySelector<HTMLInputElement>('.typed-a')!.focus();
+    f.detectChanges();
+    win('b').focus = () => undefined;
+    layout.show('b');
+    f.detectChanges();
+    f.detectChanges();
+    expect(current()).toEqual(['a']);
+  });
+
   it('stays marked while the focus is elsewhere on the page', () => {
     const { f, el, win, current } = setup();
     win('a').focus();
