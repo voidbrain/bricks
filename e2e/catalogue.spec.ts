@@ -4526,7 +4526,10 @@ test.describe('catalogue', () => {
           river.evaluate((el) =>
             [...el.querySelectorAll('.bx-wg-line')].map((l) => ({
               line: l.getAttribute('data-line')!,
-              quiet: getComputedStyle(l).opacity !== '1',
+              // B-106-T03: lines of one batch step back together, as one group.
+              quiet: [l, l.closest('.bx-rv-need')].some(
+                (e) => e && getComputedStyle(e).opacity !== '1',
+              ),
             })),
           );
         expect((await state()).filter((l) => l.quiet)).toEqual([]);
@@ -4553,6 +4556,224 @@ test.describe('catalogue', () => {
         await card.locator('button').first().focus();
         await expect(river.locator('.bx-dependency-lines-quiet').first()).toBeAttached();
       });
+
+      // B-106-T03: the owner of 𖣂 NERV 2026-12-22: "show on each line its one on hover", "not legend but motivation".
+      test('a line pointed at says why, on every kind of line; one without a reason says so; no line takes a press from a card @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        const tip = river.locator('.bx-rv-tip');
+        const middle = (line: Locator, path: string, back = 0) =>
+          line.locator(path).evaluate(async (p: SVGPathElement, end) => {
+            p.scrollIntoView({ block: 'center' });
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const all = p.getTotalLength();
+            const at = p.getPointAtLength(end ? all - end : all / 2);
+            const { x, y } = at.matrixTransform(p.getScreenCTM()!);
+            return { x, y };
+          }, back);
+        const at = async (line: Locator, path = '.bx-wg-edge', back = 0) => {
+          const { x, y } = await middle(line, path, back);
+          await page.mouse.move(x, y);
+        };
+        const needs = river.locator('.bx-wg-line[data-edge-kind="needs"]');
+        await at(needs.first(), '.bx-wg-edge', 14);
+        await expect(tip).toContainText('waits: S-');
+        const box = (await tip.boundingBox())!;
+        expect(box.x >= 0 && box.x + box.width <= 1440 && box.y >= 0).toBe(true);
+        expect(await tip.evaluate((t) => t.matches(':popover-open'))).toBe(true);
+        // What a batch waits for with no line of its own is said at the line it is reached through.
+        const also = river.locator('.bx-wg-line[aria-label*="also "]').first();
+        await at(also, '.bx-wg-edge', 14);
+        await expect(tip).toContainText(/also [ABCD]·1\d(, [ABCD]·1\d)*, through [ABCD]·1\d/);
+        await at(river.locator('[data-line="live-a1->live-a2"]'));
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends, about/);
+        await at(river.locator('[data-line="live-a4->live-a5"]'));
+        await expect(tip).toHaveText(/^\s*no reason given\s*$/);
+        await page.mouse.move(1, 1);
+        await expect(tip).toHaveCount(0);
+        // By keyboard, and Escape puts it away.
+        await river.locator('[data-line="live-a1->live-a2"]').evaluate((l: SVGElement) => {
+          l.focus({ focusVisible: true } as FocusOptions);
+        });
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends/);
+        await page.keyboard.press('Escape');
+        await expect(tip).toHaveCount(0);
+
+        const section = page.locator('section[data-bx-theme="base"]');
+        const board = section.locator('[data-testid="river-fit"] bx-river');
+        await section.locator('[data-return-lines]').click();
+        await expect(board.locator('.bx-rv-return')).toHaveCount(3);
+        const said = board.locator('.bx-rv-tip');
+        for (const [from, why] of [
+          ['red', '#965 sent back: the lint check fails on two files'],
+          ['lb-512', '#507 failed: browser 3, a card loses its focus'],
+          ['lb-a', 'S-105 moved: it waits for an answer until tomorrow'],
+        ] as const) {
+          await at(board.locator(`.bx-rv-return[data-from="${from}"]`), '.bx-rv-return-line');
+          await expect(said).toHaveText(new RegExp(`^\\s*${why}\\s*$`));
+          await expect(board.locator('.bx-rv-return[data-lit]')).toHaveCount(1);
+          await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
+        }
+        const up = board.locator('.bx-lb-arrows g', {
+          has: page.locator('[data-from="Queue D"][data-to="red"]'),
+        });
+        const start = await middle(up, '[data-arrow]', 0);
+        const foot = await up.locator('[data-arrow]').evaluate((p: SVGPathElement) => {
+          const { x, y } = p.getPointAtLength(12).matrixTransform(p.getScreenCTM()!);
+          return { x, y };
+        });
+        expect(start.x).toBeGreaterThan(0);
+        await page.mouse.move(foot.x, foot.y);
+        await expect(said).toHaveText(/^\s*#967 waits for its review\s*$/);
+        await expect(up).toHaveAttribute('data-look', 'lit');
+        await expect(board.locator('.bx-rv-return[data-quiet]')).toHaveCount(3);
+
+        // A line with the keyboard's focus: the arrows step back as for the pointer.
+        await page.mouse.move(1, 1);
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '1');
+        await board
+          .locator('.bx-wg-line[data-edge-kind="queue"]')
+          .first()
+          .evaluate((l: SVGElement) => l.focus({ focusVisible: true } as FocusOptions));
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
+        await page.keyboard.press('Escape');
+        await expect(said).toHaveCount(0);
+
+        // Inside its edge a card is under no line: a press on it is the card's.
+        const covered = await board.evaluate((el) =>
+          [...el.querySelectorAll('bx-batch-band .bx-bb-frame, .bx-lb-card')].flatMap((c) => {
+            c.scrollIntoView({ block: 'center' });
+            const r = c.getBoundingClientRect();
+            const spots: string[] = [];
+            for (let y = r.top + 2; y < r.bottom - 2; y += 6)
+              for (const x of [r.left + 2, r.right - 2])
+                if (document.elementFromPoint(x, y)?.closest('[data-line]'))
+                  spots.push(`${c.className} ${Math.round(x - r.left)},${Math.round(y - r.top)}`);
+            return spots;
+          }),
+        );
+        expect(covered).toEqual([]);
+      });
+
+      // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
+      for (const width of [1440, 390])
+        test(`a line's reason goes with a tap beside it, a press outside, a scroll and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
+          page,
+        }) => {
+          const river = await open(page, 'base');
+          await page.setViewportSize({ width, height: 900 });
+          const tip = river.locator('.bx-rv-tip');
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+          const tap = async (x: number, y: number) => {
+            await cdp.send('Input.dispatchTouchEvent', {
+              type: 'touchStart',
+              touchPoints: [{ x, y }],
+            });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          };
+          const line = river.locator('[data-line="live-a1->live-a2"]');
+          const place = () =>
+            line.locator('.bx-wg-edge').evaluate(async (p: SVGPathElement) => {
+              p.scrollIntoView({ block: 'center' });
+              await new Promise((done) => setTimeout(done, 100));
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+          const said = /^\s*starts when A·11 ends/;
+          const say = async () => {
+            const at = await place();
+            await tap(at.x, at.y);
+            await expect(tip).toHaveText(said);
+            return at;
+          };
+          const at = await say();
+          await tap(at.x + 60, at.y);
+          await expect(tip).toHaveCount(0);
+          // Outside the river: the page's own heading, brought beside it.
+          await say();
+          await page.evaluate(() => {
+            const out = document.createElement('h2');
+            out.id = 'outside';
+            out.textContent = 'Outside';
+            out.style.cssText = 'position: fixed; inset: 0 auto auto 0; margin: 0; z-index: 9';
+            document.body.append(out);
+            // A panel beside the river, that scrolls by itself.
+            const log = document.createElement('div');
+            log.id = 'log';
+            log.style.cssText =
+              'position: fixed; inset: auto auto 0 0; block-size: 20px; inline-size: 40px; overflow: auto';
+            log.append(document.createElement('p'));
+            (log.firstChild as HTMLElement).style.blockSize = '400px';
+            document.body.append(log);
+          });
+          await tap(10, 10);
+          await expect(tip).toHaveCount(0);
+          await say();
+          await page.evaluate(
+            () =>
+              new Promise((done) => {
+                const log = document.querySelector('#log')!;
+                log.addEventListener('scroll', () => requestAnimationFrame(done), { once: true });
+                log.scrollTop = 100;
+              }),
+          );
+          await expect(tip).toHaveText(said);
+          await page.evaluate(() => scrollBy(0, 150));
+          await expect(tip).toHaveCount(0);
+
+          // The pointer rests on one line, the focus goes to another: the words and the light are the focus's.
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+          const rest = await place();
+          await page.mouse.move(rest.x, rest.y);
+          await expect(tip).toHaveText(said);
+          const other = river.locator('.bx-wg-line[data-edge-kind="queue"]').nth(1);
+          const near = async () => {
+            const box = (await tip.boundingBox())!;
+            const mid = await other.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+            return Math.min(Math.abs(box.y - mid.y), Math.abs(box.y + box.height - mid.y));
+          };
+          await other.evaluate((l: SVGElement) => {
+            l.focus({ focusVisible: true } as FocusOptions);
+          });
+          const name = (await other.getAttribute('aria-label'))!;
+          await expect
+            .poll(async () => name.includes((await tip.innerText()).trim().split('\n')[0]!))
+            .toBe(true);
+          await expect(tip).not.toHaveText(said);
+          await expect(other).toHaveClass(/bx-dependency-lines-lit/);
+          await expect(line).toHaveClass(/bx-dependency-lines-quiet/);
+          await expect.poll(near).toBeLessThan(30);
+          // It goes with its line as the page scrolls, and comes back when the pointer has been elsewhere.
+          await page.evaluate(() => scrollBy(0, 40));
+          await expect.poll(near).toBeLessThan(30);
+          const again = await line.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+            const { x, y } = p
+              .getPointAtLength(p.getTotalLength() / 2)
+              .matrixTransform(p.getScreenCTM()!);
+            return { x, y };
+          });
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.mouse.move(1, 60);
+          await expect(tip).not.toHaveText(said);
+          await expect.poll(near).toBeLessThan(30);
+          await other.evaluate((l: SVGElement) => l.blur());
+          await expect(tip).toHaveCount(0);
+          // Escape, with the focus outside the river.
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.keyboard.press('Escape');
+          await expect(tip).toHaveCount(0);
+        });
 
       test('the lines follow a card that grows by itself, and the stacked look @one-theme', async ({
         page,

@@ -36,6 +36,18 @@ export const LIVE_BATCHES: readonly RiverBatch[] = LIVE_QUEUES.flatMap((queue, q
         ...(i ? others.filter((r) => (q * 2 + r + i) % 3).map((r) => id(r, i - 1)) : []),
         ...(i > 1 ? [id((q + 1) % 4, i - 2)] : []),
       ],
+      // B-106-T03: why each line is there; the last row has none, as a host may not know.
+      ...(i && i < 4
+        ? {
+            startReason: `starts when ${'ABCD'[q]}·${10 + i} ends, about ${at.slice(11, 16)}`,
+            needReasons: Object.fromEntries(
+              [0, 1, 2, 3].map((r) => [
+                id(r, i - 1),
+                `${'ABCD'[q]}·${11 + i} waits: S-${100 * (q + 1) + 10 * i} needs S-${100 * (r + 1) + 10 * (i - 1) + 9} (an invented step), not done yet`,
+              ]),
+            ),
+          }
+        : {}),
     };
   }),
 );
