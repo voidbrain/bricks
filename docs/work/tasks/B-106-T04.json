@@ -2,15 +2,20 @@
   "version": 1,
   "id": "B-106-T04",
   "parent": "B-106",
-  "title": "Metro lines are routed fast enough for a plan of ten batches a queue",
-  "goal": "Metro lines are routed fast enough for a plan of ten batches a queue",
+  "title": "The lines are drawn after the cards, in small portions, and fade in",
+  "goal": "The lines are drawn after the cards, in small portions, and fade in",
   "status": "planned",
   "acceptance": [
     "Review of B-106-T01 on a busy Mac, 36 px gaps: 4 queues of 5 batches median 69 ms (slowest 166 ms), 5 of 8 183 ms (725 ms), 6 of 10 510 ms (1110 ms), each time cards, columns or needs change. A larger plan would stutter",
-    "The routing has a limit, or runs after the page is drawn, so that 6 queues of 10 batches do not hold the page; the live-size sample keeps the same lines; a unit test bounds the work by a count, not by time"
+    "The owner of 𖣂 NERV, 2026-12-22, on hearing that a larger plan could stutter: \"lazy load fade in anyway?\": always, not only for a large plan",
+    "The cards draw at once; the lines are routed after that draw, in portions that never hold the page over 50 ms (or in a worker), the ones in view first, those further down as they come near",
+    "They fade in shortly; no fade with reduced motion, and none again on a refresh where nothing changed",
+    "A line is never shown wrong: the old lines stay until the new ones are ready, or go if their cards moved",
+    "Browser test first: 6 queues of 10 batches, no task over 50 ms from the routing, the cards there before the first line, the same lines at the end as the live-size sample has today",
+    "Review of B-106-T03, 2026-12-23, from reading: when a card changes its size while a line has the keyboard's focus, the reason follows its line at once, not only at the next scroll or focus change"
   ],
   "dependsOn": [
-    "B-106-T01"
+    "B-106-T03"
   ],
   "resources": [
     "AGENTS.md"
@@ -26,11 +31,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "3 h agent",
+    "size": "large",
+    "estimate": "6 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 3
+    "agentHours": 6
   },
   "category": "code",
   "prs": [],
