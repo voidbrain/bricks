@@ -851,6 +851,144 @@ test.describe('catalogue', () => {
     expect(stylesheets.length).toBe(1);
   });
 
+  /** The variant preview alone in one theme and mode, its code views loaded. */
+  async function openCodeViews(page: Page, theme: string, mode: string): Promise<Locator> {
+    await openTheme(page, 'variant');
+    await page.selectOption('#variant-theme', theme);
+    await page.selectOption('#variant-mode', mode);
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await expect(preview).toHaveAttribute('data-bx-mode', mode);
+    await preview.getByRole('button', { name: /Load the code view/ }).click();
+    const demo = preview.locator('[data-testid="code-view"]');
+    await expect(demo.locator('.view-line').first()).toBeAttached();
+    return demo;
+  }
+
+  for (const mode of MODES)
+    test(`B-112-T01: every bracket of a file and of a diff takes a --bx-code-* colour, simple ${mode} @one-theme`, async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', mode);
+      for (const view of [
+        demo.locator('bx-code-view').first(),
+        demo.getByTestId('code-view-inline'),
+      ]) {
+        await view.scrollIntoViewIfNeeded();
+        const wrong = () =>
+          view.evaluate((el) => {
+            const probe = document.createElement('span');
+            el.append(probe);
+            const tokens = ['fg', 'comment', 'keyword', 'string', 'number', 'type'].map((t) => {
+              probe.style.color = `var(--bx-code-${t})`;
+              return getComputedStyle(probe).color;
+            });
+            probe.remove();
+            const spans = [...el.querySelectorAll('.view-line span span')].filter((s) =>
+              /^[\s()[\]{}]*[()[\]{}][\s()[\]{}]*$/.test(s.textContent!.replace(/\u00a0/g, ' ')),
+            );
+            if (spans.length < 4) return [`only ${spans.length} brackets drawn`];
+            return spans
+              .map((s) => [s.textContent, getComputedStyle(s).color])
+              .filter(([, colour]) => !tokens.includes(colour!));
+          });
+        // One with no partner too: Monaco would mark it red, in code that is only a part of a file.
+        await view.evaluate((el) => {
+          const lone = document.createElement('span');
+          lone.innerHTML = '<span class="unexpected-closing-bracket">)</span>';
+          el.querySelector('.view-line')!.append(lone);
+        });
+        // Monaco colours a text a moment after it draws it.
+        await expect.poll(wrong).toEqual([]);
+        await page.waitForTimeout(500);
+        expect(await wrong()).toEqual([]);
+      }
+    });
+
+  test('B-112-T02: at 390 px the strip beside an inline diff is at most 10 px, long lines scroll inside it, the page never sideways @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const view = demo.getByTestId('code-view-inline');
+    await view.scrollIntoViewIfNeeded();
+    await expect(view.locator('.line-insert').first()).toBeAttached();
+    const look = () =>
+      view.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const editor = el.querySelector('.editor.modified')!.getBoundingClientRect();
+        const bar = el.querySelector('.editor.modified .scrollbar.vertical');
+        return {
+          strip: Math.round(box.right - editor.right) + (bar?.getBoundingClientRect().width ?? 0),
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+    await expect.poll(async () => (await look()).strip).toBeLessThanOrEqual(10);
+    expect((await look()).page).toBeLessThanOrEqual(0);
+    // The long line's end is out of the view, and a sideways scroll in the view brings it in.
+    const hidden = () =>
+      view.evaluate((el) => {
+        const code = el.querySelector('.editor.modified')!;
+        const ends = [...code.querySelectorAll('.view-line > span')].map(
+          (s) => s.getBoundingClientRect().right,
+        );
+        return Math.round(Math.max(...ends) - code.getBoundingClientRect().right);
+      });
+    expect(await hidden()).toBeGreaterThan(20);
+    await view.locator('.editor.modified').hover();
+    // Monaco takes one wheel event, however long, as one short move.
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(120, 0);
+        return hidden();
+      })
+      .toBeLessThanOrEqual(0);
+    expect((await look()).page).toBeLessThanOrEqual(0);
+  });
+
+  test('B-112-T02: both sides of a diff keep their names when its box gets narrow and wide again @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    for (const [view, label] of [
+      [demo.locator('bx-code-view').nth(2), 'Relay change (variant)'],
+      [demo.getByTestId('code-view-inline'), 'Relay change, inline (variant)'],
+    ] as const) {
+      await view.scrollIntoViewIfNeeded();
+      // Monaco draws one column up to 900 px; the strip of change marks goes under 480 px.
+      for (const width of ['950px', '850px', '400px', '850px', '950px']) {
+        await view.evaluate((el, w) => ((el as HTMLElement).style.inlineSize = w), width);
+        await page.waitForTimeout(400);
+        // Monaco hides the side before in one column, but it keeps its name for when it shows again.
+        for (const [side, name] of [
+          ['original', 'before'],
+          ['modified', 'after'],
+        ])
+          await expect(
+            view.locator(`.editor.${side} [aria-label^="${label}, ${name}"]`),
+            `${label} ${name} ${width}`,
+          ).toHaveCount(1);
+      }
+    }
+  });
+
+  test('B-112-T03: a new file shows added lines only, a deleted file deleted lines only @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const added = demo.getByTestId('code-view-new');
+    await added.scrollIntoViewIfNeeded();
+    await expect(added.locator('.view-overlays .line-insert')).toHaveCount(5);
+    await expect(added.locator('.view-overlays .char-insert')).toHaveCount(5);
+    await expect(added.locator('.line-delete, .char-delete, .gutter-delete')).toHaveCount(0);
+    await expect(added.locator('.inline-deleted-margin-view-zone')).toHaveCount(0);
+    const deleted = demo.getByTestId('code-view-deleted');
+    await deleted.scrollIntoViewIfNeeded();
+    await expect(deleted.locator('.view-overlays .line-delete')).toHaveCount(4);
+    await expect(deleted.locator('.view-overlays .char-delete')).toHaveCount(4);
+    await expect(deleted.locator('.view-lines').last()).toContainText('retryDelay');
+    await expect(deleted.locator('.line-insert, .char-insert, .gutter-insert')).toHaveCount(0);
+  });
+
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
     page,
   }) => {

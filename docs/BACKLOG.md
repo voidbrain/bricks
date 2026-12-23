@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 213.5 h agent + 0.25 h owner across 133 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 220.5 h agent + 0.25 h owner across 141 open steps of 37 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -581,6 +581,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### <a id="f-092"></a>[✨ F-092](#top)
+
+**Reconcile Harness 14.14.0 (from 14.9.1)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | [F-093-T01](#f-093-t01) | 🤖 | — | — |
+
+💻 **→** Next: F-092-T01 — Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness 14.14.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps, a sweep that loses no commit. Bricks is on 14.9.1. |
+| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.1. |
+| **Check** | check-harness --strict matches v14.14.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-092-t01"></a>F-092-T01 — Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | — | [F-093-T01](#f-093-t01) | maintenance | [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-092.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-092-T01: [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -2001,9 +2042,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-044-T08 — bx-data-table: a text cell can start with an icon in a status colour (Planned).
 
 | | |
 |---|---|
@@ -2013,9 +2054,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 3.5 h (3 of 7 steps) | 0 h (0 of 7 steps recorded) | 0 h | 7 of 7 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-044-t08"></a>F-044-T08 — bx-data-table: a text cell can start with an icon in a status colour | — | 0 h | 1 h | Planned | library | — |
+| 🟢 Small | **Total** | 3.5 h (3 of 8 steps) | 0 h (0 of 8 steps recorded) | 1 h | 7 of 8 completed | | |
 
 <details><summary>Done steps (7)</summary>
 
@@ -2804,6 +2846,50 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-112"></a>[🐞 B-112](#top)
+
+**bx-code-view: brackets hard to read on a dark theme, a wide scroll strip on a phone, a red line above a new file's diff**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-112-T01 — bx-code-view: brackets take a --bx-code-&#42; colour in every theme (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Four faults of `bx-code-view`'s diff, seen on 2026-12-22 in real screenshots while drawing NERV F-216-T04 (monaco-editor 0.58.0, dark theme, invented files): - brackets are dark blue and green, in colours no `--bx-code-*` token gives, and hard to read on a dark ground; - at 390 px the scroll strip with the change marks takes about 30 px of a diff about 300 px wide; - a file that is new (`original` is an empty text) starts with an empty red line, as if a line had been deleted; - a white box stands around the first line of each side (the line of the cursor). |
+| **Reproduce** | Show `bx-code-view` with `original` and `code` in a dark theme; at 390 px with `diffLayout` inline; and with `original` set to an empty text. |
+| **Check** | A browser test for each step passes and failed before the fix; a real screenshot at 1440 and 390 px in a dark and a light theme shows all four gone. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-112-t01"></a>B-112-T01 — bx-code-view: brackets take a --bx-code-&#42; colour in every theme | — | 0 h | 0.75 h | Implemented; verification pending | library | [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded |
+| 🟢 Small | <a id="b-112-t02"></a>B-112-T02 — bx-code-view: a narrow or no scroll strip beside a diff on a phone | — | 0 h | 0.75 h | Implemented; verification pending | library | [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded |
+| 🟢 Small | <a id="b-112-t03"></a>B-112-T03 — bx-code-view: a new or deleted file's diff shows no empty line of the other side | — | 0 h | 0.75 h | Implemented; verification pending | library | [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded |
+| 🟢 Small | <a id="b-112-t04"></a>B-112-T04 — bx-code-view: no box around the line of the cursor | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2.5 h | 0 of 4 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-112.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-112-T01: [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded · B-112-T02: [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded · B-112-T03: [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded · B-112-T04: [PR #638](https://github.com/voidbrain/bricks/pull/638) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-040"></a>[✨ F-040](#top)
 
 **Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main**
@@ -2812,7 +2898,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it (Planned).
+💻 **→** Next: F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2824,7 +2910,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | 3 h | Planned | — | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4 |
+| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
 | 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | [F-040-T01](#f-040-t01) | — | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
@@ -2835,7 +2921,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4 · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
+| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -3066,7 +3152,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-006-T11 — bx-code-view: highlighted code and diffs, editable on request (Implemented; verification pending).
 
@@ -3084,7 +3170,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-006-t25"></a>F-006-T25 — bx-icon-button: a tap opens and closes its tooltip on touch devices | — | 0 h | 1 h | Implemented; verification pending | library | [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded; [PR #458](https://github.com/voidbrain/bricks/pull/458) recorded |
 | 🟢 Small | <a id="f-006-t27"></a>F-006-T27 — Compact bx-card that stretches to its row, and a 44 px bx-button for touch | 1 h | 0 h | 1 h | Implemented; verification pending | adoption | [PR #616](https://github.com/voidbrain/bricks/pull/616) recorded; [PR #628](https://github.com/voidbrain/bricks/pull/628) built |
 | 🟡 Medium | <a id="f-006-t28"></a>F-006-T28 — A busy state for bx-button, bx-icon-button and a bx-menu item | — | 0 h | 2 h | Planned | adoption | [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded |
-| 🔴 Large | **Total** | 39.5 h (19 of 28 steps) | 0 h (0 of 28 steps recorded) | 6 h | 24 of 28 completed | | |
+| 🟡 Medium | <a id="f-006-t30"></a>F-006-T30 — bx-code-view: open at a line, the line in view and marked | — | 0 h | 1.5 h | Planned | library | — |
+| 🔴 Large | **Total** | 39.5 h (19 of 29 steps) | 0 h (0 of 29 steps recorded) | 7.5 h | 24 of 29 completed | | |
 
 <details><summary>Done steps (24)</summary>
 
@@ -5807,6 +5894,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-091-T01: [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-093"></a>[✨ F-093](#top)
+
+**A PR that changes only records skips every heavy CI step, not only the browser jobs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | [F-092-T01](#f-092-t01), `project-harness:F-164-T01` | — | 🤖 | — | — |
+
+💻 **→** Next: F-093-T01 — The records level of the verification planner in the verify job (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The browser jobs already skip on a records-only PR (B-084-T07), but the verify job still runs the unit tests, coverage, type check, both builds and the consumer test: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/**: verify runs every step. |
+| **Check** | A records-only PR skips the heavy steps of verify, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything in verify. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-093-t01"></a>F-093-T01 — The records level of the verification planner in the verify job | — | 0 h | 1 h | Implemented; verification pending | `project-harness:F-164-T01`, [F-092-T01](#f-092-t01) | — | maintenance | [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-093.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-093-T01: [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
