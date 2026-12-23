@@ -4,12 +4,13 @@
   "parent": "F-033",
   "title": "bx-river: a line to a step in no batch runs down the middle of the gap beside the batches",
   "goal": "bx-river: a line to a step in no batch runs down the middle of the gap beside the batches",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Found by the review of #661: a line to a step in no batch ran 1 px beside the batch it passed, so it looked as if it started there.",
     "Such a line runs down the middle of the gap between two columns, several spread evenly around the middle, at least 6 px from any batch where there is room, and clear of a line that goes back; on a phone it stands clear of its own batch. The landing board's arrows, the return lines and the lines between batches keep their ways.",
     "The lines of two cards keep apart beside the list's heading (unit test).",
-    "A fourth trunk in the lane beside the steps: only if it fits without a wider lane."
+    "A fourth trunk in the lane beside the steps does not fit without a wider lane: the arrowhead takes 15 px, the axis' ring needs about 4 px, and in the 8 px between them three lit lines of 2.5 px stand 4 px apart; four would stand under 3 px apart and read as one. A fourth card's lines share a trunk, as before.",
+    "2026-12-23: implemented, tests first. Drawing with 650 steps, pointer to lines, median before and after: 5.7 and 6.0 ms, 5.8 and 6.1 ms, 9.0 and 9.8 ms (at a quarter of the speed 26.5 and 28.3, 21.5 and 23.5, 34.9 and 39.7 ms). The arrows of the landing board are the same, path for path."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,15 +28,7 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
-  "history": [
-    {
-      "date": "2026-12-23",
-      "text": "Landed in a merge train",
-      "pr": 659,
-      "train": 660,
-      "commit": "82d7ca954b21e517833992fafdff71d7148a45c4"
-    }
-  ],
+  "history": [],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -47,7 +40,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0
+    "agentHours": 1.5
   },
   "category": "code",
   "prs": [],
