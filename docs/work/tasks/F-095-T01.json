@@ -4,15 +4,17 @@
   "parent": "F-095",
   "title": "bx-window-layout: snap lines while dragging",
   "goal": "The reader sees where a window will snap",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03 (windows with magnetic borders)",
-    "Condition: build it once the owner has said yes to 𖣂 NERV's Coding page pictures (at rest, dragging, phone; NERV:F-174). They were sent to the owner on 2026-12-22; no answer is recorded here yet",
     "While a window is dragged by its title bar or resized, each of its edges that has snapped to the edge of the area or of another window gets a line 2 px wide in the accent colour, across the whole area; at most one per edge",
     "The lines come from the match that `snapMove` and `snapEdge` already find, not from a second calculation; an edge that is near but not snapped has none",
     "They go away on release and on a cancelled drag, take no pointer events, are hidden from screen readers and do not move; moving by keys shows none",
     "Compared side by side with the dragging picture of NERV:F-174",
-    "Failing tests first; every theme and mode, axe clean, 320 px; the existing tests stay unchanged; catalogue example, style guide and changelog in the same change"
+    "Failing tests first; every theme and mode, axe clean, 320 px; the existing tests stay unchanged; catalogue example, style guide and changelog in the same change",
+    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23",
+    "2026-12-23, built on feat/f-095-windows from the match snapMove and snapEdge find; an edge a neighbour shares and moves along with is no snap and has no line; compared with coding-page-dragging-1440.png",
+    "2026-12-23, closed: #647 merged as 7b65d62e with every check green (CI run 51313336309) after two fresh-context reviews; in the next build next-7b65d62, and in the next release"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,15 +33,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 647,
       "note": "recorded"
     }
   ],

@@ -4,8 +4,10 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   TemplateRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   contentChildren,
   inject,
@@ -13,6 +15,7 @@ import {
   linkedSignal,
   model,
   signal,
+  untracked,
 } from '@angular/core';
 import { BxTabPanel, BxTabs, type TabItem } from './tabs';
 
@@ -64,19 +67,51 @@ function lines(others: readonly PxRect[], area: AreaSize, axis: 'x' | 'y'): numb
   return [0, area[size], ...others.flatMap((o) => [o[axis], o[axis] + o[size]])];
 }
 
-/** The shift (≤ `snap`) that brings the nearer of `edges` onto a line; 0 when none is close enough. */
-function snapShift(edges: readonly number[], targets: readonly number[], snap: number): number {
-  let best = 0;
+/**
+ * The shift (≤ `snap`) that brings the nearer of `edges` onto a line, 0 when none is close enough; `on` holds the
+ * lines that edges lie on after it.
+ */
+function snapMatch(
+  edges: readonly number[],
+  targets: readonly number[],
+  snap: number,
+): { shift: number; on: number[] } {
+  let shift = 0;
   let bestDistance = snap + 1;
   for (const e of edges)
     for (const t of targets) {
       const d = Math.abs(t - e);
       if (d <= snap && d < bestDistance) {
-        best = t - e;
+        shift = t - e;
         bestDistance = d;
       }
     }
-  return best;
+  const on = edges.flatMap((e) => targets.find((t) => Math.abs(e + shift - t) <= EPSILON) ?? []);
+  return { shift, on };
+}
+
+/** Where a snapped edge lies on its axis: `x` is a vertical line, `y` a horizontal one (F-095-T01). */
+interface SnapLine {
+  readonly axis: 'x' | 'y';
+  readonly at: number;
+}
+
+function movedOnto(
+  r: PxRect,
+  others: readonly PxRect[],
+  area: AreaSize,
+  snap: number,
+): { rect: PxRect; on: SnapLine[] } {
+  const x = snapMatch([r.x, r.x + r.width], lines(others, area, 'x'), snap);
+  const y = snapMatch([r.y, r.y + r.height], lines(others, area, 'y'), snap);
+  const placed = { ...r, x: r.x + x.shift, y: r.y + y.shift };
+  const rect = clampInto(placed, area);
+  // Pushed back into the area, it left the lines of that axis.
+  const on = [
+    ...(rect.x === placed.x ? x.on.map((at): SnapLine => ({ axis: 'x', at })) : []),
+    ...(rect.y === placed.y ? y.on.map((at): SnapLine => ({ axis: 'y', at })) : []),
+  ];
+  return { rect, on };
 }
 
 /** A moved window, snapped: each axis shifts by the smallest move that puts one of its edges on a line within `snap`. */
@@ -86,9 +121,30 @@ export function snapMove(
   area: AreaSize,
   snap: number,
 ): PxRect {
-  const dx = snapShift([r.x, r.x + r.width], lines(others, area, 'x'), snap);
-  const dy = snapShift([r.y, r.y + r.height], lines(others, area, 'y'), snap);
-  return clampInto({ ...r, x: r.x + dx, y: r.y + dy }, area);
+  return movedOnto(r, others, area, snap).rect;
+}
+
+function edgeOnto(
+  r: PxRect,
+  edge: WindowEdge,
+  others: readonly PxRect[],
+  area: AreaSize,
+  snap: number,
+): { rect: PxRect; on: SnapLine[] } {
+  const axis = edge === 'left' || edge === 'right' ? 'x' : 'y';
+  const size = axis === 'x' ? 'width' : 'height';
+  const near = edge === 'left' || edge === 'top';
+  const { shift, on } = snapMatch(
+    [near ? r[axis] : r[axis] + r[size]],
+    lines(others, area, axis),
+    snap,
+  );
+  const rect = !shift
+    ? r
+    : near
+      ? { ...r, [axis]: r[axis] + shift, [size]: r[size] - shift }
+      : { ...r, [size]: r[size] + shift };
+  return { rect, on: on.map((at) => ({ axis, at })) };
 }
 
 /** A resized window, snapped: only the dragged edge moves onto a line within `snap`. */
@@ -99,14 +155,7 @@ export function snapEdge(
   area: AreaSize,
   snap: number,
 ): PxRect {
-  const axis = edge === 'left' || edge === 'right' ? 'x' : 'y';
-  const size = axis === 'x' ? 'width' : 'height';
-  const at = edge === 'left' || edge === 'top' ? r[axis] : r[axis] + r[size];
-  const d = snapShift([at], lines(others, area, axis), snap);
-  if (!d) return r;
-  return edge === 'left' || edge === 'top'
-    ? { ...r, [axis]: r[axis] + d, [size]: r[size] - d }
-    : { ...r, [size]: r[size] + d };
+  return edgeOnto(r, edge, others, area, snap).rect;
 }
 
 /**
@@ -196,13 +245,30 @@ export function presetLayout(preset: WindowPreset, ids: readonly string[]): Wind
   }));
 }
 
-/** One window of a `bx-window-layout`: `<ng-template bxWindow="shell-1" bxWindowTitle="Shell">…</ng-template>`. */
+/**
+ * One window of a `bx-window-layout`: `<ng-template bxWindow="shell-1" bxWindowTitle="Shell">…</ng-template>`. The
+ * page may fill the end of its title bar (F-095-T02): `bxWindowState` stands after the title (a state badge, the last
+ * message in a `bxWindowMessage`), `bxWindowActions` last in the bar (its buttons, such as Close).
+ */
 @Directive({ selector: 'ng-template[bxWindow]' })
 export class BxWindow {
   readonly bxWindow = input.required<string>();
   readonly bxWindowTitle = input.required<string>();
+  readonly bxWindowState = input<TemplateRef<unknown> | null>(null);
+  readonly bxWindowActions = input<TemplateRef<unknown> | null>(null);
   readonly template = inject(TemplateRef);
 }
+
+/** The text in a `bxWindowState` that gives way first, with an ellipsis, when the title bar has no room for all. */
+@Directive({
+  selector: '[bxWindowMessage]',
+  host: {
+    // It asks for no width of its own, so the title keeps its room until nothing is left of the message.
+    style:
+      'flex: 1 1 0; min-inline-size: 0; contain: inline-size; overflow: hidden; text-overflow: ellipsis; white-space: nowrap',
+  },
+})
+export class BxWindowMessage {}
 
 type Drag = {
   readonly id: string;
@@ -223,6 +289,26 @@ const EDGES = [
   'bottom-right',
 ] as const;
 
+/** What a press in the title bar acts on by itself: it starts no drag. */
+const CONTROLS =
+  'a[href], button, input, select, textarea, summary, label, [tabindex], [role="button"], [contenteditable]';
+
+/** The modal dialog `el` is in, such as the page's "Close it?": the reader has not left the window. */
+function modalOf(el: Element | null): Element | null {
+  const dialog = el?.closest('dialog, [aria-modal="true"]');
+  return dialog && (dialog.matches('[aria-modal="true"]') || dialog.matches(':modal'))
+    ? dialog
+    : null;
+}
+
+/** The window that takes over from `gone`: the next one of `before` that is still in `ids`, else the one before it. */
+function heir(before: readonly string[], gone: string, ids: readonly string[]): string | undefined {
+  const at = before.indexOf(gone);
+  return [...before.slice(at + 1), ...before.slice(0, Math.max(at, 0)).reverse()].find((id) =>
+    ids.includes(id),
+  );
+}
+
 const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -233,20 +319,36 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
 /**
  * Windows with magnetic borders (F-037-T02): free windows (any projected `bxWindow` template) that move by their
  * title bar and resize from their edges and corners; an edge within `snap` px of the area's edge or another window's
- * snaps to it, two windows sharing an edge resize together, and a drop never overlaps (it moves to the nearest free
+ * snaps to it (a line across the area shows it while the drag runs, F-095-T01), two windows sharing an edge resize together, and a drop never overlaps (it moves to the nearest free
  * place). Each window is a focusable frame named by its title: Alt+arrows move it by `step` px, Alt+Shift+arrows
  * resize it, Alt+1…3 pick a preset (`one`, `side`, `grid`). The layout comes in and goes out as `[(layout)]`
  * (fractions of the area). Below `narrowWidth` px it shows one window at a time under `bx-tabs` and never changes the
  * layout. No animation.
+ *
+ * The active window, the last one with the focus in it, so the one that takes the typing, has an accent frame, a tinted title bar and
+ * `aria-current`; the other titles are muted (F-095-T04). When a window with the focus goes away, the focus goes to
+ * the next one, or to the area (F-095-T02).
  */
 @Component({
   selector: 'bx-window-layout',
+  host: { '(focusout)': 'left($event)' },
   imports: [NgTemplateOutlet, BxTabs, BxTabPanel],
   template: `
     @if (narrow()) {
-      <bx-tabs [tabs]="tabs()" [label]="label()" [(selected)]="tab">
+      <bx-tabs
+        [tabs]="tabs()"
+        [label]="label()"
+        [oneLine]="true"
+        [(selected)]="tab"
+        (focusin)="focused = tab()"
+      >
         @for (w of windows(); track w.bxWindow()) {
           <ng-template [bxTabPanel]="w.bxWindow()">
+            @if (w.bxWindowState() || w.bxWindowActions()) {
+              <div class="bx-wl-strip">
+                <ng-container [ngTemplateOutlet]="barEnd" [ngTemplateOutletContext]="{ $implicit: w }" />
+              </div>
+            }
             <ng-container [ngTemplateOutlet]="w.template" />
           </ng-template>
         }
@@ -255,6 +357,8 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       <div
         class="bx-wl-area"
         role="group"
+        tabindex="-1"
+        [class.bx-wl-marked]="active() !== null"
         [class.bx-wl-dragging]="dragged() !== null"
         [attr.aria-label]="label()"
       >
@@ -264,17 +368,21 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               class="bx-wl-window"
               tabindex="0"
               [class.bx-wl-top]="dragged() === w.bxWindow()"
+              [class.bx-wl-active]="active() === w.bxWindow()"
+              [attr.aria-current]="active() === w.bxWindow() || null"
               [attr.aria-label]="w.bxWindowTitle()"
               [attr.data-window-id]="w.bxWindow()"
               [style.left.%]="r.x * 100"
               [style.top.%]="r.y * 100"
               [style.width.%]="r.width * 100"
               [style.height.%]="r.height * 100"
+              (focusin)="entered($any($event.target), w.bxWindow())"
               (keydown)="onKey($event, w.bxWindow())"
             >
-              <header class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
-                {{ w.bxWindowTitle() }}
-              </header>
+              <div class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
+                <span class="bx-wl-name">{{ w.bxWindowTitle() }}</span>
+                <ng-container [ngTemplateOutlet]="barEnd" [ngTemplateOutletContext]="{ $implicit: w }" />
+              </div>
               <div class="bx-wl-body">
                 <ng-container [ngTemplateOutlet]="w.template" />
               </div>
@@ -289,8 +397,34 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
             </section>
           }
         }
+        @if (activeRect(); as r) {
+          <div
+            class="bx-wl-frame"
+            aria-hidden="true"
+            [style.left.%]="r.x * 100"
+            [style.top.%]="r.y * 100"
+            [style.width.%]="r.width * 100"
+            [style.height.%]="r.height * 100"
+          ></div>
+        }
+        @for (l of snapLines(); track $index) {
+          <span
+            class="bx-wl-line"
+            aria-hidden="true"
+            [attr.data-axis]="l.axis"
+            [style.--at]="l.at + '%'"
+          ></span>
+        }
       </div>
     }
+    <ng-template #barEnd let-w>
+      @if (w.bxWindowState(); as state) {
+        <div class="bx-wl-state"><ng-container [ngTemplateOutlet]="state" /></div>
+      }
+      @if (w.bxWindowActions(); as actions) {
+        <div class="bx-wl-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
+      }
+    </ng-template>
   `,
   styles: `
     :host {
@@ -327,6 +461,54 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
+    /* F-095-T04: over the window's border, so nothing moves; the window's own overflow would cut it off. */
+    .bx-wl-frame {
+      position: absolute;
+      z-index: 1;
+      box-sizing: border-box;
+      border: 2px solid var(--bx-accent);
+      border-radius: var(--bx-radius-sm);
+      pointer-events: none;
+    }
+    /* F-095-T01: 2 px across the whole area, above the dragged window; at the area's ends just inside it. */
+    .bx-wl-line {
+      position: absolute;
+      z-index: 2;
+      background: var(--bx-accent);
+      pointer-events: none;
+    }
+    .bx-wl-line[data-axis='x'] {
+      inset-block: 0;
+      left: clamp(0px, var(--at) - 1px, 100% - 2px);
+      inline-size: 2px;
+    }
+    .bx-wl-line[data-axis='y'] {
+      inset-inline: 0;
+      top: clamp(0px, var(--at) - 1px, 100% - 2px);
+      block-size: 2px;
+    }
+    /* The accent and the focus colour are the same: the ring stands inside the frame, 2 px apart. */
+    .bx-wl-active:focus-visible {
+      outline: none;
+    }
+    .bx-wl-active:focus-visible ~ .bx-wl-frame {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: calc(-4px - var(--bx-focus-width));
+    }
+    .bx-wl-area:focus {
+      outline: none;
+    }
+    .bx-wl-area:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+    }
+    .bx-wl-title,
+    .bx-wl-strip,
+    .bx-wl-state,
+    .bx-wl-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
     .bx-wl-title {
       flex: none;
       padding: var(--bx-space-1) var(--bx-space-2);
@@ -334,12 +516,37 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       background: var(--bx-surface-sunken);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       cursor: move;
       user-select: none;
       touch-action: none;
+    }
+    .bx-wl-marked .bx-wl-title {
+      color: var(--bx-text-muted);
+    }
+    .bx-wl-marked .bx-wl-active .bx-wl-title {
+      background: color-mix(in srgb, var(--bx-accent) 20%, var(--bx-surface-sunken));
+      color: var(--bx-text);
+    }
+    .bx-wl-name {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-wl-strip {
+      padding-block-end: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wl-state {
+      flex: 1 0 auto;
+      font-weight: var(--bx-font-weight-regular);
+    }
+    /* Above the resize handles, whose corners reach into the bar. */
+    .bx-wl-actions {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      margin-inline-start: auto;
     }
     .bx-wl-body {
       flex: 1;
@@ -405,7 +612,10 @@ export class BxWindowLayout {
   private drag: Drag | null = null;
   /** The window being moved or resized; it shows above the others (B-108). */
   protected readonly dragged = signal<string | null>(null);
+  /** F-095-T01: the lines the dragged window's edges have snapped to, in % of the area. */
+  protected readonly snapLines = signal<readonly SnapLine[]>([]);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   protected readonly narrow = computed(() => {
     const w = this.area().width;
@@ -414,7 +624,29 @@ export class BxWindowLayout {
   protected readonly tabs = computed<TabItem[]>(() =>
     this.windows().map((w) => ({ id: w.bxWindow(), label: w.bxWindowTitle() })),
   );
-  protected readonly tab = linkedSignal<string>(() => this.windows()[0]?.bxWindow() ?? '');
+  private readonly ids = computed(() => this.windows().map((w) => w.bxWindow()));
+  protected readonly tab = linkedSignal<readonly string[], string>({
+    source: this.ids,
+    computation: (ids, last) =>
+      last && ids.includes(last.value)
+        ? last.value
+        : ((last && heir(last.source, last.value, ids)) ?? ids[0] ?? ''),
+  });
+  /** F-095-T04: the window last clicked, typed or focused in; null before, and once it is gone. */
+  protected readonly active = linkedSignal<readonly string[], string | null>({
+    source: this.ids,
+    computation: (ids, last) => (last?.value && ids.includes(last.value) ? last.value : null),
+  });
+  protected readonly activeRect = computed(() => {
+    const id = this.active();
+    return id === null ? undefined : this.rectOf(id);
+  });
+  /** The window with the focus, for when it goes away with it; null once the reader has left the windows. */
+  protected focused: string | null = null;
+  /** Where the focus was last in each window's content: a press on its title bar takes it back there. */
+  private readonly lastIn = new Map<string, HTMLElement>();
+  private rendered: readonly string[] = [];
+  private iframeWatch: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     let observer: ResizeObserver | undefined;
@@ -432,7 +664,122 @@ export class BxWindowLayout {
     this.host.addEventListener('pointermove', move);
     this.host.addEventListener('pointerup', end);
     this.host.addEventListener('pointercancel', end);
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    // The browser names the iframe as focused only after this event.
+    const blurred = () => {
+      clearTimeout(this.iframeWatch);
+      this.iframeWatch = setTimeout(() => this.watchIframes());
+    };
+    window.addEventListener('blur', blurred);
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      window.removeEventListener('blur', blurred);
+      clearTimeout(this.iframeWatch);
+    });
+    afterRenderEffect(() => {
+      const ids = this.ids();
+      untracked(() => this.keepFocus(ids));
+    });
+  }
+
+  protected entered(at: Element, id: string): void {
+    this.active.set(id);
+    this.focused = id;
+    if (at.closest('.bx-wl-body')) this.lastIn.set(id, at as HTMLElement);
+  }
+
+  /**
+   * A click inside an iframe sends the page no focus event: only its window loses the focus, and from one iframe to
+   * the next not even that. So while an iframe has the focus, this looks which one it is.
+   */
+  private watchIframes(): void {
+    clearTimeout(this.iframeWatch);
+    const at = document.activeElement;
+    if (at?.tagName !== 'IFRAME') return;
+    const id = at.closest('.bx-wl-window')?.getAttribute('data-window-id');
+    if (this.host.contains(at)) {
+      if (id) this.entered(at, id);
+      else this.focused = this.tab();
+    }
+    this.iframeWatch = setTimeout(() => this.watchIframes(), 200);
+  }
+
+  protected left(ev: FocusEvent): void {
+    const to = ev.relatedTarget as Element | null;
+    if (to) {
+      if (!this.host.contains(to) && !modalOf(to)) this.focused = null;
+      return;
+    }
+    // To nothing: the reader pressed the bare page, unless the window went away with the focus.
+    const from = ev.target as Element;
+    queueMicrotask(() => {
+      if (from.isConnected && document.hasFocus() && document.activeElement === document.body)
+        this.focused = null;
+    });
+  }
+
+  /**
+   * F-095-T06: brings a window to the front, also one the page adds in the same turn: under tabs its tab is selected,
+   * else it takes the focus and so the mark.
+   */
+  show(id: string): void {
+    afterNextRender(
+      () => {
+        if (!this.ids().includes(id)) return;
+        if (this.narrow()) this.tab.set(id);
+        else this.enter(id);
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** F-095-T04: takes the focus into the window, so that the marked window is the one that gets the typing. */
+  private enter(id: string): void {
+    const frame = this.frameOf(id);
+    if (!frame) return;
+    const at = document.activeElement;
+    // A button of the title bar does not keep it: the next key typed would press it.
+    const stays = at === frame || (frame.contains(at) && at!.closest('.bx-wl-body'));
+    if (!stays) {
+      const last = this.lastIn.get(id);
+      const content = last && frame.contains(last) ? last : frame;
+      content.focus({ preventScroll: true });
+      if (document.activeElement !== content) frame.focus({ preventScroll: true });
+    }
+    // Behind a modal dialog no window can take the focus, so none is marked.
+    const now = document.activeElement;
+    if (now && frame.contains(now)) this.entered(now, id);
+  }
+
+  /** F-095-T02: when the window with the focus is gone, the next one gets it (its tab, under tabs), else the area. */
+  private keepFocus(ids: readonly string[]): void {
+    const [gone, before] = [this.focused, this.rendered];
+    this.rendered = ids;
+    for (const id of this.lastIn.keys()) if (!ids.includes(id)) this.lastIn.delete(id);
+    if (gone === null || ids.includes(gone)) return;
+    this.focused = null;
+    this.passOn(gone, before);
+  }
+
+  private passOn(gone: string, before: readonly string[], asked?: Element): void {
+    const at = document.activeElement;
+    const modal = asked ?? modalOf(at);
+    // The page asked in a dialog that still stands: it gives the focus back to nothing once it closes. For a frame
+    // after that, its hidden button still counts as focused.
+    if (modal?.isConnected && (modal.getClientRects().length || modal.contains(at))) {
+      requestAnimationFrame(() => this.host.isConnected && this.passOn(gone, before, modal));
+      return;
+    }
+    if (at && at !== document.body) return;
+    const next = this.narrow() ? null : heir(before, gone, this.ids());
+    const target =
+      this.host.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+      (next ? this.frameOf(next) : null) ??
+      this.host.querySelector<HTMLElement>('.bx-wl-area');
+    target?.focus({ preventScroll: true });
+  }
+
+  private frameOf(id: string): HTMLElement | null {
+    return this.host.querySelector(`.bx-wl-window[data-window-id="${CSS.escape(id)}"]`);
   }
 
   /** Sets the area's size in px (the layout measures its own box; a host or a test may set it). */
@@ -444,10 +791,13 @@ export class BxWindowLayout {
     return this.live().find((r) => r.id === id);
   }
 
+  /** The windows on screen: a closed one that keeps its place in the layout holds nothing off. */
   private px(): Map<string, PxRect> {
     const { width, height } = this.area();
+    const ids = this.ids();
+    const shown = this.live().filter((r) => ids.includes(r.id));
     return new Map(
-      this.live().map((r) => [
+      shown.map((r) => [
         r.id,
         { x: r.x * width, y: r.y * height, width: r.width * width, height: r.height * height },
       ]),
@@ -457,7 +807,8 @@ export class BxWindowLayout {
   private toFractions(rects: ReadonlyMap<string, PxRect>): WindowRect[] {
     const { width, height } = this.area();
     return this.live().map((r) => {
-      const p = rects.get(r.id)!;
+      const p = rects.get(r.id);
+      if (!p) return r;
       return {
         id: r.id,
         x: p.x / width,
@@ -475,7 +826,10 @@ export class BxWindowLayout {
     };
   }
 
-  /** Moves or resizes `id` by (dx, dy) px from `start`, snapped; `drop` also keeps it off the others. */
+  /**
+   * Moves or resizes `id` by (dx, dy) px from `start`, snapped, with the lines its edges lie on; `drop` also keeps it
+   * off the others.
+   */
   private apply(
     start: ReadonlyMap<string, PxRect>,
     id: string,
@@ -483,35 +837,54 @@ export class BxWindowLayout {
     dx: number,
     dy: number,
     drop: boolean,
-  ): Map<string, PxRect> {
+  ): { rects: Map<string, PxRect>; on: SnapLine[] } {
     const area = this.area();
     const self = start.get(id)!;
     const others = [...start].filter(([key]) => key !== id).map(([, r]) => r);
     if (kind === 'move') {
-      let r = snapMove({ ...self, x: self.x + dx, y: self.y + dy }, others, area, this.snap());
-      if (drop) r = freePlace(r, others, area);
-      return new Map(start).set(id, r);
+      const moved = { ...self, x: self.x + dx, y: self.y + dy };
+      const { rect, on } = movedOnto(moved, others, area, this.snap());
+      const r = drop ? freePlace(rect, others, area) : rect;
+      return { rects: new Map(start).set(id, r), on };
     }
     let rects = new Map(start);
+    const on: SnapLine[] = [];
     for (const edge of kind.split('-') as WindowEdge[]) {
       const delta = edge === 'left' || edge === 'right' ? dx : dy;
+      const before = rects;
       rects = resizeShared(rects, id, edge, delta, area, this.min());
-      const rest = [...rects].filter(([key]) => key !== id).map(([, r]) => r);
-      const snapped = snapEdge(rects.get(id)!, edge, rest, area, this.snap());
-      if (snapped !== rects.get(id) && !rest.some((o) => overlapsPx(snapped, o)))
-        rects.set(id, snapped);
+      const rest = [...rects].filter(([key]) => key !== id);
+      const snapped = edgeOnto(
+        rects.get(id)!,
+        edge,
+        rest.map(([, r]) => r),
+        area,
+        this.snap(),
+      );
+      if (snapped.rect !== rects.get(id)) {
+        if (rest.some(([, o]) => overlapsPx(snapped.rect, o))) continue;
+        rects.set(id, snapped.rect);
+      }
+      // A window that shares the edge moves along with it: that is no snap.
+      const still = rest.filter(([key, r]) => before.get(key) === r).map(([, r]) => r);
+      on.push(...snapped.on.filter((l) => lines(still, area, l.axis).includes(l.at)));
     }
     if (drop) {
       const r = rects.get(id)!;
       const rest = [...rects].filter(([key]) => key !== id).map(([, o]) => o);
-      if (rest.some((o) => overlapsPx(r, o))) return new Map(start);
+      if (rest.some((o) => overlapsPx(r, o))) return { rects: new Map(start), on: [] };
     }
-    return rects;
+    return { rects, on };
   }
 
   protected startDrag(ev: PointerEvent, id: string, kind: Drag['kind']): void {
     if (ev.button !== 0 || this.narrow()) return;
+    const bar = ev.currentTarget as Element;
+    const control = (ev.target as Element).closest(CONTROLS);
+    if (control && bar.contains(control)) return;
+    // This also keeps the browser from moving the focus, so the window takes it here.
     ev.preventDefault();
+    this.enter(id);
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
     this.dragged.set(id);
@@ -520,7 +893,7 @@ export class BxWindowLayout {
   private dragTo(ev: PointerEvent): void {
     const d = this.drag;
     if (!d) return;
-    const rects = this.apply(
+    const { rects, on } = this.apply(
       d.start,
       d.id,
       d.kind,
@@ -529,6 +902,10 @@ export class BxWindowLayout {
       false,
     );
     this.live.set(this.toFractions(rects));
+    const { width, height } = this.area();
+    this.snapLines.set(
+      on.map((l) => ({ axis: l.axis, at: (l.at / (l.axis === 'x' ? width : height)) * 100 })),
+    );
   }
 
   private endDrag(ev: PointerEvent): void {
@@ -536,7 +913,8 @@ export class BxWindowLayout {
     if (!d) return;
     this.drag = null;
     this.dragged.set(null);
-    const rects = this.apply(
+    this.snapLines.set([]);
+    const { rects } = this.apply(
       d.start,
       d.id,
       d.kind,
@@ -554,12 +932,8 @@ export class BxWindowLayout {
     const preset = digit ? WINDOW_PRESETS[Number(digit) - 1] : undefined;
     if (preset) {
       ev.preventDefault();
-      this.layout.set(
-        presetLayout(
-          preset,
-          this.live().map((r) => r.id),
-        ),
-      );
+      const tiled = presetLayout(preset, [...this.px().keys()]);
+      this.layout.set(this.live().map((r) => tiled.find((t) => t.id === r.id) ?? r));
       return;
     }
     const delta = KEY_DELTA[ev.key];
@@ -567,6 +941,6 @@ export class BxWindowLayout {
     ev.preventDefault();
     const [dx, dy] = [delta[0] * this.step(), delta[1] * this.step()];
     const kind: Drag['kind'] = !ev.shiftKey ? 'move' : dx ? 'right' : 'bottom';
-    this.layout.set(this.toFractions(this.apply(this.px(), id, kind, dx, dy, true)));
+    this.layout.set(this.toFractions(this.apply(this.px(), id, kind, dx, dy, true).rects));
   }
 }

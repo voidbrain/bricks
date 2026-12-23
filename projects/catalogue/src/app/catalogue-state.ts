@@ -684,6 +684,7 @@ export class CatalogueState {
       hoursLeft: 2,
       status: 'running',
       note: 'waiting for review · S-82 ~18:10',
+      noteFull: 'waiting for review by two people · S-82 ~18:10, S-83 ~19:00',
       steps: [
         {
           id: 'S-81',
@@ -956,6 +957,16 @@ export class CatalogueState {
       ],
     },
   ];
+  /** B-126: the same train with its CI jobs and reruns, for the panel alone. */
+  readonly mockTrainWithJobs: RiverTrain = {
+    ...this.mockTrains[1]!,
+    reruns: 2,
+    jobs: [
+      { name: 'lint', state: 'passed' },
+      { name: 'browser', state: 'failed', detail: 'anello del focus', href: '#river-job-browser' },
+      { name: 'build', state: 'running' },
+    ],
+  };
   /** F-033-T49: four invented queues under the landing board: a running batch each, two more waiting. */
   readonly landingBatches: readonly RiverBatch[] = [
     landingBatch('lb-a', 'A·14', 'Queue A', '11:00', 3, [

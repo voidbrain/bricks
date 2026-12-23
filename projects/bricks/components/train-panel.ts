@@ -2,10 +2,12 @@ import { Component, computed, input, output } from '@angular/core';
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
 import {
+  riverJobWord,
   riverPrIcon,
   riverPrWord,
   type RiverBatch,
   type RiverCheckState,
+  type RiverJobState,
   type RiverPrCell,
   type RiverTrain,
 } from './river';
@@ -27,6 +29,13 @@ export interface TrainPanelLabels {
   readonly checksOf: string;
   /** Each check state's word. */
   readonly states: Partial<Record<RiverCheckState, string>>;
+  /** Heads the CI jobs. */
+  readonly jobs: string;
+  /** Each CI job state's word. */
+  readonly jobStates: Partial<Record<RiverJobState, string>>;
+  /** Follows the count of reruns ("2 reruns"); `rerun` follows a count of one. */
+  readonly reruns: string;
+  readonly rerun: string;
 }
 
 const DEFAULT_LABELS: TrainPanelLabels = {
@@ -39,6 +48,10 @@ const DEFAULT_LABELS: TrainPanelLabels = {
   newTab: 'opens in a new tab',
   checksOf: 'checks {done} of {total}',
   states: {},
+  jobs: 'CI jobs',
+  jobStates: {},
+  reruns: 'reruns',
+  rerun: 'rerun',
 };
 
 let nextTrainPanelId = 0;
@@ -46,7 +59,8 @@ let nextTrainPanelId = 0;
 /**
  * F-033-T37 (for 𖣂 NERV:B-356-T01): a train's detail beside the river, opened from its head (`bx-river`'s
  * `trainOpen`): its project and label, its checks, start and merge time in words, each PR as a link opening a new
- * tab with its state icon and word, and the batches it carried. The close button and Escape emit `closed`; the host
+ * tab with its state icon and word, and the batches it carried; its CI jobs by name, a failed one linking to its run,
+ * and its reruns, when the train has them (B-126). The close button and Escape emit `closed`; the host
  * then hides the panel and calls `bx-river`'s `focusTrain` to put focus back on the train's head.
  */
 @Component({
@@ -74,6 +88,11 @@ let nextTrainPanelId = 0;
           <span class="bx-tp-fact">{{ words().checks }}</span>&ngsp;
           <span>{{ stateWord(train().state) }}</span>
         </div>
+        @if (train().reruns !== undefined) {
+          <div>
+            {{ train().reruns }} {{ train().reruns === 1 ? words().rerun : words().reruns }}
+          </div>
+        }
         @if (train().started) {
           <div>
             <span class="bx-tp-fact">{{ words().started }}</span>&ngsp;<span>{{
@@ -89,6 +108,28 @@ let nextTrainPanelId = 0;
           </div>
         }
       </div>
+      @if (train().jobs?.length) {
+        <h3 class="bx-tp-sub">{{ words().jobs }}</h3>
+        <ul class="bx-tp-list">
+          @for (job of train().jobs; track $index) {
+            <li class="bx-tp-job" [attr.data-state]="job.state">
+              @if (job.state === 'failed' && job.href) {
+                <a [href]="job.href" target="_blank" rel="noopener"
+                  >{{ job.name }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
+                >&ngsp;
+              } @else {
+                <span>{{ job.name }}</span>&ngsp;
+              }
+              <span aria-hidden="true">·</span>&ngsp;<span class="bx-tp-job-word">{{
+                jobWord(job.state)
+              }}</span>
+              @if (job.detail) {
+                &ngsp;<span class="bx-tp-muted">{{ job.detail }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
       @if (train().prs.length) {
         <h3 class="bx-tp-sub">{{ words().prs }}</h3>
         <ul class="bx-tp-list">
@@ -190,16 +231,17 @@ let nextTrainPanelId = 0;
       list-style: none;
       font-size: var(--bx-font-size-sm);
     }
-    .bx-tp-pr {
+    .bx-tp-pr,
+    .bx-tp-job {
       overflow-wrap: anywhere;
     }
-    .bx-tp-pr a {
+    .bx-tp-list a {
       color: var(--bx-link, var(--bx-accent));
       font-weight: var(--bx-font-weight-bold);
       text-decoration: none;
     }
-    .bx-tp-pr a:hover,
-    .bx-tp-pr a:focus-visible {
+    .bx-tp-list a:hover,
+    .bx-tp-list a:focus-visible {
       text-decoration: underline;
     }
     .bx-tp-state {
@@ -208,7 +250,8 @@ let nextTrainPanelId = 0;
     .bx-tp-pr[data-state='passed'] .bx-tp-state {
       color: var(--bx-ok);
     }
-    .bx-tp-pr[data-state='failed'] .bx-tp-state {
+    .bx-tp-pr[data-state='failed'] .bx-tp-state,
+    .bx-tp-job[data-state='failed'] .bx-tp-job-word {
       color: var(--bx-danger);
     }
     .bx-tp-batches {
@@ -236,6 +279,9 @@ export class BxTrainPanel {
 
   protected stateWord(state: RiverCheckState): string {
     return this.words().states[state] ?? state;
+  }
+  protected jobWord(state: RiverJobState): string {
+    return riverJobWord(state, this.words().jobStates);
   }
   protected prWord(pr: RiverPrCell): string {
     return riverPrWord(pr, this.words().states, this.words().checksOf);

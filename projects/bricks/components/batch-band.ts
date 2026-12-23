@@ -151,6 +151,8 @@ export interface BatchBandItem {
   readonly time?: string;
   /** F-033-T21: one muted line of the host's words under the step icons ("F-181-T13 now · F-170-T16 ~00:40"). */
   readonly note?: string;
+  /** B-106-T07: the whole text of a `note` the host has shortened: shown on hover and in the popover a press opens. */
+  readonly noteFull?: string;
 }
 
 const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
@@ -278,7 +280,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     <!-- F-033-T45: a stacked band keeps its note with stackedNote, between the head and the cards. -->
     @if (batch().note && !genes() && (!stacked() || stackedNote())) {
       <!-- F-033-T44: the note is one line, cut when long; a press opens it in full. -->
-      <p class="bx-bb-note" [attr.title]="batch().note">
+      <p class="bx-bb-note" [attr.title]="batch().noteFull ?? batch().note">
         <button
           type="button"
           class="bx-bb-note-text"
@@ -288,7 +290,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         >{{ batch().note }}</button>
         <bx-popover #pop class="bx-bb-note-pop" [id]="noteId" [label]="batch().label">
           @if (pop.open()) {
-            {{ batch().note }}
+            {{ batch().noteFull ?? batch().note }}
           }
         </bx-popover>
       </p>

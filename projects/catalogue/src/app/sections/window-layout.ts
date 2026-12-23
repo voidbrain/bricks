@@ -1,12 +1,21 @@
-import { Component, inject, input } from '@angular/core';
-import { BxWindow, BxWindowLayout } from '@voidbrain/bricks/components';
+import { Component, effect, inject, input, signal, viewChildren } from '@angular/core';
+import {
+  BxBadge,
+  BxButton,
+  BxIconButton,
+  BxWindow,
+  BxWindowLayout,
+  BxWindowMessage,
+  type WindowRect,
+} from '@voidbrain/bricks/components';
+import { BxTerminal } from '@voidbrain/bricks/terminal';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Window layout" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-window-layout-section',
-  imports: [BxWindowLayout, BxWindow],
+  imports: [BxWindowLayout, BxWindow, BxWindowMessage, BxBadge, BxButton, BxIconButton, BxTerminal],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Window layout</h3>
@@ -24,9 +33,86 @@ import { CatalogueState } from '../catalogue-state';
         <ng-template bxWindow="notes" bxWindowTitle="Notes"><p class="hint">Relay north answers again.</p></ng-template>
       </bx-window-layout>
     </div>
+    <p class="hint">
+      The window you work in has a frame and a tinted title bar. The page fills the end of a title bar: state, last
+      message, buttons.
+    </p>
+    <div class="window-demo" data-testid="window-layout-bar">
+      <bx-window-layout #work [label]="'Work windows (' + key() + ')'" [(layout)]="places">
+        @for (w of open(); track w.id) {
+          <ng-template
+            [bxWindow]="w.id"
+            [bxWindowTitle]="w.title"
+            [bxWindowState]="w.state ? state : null"
+            [bxWindowActions]="actions"
+          >
+            @if (w.id === 'agent') {
+              <bx-terminal
+                #term
+                style="block-size: 100%"
+                [label]="'Agent shell (' + key() + ')'"
+                (key)="term.write($event === '\r' ? '\r\n' : $event)"
+              />
+            } @else {
+              <p class="hint">{{ w.text }}</p>
+            }
+          </ng-template>
+          <ng-template #state>
+            <bx-badge [tone]="w.tone">{{ w.state }}</bx-badge>
+            <span bxWindowMessage>{{ w.text }}</span>
+          </ng-template>
+          <ng-template #actions>
+            <bx-icon-button size="sm" icon="close" label="Close" (pressed)="close(w.id)" />
+          </ng-template>
+        }
+      </bx-window-layout>
+    </div>
+    @if (open().length < all.length) {
+      <bx-button size="sm" (click)="open.set(all); work.show('agent')">Open them all again</bx-button>
+    }
   `,
 })
 export class CatWindowLayoutSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  /** F-095: invented windows with a state, a last message and a Close button. */
+  protected readonly all = [
+    {
+      id: 'agent',
+      title: 'Agent · relay-7',
+      state: 'waiting for you',
+      tone: 'ok',
+      text: 'The due day now follows your time zone.',
+    },
+    {
+      id: 'editor',
+      title: 'due.ts',
+      state: 'not saved',
+      tone: 'warn',
+      text: 'src/reminders/due.ts',
+    },
+    {
+      id: 'notes',
+      title: 'Relay notes',
+      state: '',
+      tone: 'neutral',
+      text: 'Relay north answers again.',
+    },
+  ] as const;
+  protected readonly open = signal<readonly (typeof this.all)[number][]>(this.all);
+  protected readonly places = signal<readonly WindowRect[]>([
+    { id: 'agent', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'editor', x: 0.5, y: 0, width: 0.5, height: 0.5 },
+    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+  ]);
+  protected close(id: string): void {
+    this.open.update((all) => all.filter((w) => w.id !== id));
+  }
+  private readonly terminals = viewChildren(BxTerminal);
+  private readonly terminalDemo = effect(() => {
+    for (const t of this.terminals())
+      void t.write(
+        'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 9 passed\r\nThe due day now follows your time zone.\r\nrelay@base:~$ ',
+      );
+  });
 }

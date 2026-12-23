@@ -77,7 +77,7 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 |---|---|
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
-| change Angular code (`src/`) | [Angular rules](docs/agents/angular.md) |
+| change Angular code (`projects/`) | [Angular rules](docs/agents/angular.md) |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |
@@ -114,7 +114,7 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 | Components and patterns | `components/`, `patterns/`: primitives, components, patterns, the live-view helper |
 | genUI surfaces | `contract/` (schemas, validation) and `surfaces/` (the cards) |
 | Catalogue and accessibility | `projects/catalogue/`, `e2e/`: every component in every theme, axe |
-| Consumers and releases | the package, versions, the changelog, adoption by NERV, Hobo, Grover and FPVBuddy |
+| Consumers and releases | the package, versions, the changelog, adoption by NERV, FPVBuddy, Clay, Blueprints, Hobo and Grover |
 
 ## Privacy
 
