@@ -1,0 +1,1 @@
+From the review of F-017-T22: the text list is always in the page, hidden or not, so with movable on each move button is there twice under one test id (list and drawing). A host's tests must look inside the visible part. Search marks in a row's title: F-017-T36; the move limits of the Situation layout's text list: B-117.

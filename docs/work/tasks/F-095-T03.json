@@ -14,7 +14,8 @@
     "Presets and snapping leave minimized windows out; the bar takes its height from the area only while it has something in it",
     "The words are inputs with English defaults. `bx-floating-panel` minimizes by a click on its title bar and has no button and no maximize: use its word (`minimized`), and add maximize, restore and minimize icons to the set if it has none that fit",
     "The focus goes to the bar's button on minimize and back to the window on restore; both are announced. Below `narrowWidth`, with tabs, there are no buttons and every window has its tab",
-    "Failing tests first, one of them that the content of a minimized window is the same element after it comes back; every theme and mode, axe clean, 320 px; off, nothing changes; catalogue example, style guide and changelog in the same change"
+    "Failing tests first, one of them that the content of a minimized window is the same element after it comes back; every theme and mode, axe clean, 320 px; off, nothing changes; catalogue example, style guide and changelog in the same change",
+    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23"
   ],
   "dependsOn": [
     "F-095-T02"

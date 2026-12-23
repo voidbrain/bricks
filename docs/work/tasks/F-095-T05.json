@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-095-T05",
+  "parent": "F-095",
+  "title": "On a phone the window tabs are one line that scrolls",
+  "goal": "Many windows do not push the shown one down the page",
+  "status": "ready",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T03. Below narrowWidth the tabs of bx-window-layout wrap: nine windows take six lines in the phone picture (coding-page-390.png)",
+    "bx-tabs takes oneLine (off by default): the tabs stand on one line that scrolls sideways, and the selected one is brought into view without moving the page; bx-window-layout uses it for its tabs",
+    "The focus ring of a tab is not cut off; arrows, Home and End work as before",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the input bx-tabs is unchanged; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/tabs.ts",
+    "projects/bricks/components/tabs.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
