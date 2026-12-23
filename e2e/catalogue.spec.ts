@@ -10569,7 +10569,7 @@ test.describe('catalogue', () => {
         const input = await fields.getByRole('textbox', { name: 'Station code' }).boundingBox();
         const select = await fields.getByRole('combobox', { name: 'Channel' }).boundingBox();
         expect(select!.height, `${theme} ${width}`).toBe(input!.height);
-        // B-120: eva has the old EVA dashboard's height on a wide screen.
+        // B-123: eva has the old EVA dashboard's height on a wide screen.
         const height = theme === 'eva' && width > 720 ? 26 : 36;
         expect(input!.height, `${theme} ${width}`).toBe(height);
       }

@@ -824,7 +824,7 @@ function mondayOf(day: number): number {
       align-self: stretch;
     }
     /* B-039: a cell too narrow for two chips side by side stacks the session and the night (F-033-T25: two icons).
-       In px (B-120): two chips of 24 px each need this much whatever the theme's text size. */
+       In px (B-123): two chips of 24 px each need this much whatever the theme's text size. */
     @container (max-width: 38.5px) {
       .bx-cal-day.bx-calendar-layers > .bx-cal-lane {
         grid-column: 1 / -1;

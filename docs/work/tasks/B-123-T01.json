@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "B-120-T01",
-  "parent": "B-120",
+  "id": "B-123-T01",
+  "parent": "B-123",
   "title": "Eva takes the old dashboard's type scale, spacing and letters; charts keep sizes of their own (failing test first)",
   "goal": "Eva takes the old dashboard's type scale, spacing and letters; charts keep sizes of their own (failing test first)",
   "status": "ready",
@@ -10,7 +10,7 @@
   ],
   "dependsOn": [],
   "resources": [
-    "changelog/unreleased/B-120-eva-old-look.md",
+    "changelog/unreleased/B-123-eva-old-look.md",
     "docs/STYLE-GUIDE.md",
     "e2e/eva-old-look.spec.ts",
     "projects/bricks/components/**",

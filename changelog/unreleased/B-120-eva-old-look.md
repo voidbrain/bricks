@@ -1,7 +1,0 @@
-### Changed
-
-- Theme `eva` has the type scale, spacing and letters of 𖣂 NERV's old EVA dashboard (B-120, for 𖣂 NERV:B-405): text 9 to 20 px in place of 11 to 23, buttons and fields 26 px high in place of 36 (on a phone or under a finger still 36, with 16 px fields), the card's header bar `5px 10px` over an `8px` body, stat labels in small capitals. The other themes and all chart text are unchanged, except that `bx-draft-bar`'s link is at least 24 px high in every theme.
-
-### Added
-
-- Tokens for a theme to set: `--bx-control-font-size`, `--bx-control-letter-spacing`, `--bx-control-height`, `--bx-card-title-letter-spacing`, `--bx-stat-label-font-size`, `--bx-stat-label-letter-spacing`, `--bx-stat-label-transform`, `--bx-stat-value-letter-spacing`, and `--bx-chart-font-size-xs` to `-lg` for charts.
