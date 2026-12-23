@@ -108,6 +108,8 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    // B-084-T20: jsdom's frame clock started on fake time here; it ends only if it runs once more.
+    vi.runOnlyPendingTimers();
     vi.useRealTimers();
     document.body.replaceChildren();
   });
