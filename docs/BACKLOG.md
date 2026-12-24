@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 248.25 h agent + 0.25 h owner across 173 open steps of 38 features and 37 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 249.25 h agent + 0.25 h owner across 175 open steps of 38 features and 39 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2188,6 +2188,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### <a id="b-129"></a>[🐞 B-129](#top)
+
+**bx-code-view: in dark mode a pale edge between the two texts of a diff**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-129-T01 — bx-code-view: the edge between both texts, the hatching and the scroll thumb take the theme's colours (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Seen in dark mode in 𖣂 NERV: a light shadow at the inner edges of both texts of a side-by-side diff. Monaco keeps one theme for the page, and ours is based on its light one, so every colour `bx-code-view` does not name stays Monaco's light colour: the shadow (`#DDDDDD`). Two more are nearly black on a dark ground: the hatching where one side has no lines, and the thumb of the scrollbar while it is dragged. |
+| **Reproduce** | Show `bx-code-view` with `original` and `code`, `side-by-side`, in a dark theme. |
+| **Check** | A browser test in light and dark, side by side and inline: shadow, line, hatching and thumb take the theme's own colours. A second one opens the sticky line, the marks, the menu, the find field, the command list and the message: no ground of the other mode, every text at least 4.5:1. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-129-t01"></a>B-129-T01 — bx-code-view: the edge between both texts, the hatching and the scroll thumb take the theme's colours | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #665](https://github.com/voidbrain/bricks/pull/665) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-129.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-129-T01: [PR #665](https://github.com/voidbrain/bricks/pull/665) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### <a id="b-130"></a>[🐞 B-130](#top)
+
+**bx-message-log: the newest message goes out of view when the log gets less high**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-130-T01 — bx-message-log keeps its end in view as its own height changes (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Seen in 𖣂 NERV's Home at 390 px: a question card appears below the log, the log gets less high, and the newest answer loses its last 71 px. The log scrolls to its end for a new message, not for a change of its own height. |
+| **Reproduce** | Scroll `bx-message-log` to its end, then make its box less high. |
+| **Check** | A browser test at 390 px: at the end the log stays at the end as its height changes both ways; a reader who scrolled up does not move. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-130-t01"></a>B-130-T01 — bx-message-log keeps its end in view as its own height changes | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #665](https://github.com/voidbrain/bricks/pull/665) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-130.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-130-T01: [PR #665](https://github.com/voidbrain/bricks/pull/665) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-24 |
