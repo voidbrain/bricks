@@ -12,7 +12,8 @@
     "In WebKit at 390 px, with the now line out of view, the card the reader looked at moved 40 px as a train landed: the river was shorter for a moment while its rows were swapped, and WebKit cut the scroll position. The river takes that back. Two tests of e2e/river-past.spec.ts failed in WebKit because of it; CI now runs that file there too, but for the mouse drag.",
     "Browser tests, failing first, in Chromium and WebKit at 1440 and 390 px: one wheel step and scrolling on, as 400 trains arrive and as a refresh brings one: the river goes as far as the wheel, at every frame. CI runs them in WebKit.",
     "Measured in the older WebKit (Safari 18.5), where the reader was thrown up: with one wheel step at 28 moments from 100 to 425 ms after 400 trains or one arrived, no frame was off.",
-    "Open: seen by the owner on a real iPhone; Playwright's WebKit has no touch momentum."
+    "Open: seen by the owner on a real iPhone; Playwright's WebKit has no touch momentum.",
+    "2026-12-24, from CI on Linux: on a page busy as the wait ended, a wheel step still queued was lost (16 of 60 when measured, WebKit 27.2). A timer that comes late now waits again, at most five times: 0 of 60. A step at the very moment of the scroll step can still be lost (1 of 28)."
   ],
   "dependsOn": [],
   "resources": [

@@ -584,11 +584,12 @@ export function riverAllLinks(
 
 /**
  * B-096-T03, in ms: how long nothing scrolls before a waiting step is taken, how long after an arrival a scroll that
- * began meanwhile shows, and how long after the step WebKit may lose it.
+ * began meanwhile shows, how long after the step WebKit may lose it, and how late a timer comes on a busy page.
  */
 const QUIET = 200;
 const ARRIVED = 100;
 const LOST = 120;
+const LATE = 25;
 
 /**
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
@@ -3175,8 +3176,17 @@ export class BxRiver {
     const area = this.scrollArea()?.nativeElement;
     if (!area || this.touched) return;
     if (this.spareAbove(area) === Math.max(0, -this.inRiver(area))) return;
-    this.quiet = setTimeout(() => this.takeStep(), this.until - now);
+    this.wait(this.until - now);
   };
+
+  /** Takes the step after `ms`. A timer that comes late means a busy page, where a wheel step may still queue: again. */
+  private wait(ms: number, again = 5): void {
+    const due = performance.now() + ms;
+    this.quiet = setTimeout(() => {
+      if (again && performance.now() - due > LATE) this.wait(ARRIVED, again - 1);
+      else this.takeStep();
+    }, ms);
+  }
 
   private takeStep(): void {
     const area = this.scrollArea()?.nativeElement;
