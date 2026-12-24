@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 249.25 h agent + 0.25 h owner across 175 open steps of 38 features and 39 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 249.75 h agent + 0.25 h owner across 176 open steps of 38 features and 40 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2270,6 +2270,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-130-T01: [PR #665](https://github.com/voidbrain/bricks/pull/665) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### <a id="b-131"></a>[🐞 B-131](#top)
+
+**bx-markdown-editor: beside a long preview the edit box stands far below its label**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-131-T01 — bx-markdown-editor: the box stays under its label and in reach beside a long preview (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Seen in 🏗️ Blueprints at 1200 px, with notes of about 100 lines: the label stands at the top and the edit box about 1,350 px lower, level with the end of the preview. The reader sees an empty column. The editor's grid makes the field as tall as the preview, and `bx-form-field` puts all the room between the label and the box. |
+| **Reproduce** | Write 100 lines in `bx-markdown-editor` where the preview stands beside the box. |
+| **Check** | A browser test at 1200 px: the box is right under its label, and stays in view while the preview is scrolled. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-131-t01"></a>B-131-T01 — bx-markdown-editor: the box stays under its label and in reach beside a long preview | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #667](https://github.com/voidbrain/bricks/pull/667) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-131.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-131-T01: [PR #667](https://github.com/voidbrain/bricks/pull/667) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-24 |
