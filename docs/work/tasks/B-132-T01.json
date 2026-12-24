@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-132-T01",
+  "parent": "B-132",
+  "title": "Failing test first, then Enter chooses from the field's own filtered list",
+  "goal": "Failing test first, then Enter chooses from the field's own filtered list",
+  "status": "planned",
+  "acceptance": [
+    "Enter right after typing always takes the first enabled option for the words typed, without a render between, and never one that no longer matches"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/tasks/B-132-T01.json",
+    "projects/bricks/components/combobox.ts",
+    "projects/bricks/components/combobox.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

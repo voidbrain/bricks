@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-132",
+  "kind": "bug",
+  "title": "bx-combobox: Enter right after typing goes to the list as it was before",
+  "priority": "P3",
+  "opened": "2026-12-24",
+  "reviewed": "2026-12-24"
+}
