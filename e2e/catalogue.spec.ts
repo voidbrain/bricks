@@ -872,7 +872,7 @@ test.describe('catalogue', () => {
         // Monaco colours a text a moment after it draws it.
         await expect.poll(wrong).toEqual([]);
         await page.waitForTimeout(500);
-        expect(await wrong()).toEqual([]);
+        expect.soft(await wrong()).toEqual([]);
       }
     });
 
@@ -940,6 +940,216 @@ test.describe('catalogue', () => {
       }
     }
   });
+
+  // B-129: what Monaco opens over the code: every ground, and every text on it.
+  for (const mode of MODES)
+    test(`B-129: the sticky line, the marks on equal words, the menu, the find field and the command list take the theme's colours, simple ${mode} @one-theme`, async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', mode);
+      const view = demo.locator('bx-code-view').nth(2);
+      const after = view.locator('.editor.modified');
+      await view.scrollIntoViewIfNeeded();
+      await view.evaluate((el) => {
+        (el as HTMLElement).style.inlineSize = '950px';
+        (el as HTMLElement).style.blockSize = '64px';
+      });
+      await expect(view.locator('.monaco-diff-editor.side-by-side')).toHaveCount(1);
+
+      /** Grounds of the wrong mode and texts under 4.5:1 in what `selector` finds, its shadow roots too. */
+      const wrong = (selector: string) =>
+        view.evaluate(
+          (el, [selector, mode]) => {
+            type Colour = [number, number, number, number];
+            const canvas = document.createElement('canvas').getContext('2d', {
+              willReadFrequently: true,
+            })!;
+            const read = (css: string): Colour => {
+              canvas.clearRect(0, 0, 1, 1);
+              canvas.fillStyle = css;
+              canvas.fillRect(0, 0, 1, 1);
+              const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+              return [r!, g!, b!, a! / 255];
+            };
+            const over = (top: Colour, under: Colour): Colour => [
+              ...([0, 1, 2].map((i) => top[i]! * top[3] + under[i]! * (1 - top[3])) as [
+                number,
+                number,
+                number,
+              ]),
+              1,
+            ];
+            const light = (c: Colour) => {
+              const [r, g, b] = c.slice(0, 3).map((v) => {
+                const s = v! / 255;
+                return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+            };
+            const up = (e: Element): Element | null =>
+              e.parentElement ?? (e.getRootNode() as ShadowRoot).host ?? null;
+            const ground = (e: Element | null): Colour => {
+              if (!e) return [255, 255, 255, 1];
+              const own = read(getComputedStyle(e).backgroundColor);
+              return own[3] === 1 ? own : over(own, ground(up(e)));
+            };
+            const deep = (root: ParentNode): Element[] =>
+              [...root.querySelectorAll('*')].flatMap((e) => [
+                e,
+                ...(e.shadowRoot ? deep(e.shadowRoot) : []),
+              ]);
+            const roots = deep(el).filter(
+              (e) => e.matches(selector) && e.getBoundingClientRect().height > 0,
+            );
+            if (!roots.length) return [`nothing drawn: ${selector}`];
+            return roots.flatMap((root) =>
+              [root, ...deep(root)].flatMap((e) => {
+                const box = e.getBoundingClientRect();
+                const style = getComputedStyle(e);
+                if (box.width < 8 || box.height < 8 || style.visibility === 'hidden') return [];
+                const under = ground(e);
+                const name = `${e.tagName}.${e.getAttribute('class') ?? ''}`;
+                const found: string[] = [];
+                if (mode === 'dark' ? light(under) > 0.2 : light(under) < 0.35)
+                  found.push(`${name}: ground ${under.slice(0, 3).map(Math.round)}`);
+                const text =
+                  e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement
+                    ? e.value
+                    : [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+                // What cannot be used now may be paler.
+                if (text && !e.closest('.disabled, [aria-disabled="true"]')) {
+                  const [x, y] = [light(over(read(style.color), under)), light(under)];
+                  const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+                  if (ratio < 4.5) found.push(`${name}: text ${ratio.toFixed(2)}`);
+                }
+                return found;
+              }),
+            );
+          },
+          [selector, mode] as const,
+        );
+
+      // Scrolled inside the function, whose first line stays at the top.
+      await after.locator('.view-line').first().hover();
+      await page.mouse.wheel(0, 45);
+      await expect(after.locator('.sticky-widget')).toContainText('retryDelay');
+      expect.soft(await wrong('.sticky-widget'), 'sticky line').toEqual([]);
+
+      await page.mouse.wheel(0, -200);
+      await view.evaluate((el) => ((el as HTMLElement).style.blockSize = '400px'));
+      const word = after.locator('.view-line span span', { hasText: /^\s*delay/ }).first();
+      const at = async () => {
+        const box = (await word.boundingBox())!;
+        return [box.x + box.width / 2, box.y + box.height / 2] as const;
+      };
+      await page.mouse.dblclick(...(await at()));
+      const marks = after.locator('.selectionHighlight, .wordHighlightText');
+      await expect(marks.first()).toBeAttached();
+      // A mark is a line around the word; the code's own ground stays.
+      const lineOnly = () =>
+        after.evaluate((root) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-code-muted)';
+          root.append(probe);
+          const muted = getComputedStyle(probe).color;
+          probe.remove();
+          return [...root.querySelectorAll('.selectionHighlight, .wordHighlightText')].map((el) => {
+            const { borderTopWidth, borderTopColor, backgroundColor } = getComputedStyle(el);
+            return borderTopWidth === '1px' &&
+              borderTopColor === muted &&
+              backgroundColor === 'rgba(0, 0, 0, 0)'
+              ? 'line'
+              : `${el.className}: ${borderTopWidth} ${borderTopColor}, ground ${backgroundColor}`;
+          });
+        });
+      expect.soft(new Set(await lineOnly()), 'marks').toEqual(new Set(['line']));
+
+      await page.mouse.click(...(await at()), { button: 'right' });
+      await expect(view.locator('.monaco-menu')).toBeVisible();
+      expect.soft(new Set(await lineOnly()), 'marks, the menu open').toEqual(new Set(['line']));
+      expect.soft(await wrong('.monaco-menu'), 'menu').toEqual([]);
+      const menuEdge = view
+        .locator('.monaco-menu')
+        .evaluate((el) => getComputedStyle(el).borderTopWidth);
+      expect.soft(await menuEdge, "the menu's edge").toBe('1px');
+      await page.keyboard.press('ArrowDown');
+      expect.soft(await wrong('.monaco-menu'), 'menu, an entry chosen').toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(view.locator('.monaco-menu')).toHaveCount(0);
+
+      // The marks' word is no longer chosen, so the click sets the cursor.
+      await word.click();
+      await expect(after.locator('.monaco-editor.focused')).toHaveCount(1);
+      // Playwright's Desktop Chrome says it is on Windows, so Monaco listens to Ctrl on a Mac too.
+      await page.keyboard.press('Control+f');
+      await expect(after.locator('.find-widget.visible')).toBeVisible();
+      await after.locator('.find-widget textarea').first().fill('delay');
+      await after.locator('.find-widget').getByRole('checkbox').first().click();
+      await after.locator('.find-widget').getByRole('checkbox').first().click();
+      await page.waitForTimeout(300);
+      expect.soft(await wrong('.find-widget'), 'find field').toEqual([]);
+      await page.keyboard.press('Escape');
+
+      await page.keyboard.press('F1');
+      await expect(view.locator('.quick-input-widget .monaco-list-row').first()).toBeVisible();
+      expect.soft(await wrong('.quick-input-widget'), 'command list').toEqual([]);
+      await page.keyboard.press('Escape');
+
+      // Typed into a text that cannot change: Monaco says so beside the cursor.
+      await word.click();
+      await page.keyboard.type('x');
+      await expect(after.locator('.monaco-editor-overlaymessage')).toBeVisible();
+      expect.soft(await wrong('.monaco-editor-overlaymessage'), 'message').toEqual([]);
+    });
+
+  for (const mode of MODES)
+    test(`B-129: the edge between both texts of a diff, the hatching and the scroll thumb take the theme's colours, simple ${mode} @one-theme`, async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', mode);
+      const view = demo.locator('bx-code-view').nth(2);
+      await view.scrollIntoViewIfNeeded();
+      await view.evaluate((el) => ((el as HTMLElement).style.inlineSize = '950px'));
+      await expect(view.locator('.monaco-diff-editor.side-by-side')).toHaveCount(1);
+      for (const shown of [view, demo.getByTestId('code-view-inline')]) {
+        const { got, want } = await shown.evaluate((el) => {
+          const probe = document.createElement('span');
+          el.querySelector('.monaco-diff-editor')!.append(probe);
+          const colour = (value: string) => {
+            probe.style.color = value;
+            return getComputedStyle(probe).color;
+          };
+          const mix = (share: number) =>
+            colour(`color-mix(in srgb, var(--bx-code-fg) ${share}%, transparent)`);
+          const result = {
+            got: {
+              shadow: colour('var(--vscode-scrollbar-shadow)'),
+              border: colour('var(--vscode-diffEditor-border)'),
+              hatching: colour('var(--vscode-diffEditor-diagonalFill)'),
+              thumb: colour('var(--vscode-scrollbarSlider-activeBackground)'),
+            },
+            want: {
+              shadow: colour('transparent'),
+              border: colour('var(--bx-border)'),
+              hatching: mix(20),
+              thumb: mix(40),
+            },
+          };
+          probe.remove();
+          return result;
+        });
+        expect(got).toEqual(want);
+      }
+      // What is drawn: no shadow colour, and the line between the texts.
+      const edge = await view.evaluate((el) => {
+        const { boxShadow, borderLeftColor, borderLeftWidth } = getComputedStyle(
+          el.querySelector('.editor.modified')!,
+        );
+        return { boxShadow, borderLeftColor, borderLeftWidth };
+      });
+      expect(edge.boxShadow).toContain('rgba(0, 0, 0, 0)');
+      expect(edge.borderLeftWidth).toBe('1px');
+    });
 
   test('B-112-T03: a new file shows added lines only, a deleted file deleted lines only @one-theme', async ({
     page,
@@ -3272,12 +3482,15 @@ test.describe('catalogue', () => {
               li.querySelector('.bx-bb-tick')!.getAttribute('aria-label'),
             ]),
           );
-      expect(await ticks(en), theme).toEqual([
-        [null, 'S-71: done'],
-        ['🧑‍🔧', 'S-72: to do, yours to do'],
-        ['🤔', 'S-73: to do, yours to decide'],
-        [null, 'S-74: to do, yours'],
-      ]);
+      // The river draws a moment after the page (F-074-T02).
+      await expect
+        .poll(() => ticks(en), theme)
+        .toEqual([
+          [null, 'S-71: done'],
+          ['🧑‍🔧', 'S-72: to do, yours to do'],
+          ['🤔', 'S-73: to do, yours to decide'],
+          [null, 'S-74: to do, yours'],
+        ]);
       await expect(
         en.locator('ul.bx-bb-steps').getByRole('button', { name: 'S-74: to do, yours' }),
       ).toHaveAttribute('title', 'S-74: to do, yours');
@@ -3286,7 +3499,9 @@ test.describe('catalogue', () => {
         '🤔',
       );
       await expect(en.getByRole('button', { name: /^S-77 .*yours$/ })).toContainText('🧑');
-      expect((await ticks(it))[2]).toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
+      await expect
+        .poll(async () => (await ticks(it))[2])
+        .toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
       await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
       expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
       await fits320(page);

@@ -3,6 +3,7 @@ import {
   ElementRef,
   afterRenderEffect,
   contentChildren,
+  effect,
   inject,
   input,
 } from '@angular/core';
@@ -95,7 +96,8 @@ export class BxMessage {
 /**
  * A scrolling message log (`role="log"`, polite): the `bx-message` rows the project gives it, oldest first. It is
  * named by `label` and focusable, so the keyboard can scroll it. While the reader is at the end, a new message keeps
- * the end in view; once they scroll up to read, it stays where they are (`follow` turns this off).
+ * the end in view, and so does a change of the log's own height (B-130); once they scroll up to read, it stays where
+ * they are (`follow` turns this off).
  */
 @Component({
   selector: 'bx-message-log',
@@ -131,6 +133,8 @@ export class BxMessageLog {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly messages = contentChildren(BxMessage);
   private atEnd = true;
+  /** B-130: the px hidden below at the last scroll: a new height moves only a reader at the very end. */
+  private below = 0;
 
   constructor() {
     afterRenderEffect({
@@ -140,16 +144,26 @@ export class BxMessageLog {
         if (follow && this.atEnd) this.scrollToEnd();
       },
     });
+    effect((onCleanup) => {
+      if (typeof ResizeObserver === 'undefined' || !this.follow()) return;
+      const observer = new ResizeObserver(() => {
+        if (this.below <= 1) this.scrollToEnd();
+      });
+      observer.observe(this.host);
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   /** Scrolls to the newest message. */
   scrollToEnd(): void {
     this.host.scrollTop = this.host.scrollHeight;
     this.atEnd = true;
+    this.below = 0;
   }
 
   protected onScroll(): void {
     const h = this.host;
-    this.atEnd = h.scrollHeight - h.scrollTop - h.clientHeight <= 24;
+    this.below = h.scrollHeight - h.scrollTop - h.clientHeight;
+    this.atEnd = this.below <= 24;
   }
 }

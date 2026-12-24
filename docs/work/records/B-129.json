@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-129",
+  "kind": "bug",
+  "title": "bx-code-view: in dark mode a pale edge between the two texts of a diff",
+  "priority": "P2",
+  "opened": "2026-12-24",
+  "reviewed": "2026-12-24"
+}

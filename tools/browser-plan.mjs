@@ -17,6 +17,7 @@ const DOCS_ONLY = /^(docs\/.+|changelog\/.+|[^/]+\.md|LICENSE)$/;
 export const BROWSER_JOBS = [
   ...[1, 2, 3, 4, 5, 6, 7].map((n) => `browser (catalogue ${n} of 7)`),
   'browser (other spec files)',
+  'browser (WebKit)',
 ];
 
 /**

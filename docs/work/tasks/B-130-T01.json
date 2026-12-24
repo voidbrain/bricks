@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-130-T01",
+  "parent": "B-130",
+  "title": "bx-message-log keeps its end in view as its own height changes",
+  "goal": "The newest message stays in view when something below takes room from the log",
+  "status": "implemented",
+  "acceptance": [
+    "A failing browser test first, at 390 px",
+    "At the end, the log stays at the end as its height changes; `follow` off, or a reader who scrolled up: nothing moves"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-130-message-log-height.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-130.md",
+    "docs/work/tasks/B-130-T01.json",
+    "e2e/message-log.spec.ts",
+    "projects/bricks/components/message.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: one observer and a browser test. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "prs": [
+    {
+      "pr": 665,
+      "note": "recorded"
+    }
+  ],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
