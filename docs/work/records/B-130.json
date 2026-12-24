@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-130",
+  "kind": "bug",
+  "title": "bx-message-log: the newest message goes out of view when the log gets less high",
+  "priority": "P2",
+  "opened": "2026-12-24",
+  "reviewed": "2026-12-24"
+}
