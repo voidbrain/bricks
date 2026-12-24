@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-033-T62",
+  "parent": "F-033",
+  "title": "bx-river: with five or more batches a step needs, no line loops around the first date's heading",
+  "goal": "bx-river: with five or more batches a step needs, no line loops around the first date's heading",
+  "status": "planned",
+  "acceptance": [
+    "Seen by the review of #662, 2026-12-23, not new there: when a step in no batch needs five or more batches, some of their lines run round the heading of the first date and frame it.",
+    "A failing browser test first, with invented data and five or more needed batches, at 1440 and 390 px: no line runs on more than one side of a date's heading.",
+    "The lines still come in at the left of the step's row, keep at least 2 px apart, and keep their place in the gaps between the columns (F-033-T61)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/tasks/F-033-T62.json",
+    "e2e/river-pool-lines.spec.ts",
+    "projects/bricks/components/river-lines.spec.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
