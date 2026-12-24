@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
 import { openTheme } from './open-theme';
 
@@ -84,4 +84,40 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
     const preview = await editor.getByRole('region', { name: 'Preview' }).boundingBox();
     expect(preview!.y).toBeGreaterThan(area!.y + area!.height);
   });
+
+  // B-131: the field was as tall as the preview, with its box at the lower end.
+  for (const theme of LAYOUT_THEMES)
+    test(`long notes: the box stands under its label and stays in reach along the preview, in ${theme}`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      await page.setViewportSize({ width: 1200, height: 800 });
+      const editor = page
+        .locator(`section[data-bx-theme="${theme}"] [data-testid="markdown-editor"]`)
+        .first();
+      // The page's own width of the editor, where the preview stands beside the box.
+      await editor.evaluate((el) => {
+        (el as HTMLElement).style.maxInlineSize = 'none';
+        (el as HTMLElement).style.inlineSize = '1000px';
+      });
+      const notes = editor.getByRole('textbox', { name: 'Build notes' });
+      await notes.fill(Array.from({ length: 100 }, (_, i) => `- invented part ${i}`).join('\n'));
+      const preview = editor.getByRole('region', { name: 'Preview' });
+      const label = editor.locator('.bx-form-field-text');
+      const box = async (of: Locator) => (await of.boundingBox())!;
+      const [l, b, p] = [await box(label), await box(notes), await box(preview)];
+      expect(p.x, 'the preview is beside the box').toBeGreaterThan(b.x + b.width - 1);
+      expect(p.height).toBeGreaterThan(1500);
+      expect(b.y - (l.y + l.height), 'the box right under its label').toBeLessThan(24);
+
+      // Scrolled halfway down the preview, the whole box is still in view.
+      await preview.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        window.scrollBy({ top: r.top + r.height / 2 - 400, behavior: 'instant' });
+      });
+      await expect(notes).toBeInViewport({ ratio: 1 });
+      // At the end it goes away with the preview, and covers nothing after it.
+      const [last, end] = [await box(notes), await box(preview)];
+      expect(last.y + last.height).toBeLessThanOrEqual(end.y + end.height + 1);
+    });
 });
