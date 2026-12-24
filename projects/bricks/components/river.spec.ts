@@ -1343,6 +1343,34 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(path()).toBe(before);
     }));
 
+  it('F-033-T63: a quiet queue mutes what waits in it and its lines, with a sign on each; what runs, and a line to work elsewhere, stay', () =>
+    laidOut(() => {
+      const quiet = { text: 'Paused', card: 'paused' };
+      const { el, fixture } = make({
+        queues: ['A', { name: 'B', quiet }],
+        batches: waiting.map((b) => (b.zone === 'queued' ? { ...b, status: 'waiting' } : b)),
+        allLines: true,
+      });
+      settle(fixture);
+      const ids = (sel: string, name: string) =>
+        [...el.querySelectorAll(sel)].map((e) => e.getAttribute(name)).sort();
+      expect(ids('bx-batch-band[data-quiet]', 'data-batch-id')).toEqual(['b2', 'b3']);
+      expect(ids('.bx-wg-line[data-held]', 'data-line')).toEqual(['b1->b2', 'b2->b3']);
+      expect(ids('.bx-rv-sign', 'data-sign')).toEqual(['b1->b2', 'b2->b3']);
+      expect(ids('.bx-rv-sign', 'aria-label')).toEqual(['Paused', 'Paused']);
+      for (const line of el.querySelectorAll('.bx-wg-line'))
+        expect(line.querySelector('.bx-wg-edge')!.hasAttribute('marker-end')).toBe(
+          !line.hasAttribute('data-held'),
+        );
+      expect(el.querySelector('.bx-rv-head-quiet')?.textContent).toBe('Paused');
+      const band = el.querySelector('[data-batch-id="b2"]')!;
+      expect(band.querySelector('bx-badge')?.textContent).toBe('paused');
+      expect(band.querySelector('.bx-bb')?.getAttribute('aria-label')).toContain('paused');
+      fixture.componentRef.setInput('queues', ['A', 'B']);
+      settle(fixture);
+      expect(el.querySelector('.bx-rv-sign, [data-held], [data-quiet]')).toBeNull();
+    }));
+
   it('F-098: a selected line stays without its card pointed at, through a refresh, and goes when it is gone', () =>
     laidOut(() => {
       const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting });

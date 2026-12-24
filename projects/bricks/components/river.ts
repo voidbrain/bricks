@@ -36,6 +36,7 @@ import {
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { lineSelection } from './line-selection';
+import { BxRiverSigns, signPlace, type RiverSign } from './river-sign';
 import { routeLines, type LineBox, type PoolLane } from './river-lines';
 import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
@@ -84,6 +85,15 @@ const QUEUE_TONE_ICON: Readonly<Record<RiverQueueTone, IconName>> = {
   owner: 'owner-check',
 };
 
+/**
+ * F-033-T63: a queue that starts nothing now (paused, stopped, over a limit), in the host's words: `text` in its head
+ * and as the name of the pause sign on its lines ("Paused"), `card` on each batch that waits in it ("paused").
+ */
+export interface RiverQueueQuiet {
+  readonly text: string;
+  readonly card: string;
+}
+
 /** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
 export interface RiverQueue {
   readonly name: string;
@@ -98,6 +108,11 @@ export interface RiverQueue {
   readonly number?: number;
   /** F-033-T44: its state, on a line under its name; a press opens the runner, the words and the detail in full. */
   readonly status?: RiverQueueStatus;
+  /**
+   * F-033-T63: its waiting batches and the lines between them are muted, with a pause sign and no arrow; what runs in
+   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then not in the head.
+   */
+  readonly quiet?: RiverQueueQuiet;
 }
 
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
@@ -625,6 +640,7 @@ const LATE = 300;
     BxTabPanel,
     BxRiver,
     BxDependencyLines,
+    BxRiverSigns,
     BxRiverPool,
   ],
   template: `
@@ -814,7 +830,9 @@ const LATE = 300;
                         [attr.data-shown]="needPaths().length ? '' : null"
                       ></span>
                     }{{ q }}</span>
-                  @if (startOf(q); as start) {
+                  @if (queueOf(q)?.quiet; as quiet) {
+                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline">{{ quiet.text }}</bx-badge>
+                  } @else if (startOf(q); as start) {
                     &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
                   }
                   @if (metaOf(q); as meta) {
@@ -1059,6 +1077,10 @@ const LATE = 300;
             }
           </svg>
         }
+        @if (signs().length) {
+          <!-- F-033-T63: over every line, so none runs through a sign. -->
+          <svg class="bx-rv-lines" bxRiverSigns [signs]="signs()"></svg>
+        }
         @if (tipRows().length) {
           <!-- B-106-T03: a line's name says its reason to a screen reader. -->
           <div class="bx-rv-tip" popover="manual" aria-hidden="true" #tip>
@@ -1176,6 +1198,7 @@ const LATE = 300;
         [showQueue]="false"
         [returns]="bandReturns().get(b.id) ?? []"
         [queued]="b.zone === 'queued'"
+        [quiet]="quietOf(b)?.card ?? ''"
         [stacked]="isStacked(b.id)"
         [stackedNote]="stackedNote()"
         [stackable]="true"
@@ -2182,13 +2205,19 @@ export class BxRiver {
   protected startOf(queue: string): string | undefined {
     return this.queueOf(queue)?.start;
   }
+  /** F-033-T63: why a batch is held: it waits in a quiet queue. */
+  protected quietOf(batch: RiverBatch | undefined): RiverQueueQuiet | undefined {
+    return batch && batch.zone !== 'past' && batch.status === 'waiting'
+      ? this.queueOf(batch.queue)?.quiet
+      : undefined;
+  }
   protected metaOf(queue: string): string | undefined {
     return this.queueOf(queue)?.meta;
   }
   /** F-033-T44: all a head may cut, in its tooltip. */
   protected headTitle(queue: string): string {
     const q = this.queueOf(queue);
-    return [queue, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
+    return [queue, q?.quiet?.text, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
       .filter((part) => part)
       .join(' · ');
   }
@@ -2882,6 +2911,7 @@ export class BxRiver {
   );
   protected readonly paths = signal<readonly DependencyLine[]>([]);
   protected readonly needPaths = signal<readonly NeedPath[]>([]);
+  protected readonly signs = signal<readonly RiverSign[]>([]);
   /** B-106: the needs with no room for a line (`allLines`), a row each: words on the card that waits. */
   private readonly needWords = signal('');
   /** B-106: the words where a line has no room; off for a host whose cards say what they wait on themselves. */
@@ -3075,6 +3105,7 @@ export class BxRiver {
         const d = drawn();
         this.paths.set(d?.lines ?? []);
         this.needPaths.set(d?.needs ?? []);
+        this.signs.set(d?.signs ?? []);
         this.needWords.set(d?.words ?? '');
         this.returnPaths.set(d?.returns ?? []);
         this.unrouted.set(d?.unrouted ?? '');
@@ -3551,6 +3582,11 @@ export class BxRiver {
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const lane = this.poolLane(boxes, steps, head, local, cols, gap, tracks);
     const obstacles = [...texts, ...axes];
+    const byId = new Map(this.batches().map((b) => [b.id, b]));
+    /** F-033-T63: per line, the word of the quiet queue whose waiting batch it leads on to. */
+    const held = shown.map((l) =>
+      l.kind === 'queue' ? (this.quietOf(byId.get(l.to))?.text ?? null) : null,
+    );
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
       shown,
@@ -3565,6 +3601,7 @@ export class BxRiver {
       needs,
       ways,
       words,
+      held,
     ]);
     if (key === this.routed?.key) return this.routed.drawn;
     const paths = routeLines(shown, boxes, gutters, bounds, obstacles, lane);
@@ -3581,13 +3618,25 @@ export class BxRiver {
           kind: l.kind,
           role: l.kind === 'waits' ? 'waits' : l.kind === 'queue' ? null : 'needs',
           reason: this.saidAt(l),
+          ...(held[i] === null ? {} : { held: true }),
         },
       ];
     });
+    const back = this.returnsOn(routes);
+    const waits = this.needsOn(needs, ways);
+    const all = [...lines, ...back, ...waits.flatMap((n) => n.lines)];
+    const signs = shown.flatMap((l, i): RiverSign[] => {
+      const [d, text] = [paths[i], held[i]];
+      if (!d || !text) return [];
+      const others = all.flatMap((o) => (o.d === d ? [] : [o.d]));
+      const at = signPlace(d, others, obstacles);
+      return at ? [{ key: this.lineId(l), at, text }] : [];
+    });
     const drawn: RiverLines = {
+      signs,
       lines,
-      returns: this.returnsOn(routes),
-      needs: this.needsOn(needs, ways),
+      returns: back,
+      needs: waits,
       words,
       unrouted: routes.flatMap((r, i) => (r || !this.returnPlan().lines[i] ? [] : [i])).join(' '),
     };
@@ -3802,6 +3851,7 @@ interface NeedPath {
 }
 
 interface RiverLines {
+  readonly signs: readonly RiverSign[];
   readonly needs: readonly NeedPath[];
   readonly words: string;
   readonly lines: readonly DependencyLine[];
