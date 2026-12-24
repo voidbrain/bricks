@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-060-T02",
+  "parent": "B-060",
+  "title": "bx-river: the look of its lines in a sheet of its own",
+  "goal": "The next change to the river's look fits the build's limit",
+  "status": "implemented",
+  "acceptance": [
+    "The rules move as they are and stay last, so the compiled styles are the same, in the same order",
+    "No sheet of bx-river over the warning of 10 kB; the limits in angular.json unchanged",
+    "Pictures of every River view in the catalogue, before and after, are the same"
+  ],
+  "dependsOn": [
+    "B-060-T01",
+    "F-033-T63"
+  ],
+  "resources": [
+    "docs/work/records/B-060.md",
+    "docs/work/tasks/B-060-T02.json",
+    "projects/bricks/components/river-line-styles.ts",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: rules moved, pictures compared. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
