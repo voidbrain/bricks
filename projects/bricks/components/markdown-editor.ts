@@ -26,14 +26,16 @@ let nextEditorId = 0;
   selector: 'bx-markdown-editor',
   imports: [BxFormField, NgTemplateOutlet],
   template: `
-    <bx-form-field [label]="label()" [hint]="hint()">
-      <textarea
-        class="bx-markdown-editor-input"
-        [rows]="rows()"
-        [value]="value()"
-        (input)="value.set($any($event.target).value)"
-      ></textarea>
-    </bx-form-field>
+    <div class="bx-markdown-editor-field">
+      <bx-form-field [label]="label()" [hint]="hint()">
+        <textarea
+          class="bx-markdown-editor-input"
+          [rows]="rows()"
+          [value]="value()"
+          (input)="value.set($any($event.target).value)"
+        ></textarea>
+      </bx-form-field>
+    </div>
     <div class="bx-markdown-editor-preview" role="region" [attr.aria-labelledby]="previewId">
       <p class="bx-markdown-editor-preview-label" [id]="previewId">{{ words().preview }}</p>
       @for (block of blocks(); track $index) {
@@ -104,11 +106,16 @@ let nextEditorId = 0;
       gap: var(--bx-space-3);
       min-inline-size: 0;
     }
-    /* B-131: as tall as itself, not as the preview beside it, and in reach while that is scrolled. */
+    .bx-markdown-editor-field {
+      min-inline-size: 0;
+    }
+    /*
+     * B-131: as tall as itself, and in reach while a preview beside it is scrolled: it sticks inside the element
+     * around it, which is as tall as that preview, and in one column only as tall as the field.
+     */
     bx-form-field {
       position: sticky;
       inset-block-start: var(--bx-space-3);
-      align-self: start;
     }
     .bx-markdown-editor-input {
       box-sizing: border-box;
