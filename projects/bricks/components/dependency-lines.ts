@@ -11,6 +11,8 @@ export interface DependencyLine {
   readonly lit?: boolean;
   /** Another line is looked at: this one steps back (B-106). */
   readonly quiet?: boolean;
+  /** F-098: selected by the reader: drawn as `lit`, and said to a screen reader. */
+  readonly selected?: boolean;
   /** On the critical path: the accent, thickest. */
   readonly critical?: boolean;
   /** The host's kind of line, as `data-edge-kind`. */
@@ -89,8 +91,9 @@ let nextId = 0;
         [attr.cursor]="l.plain ? null : 'pointer'"
         [attr.tabindex]="l.plain ? null : 0"
         [class.bx-dependency-lines-plain]="l.plain"
-        [class.bx-dependency-lines-lit]="l.lit"
+        [class.bx-dependency-lines-lit]="l.lit || l.selected"
         [class.bx-dependency-lines-quiet]="l.quiet"
+        [attr.aria-pressed]="l.plain ? null : !!l.selected"
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
@@ -214,7 +217,7 @@ export class BxDependencyLines {
 
   protected arrow(l: DependencyLine): string {
     if (l.tone) return `${this.arrowId}-${l.tone}`;
-    return l.critical || l.lit ? this.arrowLitId : this.arrowId;
+    return l.critical || l.lit || l.selected ? this.arrowLitId : this.arrowId;
   }
 
   protected pick(l: DependencyLine): void {

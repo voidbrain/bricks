@@ -22,7 +22,11 @@ export default defineConfig({
       ? [
           {
             name: 'webkit',
-            testMatch: ['line-selection.spec.ts', 'river-past.spec.ts', 'river-past-scroll.spec.ts'],
+            testMatch: [
+              'line-selection.spec.ts',
+              'river-past.spec.ts',
+              'river-past-scroll.spec.ts',
+            ],
             // It wants what arrives drawn during the drag; in WebKit that waits for the release, which
             // river-past-scroll.spec.ts tests.
             grepInvert: /a drag under way/,

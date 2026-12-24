@@ -396,9 +396,17 @@ function path(
         }
       </ul>
       </div>
-      <svg class="bx-lb-arrows" aria-hidden="true" [attr.data-quiet]="river?.arrowsQuiet() ? '' : null">
+      <svg class="bx-lb-arrows" [attr.data-quiet]="river?.arrowsQuiet() ? '' : null">
         @for (a of arrows(); track a.key) {
-          <g [attr.data-colour]="a.colour" [attr.data-line]="'up ' + a.key" [attr.data-look]="river?.arrowLook('up ' + a.key)">
+          <!-- F-098: in a river each arrow is a button, as a dependency line is. -->
+          <g
+            [attr.role]="river ? 'button' : null"
+            [attr.tabindex]="river ? 0 : null"
+            [attr.aria-hidden]="river ? null : true"
+            [attr.aria-label]="river ? arrowName(a) : null"
+            [attr.aria-pressed]="river ? river.arrowSelected('up ' + a.key) : null"
+            (keydown.space)="$event.preventDefault()"
+            [attr.data-colour]="a.colour" [attr.data-line]="'up ' + a.key" [attr.data-look]="river?.arrowLook('up ' + a.key)">
             @if (a.edge) {
               <path class="bx-lb-edge" [attr.d]="a.edge" />
             }
@@ -1088,6 +1096,13 @@ export class BxLandingBoard {
         .replace('{batch}', of.to?.label ?? ''),
       quiet: drawn,
     }));
+  }
+
+  /** F-098: an arrow's name: from a queue to its lander, or from a lander to its trains. */
+  protected arrowName(a: DrawnArrow): string {
+    const lander = this.landers().find((l) => l.id === a.to)?.repository ?? a.to;
+    const [from, to] = a.from === null ? [lander, this.words().trains] : [a.from, lander];
+    return this.river!.lineName(from, to, `up ${a.key}`);
   }
 
   /** Whether a waiting PR was sent back and is not known to be fixed anywhere. */

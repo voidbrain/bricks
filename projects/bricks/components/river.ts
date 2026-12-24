@@ -13,6 +13,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { IconName } from '@voidbrain/bricks/foundations';
@@ -34,6 +35,7 @@ import {
   OWNER_KIND_FACE,
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
+import { lineSelection } from './line-selection';
 import { routeLines, type LineBox, type PoolLane } from './river-lines';
 import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
@@ -751,7 +753,6 @@ const LATE = 300;
         (pointerover)="pointAt($event)"
         (pointermove)="overLines($event)"
         (pointerleave)="pointed.set(null); offLines()"
-        (click)="tapLine($event)"
         (focusin)="focusAt($event.target)"
         (focusout)="focusAt($event.relatedTarget)"
       >
@@ -1038,17 +1039,17 @@ const LATE = 300;
           }
         </svg>
         @if (returnPaths().length) {
-          <!-- F-033-T55: the words at both ends say it to a screen reader. -->
-          <svg class="bx-rv-lines bx-rv-returns" aria-hidden="true">
+          <!-- F-098: each line is a button, as a dependency line is. -->
+          <svg class="bx-rv-lines bx-rv-returns">
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
+              <svg:g class="bx-rv-return" role="button" tabindex="0" [attr.aria-label]="returnName(l)" [attr.aria-pressed]="lineSelected.has(lineId(l))" (keydown.space)="$event.preventDefault()" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
                 <svg:path class="bx-rv-return-edge" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-line" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-hit" [attr.d]="l.d" />
               </svg:g>
             }
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return-ends" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind">
+              <svg:g class="bx-rv-return-ends" aria-hidden="true" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind">
                 <svg:polygon [attr.points]="l.head" />
                 <svg:circle class="bx-rv-return-start" r="4.5" [attr.cx]="l.start[0]" [attr.cy]="l.start[1]" />
                 @for (n of l.nodes; track $index) {
@@ -2580,7 +2581,7 @@ export class BxRiver {
   protected focusAt(target: EventTarget | null): void {
     const id = this.cardAt(target);
     if (id !== undefined) this.focused.set(id);
-    const line = target instanceof Element ? target.closest('.bx-wg-line') : null;
+    const line = target instanceof Element ? target.closest('[data-line]') : null;
     this.lineFocused.set(line?.getAttribute('data-line') ?? '');
     // A press focuses a line too, but there the pointer has the tip.
     this.keyLine = line?.matches(':focus-visible') ? line : null;
@@ -2593,11 +2594,26 @@ export class BxRiver {
   }
   /** B-106-T03: the line the keyboard is on, until Escape puts its words away. */
   private keyLine: Element | null = null;
-  /** The middle of that line. */
+  /** The middle of that line; else, of the line selected, the place in view that is nearest to its middle. */
   private keyPlace(): { readonly x: number; readonly y: number } | null {
-    const way = this.keyLine?.querySelector<SVGPathElement>('.bx-wg-edge');
+    const selected = this.lineSelected.at().split('\n')[0];
+    const line =
+      this.keyLine ??
+      (selected ? this.host.querySelector(`[data-line="${CSS.escape(selected)}"]`) : null);
+    const way = line?.querySelector<SVGPathElement>(
+      '.bx-wg-edge, .bx-rv-return-line, [data-arrow]',
+    );
     const at = way?.getScreenCTM?.();
     if (!way || !at) return null;
+    if (!this.keyLine) {
+      const all = way.getTotalLength();
+      const view = this.scrollArea()?.nativeElement.getBoundingClientRect();
+      for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0.02, 0.98]) {
+        const { x, y } = way.getPointAtLength(all * part).matrixTransform(at);
+        if (y >= Math.max(0, view?.top ?? 0) && y <= Math.min(innerHeight, view?.bottom ?? y))
+          return { x, y };
+      }
+    }
     const { x, y } = way.getPointAtLength(way.getTotalLength() / 2).matrixTransform(at);
     return { x, y };
   }
@@ -2609,13 +2625,16 @@ export class BxRiver {
     // In WebKit the river's drawing waits: the words go at once.
     if (this.waits) this.tip()?.nativeElement.hidePopover?.();
     if (this.lineAt()) this.offLines();
-    else if (this.keyLine && this.tipAt()) this.tipAt.set(this.keyPlace());
+    else if (this.tipAt()) this.tipAt.set(this.keyPlace());
   };
-  private readonly pressed = (event: Event) => {
-    if (!(event.target instanceof Node && this.host.contains(event.target))) this.offLines();
+  private readonly pressed = (event: PointerEvent) => {
+    const inside = event.target instanceof Node && this.host.contains(event.target);
+    if (!inside || event.pointerType === 'touch') this.offLines();
   };
   private readonly escaped = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return;
+    // F-098: a line a press selected has the focus too, and goes back to its own look.
+    if (!this.keyLine) this.lineFocused.set('');
     this.keyLine = null;
     this.tipAt.set(null);
   };
@@ -2624,33 +2643,52 @@ export class BxRiver {
   private readonly lineFocused = signal('');
   /** Where two lines cross, the one on top. */
   protected overLines(event: PointerEvent): void {
-    if (event.pointerType !== 'touch') this.lookAtLines(event);
-  }
-  /** B-106-T03: a finger has no hover: a tap on a line says why, one beside it puts the words away. */
-  protected tapLine(event: Event): void {
-    if ((event as PointerEvent).pointerType === 'touch') this.lookAtLines(event as PointerEvent);
-  }
-  private lookAtLines(event: PointerEvent): void {
+    // A finger has no hover: a tap selects the line (F-098).
+    if (event.pointerType === 'touch') return;
     if (!(event.target instanceof Element && event.target.closest('[data-line]'))) {
       this.offLines();
       return;
     }
+    this.lineAt.set(this.linesAt(event.clientX, event.clientY));
+    this.tipAt.set({ x: event.clientX, y: event.clientY });
+  }
+  /** The ids of the lines at a point that go one way there. */
+  private linesAt(x: number, y: number): string {
     const lines = document
-      .elementsFromPoint(event.clientX, event.clientY)
+      .elementsFromPoint(x, y)
       .flatMap((e) => (this.host.contains(e) ? (e.closest('[data-line]') ?? []) : []))
       .map((l) => l.getAttribute('data-line')!);
     const whys = this.lineWhys();
     const way = whys.get(lines[0] ?? '')?.way;
-    this.lineAt.set([...new Set(lines.filter((l) => whys.get(l)?.way === way))].join('\n'));
-    this.tipAt.set({ x: event.clientX, y: event.clientY });
+    return [...new Set(lines.filter((l) => whys.get(l)?.way === way))].join('\n');
   }
+  /** F-098: the line the reader selected: it keeps the look and the words a pointer gives it. */
+  protected readonly lineSelected = lineSelection(this.host, (x, y) => this.linesAt(x, y));
   protected offLines(): void {
     if (!this.lineAt()) return;
     this.lineAt.set('');
     this.tipAt.set(this.keyPlace());
   }
   protected lineId(l: LineEnds): string {
-    return l.key === undefined ? `${l.from}->${l.to}` : `back ${l.key}`;
+    if (l.key === undefined) return `${l.from}->${l.to}`;
+    // By what it is, not by its place in the list: a refresh may move it.
+    const r = this.returns()[l.key];
+    return `back ${r?.kind} ${r?.what} ${l.from}->${l.to}`;
+  }
+  /** F-098: a line that goes back, named as a dependency line is. */
+  protected returnName(l: LineEnds): string {
+    const r = this.returns()[l.key!];
+    return this.lineName(
+      r?.from.label ?? l.from,
+      `${r?.to?.label ?? l.to}, ${r?.what}`,
+      this.lineId(l),
+    );
+  }
+  /** F-098: a line that is no dependency line, named as one; the landing board's arrows too. */
+  lineName(from: string, to: string, id: string): string {
+    const name = `${this.words().lineFrom} ${from} ${this.words().lineTo} ${to}`;
+    const reason = this.lineWhys().get(id)?.reason;
+    return reason ? `${name}: ${reason}` : name;
   }
   /** B-106-T03: set by the `bx-landing-board` in the slot: its arrows, by the id each has as `data-line`. */
   readonly boardLines = signal<ReadonlyMap<string, LineWhy>>(new Map());
@@ -2674,7 +2712,7 @@ export class BxRiver {
   protected readonly tipRows = computed(() => {
     if (!this.tipAt()) return [];
     const whys = this.lineWhys();
-    const at = (this.lineAt() || this.lineFocused())
+    const at = (this.lineAt() || this.lineFocused() || this.lineSelected.at())
       .split('\n')
       .flatMap((id) => whys.get(id) ?? []);
     const none = this.words().noReason;
@@ -2742,26 +2780,31 @@ export class BxRiver {
       return (l: LineEnds) => set.has(this.lineId(l));
     };
     const card = (id: string | null) => (l: LineEnds) => l.from === id || l.to === id;
-    // An arrow of the landing board: every line of the river steps back.
-    if (
-      this.lineAt()
-        .split('\n')
-        .some((id) => this.boardLines().has(id))
-    )
-      return () => false;
-    return (
-      [
-        lines(this.lineAt()),
-        card(this.pointed()),
-        lines(this.lineFocused()),
-        card(this.focused()),
-        card(this.selected()),
-      ].find((look) => all.some(look)) ?? null
-    );
+    for (const look of [
+      this.lineAt(),
+      card(this.pointed()),
+      this.lineFocused(),
+      this.lineSelected.at(),
+      card(this.focused()),
+      card(this.selected()),
+    ]) {
+      // An arrow of the landing board: every line of the river steps back.
+      if (typeof look === 'string' && this.onBoard(look)) return () => false;
+      const its = typeof look === 'string' ? lines(look) : look;
+      if (all.some(its)) return its;
+    }
+    return null;
   });
-  private looked<T extends LineEnds>(l: T): T & { lit: boolean; quiet: boolean } {
+  private onBoard(lines: string): boolean {
+    return lines.split('\n').some((id) => this.boardLines().has(id));
+  }
+  /** A selected line stays lit while another is looked at. */
+  private looked<T extends LineEnds>(
+    l: T,
+  ): T & { lit: boolean; quiet: boolean; selected: boolean } {
     const look = this.lookedAt();
-    return { ...l, lit: !!look?.(l), quiet: !!look && !look(l) };
+    const selected = this.lineSelected.has(this.lineId(l));
+    return { ...l, selected, lit: selected || !!look?.(l), quiet: !!look && !look(l) && !selected };
   }
   protected readonly shownPaths = computed(() => this.paths().map((l) => this.looked(l)));
   protected readonly shownNeeds = computed(() =>
@@ -2775,19 +2818,28 @@ export class BxRiver {
   }
   /** Only the line itself, not every line of a card: all are as thick else (F-033-T55). */
   protected backLit(l: LineEnds): boolean {
-    return this.lineAt().split('\n').includes(this.lineId(l));
+    const id = this.lineId(l);
+    return this.lineLooked().split('\n').includes(id) || this.lineSelected.has(id);
   }
   /** B-106-T03: a line of the river is pointed at or has the focus: every arrow of the landing board steps back. */
   readonly arrowsQuiet = computed(() => {
-    const at = this.lineAt() || this.lineFocused();
-    return !!at && !at.split('\n').some((id) => this.boardLines().has(id));
+    const at = this.lineLooked();
+    return !!at && !this.onBoard(at) && !this.onBoard(this.lineSelected.at());
   });
   /** B-106-T03: for the landing board's arrows: whether this one is pointed at, or another line is. */
   arrowLook(id: string): 'lit' | 'quiet' | null {
-    const at = this.lineAt();
+    const at = this.lineLooked();
     if (!at) return null;
-    return at.split('\n').includes(id) ? 'lit' : 'quiet';
+    return at.split('\n').includes(id) || this.lineSelected.has(id) ? 'lit' : 'quiet';
   }
+  /** F-098: for the landing board's arrows. */
+  arrowSelected(id: string): boolean {
+    return this.lineSelected.has(id);
+  }
+  /** The line pointed at, the one with the focus, else the selected one. */
+  private readonly lineLooked = computed(
+    () => this.lineAt() || this.lineFocused() || this.lineSelected.at(),
+  );
   /** B-106: a queue's colour, 1 to 4, and whether its dash is the longer one. */
   protected colourOf(queue: string): { readonly colour: number; readonly long: boolean } {
     const n = this.queueOf(queue)?.number ?? this.names().indexOf(queue) + 1;
@@ -2802,7 +2854,9 @@ export class BxRiver {
   private readonly drawn = computed(() => {
     const picked = this.selected();
     const looked = new Set([picked, this.focused(), this.pointed()]);
-    const at = (l: RiverLink) => looked.has(l.from) || looked.has(l.to);
+    // F-098: a selected line stays when the pointer leaves the card it was drawn for.
+    const at = (l: RiverLink) =>
+      looked.has(l.from) || looked.has(l.to) || this.lineSelected.has(this.lineId(l));
     const shown = new Set(this.batches().flatMap((b) => (b.zone === 'past' ? [] : [b.id])));
     const all = riverAllLinks(this.batches(), this.poolSteps());
     const follows = all.filter((l) => l.kind === 'queue');
@@ -3021,6 +3075,15 @@ export class BxRiver {
         this.returnPaths.set(d?.returns ?? []);
         this.unrouted.set(d?.unrouted ?? '');
       },
+    });
+    // F-098: a line that is gone is no longer selected; the words of one that stays follow it.
+    afterRenderEffect(() => {
+      const whys = this.lineWhys();
+      const selected = this.lineSelected.at();
+      untracked(() => {
+        if (selected) this.lineSelected.keep((id) => whys.has(id));
+        if (!this.lineAt()) this.tipAt.set(this.keyPlace());
+      });
     });
     afterRenderEffect(() => {
       this.tipRows();
