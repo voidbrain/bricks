@@ -35,6 +35,29 @@ const IT: Words = {
 };
 const RUNNERS = ['claude', 'antigravity', 'claude-sdk-overnight', 'codex'];
 const LONG_RUNNER = 'claude-sdk-overnight-with-fallback';
+/** A batch of the quiet example, one hour a step. */
+const held = (
+  id: string,
+  queue: string,
+  zone: 'running' | 'queued' | 'future',
+  steps: number,
+  dependsOn: readonly string[] = [],
+): RiverBatch => ({
+  id: `quiet-${id}`,
+  label: `${queue}·${id.slice(-1)}`,
+  queue,
+  zone,
+  done: zone === 'running' ? 1 : 0,
+  total: steps,
+  hoursLeft: steps,
+  status: zone === 'running' ? 'running' : 'waiting',
+  dependsOn: dependsOn.map((d) => `quiet-${d}`),
+  steps: Array.from({ length: steps }, (_, i) => ({
+    id: `S-${queue.slice(-1)}${id.slice(-1)}${i}`,
+    title: 'An invented step',
+    state: i === 0 && zone === 'running' ? ('done' as const) : ('todo' as const),
+  })),
+});
 /** The queues' states in turn. */
 const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
 
@@ -58,6 +81,15 @@ const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
         [batches]="batches()"
         [nowLabel]="words().now"
         [queueMenus]="true"
+      />
+      <!-- F-033-T63: a queue paused with work running, one stopped, one over its limit, and Q-01 that works. -->
+      <h4>Quiet queues</h4>
+      <bx-river
+        data-testid="river-quiet"
+        [queues]="quietQueues()"
+        [batches]="quietBatches"
+        [nowLabel]="words().now"
+        [allLines]="true"
       />
     </div>
   `,
@@ -101,4 +133,34 @@ export class CatRiverQueueStatusSection {
       steps: [],
     })),
   );
+  protected readonly quietQueues = computed((): RiverQueue[] => {
+    const it = this.italian();
+    const card = it ? 'in pausa' : 'paused';
+    return [
+      { name: 'Q-01', meta: 'claude' },
+      { name: 'Q-02', meta: 'claude', quiet: { text: it ? 'In pausa' : 'Paused', card } },
+      { name: 'Q-03', meta: 'codex', quiet: { text: it ? 'Ferma' : 'Stopped', card } },
+      {
+        name: 'Q-04',
+        meta: 'claude',
+        quiet: {
+          text: it ? 'Oltre il massimo di 4' : 'Over max 4',
+          card: it ? 'sospeso' : 'on hold',
+        },
+      },
+    ];
+  });
+  // Q-01·2 waits for Q-03·1: its line crosses the ones of Q-02, and keeps its colour.
+  protected readonly quietBatches: readonly RiverBatch[] = [
+    held('q1-1', 'Q-01', 'running', 5),
+    held('q1-2', 'Q-01', 'queued', 8, ['q3-1']),
+    held('q1-3', 'Q-01', 'future', 7),
+    held('q2-1', 'Q-02', 'running', 6),
+    held('q2-2', 'Q-02', 'queued', 7),
+    held('q2-3', 'Q-02', 'future', 4),
+    held('q3-1', 'Q-03', 'queued', 8),
+    held('q3-2', 'Q-03', 'future', 10),
+    held('q4-1', 'Q-04', 'queued', 6),
+    held('q4-2', 'Q-04', 'future', 9),
+  ];
 }

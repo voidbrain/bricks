@@ -1,6 +1,6 @@
 import { Component, computed, input, numberAttribute } from '@angular/core';
 
-export const METER_TONES = ['ok', 'warn', 'danger', 'info', 'accent'] as const;
+export const METER_TONES = ['ok', 'warn', 'danger', 'info', 'accent', 'neutral'] as const;
 export type MeterTone = (typeof METER_TONES)[number];
 
 export const METER_SEGMENT_STATES = ['ok', 'danger', 'running', 'neutral'] as const;
@@ -72,6 +72,9 @@ function segmentCount(seg: MeterSegment): number {
     }
     :host([data-tone='accent']) {
       --tone: var(--bx-accent);
+    }
+    :host([data-tone='neutral']) {
+      --tone: var(--bx-text-muted);
     }
     .bx-meter-fill {
       display: block;

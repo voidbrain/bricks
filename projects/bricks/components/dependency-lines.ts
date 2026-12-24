@@ -13,6 +13,8 @@ export interface DependencyLine {
   readonly quiet?: boolean;
   /** F-098: selected by the reader: drawn as `lit`, and said to a screen reader. */
   readonly selected?: boolean;
+  /** F-033-T63: it leads on to work that is held: thin, muted and with no arrowhead; the host adds a sign. */
+  readonly held?: boolean;
   /** On the critical path: the accent, thickest. */
   readonly critical?: boolean;
   /** The host's kind of line, as `data-edge-kind`. */
@@ -99,6 +101,7 @@ let nextId = 0;
         [attr.data-edge-kind]="l.kind ?? null"
         [attr.data-dashed]="l.dashed ? '' : null"
         [attr.data-tone]="l.tone ?? null"
+        [attr.data-held]="l.held ? '' : null"
         [attr.aria-label]="name(l)"
         (click)="pick(l)"
         (keydown.enter)="pick(l)"
@@ -117,7 +120,7 @@ let nextId = 0;
           part="edge"
           [class.bx-dependency-lines-critical]="l.critical"
           [attr.d]="l.d"
-          [attr.marker-end]="'url(#' + arrow(l) + ')'"
+          [attr.marker-end]="l.held ? null : 'url(#' + arrow(l) + ')'"
         />
       </svg:g>
     }
@@ -157,6 +160,12 @@ let nextId = 0;
     }
     .bx-wg-line[data-dashed] .bx-wg-edge {
       stroke-dasharray: 2 4;
+    }
+    .bx-wg-line[data-held] .bx-wg-edge {
+      stroke: var(--bx-text-muted);
+    }
+    .bx-wg-line[data-held]:not(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
+      stroke-width: var(--bx-line-width);
     }
     /* F-017-T29: a tone keeps its token when lit or critical; its weight or dash tells it apart without colour. */
     .bx-wg-line[data-tone='ok'] .bx-wg-edge {

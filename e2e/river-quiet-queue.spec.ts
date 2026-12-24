@@ -25,9 +25,7 @@ for (const [theme, width] of [...THEMES.map((t) => [t, 1440] as const), ['base',
       await page
         .locator(`section[data-bx-theme="${theme}"]`)
         .evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
-      const river = page.locator(
-        `section[data-bx-theme="${theme}"] [data-testid="river-quiet"]`,
-      );
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-quiet"]`);
       await river.scrollIntoViewIfNeeded();
       if (width === 390) await river.getByRole('tab', { name: 'Q-03' }).click();
       await expect(river.locator('.bx-rv-sign').first()).toBeAttached();
