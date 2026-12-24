@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-033-T63",
+  "parent": "F-033",
+  "title": "bx-river: a quiet queue: its waiting batches and lines are muted, with a pause sign",
+  "goal": "bx-river: a quiet queue: its waiting batches and lines are muted, with a pause sign",
+  "status": "implemented",
+  "acceptance": [
+    "Demand: 𖣂 NERV F-181-T62. The owner, 2026-12-24, said yes to the picture \"grey with a pause sign\".",
+    "`RiverQueue.quiet` gives the host's words: `text` in the queue's head, in an outlined badge, and as the spoken name of the sign; `card` in place of the status on each batch that waits there. The queue's colour stays only as the mark at its name.",
+    "Its waiting batches take --bx-text-muted, with no opacity on the text; the lines that lead on to them are muted and thin, with no arrowhead and a pause sign. AA in every theme, light and dark.",
+    "No line runs through a sign: it stands where the others leave it room, and is drawn over them all.",
+    "A batch that runs there keeps its look, and so do the past, a blocked batch and the line of other work that waits on the queue."
+  ],
+  "dependsOn": [
+    "F-098-T01"
+  ],
+  "resources": [
+    "changelog/unreleased/F-033-T63-quiet-queue.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/tasks/F-033-T63.json",
+    "e2e/river-quiet-queue.spec.ts",
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/meter.ts",
+    "projects/bricks/components/ring-meter.ts",
+    "projects/bricks/components/river-sign.spec.ts",
+    "projects/bricks/components/river-sign.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/src/app/sections/river-queue-status.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
