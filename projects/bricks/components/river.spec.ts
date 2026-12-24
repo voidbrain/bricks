@@ -1371,6 +1371,23 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(el.querySelector('.bx-rv-sign, [data-held], [data-quiet]')).toBeNull();
     }));
 
+  it('F-033-T64: a quiet queue says no start time anywhere, and says so on a phone too', () =>
+    laidOut(() => {
+      const later = { name: 'B', start: 'starts 21:00' };
+      const { el, fixture } = make({ queues: ['A', later], batches: waiting, allLines: true });
+      settle(fixture);
+      const said = () =>
+        el.querySelectorAll('.bx-rv-head-start, .bx-rv-start, .bx-rv-head[data-later]').length;
+      expect(said()).toBe(3);
+      const quiet = { text: 'Paused', card: 'paused' };
+      fixture.componentRef.setInput('queues', ['A', { ...later, quiet }]);
+      settle(fixture);
+      expect(said()).toBe(0);
+      expect(el.querySelector('.bx-rv-head[data-queue="B"]')!.getAttribute('title')).toBe(
+        'B · Paused',
+      );
+    }));
+
   it('F-098: a selected line stays without its card pointed at, through a refresh, and goes when it is gone', () =>
     laidOut(() => {
       const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting });
