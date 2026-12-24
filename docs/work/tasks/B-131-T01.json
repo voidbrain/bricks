@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-131-T01",
+  "parent": "B-131",
+  "title": "bx-markdown-editor: the box stays under its label and in reach beside a long preview",
+  "goal": "The box stands right under its label, however long the preview is",
+  "status": "implemented",
+  "acceptance": [
+    "A failing browser test first, at 1200 px, in each theme with a layout of its own",
+    "The box is right under its label and stays in view along the preview; below the preview's width, one under the other as before"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-131-markdown-editor-box.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-131.md",
+    "docs/work/tasks/B-131-T01.json",
+    "e2e/markdown-editor.spec.ts",
+    "projects/bricks/components/markdown-editor.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: a style and a browser test. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [{ "pr": 667, "note": "recorded" }],
+  "areas": [
+    "library"
+  ]
+}
