@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing browser test first, light and dark, side by side and inline",
-    "No shadow at the inner edges; a line in `--bx-border` between the texts; the hatching and the dragged thumb mixed from `--bx-code-fg`"
+    "No shadow at the inner edges; a line in `--bx-border` between the texts; the hatching and the dragged thumb mixed from `--bx-code-fg`",
+    "Review of #665: sticky line, menu, find field with its buttons, command list, messages and word marks take the theme's colours; no light ground in dark, text at least 4.5:1, light still right"
   ],
   "dependsOn": [],
   "resources": [
