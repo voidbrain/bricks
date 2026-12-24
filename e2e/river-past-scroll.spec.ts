@@ -350,4 +350,121 @@ for (const [width, height] of SIZES)
       });
       expect(drawn).toBeGreaterThanOrEqual(400);
     });
+
+    test('a thumb that rests beside the river and lifts after the finger on it: what arrived is drawn', async ({
+      page,
+    }) => {
+      await open(page, width, height);
+      await page.locator('section[data-bx-theme="base"] [data-late="past"]').click();
+      await page.waitForTimeout(900);
+      const drawn = await page.evaluate(async () => {
+        const root = 'section[data-bx-theme="base"]';
+        const river = document.querySelector<HTMLElement>(
+          `${root} [data-testid="river-late"] .bx-rv`,
+        )!;
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        const thumb = { identifier: 1, target: document.body };
+        const finger = { identifier: 2, target: river.querySelector('.bx-rv-now')! };
+        const touch = (type: string, by: typeof thumb | typeof finger, touches: object[]) =>
+          by.target.dispatchEvent(
+            Object.assign(new Event(type, { bubbles: true }), { touches, changedTouches: [by] }),
+          );
+        touch('touchstart', thumb, [thumb]);
+        touch('touchstart', finger, [thumb, finger]);
+        document.querySelector<HTMLElement>(`${root} [data-late="many"]`)!.click();
+        await wait(100);
+        touch('touchend', finger, [thumb]);
+        await wait(100);
+        touch('touchend', thumb, []);
+        await wait(900);
+        return river.querySelectorAll('button.bx-rv-past-row').length;
+      });
+      expect(drawn).toBeGreaterThanOrEqual(400);
+    });
+
+    test('a drag whose release is lost ends, and what arrived is drawn', async ({ page }) => {
+      for (const how of ['a move with no button', 'the capture is lost', 'the window is left']) {
+        await open(page, width, height);
+        const { began, drags, drawn } = await page.evaluate(async (how) => {
+          const root = 'section[data-bx-theme="base"]';
+          const area = document.querySelector<HTMLElement>(
+            `${root} [data-testid="river-late"] .bx-rv-scroll`,
+          )!;
+          area.setPointerCapture = () => {};
+          const now = area.querySelector('.bx-rv-now')!;
+          const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+          const { right } = area.getBoundingClientRect();
+          const y = now.getBoundingClientRect().top + 4;
+          const send = (type: string, by: number, buttons: number) =>
+            now.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                pointerId: 7,
+                pointerType: 'mouse',
+                button: type === 'pointerdown' ? 0 : -1,
+                buttons,
+                clientX: right - 40,
+                clientY: y + by,
+              }),
+            );
+          send('pointerdown', 0, 1);
+          send('pointermove', -10, 1);
+          await wait(100);
+          const began = area.hasAttribute('data-panning');
+          document.querySelector<HTMLElement>(`${root} [data-late="many"]`)!.click();
+          if (how === 'a move with no button') send('pointermove', -10, 0);
+          else if (how === 'the capture is lost') send('lostpointercapture', -10, 0);
+          else window.dispatchEvent(new Event('blur'));
+          await wait(900);
+          return {
+            began,
+            drags: area.hasAttribute('data-panning'),
+            drawn: area.querySelectorAll('button.bx-rv-past-row').length,
+          };
+        }, how);
+        expect(began, how).toBe(true);
+        expect.soft(drags, `${how}: still dragged`).toBe(false);
+        expect.soft(drawn, how).toBeGreaterThanOrEqual(400);
+      }
+    });
+
+    test("a line's words go as the river begins to scroll", async ({ page }) => {
+      await open(page, width, height);
+      const tip = page.locator(
+        'section[data-bx-theme="base"] [data-testid="river-late"] .bx-rv-tip:popover-open',
+      );
+      await page.evaluate(() => {
+        const area = document.querySelector(
+          'section[data-bx-theme="base"] [data-testid="river-late"] .bx-rv-scroll',
+        )!;
+        const seen = area.getBoundingClientRect();
+        for (const hit of area.querySelectorAll<SVGPathElement>('[data-line] .bx-wg-hit')) {
+          const at = hit
+            .getPointAtLength(hit.getTotalLength() / 2)
+            .matrixTransform(hit.getScreenCTM()!);
+          if (at.y < seen.top + 20 || at.y > seen.bottom - 20) continue;
+          const over = { bubbles: true, pointerType: 'mouse', clientX: at.x, clientY: at.y };
+          hit.dispatchEvent(new PointerEvent('pointermove', over));
+          break;
+        }
+        const w = window as unknown as { open: Promise<number> };
+        w.open = new Promise((done) =>
+          area.addEventListener(
+            'scroll',
+            () =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                  done(area.querySelectorAll('.bx-rv-tip:popover-open').length),
+                ),
+              ),
+            { once: true },
+          ),
+        );
+      });
+      await expect(tip).toHaveCount(1);
+      await page.mouse.wheel(0, STEP);
+      expect(await page.evaluate(() => (window as unknown as { open: Promise<number> }).open)).toBe(
+        0,
+      );
+    });
   });
