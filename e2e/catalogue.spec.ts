@@ -941,6 +941,55 @@ test.describe('catalogue', () => {
     }
   });
 
+  for (const mode of MODES)
+    test(`B-129: the edge between both texts of a diff, the hatching and the scroll thumb take the theme's colours, simple ${mode} @one-theme`, async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', mode);
+      const view = demo.locator('bx-code-view').nth(2);
+      await view.scrollIntoViewIfNeeded();
+      await view.evaluate((el) => ((el as HTMLElement).style.inlineSize = '950px'));
+      await expect(view.locator('.monaco-diff-editor.side-by-side')).toHaveCount(1);
+      for (const shown of [view, demo.getByTestId('code-view-inline')]) {
+        const { got, want } = await shown.evaluate((el) => {
+          const probe = document.createElement('span');
+          el.querySelector('.monaco-diff-editor')!.append(probe);
+          const colour = (value: string) => {
+            probe.style.color = value;
+            return getComputedStyle(probe).color;
+          };
+          const mix = (share: number) =>
+            colour(`color-mix(in srgb, var(--bx-code-fg) ${share}%, transparent)`);
+          const result = {
+            got: {
+              shadow: colour('var(--vscode-scrollbar-shadow)'),
+              border: colour('var(--vscode-diffEditor-border)'),
+              hatching: colour('var(--vscode-diffEditor-diagonalFill)'),
+              thumb: colour('var(--vscode-scrollbarSlider-activeBackground)'),
+            },
+            want: {
+              shadow: colour('transparent'),
+              border: colour('var(--bx-border)'),
+              hatching: mix(20),
+              thumb: mix(40),
+            },
+          };
+          probe.remove();
+          return result;
+        });
+        expect(got).toEqual(want);
+      }
+      // What is drawn: no shadow colour, and the line between the texts.
+      const edge = await view.evaluate((el) => {
+        const { boxShadow, borderLeftColor, borderLeftWidth } = getComputedStyle(
+          el.querySelector('.editor.modified')!,
+        );
+        return { boxShadow, borderLeftColor, borderLeftWidth };
+      });
+      expect(edge.boxShadow).toContain('rgba(0, 0, 0, 0)');
+      expect(edge.borderLeftWidth).toBe('1px');
+    });
+
   test('B-112-T03: a new file shows added lines only, a deleted file deleted lines only @one-theme', async ({
     page,
   }) => {

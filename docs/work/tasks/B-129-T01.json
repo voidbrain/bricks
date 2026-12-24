@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-129-T01",
+  "parent": "B-129",
+  "title": "bx-code-view: the edge between both texts, the hatching and the scroll thumb take the theme's colours",
+  "goal": "A diff in dark mode has no pale edge",
+  "status": "implemented",
+  "acceptance": [
+    "A failing browser test first, light and dark, side by side and inline",
+    "No shadow at the inner edges; a line in `--bx-border` between the texts; the hatching and the dragged thumb mixed from `--bx-code-fg`"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-129-B-130-diff-edge-message-log.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-129.md",
+    "docs/work/tasks/B-129-T01.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: four colours and a browser test. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "prs": [],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
