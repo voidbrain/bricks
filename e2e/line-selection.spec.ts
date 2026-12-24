@@ -177,6 +177,45 @@ test('by keyboard: every kind of line takes the focus, and Enter or Space select
   await expect(river.locator(PRESSED)).toHaveCount(0);
 });
 
+/** What the browser or a rule draws around the line. */
+const outline = (line: Locator) => line.evaluate((el) => getComputedStyle(el).outlineStyle);
+
+/** A mouse click on the line leaves no box around it; reached by Tab, it has one. */
+async function focusMark(page: Page, line: Locator): Promise<void> {
+  await press(page, line);
+  await expect(line).toHaveAttribute('aria-pressed', 'true');
+  expect(await outline(line), 'after a click').toBe('none');
+  await page.keyboard.press('Tab');
+  await expect(line).not.toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(line).toBeFocused();
+  expect(await outline(line), 'by keyboard').not.toBe('none');
+  await page.keyboard.press('Escape');
+}
+
+test('a click draws no focus box around any kind of line, the keyboard does', async ({ page }) => {
+  const river = await open(page);
+  await page.locator(`${SECTION} [data-return-lines]`).click();
+  await expect(river.locator('.bx-rv-return')).toHaveCount(3);
+  await focusMark(page, river.locator('.bx-wg-line[data-edge-kind="queue"]').first());
+  await focusMark(page, river.locator('.bx-rv-return').first());
+  await focusMark(page, river.locator('.bx-lb-arrows [data-line]').first());
+});
+
+test('two rivers on a page: a line chosen by key in one lets go the line of the other', async ({
+  page,
+}) => {
+  const river = await open(page);
+  const other = page.locator(`${SECTION} [data-testid="river-late"]`);
+  await press(page, river.locator('.bx-wg-line[data-edge-kind="queue"]').first());
+  await expect(river.locator(PRESSED)).toHaveCount(1);
+  await other.scrollIntoViewIfNeeded();
+  await other.locator('.bx-wg-line').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(other.locator(PRESSED)).toHaveCount(1);
+  await expect(river.locator(PRESSED)).toHaveCount(0);
+});
+
 test('a finger 10 px beside a line selects it, and one on a card is the card’s', async ({
   page,
 }) => {
