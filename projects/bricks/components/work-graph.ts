@@ -1769,11 +1769,7 @@ export class BxWorkGraph {
   }
 
   /** F-098: the line the reader selected. */
-  private readonly lineSelected = lineSelection(
-    this.host,
-    (x, y) =>
-      document.elementFromPoint(x, y)?.closest('[data-line]')?.getAttribute('data-line') ?? '',
-  );
+  private readonly lineSelected = lineSelection(this.host);
 
   /** A line is lit when it or one of its cards is selected, hovered or focused, or it is in the focused chain. */
   protected isLit(e: WorkGraphEdge): boolean {

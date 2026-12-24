@@ -8,7 +8,7 @@ const NEAR = [6, 12];
 const OWN_PRESS =
   'button, a, input, select, textarea, summary, [data-batch-id], [data-pool-step], [data-node-id]';
 
-/** The line of `host` at a point: its id (`data-line`), or more, a line each, where lines share a way. */
+/** The lines of `host` that share a way at a point: their ids (`data-line`), a line each. */
 type LineAt = (x: number, y: number) => string;
 
 export interface LineSelection {
@@ -24,7 +24,7 @@ export interface LineSelection {
  * keyboard is on it. A click anywhere else on the page or Escape lets it go, and still does its own work: nothing is
  * stopped here. A drag or a scroll keeps it. Call it in an injection context.
  */
-export function lineSelection(host: HTMLElement, lineAt: LineAt): LineSelection {
+export function lineSelection(host: HTMLElement, lineAt?: LineAt): LineSelection {
   const at = signal('');
   let from: readonly [number, number] | null = null;
   /** What was pressed: an area that captures the pointer to be dragged gets the click in its place. */
@@ -47,8 +47,10 @@ export function lineSelection(host: HTMLElement, lineAt: LineAt): LineSelection 
         [d, 0],
         [0, -d],
         [0, d],
-      ] as const)
-        if (lineOf(document.elementFromPoint(x + dx, y + dy))) return lineAt(x + dx, y + dy);
+      ] as const) {
+        const id = lineOf(document.elementFromPoint(x + dx, y + dy));
+        if (id) return lineAt?.(x + dx, y + dy) || id;
+      }
     return '';
   };
 
@@ -70,7 +72,7 @@ export function lineSelection(host: HTMLElement, lineAt: LineAt): LineSelection 
     const { clientX: x, clientY: y } = event;
     const target = own?.isConnected ? own : event.target;
     const id = lineOf(target);
-    if (id) at.set(lineAt(x, y) || id);
+    if (id) at.set(lineAt?.(x, y) || id);
     else at.set(finger ? near(x, y, target) : '');
   };
   const cancel = () => (from = null);
