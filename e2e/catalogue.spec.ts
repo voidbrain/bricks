@@ -5213,7 +5213,7 @@ test.describe('catalogue', () => {
 
       // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
       for (const width of [1440, 390])
-        test(`a line's reason goes with a tap beside it, a press outside, a scroll and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
+        test(`a line's reason goes with a tap beside it, a press outside and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
           page,
         }) => {
           const river = await open(page, 'base');
@@ -5277,7 +5277,11 @@ test.describe('catalogue', () => {
               }),
           );
           await expect(tip).toHaveText(said);
+          // F-098 (deliberate change, the owner 2026-12-24): a line tapped is selected and keeps its words as the page
+          // scrolls; Escape lets it go.
           await page.evaluate(() => scrollBy(0, 150));
+          await expect(line).toHaveAttribute('aria-pressed', 'true');
+          await page.keyboard.press('Escape');
           await expect(tip).toHaveCount(0);
 
           // The pointer rests on one line, the focus goes to another: the words and the light are the focus's.

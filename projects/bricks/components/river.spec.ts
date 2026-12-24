@@ -1343,6 +1343,40 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(path()).toBe(before);
     }));
 
+  it('F-098: a selected line stays without its card pointed at, through a refresh, and goes when it is gone', () =>
+    laidOut(() => {
+      const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting });
+      document.body.append(el);
+      const pressed = () =>
+        [...el.querySelectorAll('[data-line][aria-pressed="true"]')].map((l) =>
+          l.getAttribute('data-line'),
+        );
+      // Without every line on, a need shows only for its card.
+      const card = el.querySelector('[data-batch-id="b2"]')!;
+      card.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      settle(fixture);
+      document.elementsFromPoint = () => [];
+      el.querySelector('[data-line="a1->b2"] .bx-wg-hit')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      el.querySelector('.bx-rv')!.dispatchEvent(new PointerEvent('pointerleave'));
+      settle(fixture);
+      expect(pressed()).toEqual(['a1->b2']);
+      fixture.componentRef.setInput('batches', structuredClone(waiting));
+      settle(fixture);
+      expect(pressed()).toEqual(['a1->b2']);
+      fixture.componentRef.setInput(
+        'batches',
+        waiting.filter((b) => b.id !== 'b2'),
+      );
+      settle(fixture);
+      expect(pressed()).toEqual([]);
+      fixture.componentRef.setInput('batches', waiting);
+      settle(fixture);
+      expect(pressed()).toEqual([]);
+      el.remove();
+    }));
+
   it('says it in words on the card where a line has no room, unless the host says it itself', () => {
     // Without a layout there is no gap at all.
     const { fixture, el } = make({
