@@ -230,6 +230,12 @@ const NARROW_PX = 480;
       border: var(--bx-line-width) solid var(--bx-code-muted);
       background: transparent;
     }
+    /* B-129-T02: the cursor's colour comes from Monaco's script too, black in a dark theme. */
+    bx-code-view .monaco-editor .cursors-layer .cursor {
+      border-color: var(--bx-code-cursor);
+      background-color: var(--bx-code-cursor);
+      color: var(--bx-code-bg);
+    }
     bx-code-view:focus-within {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
@@ -326,6 +332,7 @@ const NARROW_PX = 480;
       --vscode-widget-border: var(--bx-border);
       --vscode-strokeThickness: var(--bx-line-width);
       --vscode-menu-border: var(--bx-border);
+      --vscode-menu-selectionBorder: var(--bx-focus);
       --vscode-menu-separatorBackground: var(--bx-border);
       --vscode-pickerGroup-border: var(--bx-border);
       --vscode-editorWidget-border: var(--bx-border);
@@ -368,6 +375,7 @@ const NARROW_PX = 480;
       --vscode-editor-wordHighlightTextBackground: transparent;
       --vscode-editor-findMatchHighlightBackground: transparent;
       --vscode-editorBracketMatch-background: transparent;
+      --vscode-editor-rangeHighlightBackground: transparent;
       --vscode-editor-selectionHighlightBorder: var(--bx-code-muted);
       --vscode-editor-wordHighlightBorder: var(--bx-code-muted);
       --vscode-editor-wordHighlightStrongBorder: var(--bx-code-muted);

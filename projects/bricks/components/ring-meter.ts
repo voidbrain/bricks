@@ -70,6 +70,9 @@ const optionalNumber = (v: unknown): number | null =>
     :host([data-tone='accent']) {
       --tone: var(--bx-accent);
     }
+    :host([data-tone='neutral']) {
+      --tone: var(--bx-text-muted);
+    }
     svg {
       position: absolute;
       inset: 0;
