@@ -111,7 +111,11 @@ export interface RiverQueue {
   readonly status?: RiverQueueStatus;
   /**
    * F-033-T63: its waiting batches and the lines between them are muted, with a pause sign and no arrow; what runs in
-   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then not in the head.
+   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then nowhere, and on a
+   * phone `text` stands under the queue tabs.
+   *
+   * In a river that places its batches by time, give a held batch its `start` and no `time`: a `time` is still shown,
+   * and with one batch without a `start` every queue falls back from its times to the zones.
    */
   readonly quiet?: RiverQueueQuiet;
 }
@@ -804,10 +808,15 @@ const LATE = 300;
             [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
           >
           @if (queues && narrow() && queueOf(tab()); as queue) {
-            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status stands under the tabs. -->
-            @if (queue.status) {
-              <div class="bx-rv-head bx-rv-head-phone">
-                <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status, and why it is quiet, stand under the tabs. -->
+            @if (queue.status || queue.quiet) {
+              <div class="bx-rv-head bx-rv-head-phone" [attr.title]="queue.quiet?.text">
+                @if (queue.quiet; as quiet) {
+                  <bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
+                }
+                @if (queue.status) {
+                  <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+                }
               </div>
             }
           }
@@ -832,7 +841,7 @@ const LATE = 300;
                       ></span>
                     }{{ q }}</span>
                   @if (queueOf(q)?.quiet; as quiet) {
-                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline">{{ quiet.text }}</bx-badge>
+                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
                   } @else if (startOf(q); as start) {
                     &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
                   }
@@ -2071,8 +2080,10 @@ export class BxRiver {
   protected queueOf(queue: string): RiverQueue | undefined {
     return this.queueItems().find((q) => q.name === queue);
   }
+  /** F-033-T64: a quiet queue starts nothing, so it says no time. */
   protected startOf(queue: string): string | undefined {
-    return this.queueOf(queue)?.start;
+    const q = this.queueOf(queue);
+    return q?.quiet ? undefined : q?.start;
   }
   /** F-033-T63: why a batch is held: it waits in a quiet queue. */
   protected quietOf(batch: RiverBatch | undefined): RiverQueueQuiet | undefined {
@@ -2086,7 +2097,7 @@ export class BxRiver {
   /** F-033-T44: all a head may cut, in its tooltip. */
   protected headTitle(queue: string): string {
     const q = this.queueOf(queue);
-    return [queue, q?.quiet?.text, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
+    return [queue, q?.quiet?.text, this.startOf(queue), q?.meta, q?.status?.text, q?.status?.detail]
       .filter((part) => part)
       .join(' · ');
   }
@@ -2099,7 +2110,7 @@ export class BxRiver {
     const out = new Map<string, string>();
     const rows = (['running', 'queued', 'future'] as const).flatMap((z) => this.rows()[z]);
     for (const q of this.queueItems()) {
-      if (!q.start) continue;
+      if (!this.startOf(q.name)) continue;
       const row = rows.find((r) => r.batches.some((b) => b.queue === q.name));
       if (row) out.set(q.name, row.key);
     }
