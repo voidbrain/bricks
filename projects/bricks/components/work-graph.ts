@@ -14,6 +14,7 @@ import {
   output,
   signal,
   type TemplateRef,
+  untracked,
 } from '@angular/core';
 import {
   layoutFixedMap,
@@ -48,6 +49,7 @@ import {
   type WorkGraphTreemapSizeBy,
 } from './work-graph-layout';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
+import { lineSelection } from './line-selection';
 
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
@@ -1520,6 +1522,11 @@ export class BxWorkGraph {
       this.pressEnd();
       this.cancelLeave();
     });
+    // F-098: a line that is gone is no longer selected.
+    effect(() => {
+      const lines = new Set(this.graph().edges.map((e) => `${e.from}->${e.to}`));
+      untracked(() => this.lineSelected.keep((id) => lines.has(id)));
+    });
     effect(() => {
       if (!this.onScreen()) return;
       const ids = this.visibleNodeIds();
@@ -1761,7 +1768,10 @@ export class BxWorkGraph {
     return null;
   }
 
-  /** A line is lit when one of its cards is hovered, focused or selected, or it is in the focused chain. */
+  /** F-098: the line the reader selected. */
+  private readonly lineSelected = lineSelection(this.host);
+
+  /** A line is lit when it or one of its cards is selected, hovered or focused, or it is in the focused chain. */
   protected isLit(e: WorkGraphEdge): boolean {
     const h = this.hovered();
     return (
@@ -1769,6 +1779,7 @@ export class BxWorkGraph {
       e.to === h ||
       this.isSelected(e.from) ||
       this.isSelected(e.to) ||
+      this.lineSelected.has(`${e.from}->${e.to}`) ||
       this.lineRole(e) !== null
     );
   }
@@ -1834,6 +1845,7 @@ export class BxWorkGraph {
       d: e.path,
       role: this.lineRole(e.edge),
       lit: this.isLit(e.edge),
+      selected: this.lineSelected.has(`${e.edge.from}->${e.edge.to}`),
       critical: e.critical,
       kind: e.edge.kind ?? null,
       tone: e.edge.tone ?? null,

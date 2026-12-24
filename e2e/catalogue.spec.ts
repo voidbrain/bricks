@@ -1102,6 +1102,56 @@ test.describe('catalogue', () => {
       expect.soft(await wrong('.monaco-editor-overlaymessage'), 'message').toEqual([]);
     });
 
+  for (const theme of ['simple', 'eva'])
+    for (const mode of MODES)
+      test(`B-129-T02: the cursor, the line of a found match and the chosen menu entry take the theme's colours, ${theme} ${mode} @one-theme`, async ({
+        page,
+      }) => {
+        const demo = await openCodeViews(page, theme, mode);
+        const notes = demo.locator('bx-code-view').nth(1);
+        /** The colour a token has in the view. */
+        const token = (name: string) =>
+          notes.evaluate((el, name) => {
+            const probe = document.createElement('span');
+            probe.style.color = `var(${name})`;
+            el.append(probe);
+            const { color } = getComputedStyle(probe);
+            probe.remove();
+            return color;
+          }, name);
+        await notes.scrollIntoViewIfNeeded();
+        await notes.locator('.view-line').first().click();
+        const cursor = notes.locator('.cursors-layer .cursor').first();
+        await expect(cursor).toBeAttached();
+        // Monaco writes its own colour from its script.
+        expect
+          .soft(await cursor.evaluate((el) => getComputedStyle(el).backgroundColor), 'cursor')
+          .toBe(await token('--bx-code-cursor'));
+
+        await page.keyboard.press('Control+f');
+        await expect(notes.locator('.find-widget.visible')).toBeVisible();
+        await notes.locator('.find-widget textarea').first().fill('retries');
+        await page.keyboard.press('Enter');
+        const line = notes.locator('.rangeHighlight').first();
+        await expect(line).toBeAttached();
+        // The match has a line around it; a ground would take contrast from the code beside it.
+        expect
+          .soft(await line.evaluate((el) => getComputedStyle(el).backgroundColor), 'found line')
+          .toBe('rgba(0, 0, 0, 0)');
+        await page.keyboard.press('Escape');
+
+        await notes.locator('.view-line').first().click({ button: 'right' });
+        await expect(notes.locator('.monaco-menu')).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        const chosen = notes.locator('.monaco-menu .action-item.focused .action-menu-item');
+        await expect(chosen).toHaveCount(1);
+        const edge = await chosen.evaluate((el) => {
+          const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el);
+          return `${outlineStyle} ${outlineWidth} ${outlineColor}`;
+        });
+        expect.soft(edge, 'chosen entry').toBe(`solid 1px ${await token('--bx-focus')}`);
+      });
+
   for (const mode of MODES)
     test(`B-129: the edge between both texts of a diff, the hatching and the scroll thumb take the theme's colours, simple ${mode} @one-theme`, async ({
       page,
@@ -5213,7 +5263,7 @@ test.describe('catalogue', () => {
 
       // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
       for (const width of [1440, 390])
-        test(`a line's reason goes with a tap beside it, a press outside, a scroll and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
+        test(`a line's reason goes with a tap beside it, a press outside and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
           page,
         }) => {
           const river = await open(page, 'base');
@@ -5277,7 +5327,11 @@ test.describe('catalogue', () => {
               }),
           );
           await expect(tip).toHaveText(said);
+          // F-098 (deliberate change, the owner 2026-12-24): a line tapped is selected and keeps its words as the page
+          // scrolls; Escape lets it go.
           await page.evaluate(() => scrollBy(0, 150));
+          await expect(line).toHaveAttribute('aria-pressed', 'true');
+          await page.keyboard.press('Escape');
           await expect(tip).toHaveCount(0);
 
           // The pointer rests on one line, the focus goes to another: the words and the light are the focus's.
