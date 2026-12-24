@@ -82,6 +82,8 @@ const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
         [nowLabel]="words().now"
         [queueMenus]="true"
       />
+    </div>
+    <div class="bx-stack bx-gap-2">
       <!-- F-033-T63: a queue paused with work running, one stopped, one over its limit, and Q-01 that works. -->
       <h4>Quiet queues</h4>
       <bx-river
