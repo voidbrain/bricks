@@ -866,6 +866,10 @@ function path(
     :is(.bx-lb-train-open, .bx-lb-more):hover {
       text-decoration: underline;
     }
+    /* F-098: Chromium draws its own box around a clicked line too; the mark is for the keyboard. */
+    [data-line]:focus:not(:focus-visible) {
+      outline: none;
+    }
     :is(.bx-lb-train-open, .bx-lb-more, .bx-lb-stack):focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);

@@ -82,7 +82,8 @@ export function lineSelection(host: HTMLElement, lineAt?: LineAt): LineSelection
     if (event.key === 'Escape') at.set('');
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const id = lineOf(event.target);
-    if (id) at.set(id);
+    // A line of another component on the page takes the selection over.
+    if (id || (event.target instanceof Element && event.target.closest('[data-line]'))) at.set(id);
   };
 
   effect((onCleanup) => {

@@ -127,6 +127,10 @@ let nextId = 0;
       stroke: var(--bx-dependency-line-lit-color, var(--bx-accent));
       stroke-width: 2.5;
     }
+    /* F-098: Chromium draws its own box around a clicked line too; the mark is for the keyboard. */
+    [data-line]:focus:not(:focus-visible) {
+      outline: none;
+    }
     .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
       opacity: var(--bx-dependency-line-quiet, 0.25);
     }

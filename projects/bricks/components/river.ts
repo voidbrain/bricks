@@ -1285,6 +1285,10 @@ const LATE = 300;
     .bx-rv-train-open:hover .bx-rv-train-label {
       text-decoration: underline;
     }
+    /* F-098: Chromium draws its own box around a clicked line too; the mark is for the keyboard. */
+    [data-line]:focus:not(:focus-visible) {
+      outline: none;
+    }
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
     .bx-rv-nowbtn:focus-visible,
