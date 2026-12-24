@@ -131,11 +131,12 @@ for (const [width, height] of SIZES)
     });
 
     // WebKit has scrolled, and the page has yet to hear of it, as the river's wait ends.
-    test('a wheel step the page hears of late after a refresh: the river goes as far as the wheel', async ({
-      page,
-    }) => {
-      const went: number[] = [];
-      for (const end of [140, 180, 200, 210, 230])
+    // A test per moment: ten pages opened in one ran past CI's 120 s.
+    for (const end of [140, 180, 200, 210, 230])
+      test(`a wheel step the page hears of late, ${end} ms after a refresh: the river goes as far as the wheel`, async ({
+        page,
+      }) => {
+        const went: number[] = [];
         for (const busy of [35, 70]) {
           await open(page, width, height);
           const from = end - busy;
@@ -174,10 +175,10 @@ for (const [width, height] of SIZES)
             ),
           );
         }
-      for (const by of went) expect(Math.abs(by - STEP), `${went}`).toBeLessThanOrEqual(1);
-    });
+        for (const by of went) expect(Math.abs(by - STEP), `${went}`).toBeLessThanOrEqual(1);
+      });
 
-    // Playwright's mouse does not pan the river in WebKit: the pointer events are sent to it.
+    // Made-up pointer events, sent in the page, so that they and what arrives keep their order.
     test('a drag that begins just after the past arrived, and one under way as it arrives: the river goes as far as the pointer', async ({
       page,
     }) => {
