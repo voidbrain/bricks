@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-098-T01",
+  "parent": "F-098",
+  "title": "Select a line by click, tap or key in bx-river, bx-landing-board and bx-work-graph",
+  "goal": "A line the reader clicked keeps its look and its words until they click elsewhere",
+  "status": "implemented",
+  "acceptance": [
+    "Tests first, in Chromium and WebKit: e2e/line-selection.spec.ts.",
+    "One line at a time and one rule for every component (`lineSelection`); lines that share a way at the point clicked are selected together, as they are pointed at together.",
+    "The lines that go back and the landing board's arrows were hidden from the keyboard and a screen reader: they are now buttons named by both ends, as a dependency line is.",
+    "A finger up to 12 px beside a line selects it, unless a card or a control is under it: the lines' own press area stays 12 px wide, so no card loses a press.",
+    "Deliberate change to B-106-T03: a line tapped keeps its words as the page scrolls; before, a scroll put them away."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/F-098-line-selection.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-098.json",
+    "docs/work/records/F-098.md",
+    "docs/work/tasks/F-098-T01.json",
+    "e2e/catalogue.spec.ts",
+    "e2e/line-selection.spec.ts",
+    "playwright.config.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/landing-board.ts",
+    "projects/bricks/components/line-selection.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/work-graph.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
