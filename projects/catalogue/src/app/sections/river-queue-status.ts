@@ -141,7 +141,13 @@ export class CatRiverQueueStatusSection {
     return [
       { name: 'Q-01', meta: 'claude' },
       { name: 'Q-02', meta: 'claude', quiet: { text: it ? 'In pausa' : 'Paused', card } },
-      { name: 'Q-03', meta: 'codex', quiet: { text: it ? 'Ferma' : 'Stopped', card } },
+      // Its start is said nowhere while it is quiet (F-033-T64).
+      {
+        name: 'Q-03',
+        meta: 'codex',
+        start: 'starts 21:00',
+        quiet: { text: it ? 'Ferma' : 'Stopped', card },
+      },
       {
         name: 'Q-04',
         meta: 'claude',

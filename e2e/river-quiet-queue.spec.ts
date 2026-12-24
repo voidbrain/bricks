@@ -97,3 +97,41 @@ for (const [theme, width] of [...THEMES.map((t) => [t, 1440] as const), ['base',
         .analyze();
       expect(axe.violations).toEqual([]);
     });
+
+test('F-033-T64: a long word in the head is shortened and stays inside it; on a phone it stands under the tabs', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?theme=base');
+  const river = page.locator('section[data-bx-theme="base"] [data-testid="river-quiet"]');
+  await river.scrollIntoViewIfNeeded();
+  await expect(river).not.toContainText('starts 21:00');
+  const inside = (head: string) =>
+    river.locator(head).evaluate((el) => {
+      const badge = el.querySelector('.bx-rv-head-quiet')!;
+      const word = badge.querySelector('.bx-badge')!;
+      word.textContent = 'Stopped until somebody looks at the runner and says that it may go on';
+      const [h, b] = [el.getBoundingClientRect(), badge.getBoundingClientRect()];
+      const meta = el.querySelector('.bx-rv-head-meta')?.getBoundingClientRect();
+      return {
+        cut: word.scrollWidth > word.clientWidth,
+        over: Math.round(b.right - (meta ? meta.left : h.right)),
+        end: Math.round((meta ?? b).right - h.right),
+        wide: b.width > 40,
+      };
+    });
+  const head = await inside('.bx-rv-head[data-queue="Q-03"]');
+  expect(head.cut).toBe(true);
+  expect(head.wide).toBe(true);
+  expect(head.over).toBeLessThanOrEqual(0);
+  expect(head.end).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  await river.getByRole('tab', { name: 'Q-04' }).click();
+  await expect(river.locator('.bx-rv-head-phone .bx-rv-head-quiet')).toHaveText('Over max 4');
+  const phone = await inside('.bx-rv-head-phone');
+  expect(phone.cut).toBe(true);
+  expect(phone.end).toBeLessThanOrEqual(0);
+  await river.getByRole('tab', { name: 'Q-01' }).click();
+  await expect(river.locator('.bx-rv-head-quiet')).toHaveCount(0);
+});
