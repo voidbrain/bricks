@@ -739,6 +739,7 @@ const LATE = 300;
         (pointermove)="panMove($event)"
         (pointerup)="panEnd($event)"
         (pointercancel)="panEnd($event)"
+        (lostpointercapture)="panEnd($event)"
       >
       <div
         class="bx-rv"
@@ -2605,6 +2606,8 @@ export class BxRiver {
     // Another panel that scrolls by itself moves nothing here.
     if (!(target instanceof Node && (target.contains(this.host) || this.host.contains(target))))
       return;
+    // In WebKit the river's drawing waits: the words go at once.
+    if (this.waits) this.tip()?.nativeElement.hidePopover?.();
     if (this.lineAt()) this.offLines();
     else if (this.keyLine && this.tipAt()) this.tipAt.set(this.keyPlace());
   };
@@ -2937,10 +2940,14 @@ export class BxRiver {
       document.addEventListener('scroll', this.moved, { capture: true, passive: true });
       document.addEventListener('pointerdown', this.pressed, { capture: true, passive: true });
       document.addEventListener('keydown', this.escaped);
+      // A window left in a drag may never hear of its release.
+      const left = () => this.panEnd();
+      window.addEventListener('blur', left);
       onCleanup(() => {
         document.removeEventListener('scroll', this.moved, { capture: true });
         document.removeEventListener('pointerdown', this.pressed, { capture: true });
         document.removeEventListener('keydown', this.escaped);
+        window.removeEventListener('blur', left);
       });
     });
     effect((onCleanup) => {
@@ -3152,7 +3159,8 @@ export class BxRiver {
   private readonly waits = !!globalThis.CSS?.supports?.('-webkit-nbsp-mode', 'space');
   private readonly view = inject(ChangeDetectorRef);
   private still = false;
-  private touched = false;
+  /** Where the fingers on the river began: one that rests beside it is not the reader's. */
+  private readonly fingers = new Set<EventTarget>();
   private hasScrolled = false;
   private quiet: ReturnType<typeof setTimeout> | undefined;
   private frame = 0;
@@ -3167,18 +3175,25 @@ export class BxRiver {
     cancelAnimationFrame(this.frame);
   }
 
+  private touching({ type, target, touches }: TouchEvent): void {
+    for (const began of this.fingers)
+      if (!Array.prototype.some.call(touches, (t: Touch) => t.target === began))
+        this.fingers.delete(began);
+    if (type !== 'touchstart') return;
+    this.fingers.add(target!);
+    // A row drawn away under the finger takes the touch's end with it: the area never hears it.
+    for (const end of ['touchend', 'touchcancel'])
+      target!.addEventListener(end, this.reading, { passive: true });
+  }
+
   private readonly reading = (event?: Event): void => {
-    if (event?.type.startsWith('touch')) this.touched = !!(event as TouchEvent).touches.length;
+    if (event?.type.startsWith('touch')) this.touching(event as TouchEvent);
     else this.hasScrolled = true;
     if (event?.type === 'wheel') this.wheeled += (event as WheelEvent).deltaY;
-    // A row drawn away under the finger takes the touch's end with it: the area never hears it.
-    if (event?.type === 'touchstart')
-      for (const end of ['touchend', 'touchcancel'])
-        event.target!.addEventListener(end, this.reading, { passive: true, once: true });
     if (!this.still) this.view.detach();
     this.still = true;
     this.stopWait();
-    if (this.touched || this.panning()) return;
+    if (this.fingers.size || this.panning()) return;
     // A tap scrolls nothing: what it opens shows at once.
     if (!this.hasScrolled) return this.drawAgain();
     // In a frame: WebKit tells of what has scrolled meanwhile just before it, and that waits anew.
@@ -3299,6 +3314,8 @@ export class BxRiver {
     id: number;
     x: number;
     y: number;
+    /** The buttons held at the press. */
+    buttons: number;
     /** Where the pointer is now. */
     at: number;
     left: number;
@@ -3321,6 +3338,7 @@ export class BxRiver {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      buttons: event.buttons,
       at: event.clientY,
       left: area.scrollLeft,
       top: area.scrollTop,
@@ -3330,6 +3348,8 @@ export class BxRiver {
   protected panMove(event: PointerEvent): void {
     const pan = this.pan;
     if (!pan || pan.id !== event.pointerId) return;
+    // The release was lost: no button is down any more.
+    if (pan.buttons && !event.buttons) return this.panEnd();
     pan.at = event.clientY;
     const dx = event.clientX - pan.x;
     const dy = event.clientY - pan.y;
@@ -3347,8 +3367,9 @@ export class BxRiver {
     area.scrollTop = pan.top - dy;
   }
 
-  protected panEnd(event: PointerEvent): void {
-    if (this.pan?.id !== event.pointerId) return;
+  /** Without an event the drag ends whatever its pointer. */
+  protected panEnd(event?: PointerEvent): void {
+    if (!this.pan || (event && this.pan.id !== event.pointerId)) return;
     this.pan = null;
     const dragged = this.panning();
     this.panning.set(false);
