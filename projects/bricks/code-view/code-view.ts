@@ -223,13 +223,28 @@ const NARROW_PX = 480;
     bx-code-view .monaco-editor .unexpected-closing-bracket {
       color: var(--bx-code-fg);
     }
+    /* B-129: Monaco's own marks have no line, and a ground from its script, on matches and without the focus. */
+    bx-code-view .monaco-editor .findMatch,
+    bx-code-view .monaco-editor .selectionHighlight {
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-code-muted);
+      background: transparent;
+    }
+    /* B-129-T02: the cursor's colour comes from Monaco's script too, black in a dark theme. */
+    bx-code-view .monaco-editor .cursors-layer .cursor {
+      border-color: var(--bx-code-cursor);
+      background-color: var(--bx-code-cursor);
+      color: var(--bx-code-bg);
+    }
     bx-code-view:focus-within {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
     /* A changed line is tinted at half the strength of the changed text on it, so code on both stays readable. */
+    bx-code-view,
     bx-code-view .monaco-editor,
-    bx-code-view .monaco-diff-editor {
+    bx-code-view .monaco-diff-editor,
+    bx-code-view .monaco-component {
       --vscode-editor-background: var(--bx-code-bg);
       --vscode-editorGutter-background: var(--bx-code-bg);
       --vscode-editor-foreground: var(--bx-code-fg);
@@ -247,6 +262,133 @@ const NARROW_PX = 480;
       --vscode-diffEditor-removedLineBackground: color-mix(in srgb, var(--bx-code-removed) 50%, transparent);
       --vscode-diffEditorGutter-insertedLineBackground: color-mix(in srgb, var(--bx-code-added) 50%, transparent);
       --vscode-diffEditorGutter-removedLineBackground: color-mix(in srgb, var(--bx-code-removed) 50%, transparent);
+      /*
+       * B-129: Monaco's theme here is its light one, so a colour not named keeps a light theme's value in a dark one too.
+       * Named: every colour of what the view shows, or opens over the code: the sticky line, marks, menu, find field,
+       * command list, hints, messages and suggestions.
+       */
+      --bx-code-view-hover: color-mix(in srgb, var(--bx-text) 12%, var(--bx-surface-raised));
+      --vscode-foreground: var(--bx-text);
+      --vscode-icon-foreground: var(--bx-text);
+      --vscode-menu-foreground: var(--bx-text);
+      --vscode-menu-selectionForeground: var(--bx-text);
+      --vscode-quickInput-foreground: var(--bx-text);
+      --vscode-quickInputList-focusForeground: var(--bx-text);
+      --vscode-quickInputList-focusHighlightForeground: var(--bx-text);
+      --vscode-quickInputList-focusIconForeground: var(--bx-text);
+      --vscode-pickerGroup-foreground: var(--bx-text);
+      --vscode-list-hoverForeground: var(--bx-text);
+      --vscode-list-focusForeground: var(--bx-text);
+      --vscode-list-activeSelectionForeground: var(--bx-text);
+      --vscode-list-inactiveSelectionForeground: var(--bx-text);
+      --vscode-list-highlightForeground: var(--bx-text);
+      --vscode-list-focusHighlightForeground: var(--bx-text);
+      --vscode-editorHoverWidget-foreground: var(--bx-text);
+      --vscode-editorHoverWidget-highlightForeground: var(--bx-text);
+      --vscode-editorSuggestWidget-foreground: var(--bx-text);
+      --vscode-editorSuggestWidget-selectedForeground: var(--bx-text);
+      --vscode-editorSuggestWidget-selectedIconForeground: var(--bx-text);
+      --vscode-editorSuggestWidget-highlightForeground: var(--bx-text);
+      --vscode-editorSuggestWidget-focusHighlightForeground: var(--bx-text);
+      --vscode-editorActionList-foreground: var(--bx-text);
+      --vscode-editorActionList-focusForeground: var(--bx-text);
+      --vscode-inputOption-activeForeground: var(--bx-text);
+      --vscode-inputValidation-infoForeground: var(--bx-text);
+      --vscode-inputValidation-warningForeground: var(--bx-text);
+      --vscode-inputValidation-errorForeground: var(--bx-text);
+      --vscode-symbolIcon-textForeground: var(--bx-text);
+      --vscode-badge-foreground: var(--bx-text);
+      --vscode-keybindingLabel-foreground: var(--bx-text);
+      --vscode-checkbox-foreground: var(--bx-text);
+      --vscode-descriptionForeground: var(--bx-text-muted);
+      --vscode-disabledForeground: var(--bx-text-muted);
+      --vscode-editorSuggestWidgetStatus-foreground: var(--bx-text-muted);
+      --vscode-input-placeholderForeground: var(--bx-text-muted);
+      --vscode-menu-background: var(--bx-surface-raised);
+      --vscode-quickInput-background: var(--bx-surface-raised);
+      --vscode-quickInputTitle-background: var(--bx-surface-raised);
+      --vscode-editorHoverWidget-background: var(--bx-surface-raised);
+      --vscode-editorHoverWidget-statusBarBackground: var(--bx-surface-raised);
+      --vscode-editorSuggestWidget-background: var(--bx-surface-raised);
+      --vscode-editorActionList-background: var(--bx-surface-raised);
+      --vscode-inputValidation-infoBackground: var(--bx-surface-raised);
+      --vscode-inputValidation-warningBackground: var(--bx-surface-raised);
+      --vscode-inputValidation-errorBackground: var(--bx-surface-raised);
+      --vscode-badge-background: var(--bx-surface-raised);
+      --vscode-keybindingLabel-background: var(--bx-surface-raised);
+      --vscode-checkbox-background: var(--bx-surface-raised);
+      --vscode-menu-selectionBackground: var(--bx-code-view-hover);
+      --vscode-quickInputList-focusBackground: var(--bx-code-view-hover);
+      --vscode-list-hoverBackground: var(--bx-code-view-hover);
+      --vscode-list-focusBackground: var(--bx-code-view-hover);
+      --vscode-list-activeSelectionBackground: var(--bx-code-view-hover);
+      --vscode-list-inactiveSelectionBackground: var(--bx-code-view-hover);
+      --vscode-editorSuggestWidget-selectedBackground: var(--bx-code-view-hover);
+      --vscode-editorActionList-focusBackground: var(--bx-code-view-hover);
+      --vscode-toolbar-hoverBackground: var(--bx-code-view-hover);
+      --vscode-toolbar-activeBackground: var(--bx-code-view-hover);
+      --vscode-inputOption-hoverBackground: var(--bx-code-view-hover);
+      --vscode-inputOption-activeBackground: var(--bx-code-view-hover);
+      --vscode-widget-border: var(--bx-border);
+      --vscode-strokeThickness: var(--bx-line-width);
+      --vscode-menu-border: var(--bx-border);
+      --vscode-menu-selectionBorder: var(--bx-focus);
+      --vscode-menu-separatorBackground: var(--bx-border);
+      --vscode-pickerGroup-border: var(--bx-border);
+      --vscode-editorWidget-border: var(--bx-border);
+      --vscode-editorHoverWidget-border: var(--bx-border);
+      --vscode-editorSuggestWidget-border: var(--bx-border);
+      --vscode-keybindingLabel-border: var(--bx-border);
+      --vscode-keybindingLabel-bottomBorder: var(--bx-border);
+      --vscode-checkbox-border: var(--bx-border);
+      --vscode-diffEditor-border: var(--bx-border);
+      --vscode-editorStickyScroll-border: var(--bx-border);
+      --vscode-sash-hoverBorder: var(--bx-focus);
+      --vscode-list-focusOutline: var(--bx-focus);
+      --vscode-inputOption-activeBorder: var(--bx-focus);
+      --vscode-input-background: var(--bx-control-bg);
+      --vscode-input-foreground: var(--bx-control-fg);
+      --vscode-input-border: var(--bx-control-border);
+      --vscode-textLink-foreground: var(--bx-accent);
+      --vscode-textLink-activeForeground: var(--bx-accent);
+      --vscode-editorLink-activeForeground: var(--bx-code-fg);
+      --vscode-errorForeground: var(--bx-danger);
+      --vscode-editorError-foreground: var(--bx-danger);
+      --vscode-problemsErrorIcon-foreground: var(--bx-danger);
+      --vscode-inputValidation-errorBorder: var(--bx-danger);
+      --vscode-editorWarning-foreground: var(--bx-warn);
+      --vscode-problemsWarningIcon-foreground: var(--bx-warn);
+      --vscode-inputValidation-warningBorder: var(--bx-warn);
+      --vscode-editorUnicodeHighlight-border: var(--bx-warn);
+      --vscode-editorInfo-foreground: var(--bx-info);
+      --vscode-problemsInfoIcon-foreground: var(--bx-info);
+      --vscode-inputValidation-infoBorder: var(--bx-info);
+      --vscode-editorStickyScroll-background: var(--bx-code-bg);
+      --vscode-editorStickyScrollGutter-background: var(--bx-code-bg);
+      --vscode-editorStickyScrollHover-background: color-mix(in srgb, var(--bx-code-fg) 12%, var(--bx-code-bg));
+      --vscode-scrollbar-shadow: transparent;
+      --vscode-editorStickyScroll-shadow: transparent;
+      /* A mark on a word is a line around it: a ground under it would take contrast from the code. */
+      --vscode-editor-selectionHighlightBackground: transparent;
+      --vscode-editor-wordHighlightBackground: transparent;
+      --vscode-editor-wordHighlightStrongBackground: transparent;
+      --vscode-editor-wordHighlightTextBackground: transparent;
+      --vscode-editor-findMatchHighlightBackground: transparent;
+      --vscode-editorBracketMatch-background: transparent;
+      --vscode-editor-rangeHighlightBackground: transparent;
+      --vscode-editor-selectionHighlightBorder: var(--bx-code-muted);
+      --vscode-editor-wordHighlightBorder: var(--bx-code-muted);
+      --vscode-editor-wordHighlightStrongBorder: var(--bx-code-muted);
+      --vscode-editor-wordHighlightTextBorder: var(--bx-code-muted);
+      --vscode-editorBracketMatch-border: var(--bx-code-muted);
+      --vscode-editor-findMatchBackground: var(--bx-code-selection);
+      --vscode-editor-findMatchBorder: var(--bx-focus);
+      --vscode-editorWhitespace-foreground: var(--bx-code-muted);
+      --vscode-editorWordWrapIndicator-foreground: var(--bx-code-muted);
+      --vscode-editorGutter-foldingControlForeground: var(--bx-code-muted);
+      --vscode-editorRuler-foreground: var(--bx-code-muted);
+      --vscode-diffEditor-diagonalFill: color-mix(in srgb, var(--bx-code-fg) 20%, transparent);
+      --vscode-scrollbarSlider-activeBackground: color-mix(in srgb, var(--bx-code-fg) 40%, transparent);
     }
   `,
 })
