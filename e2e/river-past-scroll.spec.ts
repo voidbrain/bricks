@@ -11,6 +11,8 @@ const SIZES = [
 ] as const;
 /** One wheel step, and how many of them. */
 const STEP = 10;
+/** How long after the past arrived, in ms, the page gets busy: as the river's own wait ends. */
+const BUSY_FROM = 140;
 
 async function open(page: Page, width: number, height: number): Promise<void> {
   await page.setViewportSize({ width, height });
@@ -22,8 +24,11 @@ async function open(page: Page, width: number, height: number): Promise<void> {
   await river.locator('.bx-rv-scroll').hover();
 }
 
-/** Scrolls `steps` wheel steps down and presses the example's button `late` after `before` of them. */
-async function scrollAs(page: Page, late: string, steps: number, before: number) {
+/**
+ * Scrolls `steps` wheel steps down and presses the example's button `late` after `before` of them; `busy`: how long, in
+ * ms, the page then does nothing else, as on a slow machine, with the wheel step sent in the middle of it.
+ */
+async function scrollAs(page: Page, late: string, steps: number, before: number, busy = 0) {
   await page.evaluate(() => {
     const river = document.querySelector(
       'section[data-bx-theme="base"] [data-testid="river-late"]',
@@ -46,15 +51,25 @@ async function scrollAs(page: Page, late: string, steps: number, before: number)
   );
   const had = await rows.count();
   for (let i = 0; i <= steps; i++) {
-    const wheel = i < steps ? page.mouse.wheel(0, STEP) : null;
+    const wheel = i < steps && !busy ? page.mouse.wheel(0, STEP) : null;
     if (i === before)
       await page.evaluate(
-        (late) =>
+        ([late, busy, BUSY_FROM]) => {
           document
             .querySelector<HTMLElement>(`section[data-bx-theme="base"] [data-late="${late}"]`)!
-            .click(),
-        late,
+            .click();
+          if (busy)
+            setTimeout(() => {
+              const end = performance.now() + busy;
+              while (performance.now() < end);
+            }, BUSY_FROM);
+        },
+        [late, busy, BUSY_FROM] as const,
       );
+    if (busy && i < steps) {
+      await new Promise((done) => setTimeout(done, BUSY_FROM + busy / 2));
+      await page.mouse.wheel(0, STEP);
+    }
     await wheel;
   }
   // What was put off until the reader rests is done.
@@ -97,4 +112,17 @@ for (const [width, height] of SIZES)
             expect(Math.abs(end - far), `after ${before}: at the end`).toBeLessThanOrEqual(1);
           }
         });
+
+    test('a page too busy to see the wheel as the past arrives: the river goes as far as the wheel, at every frame', async ({
+      page,
+    }) => {
+      for (const busy of [150, 250, 400]) {
+        await open(page, width, height);
+        const { arrived, up, down, end } = await scrollAs(page, 'many', 1, 0, busy);
+        expect(arrived).toBe(400);
+        expect.soft(up, `busy ${busy}: up`).toBeLessThanOrEqual(1);
+        expect.soft(down, `busy ${busy}: down`).toBeLessThanOrEqual(STEP + 1);
+        expect.soft(Math.abs(end - STEP), `busy ${busy}: at the end`).toBeLessThanOrEqual(1);
+      }
+    });
   });
