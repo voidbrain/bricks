@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-129-T02",
+  "parent": "B-129",
+  "title": "bx-code-view: the cursor, the line of a found match and the chosen menu entry take the theme's colours",
+  "goal": "Who types in dark mode sees the cursor",
+  "status": "implemented",
+  "acceptance": [
+    "From the review of #665. A failing browser test first, simple and eva, light and dark",
+    "The text cursor has `--bx-code-cursor`: Monaco writes its own colour from its script, black in dark mode",
+    "The line of a found match has no ground, which took contrast from the code (keywords 4.4:1); the match keeps the line around it",
+    "The chosen entry of the menu has an edge in `--bx-focus`"
+  ],
+  "dependsOn": [
+    "B-129-T01"
+  ],
+  "resources": [
+    "changelog/unreleased/B-129-code-view-dark-edge.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-129.md",
+    "docs/work/tasks/B-129-T02.json",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/code-view/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: three colours and a browser test. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "prs": [],
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
