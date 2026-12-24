@@ -120,4 +120,31 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
       const [last, end] = [await box(notes), await box(preview)];
       expect(last.y + last.height).toBeLessThanOrEqual(end.y + end.height + 1);
     });
+
+  // B-131, review: one column, so the box scrolls away with its label and covers none of the preview.
+  for (const theme of LAYOUT_THEMES)
+    test(`long notes at 390 px: the box does not stay over the preview, in ${theme}`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      await page.setViewportSize({ width: 390, height: 800 });
+      const editor = page
+        .locator(`section[data-bx-theme="${theme}"] [data-testid="markdown-editor"]`)
+        .first();
+      const notes = editor.getByRole('textbox', { name: 'Build notes' });
+      await notes.fill(Array.from({ length: 100 }, (_, i) => `- invented part ${i}`).join('\n'));
+      const preview = editor.getByRole('region', { name: 'Preview' });
+      const gap = async () => {
+        const [b, p] = [(await notes.boundingBox())!, (await preview.boundingBox())!];
+        return p.y - (b.y + b.height);
+      };
+      const before = await gap();
+      expect(before).toBeGreaterThan(0);
+      await preview.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        window.scrollBy({ top: r.top + r.height / 2 - 400, behavior: 'instant' });
+      });
+      await expect(notes).not.toBeInViewport();
+      expect(Math.abs((await gap()) - before), 'the box moved').toBeLessThan(1);
+    });
 });
