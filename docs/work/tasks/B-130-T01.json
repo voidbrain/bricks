@@ -11,7 +11,7 @@
   ],
   "dependsOn": [],
   "resources": [
-    "changelog/unreleased/B-129-B-130-diff-edge-message-log.md",
+    "changelog/unreleased/B-130-message-log-height.md",
     "docs/STYLE-GUIDE.md",
     "docs/work/records/B-130.md",
     "docs/work/tasks/B-130-T01.json",

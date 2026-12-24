@@ -247,6 +247,11 @@ const NARROW_PX = 480;
       --vscode-diffEditor-removedLineBackground: color-mix(in srgb, var(--bx-code-removed) 50%, transparent);
       --vscode-diffEditorGutter-insertedLineBackground: color-mix(in srgb, var(--bx-code-added) 50%, transparent);
       --vscode-diffEditorGutter-removedLineBackground: color-mix(in srgb, var(--bx-code-removed) 50%, transparent);
+      /* B-129: what is not named here keeps the colours of Monaco's light theme, in a dark one too. */
+      --vscode-scrollbar-shadow: transparent;
+      --vscode-diffEditor-border: var(--bx-border);
+      --vscode-diffEditor-diagonalFill: color-mix(in srgb, var(--bx-code-fg) 20%, transparent);
+      --vscode-scrollbarSlider-activeBackground: color-mix(in srgb, var(--bx-code-fg) 40%, transparent);
     }
   `,
 })
