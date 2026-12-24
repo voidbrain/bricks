@@ -221,17 +221,18 @@ jobs:
   # its tests dealt in turn (B-084-T10, tools/deal-tests.mjs) and run by test (--fully-parallel). The other spec files
   # have their own job on a fresh browser, as they ran on main: at the end of a 20 min catalogue shard their eight-axe
   # tests passed their 60 s budget (twice in a row). That job leaves out catalogue.spec.ts alone, so a new spec file runs
-  # in it; each job builds its own catalogue.
+  # in it; each job builds its own catalogue. The WebKit tests (the river's past, B-096-T03: Safari, iPhone) have a job of
+  # their own, the others run in Chromium alone (B-084-T27).
   browser:
     needs: plan
     if: needs.plan.outputs.browser != 'none'
-    name: browser (${{ matrix.part == 'other' && 'other spec files' || format('catalogue {0} of 7', matrix.part) }})
+    name: browser (${{ matrix.part == 'other' && 'other spec files' || matrix.part == 'webkit' && 'WebKit' || format('catalogue {0} of 7', matrix.part) }})
     runs-on: ubuntu-latest
     timeout-minutes: 40 # about 1.5 times a catalogue shard's 16-26 min (B-079, B-080); seven shards since the fifth theme (B-080-T02)
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, other]
+        part: [1, 2, 3, 4, 5, 6, 7, other, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -246,7 +247,7 @@ jobs:
         run: npm run build
 
       - name: Browser for the axe suite
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.part == 'webkit' && 'webkit' || 'chromium' }}
 
       - name: Browser suite (axe in every theme, tokens, keyboard, 320 px), part ${{ matrix.part }}
         env:
@@ -255,7 +256,9 @@ jobs:
         run: |
           if [ "$PART" = other ]; then
             echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
-            select=(--test-list-invert "$RUNNER_TEMP/catalogue.list")
+            select=(--project=chromium --test-list-invert "$RUNNER_TEMP/catalogue.list")
+          elif [ "$PART" = webkit ]; then
+            select=(--project=webkit)
           else
             node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
             select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
