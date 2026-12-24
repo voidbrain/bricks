@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   afterEveryRender,
@@ -582,14 +583,10 @@ export function riverAllLinks(
   return [...follows, ...needs];
 }
 
-/**
- * B-096-T03, in ms: how long nothing scrolls before a waiting step is taken, how long after an arrival a scroll that
- * began meanwhile shows, how long after the step WebKit may lose it, and how late a timer comes on a busy page.
- */
+/** B-096-T03: how long, in ms, the reader has rested before the river draws again in WebKit. */
 const QUIET = 200;
-const ARRIVED = 100;
-const LOST = 120;
-const LATE = 25;
+/** B-096-T03: how long after a drawing, in ms, WebKit may still scroll on from the place before it. */
+const LATE = 300;
 
 /**
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
@@ -735,7 +732,7 @@ const LATE = 25;
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
-        (scroll)="scrolled($event)"
+        (scroll)="scrolled()"
         (click)="acted($event)"
         #scrollArea
         (pointerdown)="panStart($event)"
@@ -2949,12 +2946,15 @@ export class BxRiver {
     effect((onCleanup) => {
       const area = this.scrollArea()?.nativeElement;
       if (!area || !this.waits) return;
-      const kinds = ['wheel', 'keydown', 'touchstart', 'touchend', 'touchcancel'];
-      for (const kind of kinds) area.addEventListener(kind, this.stir, { passive: true });
+      const kinds = ['wheel', 'touchstart', 'touchend', 'touchcancel'];
+      const own = ['keydown', 'pointerdown'];
+      const meant = () => (this.stepTaken = null);
+      for (const kind of kinds) area.addEventListener(kind, this.reading, { passive: true });
+      for (const kind of own) area.addEventListener(kind, meant, { passive: true });
       onCleanup(() => {
-        for (const kind of kinds) area.removeEventListener(kind, this.stir);
-        clearTimeout(this.quiet);
-        this.touched = false;
+        for (const kind of kinds) area.removeEventListener(kind, this.reading);
+        for (const kind of own) area.removeEventListener(kind, meant);
+        this.stopWait();
       });
     });
     effect((onCleanup) => {
@@ -3097,8 +3097,7 @@ export class BxRiver {
     // B-096-T03: WebKit also does so when it is shorter only while a render swaps its rows; no scroll of the reader's.
     const cut =
       area.scrollTop < this.held - 0.5 &&
-      (height < this.place!.height - 0.5 ||
-        (this.waits && this.place!.end && performance.now() > this.until));
+      (height < this.place!.height - 0.5 || (this.place!.end && !this.still));
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
       let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
@@ -3107,8 +3106,8 @@ export class BxRiver {
       if (lost)
         to = Math.max(0, mark[0].getBoundingClientRect().top - origin - area.clientHeight / 2);
       this.settle(to, moved || !!blockSize);
-      if (moved) this.rest = to - this.inRiver(area);
-      if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: this.inRiver(area) });
+      if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
+      if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
     } else this.rest = by;
     this.lookAt();
     // Landers or a past that changed may have brought the now line back, with nothing scrolled.
@@ -3140,74 +3139,87 @@ export class BxRiver {
       : 0;
   }
 
-  /** How far down the area the river starts: the empty room above it, or less than none while a step waits. */
   private spareAbove(area: HTMLElement): number {
-    const river = area.querySelector<HTMLElement>('.bx-rv');
-    return (
-      (parseFloat(area.style.paddingBlockStart) || 0) +
-      (parseFloat(river?.style.marginBlockStart ?? '') || 0)
-    );
+    return parseFloat(area.style.paddingBlockStart) || 0;
   }
 
   /**
    * B-096-T03: WebKit (Safari, and every browser on an iPhone) scrolls on a thread of its own: a scroll position set
-   * while the reader scrolls loses their step, or is lost itself and throws them far up. There the river first moves
-   * in its area by a margin, with the scroll position and the height to scroll as they were; the step follows once
-   * nothing has scrolled for a moment and no finger is down. Until then the top of what arrived is out of reach.
+   * while the reader scrolls loses their step, or is lost itself and throws them far up. There the river draws nothing
+   * new while the reader scrolls, drags or touches it, and draws all of it once they have rested.
    */
   // A property only WebKit knows, on Linux too, where CI tests it.
   private readonly waits = !!globalThis.CSS?.supports?.('-webkit-nbsp-mode', 'space');
+  private readonly view = inject(ChangeDetectorRef);
+  private still = false;
   private touched = false;
+  private hasScrolled = false;
   private quiet: ReturnType<typeof setTimeout> | undefined;
-  private until = 0;
-  /** The last step taken at rest: WebKit may still lose it to a scroll that began in the same moment. */
-  private step: { readonly from: number; readonly to: number; readonly at: number } | null = null;
-
-  /** How far the wheel has turned since that step. */
+  private frame = 0;
+  /** The scroll step of the last drawing, until the reader's first scroll after it. */
+  private stepTaken: { readonly from: number; readonly to: number; readonly at: number } | null =
+    null;
+  /** How far the wheel has turned since. */
   private wheeled = 0;
 
-  /** Where the river's area is scrolled to in the river itself, whatever stands above it. */
-  private inRiver(area: HTMLElement): number {
-    return area.scrollTop - this.spareAbove(area);
+  private stopWait(): void {
+    clearTimeout(this.quiet);
+    cancelAnimationFrame(this.frame);
   }
 
-  private readonly stir = (event?: Event): void => {
-    if (event?.type === 'wheel') this.wheeled += (event as WheelEvent).deltaY;
+  private readonly reading = (event?: Event): void => {
     if (event?.type.startsWith('touch')) this.touched = !!(event as TouchEvent).touches.length;
+    else this.hasScrolled = true;
+    if (event?.type === 'wheel') this.wheeled += (event as WheelEvent).deltaY;
     // A row drawn away under the finger takes the touch's end with it: the area never hears it.
     if (event?.type === 'touchstart')
       for (const end of ['touchend', 'touchcancel'])
-        event.target!.addEventListener(end, this.stir, { passive: true, once: true });
-    clearTimeout(this.quiet);
-    const now = performance.now();
-    this.until = Math.max(this.until, now + (event ? QUIET : ARRIVED));
-    const area = this.scrollArea()?.nativeElement;
-    if (!area || this.touched) return;
-    if (this.spareAbove(area) === Math.max(0, -this.inRiver(area))) return;
-    this.wait(this.until - now);
+        event.target!.addEventListener(end, this.reading, { passive: true, once: true });
+    if (!this.still) this.view.detach();
+    this.still = true;
+    this.stopWait();
+    if (this.touched || this.panning()) return;
+    // A tap scrolls nothing: what it opens shows at once.
+    if (!this.hasScrolled) return this.drawAgain();
+    // In a frame: WebKit tells of what has scrolled meanwhile just before it, and that waits anew.
+    this.quiet = setTimeout(() => {
+      this.frame = requestAnimationFrame(() => this.drawAgain());
+    }, QUIET);
   };
 
-  /** Takes the step after `ms`. A timer that comes late means a busy page, where a wheel step may still queue: again. */
-  private wait(ms: number, again = 5): void {
-    const due = performance.now() + ms;
-    this.quiet = setTimeout(() => {
-      if (again && performance.now() - due > LATE) this.wait(ARRIVED, again - 1);
-      else this.takeStep();
-    }, ms);
+  private drawAgain(): void {
+    this.still = this.hasScrolled = false;
+    this.takeRoom();
+    this.lookAt();
+    this.view.reattach();
+    this.view.markForCheck();
   }
 
-  private takeStep(): void {
+  /**
+   * A wheel step in the very moment of a drawing: Safari 18 scrolls on from the place before it, and stays there. The
+   * drawing's step is taken again, once. Only the wheel's own distance tells: the Home key, the scroll bar and a jump
+   * to a date turn no wheel, and go where they mean to.
+   */
+  private stepAgain(area: HTMLElement): void {
+    const { stepTaken: drawn, wheeled } = this;
+    // The drawing's own step tells of itself first.
+    if (!drawn || Math.abs(area.scrollTop - drawn.to) < 1) return;
+    this.stepTaken = null;
+    if (!wheeled || performance.now() - drawn.at > LATE) return;
+    const by = area.scrollTop - drawn.from;
+    if (by < Math.min(0, wheeled) - 1 || by > Math.max(0, wheeled) + 1) return;
+    if (Math.abs(area.scrollTop - drawn.to - wheeled) <= Math.abs(by - wheeled)) return;
+    area.scrollTop = drawn.to + by;
+  }
+
+  /** The empty room above goes once the reader has scrolled past it. */
+  private takeRoom(): void {
     const area = this.scrollArea()?.nativeElement;
-    // Not shown: the next render or scroll asks again.
     if (!area?.clientHeight) return;
-    const from = area.scrollTop;
-    const to = this.inRiver(area);
-    this.settle(to, !!area.style.blockSize, true);
-    this.step = { from, to: area.scrollTop, at: performance.now() };
-    this.wheeled = 0;
-    this.lookAt();
-    this.rest = to - this.inRiver(area);
-    this.checkNow();
+    const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
+    const to = area.scrollTop - this.spareAbove(area);
+    if (to < 0 || !(paddingBlockStart || paddingBlockEnd || blockSize)) return;
+    this.settle(to, !!blockSize);
   }
 
   /**
@@ -3217,27 +3229,29 @@ export class BxRiver {
    * its `max-block-size` still caps it, whatever the host sets, `none` too. F-033-T56: content that got shorter leaves
    * the area too little to scroll: the missing room is kept under the river until the reader scrolls up.
    */
-  private settle(to: number, fit: boolean, still = !this.waits || !!this.pan): void {
+  private settle(to: number, fit: boolean): void {
     const area = this.scrollArea()?.nativeElement;
-    const river = area?.querySelector<HTMLElement>('.bx-rv');
+    const river = area?.querySelector('.bx-rv');
     if (!area || !river) return;
-    // B-096-T03: a drag of ours is no scroll of WebKit's.
-    const above = still ? Math.max(0, -to) : area.scrollTop - to;
-    const top = to + above;
+    const above = Math.max(0, -to);
+    const top = Math.max(0, to);
     const height = river.getBoundingClientRect().height + above;
-    area.style.paddingBlockStart = above > 0 ? `${above}px` : '';
-    // Written only as it changes: a write alone makes the browser lay out every row of the river again.
-    const lift = above < 0 ? `${above}px` : '';
-    if (river.style.marginBlockStart !== lift) river.style.marginBlockStart = lift;
+    area.style.paddingBlockStart = above ? `${above}px` : '';
     if (fit) {
       const frame = area.offsetHeight - area.clientHeight;
       const rest = Math.floor(height - top) + frame;
-      area.style.blockSize = to > 0 && rest > frame ? `${rest}px` : '';
+      area.style.blockSize = top > 0 && rest > frame ? `${rest}px` : '';
     }
     const below = Math.ceil(top + area.clientHeight - height - 0.5);
     area.style.paddingBlockEnd = below > 0 ? `${below}px` : '';
-    if (area.scrollTop !== top) area.scrollTop = top;
-    if (this.waits) this.stir();
+    if (area.scrollTop === top) return;
+    if (this.waits && !this.panning() && Math.abs(area.scrollTop - top) >= 1) {
+      const at = performance.now();
+      const again = this.stepTaken && at - this.stepTaken.at < LATE;
+      this.stepTaken = { from: again ? this.stepTaken!.from : area.scrollTop, to: top, at };
+      if (!again) this.wheeled = 0;
+    }
+    area.scrollTop = top;
   }
 
   protected acted(event: Event): void {
@@ -3245,26 +3259,16 @@ export class BxRiver {
     if (pressed) this.lookAt(pressed);
   }
 
-  protected scrolled(event: Event): void {
+  protected scrolled(): void {
     const area = this.scrollArea()?.nativeElement;
+    // Before the comparison: a render between the wheel and this event has taken the old place for the reader's.
+    if (area) this.stepAgain(area);
     if (area && Math.abs(area.scrollTop - this.held) >= 1) {
       this.rest = 0;
-      const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
-      const { step } = this;
-      this.step = null;
-      const to = this.inRiver(area);
-      // B-096-T03: WebKit scrolled on from where the area was before the last step: the step is taken anew, by a margin.
-      const off = (from: number) => {
-        const end = area.scrollHeight - area.clientHeight;
-        return Math.abs(area.scrollTop - Math.max(0, Math.min(from + this.wheeled, end)));
-      };
-      const lost = !!step && performance.now() - step.at < LOST && off(step.from) < off(step.to);
-      if (lost) this.settle(to + step.to - step.from, !!blockSize);
-      // The empty room above goes once the reader has scrolled past it.
-      else if (to >= 0 && (paddingBlockStart || paddingBlockEnd || blockSize))
-        this.settle(to, !!blockSize);
+      if (this.waits) this.reading();
+      // Room taken from above is a scroll step: in WebKit it waits too.
+      if (!this.waits || !area.style.paddingBlockStart) this.takeRoom();
       this.lookAt();
-      if (this.waits) this.stir(event);
     }
     this.checkNow();
   }
@@ -3286,8 +3290,7 @@ export class BxRiver {
   }
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
-    this.step = null;
-    this.until = performance.now() + QUIET;
+    this.stepTaken = null;
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
   }
 
@@ -3299,7 +3302,6 @@ export class BxRiver {
     /** Where the pointer is now. */
     at: number;
     left: number;
-    /** In the river itself (B-096-T03): a margin that becomes a scroll step moves no drag. */
     top: number;
   } | null = null;
   protected readonly panning = signal(false);
@@ -3321,7 +3323,7 @@ export class BxRiver {
       y: event.clientY,
       at: event.clientY,
       left: area.scrollLeft,
-      top: this.inRiver(area),
+      top: area.scrollTop,
     };
   }
 
@@ -3334,17 +3336,23 @@ export class BxRiver {
     if (!this.panning()) {
       if (Math.hypot(dx, dy) < 4) return;
       this.panning.set(true);
+      if (this.waits) {
+        // The drag's own look is drawn first.
+        if (!this.still) this.view.detectChanges();
+        this.reading();
+      }
     }
     const area = event.currentTarget as HTMLElement;
     area.scrollLeft = pan.left - dx;
-    this.step = null;
-    area.scrollTop = pan.top - dy + this.spareAbove(area);
+    area.scrollTop = pan.top - dy;
   }
 
   protected panEnd(event: PointerEvent): void {
     if (this.pan?.id !== event.pointerId) return;
     this.pan = null;
+    const dragged = this.panning();
     this.panning.set(false);
+    if (dragged && this.waits) this.reading();
   }
 
   protected linkOf(id: string): string | null {
