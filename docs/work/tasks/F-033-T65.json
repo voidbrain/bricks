@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-033-T65",
+  "parent": "F-033",
+  "title": "bx-river: a quiet word with a status fits on a phone, and a row without a first time does not borrow another's",
+  "goal": "The two points left by the review of #670 are settled",
+  "status": "planned",
+  "acceptance": [
+    "On a phone the head under the queue tabs shows the quiet word and the status without crowding, also with long words",
+    "First checked with a failing test, as it was only read in the code: in a timed river a row whose first batch has a start and no time shows no time that belongs to another row or batch"
+  ],
+  "dependsOn": [
+    "F-033-T64"
+  ],
+  "resources": [
+    "docs/work/tasks/F-033-T65.json",
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/river-quiet-queue.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 672,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
