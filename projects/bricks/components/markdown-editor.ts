@@ -104,6 +104,12 @@ let nextEditorId = 0;
       gap: var(--bx-space-3);
       min-inline-size: 0;
     }
+    /* B-131: as tall as itself, not as the preview beside it, and in reach while that is scrolled. */
+    bx-form-field {
+      position: sticky;
+      inset-block-start: var(--bx-space-3);
+      align-self: start;
+    }
     .bx-markdown-editor-input {
       box-sizing: border-box;
       inline-size: 100%;
