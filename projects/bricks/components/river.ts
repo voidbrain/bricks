@@ -37,6 +37,7 @@ import {
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { lineSelection } from './line-selection';
 import { BxRiverSigns, signPlace, type RiverSign } from './river-sign';
+import { RIVER_LINE_STYLES } from './river-line-styles';
 import { routeLines, type LineBox, type PoolLane } from './river-lines';
 import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
@@ -110,7 +111,11 @@ export interface RiverQueue {
   readonly status?: RiverQueueStatus;
   /**
    * F-033-T63: its waiting batches and the lines between them are muted, with a pause sign and no arrow; what runs in
-   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then not in the head.
+   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then nowhere, and on a
+   * phone `text` stands under the queue tabs.
+   *
+   * In a river that places its batches by time, give a held batch its `start` and no `time`: a `time` is still shown,
+   * and with one batch without a `start` every queue falls back from its times to the zones.
    */
   readonly quiet?: RiverQueueQuiet;
 }
@@ -803,10 +808,15 @@ const LATE = 300;
             [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
           >
           @if (queues && narrow() && queueOf(tab()); as queue) {
-            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status stands under the tabs. -->
-            @if (queue.status) {
-              <div class="bx-rv-head bx-rv-head-phone">
-                <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status, and why it is quiet, stand under the tabs. -->
+            @if (queue.status || queue.quiet) {
+              <div class="bx-rv-head bx-rv-head-phone" [attr.title]="queue.quiet?.text">
+                @if (queue.quiet; as quiet) {
+                  <bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
+                }
+                @if (queue.status) {
+                  <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+                }
               </div>
             }
           }
@@ -831,7 +841,7 @@ const LATE = 300;
                       ></span>
                     }{{ q }}</span>
                   @if (queueOf(q)?.quiet; as quiet) {
-                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline">{{ quiet.text }}</bx-badge>
+                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
                   } @else if (startOf(q); as start) {
                     &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
                   }
@@ -1960,140 +1970,8 @@ const LATE = 300;
     .bx-rv-lane {
       inline-size: fit-content;
     }
-    /* F-033-T55: over the cards' edges, where the lines start and end, and the now line. */
-    .bx-rv-returns {
-      z-index: 2;
-    }
-    .bx-rv-returns [data-kind='fix'] {
-      --bx-rv-return: var(--bx-danger);
-      --bx-rv-return-dash: 9 5;
-    }
-    .bx-rv-returns [data-kind='carry'] {
-      --bx-rv-return: var(--bx-warn);
-      --bx-rv-return-dash: 0 5;
-    }
-    .bx-rv-return path {
-      fill: none;
-    }
-    .bx-rv-return-edge {
-      stroke: var(--bx-surface);
-      stroke-width: calc(var(--bx-line-width) * 6);
-    }
-    .bx-rv-return-line {
-      stroke: var(--bx-rv-return);
-      stroke-width: calc(var(--bx-line-width) * 2);
-      stroke-dasharray: var(--bx-rv-return-dash);
-    }
-    /* B-106-T03: as wide as a dependency line's; the cards keep their own presses, as a line only touches their edge. */
-    .bx-rv-return-hit {
-      stroke: transparent;
-      stroke-width: 12;
-      pointer-events: stroke;
-    }
-    .bx-rv-return[data-lit] .bx-rv-return-line {
-      stroke-width: calc(var(--bx-line-width) * 3);
-    }
-    /* In the browser's top layer: no scroll area cuts it. It never stands between the pointer and the river. */
-    .bx-rv-tip {
-      position: fixed;
-      inset: auto;
-      box-sizing: border-box;
-      inline-size: max-content;
-      max-inline-size: min(22rem, calc(100vw - 2 * var(--bx-space-2)));
-      margin: 0;
-      padding: var(--bx-space-1) var(--bx-space-2);
-      border: 0;
-      border-radius: var(--bx-control-radius);
-      background: var(--bx-text);
-      color: var(--bx-surface);
-      font-size: var(--bx-font-size-sm);
-      line-height: var(--bx-line-height-tight);
-      pointer-events: none;
-    }
-    .bx-rv-tip > span {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow-wrap: anywhere;
-    }
-    .bx-rv-tip > span + span {
-      margin-block-start: var(--bx-space-1);
-    }
-    .bx-rv-return[data-kind='carry'] .bx-rv-return-line {
-      stroke-linecap: round;
-    }
-    /* B-106 (owner 2026-12-22, "colour per queue"): in the colour of the queue waited for, as the mark at its name. */
-    [data-colour='1'] {
-      --bx-rv-return: var(--bx-river-queue-1);
-    }
-    [data-colour='2'] {
-      --bx-rv-return: var(--bx-river-queue-2);
-    }
-    [data-colour='3'] {
-      --bx-rv-return: var(--bx-river-queue-3);
-    }
-    [data-colour='4'] {
-      --bx-rv-return: var(--bx-river-queue-4);
-    }
-    .bx-rv-need {
-      --bx-dependency-line-color: var(--bx-rv-return);
-      --bx-dependency-line-lit-color: var(--bx-rv-return);
-    }
-    .bx-rv-need[data-long] {
-      --bx-dependency-line-dash: 11 4;
-    }
-    /* Its room is kept while its colour is on no line, so the head stays as it is. */
-    .bx-rv-head-mark {
-      display: inline-block;
-      inline-size: 0.7em;
-      block-size: 0.7em;
-      margin-inline-end: 0.45em;
-      border-radius: 2px;
-      background: var(--bx-rv-return);
-      forced-color-adjust: none;
-      visibility: hidden;
-    }
-    /* As long as the longer dash. */
-    .bx-rv-head-mark[data-long] {
-      inline-size: 1.4em;
-      block-size: 0.35em;
-      margin-block-end: 0.175em;
-    }
-    .bx-rv-head-mark[data-shown] {
-      visibility: visible;
-    }
-    /* A card or a line is looked at: the lines that are not its own step back. */
-    :is(.bx-rv-return, .bx-rv-return-ends)[data-quiet],
-    .bx-rv-need[data-quiet] {
-      opacity: 0.25;
-      /* Together, so that lines on one way are no brighter than one. */
-      --bx-dependency-line-quiet: 1;
-    }
-    .bx-rv-return-node,
-    .bx-rv-return-ends polygon {
-      fill: var(--bx-rv-return);
-    }
-    .bx-rv-return-start {
-      fill: var(--bx-surface);
-      stroke: var(--bx-rv-return);
-      stroke-width: calc(var(--bx-line-width) * 2);
-    }
-    .bx-rv-lines {
-      /* F-033-T55 (owner 2026-12-22): every line of the river is as thick; the lit ones stay thicker. */
-      --bx-dependency-line-width: calc(var(--bx-line-width) * 2);
-      /* B-105: plain to see without a pointer; the border's colour is too faint. */
-      --bx-dependency-line-color: var(--bx-text-muted);
-      --bx-dependency-line-lit-color: var(--bx-text-muted);
-      --bx-dependency-line-dash: 4 3;
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      overflow: visible;
-      pointer-events: none;
-    }
   `,
+    RIVER_LINE_STYLES,
   ],
 })
 export class BxRiver {
@@ -2202,8 +2080,10 @@ export class BxRiver {
   protected queueOf(queue: string): RiverQueue | undefined {
     return this.queueItems().find((q) => q.name === queue);
   }
+  /** F-033-T64: a quiet queue starts nothing, so it says no time. */
   protected startOf(queue: string): string | undefined {
-    return this.queueOf(queue)?.start;
+    const q = this.queueOf(queue);
+    return q?.quiet ? undefined : q?.start;
   }
   /** F-033-T63: why a batch is held: it waits in a quiet queue. */
   protected quietOf(batch: RiverBatch | undefined): RiverQueueQuiet | undefined {
@@ -2217,7 +2097,7 @@ export class BxRiver {
   /** F-033-T44: all a head may cut, in its tooltip. */
   protected headTitle(queue: string): string {
     const q = this.queueOf(queue);
-    return [queue, q?.quiet?.text, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
+    return [queue, q?.quiet?.text, this.startOf(queue), q?.meta, q?.status?.text, q?.status?.detail]
       .filter((part) => part)
       .join(' · ');
   }
@@ -2230,7 +2110,7 @@ export class BxRiver {
     const out = new Map<string, string>();
     const rows = (['running', 'queued', 'future'] as const).flatMap((z) => this.rows()[z]);
     for (const q of this.queueItems()) {
-      if (!q.start) continue;
+      if (!this.startOf(q.name)) continue;
       const row = rows.find((r) => r.batches.some((b) => b.queue === q.name));
       if (row) out.set(q.name, row.key);
     }

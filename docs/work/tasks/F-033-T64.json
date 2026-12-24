@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-033-T64",
+  "parent": "F-033",
+  "title": "bx-river: a quiet queue shows no start time, and its word is seen on a phone",
+  "goal": "A paused queue says that it is paused, and no time, on every screen",
+  "status": "implemented",
+  "acceptance": [
+    "From the review of #669. Tests first",
+    "While `quiet` is set the queue's `start` is nowhere: not over its first card, not in the head's tooltip, no dashed head",
+    "The word in the head is shortened inside its badge and never leaves the head; on a phone it stands under the queue tabs",
+    "The text for hosts says: held batches get their `start` and no `time`, as without a `start` every queue loses its places by time"
+  ],
+  "dependsOn": [
+    "F-033-T63"
+  ],
+  "resources": [
+    "changelog/unreleased/F-033-T63-quiet-queue.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/tasks/F-033-T64.json",
+    "e2e/river-quiet-queue.spec.ts",
+    "projects/bricks/components/badge.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/src/app/sections/river-queue-status.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-24: small changes and tests. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [{ "pr": 670, "note": "recorded" }],
+  "areas": [
+    "library"
+  ]
+}
