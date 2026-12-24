@@ -125,4 +125,137 @@ for (const [width, height] of SIZES)
         expect.soft(Math.abs(end - STEP), `busy ${busy}: at the end`).toBeLessThanOrEqual(1);
       }
     });
+
+    // Playwright's mouse does not pan the river in WebKit: the pointer events are sent to it.
+    test('a drag that begins just after the past arrived, and one under way as it arrives: the river goes as far as the pointer', async ({
+      page,
+    }) => {
+      await open(page, width, height);
+      for (const [late, drag] of [
+        ['past', 'after'],
+        ['many', 'after'],
+        ['lands', 'before'],
+      ] as const) {
+        const { moves, last } = await page.evaluate(
+          async ([late, drag]) => {
+            const root = 'section[data-bx-theme="base"]';
+            const area = document.querySelector<HTMLElement>(
+              `${root} [data-testid="river-late"] .bx-rv-scroll`,
+            )!;
+            const now = area.querySelector('.bx-rv-now')!;
+            area.setPointerCapture = () => {};
+            const y = () => now.getBoundingClientRect().top - area.getBoundingClientRect().top;
+            const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+            const from = now.getBoundingClientRect().top + 4;
+            const send = (type: string, by: number) =>
+              now.dispatchEvent(
+                new PointerEvent(type, {
+                  bubbles: true,
+                  pointerId: 7,
+                  pointerType: 'mouse',
+                  button: type === 'pointermove' ? -1 : 0,
+                  clientX: area.getBoundingClientRect().right - 40,
+                  clientY: from + by,
+                }),
+              );
+            const arrive = () =>
+              document.querySelector<HTMLElement>(`${root} [data-late="${late}"]`)!.click();
+            const start = y();
+            const moves: number[] = [];
+            const move = async (by: number, ms: number) => {
+              send('pointermove', by);
+              await wait(ms);
+              moves.push(Math.round(y() - start - by));
+            };
+            if (drag === 'after') {
+              arrive();
+              await wait(40);
+              send('pointerdown', 0);
+            } else {
+              send('pointerdown', 0);
+              await move(-10, 40);
+              arrive();
+            }
+            await move(-20, 40);
+            await move(-30, 500);
+            await move(-40, 40);
+            await move(-20, 40);
+            send('pointerup', -20);
+            await wait(500);
+            const last = Math.round(y() - start + 20);
+            return { moves, last };
+          },
+          [late, drag] as const,
+        );
+        expect
+          .soft(Math.max(...[...moves, last].map(Math.abs)), `${late}: ${[...moves, last]}`)
+          .toBeLessThanOrEqual(1);
+      }
+    });
+
+    test('a wheel step up just after a refresh has settled: the river goes as far as the wheel', async ({
+      page,
+    }) => {
+      const ends: number[] = [];
+      for (const after of [0, 30, 60]) {
+        await open(page, width, height);
+        await page.locator('section[data-bx-theme="base"] [data-late="past"]').click();
+        await page.waitForTimeout(900);
+        const area = page.locator(
+          'section[data-bx-theme="base"] [data-testid="river-late"] .bx-rv-scroll',
+        );
+        await area.hover();
+        const y = () =>
+          area.evaluate(
+            (a) =>
+              a.querySelector('.bx-rv-now')!.getBoundingClientRect().top -
+              a.getBoundingClientRect().top,
+          );
+        const start = await y();
+        // Until the river's own scroll step.
+        await area.evaluate((a) => {
+          const from = a.scrollTop;
+          document
+            .querySelector<HTMLElement>('section[data-bx-theme="base"] [data-late="lands"]')!
+            .click();
+          return new Promise<void>((done) => {
+            const look = () => (a.scrollTop > from ? done() : requestAnimationFrame(look));
+            look();
+          });
+        });
+        await page.waitForTimeout(after);
+        await page.mouse.wheel(0, -100);
+        await page.waitForTimeout(600);
+        ends.push(Math.round((await y()) - start));
+      }
+      for (const end of ends) expect(Math.abs(end - 100), `${ends}`).toBeLessThanOrEqual(1);
+    });
+
+    test('a finger whose row is drawn away: the top of the past is in reach once it has lifted', async ({
+      page,
+    }) => {
+      await open(page, width, height);
+      await page.locator('section[data-bx-theme="base"] [data-late="past"]').click();
+      await page.waitForTimeout(900);
+      const above = await page.evaluate(async () => {
+        const root = 'section[data-bx-theme="base"]';
+        const river = document.querySelector<HTMLElement>(
+          `${root} [data-testid="river-late"] .bx-rv`,
+        )!;
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        const touch = (el: Element, type: string, fingers: number) =>
+          el.dispatchEvent(
+            Object.assign(new Event(type, { bubbles: true }), { touches: Array(fingers) }),
+          );
+        const row = river.querySelector('.bx-rv-now')!.appendChild(document.createElement('span'));
+        touch(row, 'touchstart', 1);
+        document.querySelector<HTMLElement>(`${root} [data-late="many"]`)!.click();
+        await wait(600);
+        row.remove();
+        touch(row, 'touchend', 0);
+        await wait(900);
+        return river.style.marginBlockStart;
+      });
+      expect(above).toBe('');
+    });
   });
