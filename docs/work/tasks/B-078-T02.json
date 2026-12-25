@@ -4,7 +4,7 @@
   "parent": "B-078",
   "title": "Four more focus rings name the token no theme defines",
   "goal": "Four more focus rings name the token no theme defines",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Found on 2026-12-23 while reading F-017-T22: bx-search-popover, bx-step-card (two rules) and bx-work-graph (one rule) still draw their focus ring from `--bx-focus-ring`, which no theme defines, and so take the accent. It is the focus colour in today's themes, so nothing looks wrong yet",
     "All take `--bx-focus`; e2e/focus-ring.spec.ts covers them, failing first where a theme's accent and focus differ",

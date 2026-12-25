@@ -627,7 +627,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc-more:hover,
     .bx-sc-more:focus-visible {
       color: var(--bx-accent);
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 1px;
     }
     .bx-sc-btn {
@@ -644,7 +644,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       min-width: 0;
     }
     .bx-sc-btn:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 2px;
       border-radius: var(--bx-radius-sm);
     }
