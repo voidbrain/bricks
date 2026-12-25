@@ -1,10 +1,11 @@
 import { Component, input, model, output } from '@angular/core';
+import type { ButtonSize } from './button';
 
 /** Accessible checkbox bound with `[(checked)]`, `[formField]` or a reactive form control. */
 @Component({
   selector: 'bx-checkbox',
   template: `
-    <label class="bx-checkbox" [class.bx-checkbox-disabled]="disabled()">
+    <label class="bx-checkbox" [attr.data-size]="size()" [class.bx-checkbox-disabled]="disabled()">
       <input
         type="checkbox"
         class="bx-checkbox-box"
@@ -38,6 +39,15 @@ import { Component, input, model, output } from '@angular/core';
       font-size: var(--bx-font-size-md);
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
+    }
+    .bx-checkbox[data-size='sm'] {
+      display: flex;
+      box-sizing: border-box;
+      gap: var(--bx-space-1);
+      min-inline-size: var(--bx-control-height-sm);
+      min-block-size: var(--bx-control-height-sm);
+      padding: 0;
+      font-size: var(--bx-font-size-sm);
     }
     .bx-checkbox.bx-checkbox-disabled {
       opacity: 0.5;
@@ -74,6 +84,16 @@ import { Component, input, model, output } from '@angular/core';
       border-block-end: 2px solid var(--bx-on-accent);
       transform: rotate(45deg);
     }
+    .bx-checkbox[data-size='sm'] .bx-checkbox-box {
+      inline-size: var(--bx-space-4);
+      block-size: var(--bx-space-4);
+    }
+    .bx-checkbox[data-size='sm'] .bx-checkbox-box:checked::after {
+      inset-inline-start: 4px;
+      inset-block-start: 2px;
+      inline-size: 4px;
+      block-size: 7px;
+    }
     .bx-checkbox-box[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
@@ -84,6 +104,8 @@ import { Component, input, model, output } from '@angular/core';
 })
 export class BxCheckbox {
   readonly checked = model(false);
+  /** `sm` is the compact size for dense side panels (row target at least 24 px); use `md` on touch screens (F-094-T03). */
+  readonly size = input<ButtonSize>('md');
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly inputId = input<string>('');
