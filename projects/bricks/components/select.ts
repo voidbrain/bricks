@@ -1,4 +1,5 @@
 import { Component, computed, input, model, output } from '@angular/core';
+import type { ButtonSize } from './button';
 
 /** F-077-T01: an option's value: text, a number, or null (such as "none"). */
 export type SelectValue = string | number | null;
@@ -32,6 +33,7 @@ function optionKey(value: SelectValue | undefined): string {
   template: `
     <select
       class="bx-select"
+      [attr.data-size]="size()"
       [value]="key(value())"
       [disabled]="disabled()"
       [attr.id]="selectId() || null"
@@ -97,6 +99,12 @@ function optionKey(value: SelectValue | undefined): string {
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
+    .bx-select[data-size='sm'] {
+      display: block;
+      block-size: var(--bx-control-height-sm);
+      padding: var(--bx-control-padding-sm);
+      font-size: var(--bx-font-size-sm);
+    }
     .bx-select[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
@@ -109,6 +117,8 @@ function optionKey(value: SelectValue | undefined): string {
 export class BxSelect<T extends SelectValue = string> {
   readonly options = input.required<readonly SelectOption<T>[]>();
   readonly value = model<T>('' as T);
+  /** `sm` is the compact size for dense side panels; use `md` on touch screens (F-094-T03). */
+  readonly size = input<ButtonSize>('md');
   readonly selectId = input<string>('');
   readonly name = input<string>('');
   readonly ariaLabel = input<string>('');
