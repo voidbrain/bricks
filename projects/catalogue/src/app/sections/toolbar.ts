@@ -25,7 +25,11 @@ import { CatalogueState } from '../catalogue-state';
     BxToggle,
     BxIconButton,
   ],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  styles: [
+    ':host { display: contents; }',
+    CATALOGUE_STYLES,
+    '.toolbar-edges { justify-content: space-between; }',
+  ],
   template: `
     <h3>Toolbar</h3>
     <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
@@ -59,6 +63,23 @@ import { CatalogueState } from '../catalogue-state';
         <label>Zoom <bx-select [options]="s.toolbarZoom" /></label>
       </bx-toolbar-group>
       <bx-toolbar-overflow label="More tools">
+        <bx-button size="sm">Stack all</bx-button>
+        <bx-toggle>Lines</bx-toggle>
+        <bx-button size="sm">+ Queue</bx-button>
+      </bx-toolbar-overflow>
+    </bx-toolbar>
+    <!-- B-133: overflow buttons at the start and end edges stay inside the screen when opened. -->
+    <bx-toolbar
+      class="toolbar-edges"
+      [label]="'Edge overflow toolbar (' + key() + ')'"
+      data-testid="toolbar-overflow-edges"
+    >
+      <bx-toolbar-overflow label="More tools at start">
+        <bx-button size="sm">Stack all</bx-button>
+        <bx-toggle>Lines</bx-toggle>
+        <bx-button size="sm">+ Queue</bx-button>
+      </bx-toolbar-overflow>
+      <bx-toolbar-overflow label="More tools at end">
         <bx-button size="sm">Stack all</bx-button>
         <bx-toggle>Lines</bx-toggle>
         <bx-button size="sm">+ Queue</bx-button>
