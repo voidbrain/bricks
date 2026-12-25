@@ -1343,6 +1343,85 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(path()).toBe(before);
     }));
 
+  it('F-033-T63: a quiet queue mutes what waits in it and its lines, with a sign on each; what runs, and a line to work elsewhere, stay', () =>
+    laidOut(() => {
+      const quiet = { text: 'Paused', card: 'paused' };
+      const { el, fixture } = make({
+        queues: ['A', { name: 'B', quiet }],
+        batches: waiting.map((b) => (b.zone === 'queued' ? { ...b, status: 'waiting' } : b)),
+        allLines: true,
+      });
+      settle(fixture);
+      const ids = (sel: string, name: string) =>
+        [...el.querySelectorAll(sel)].map((e) => e.getAttribute(name)).sort();
+      expect(ids('bx-batch-band[data-quiet]', 'data-batch-id')).toEqual(['b2', 'b3']);
+      expect(ids('.bx-wg-line[data-held]', 'data-line')).toEqual(['b1->b2', 'b2->b3']);
+      expect(ids('.bx-rv-sign', 'data-sign')).toEqual(['b1->b2', 'b2->b3']);
+      expect(ids('.bx-rv-sign', 'aria-label')).toEqual(['Paused', 'Paused']);
+      for (const line of el.querySelectorAll('.bx-wg-line'))
+        expect(line.querySelector('.bx-wg-edge')!.hasAttribute('marker-end')).toBe(
+          !line.hasAttribute('data-held'),
+        );
+      expect(el.querySelector('.bx-rv-head-quiet')?.textContent).toBe('Paused');
+      const band = el.querySelector('[data-batch-id="b2"]')!;
+      expect(band.querySelector('bx-badge')?.textContent).toBe('paused');
+      expect(band.querySelector('.bx-bb')?.getAttribute('aria-label')).toContain('paused');
+      fixture.componentRef.setInput('queues', ['A', 'B']);
+      settle(fixture);
+      expect(el.querySelector('.bx-rv-sign, [data-held], [data-quiet]')).toBeNull();
+    }));
+
+  it('F-033-T64: a quiet queue says no start time anywhere, and says so on a phone too', () =>
+    laidOut(() => {
+      const later = { name: 'B', start: 'starts 21:00' };
+      const { el, fixture } = make({ queues: ['A', later], batches: waiting, allLines: true });
+      settle(fixture);
+      const said = () =>
+        el.querySelectorAll('.bx-rv-head-start, .bx-rv-start, .bx-rv-head[data-later]').length;
+      expect(said()).toBe(3);
+      const quiet = { text: 'Paused', card: 'paused' };
+      fixture.componentRef.setInput('queues', ['A', { ...later, quiet }]);
+      settle(fixture);
+      expect(said()).toBe(0);
+      expect(el.querySelector('.bx-rv-head[data-queue="B"]')!.getAttribute('title')).toBe(
+        'B · Paused',
+      );
+    }));
+
+  it('F-098: a selected line stays without its card pointed at, through a refresh, and goes when it is gone', () =>
+    laidOut(() => {
+      const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting });
+      document.body.append(el);
+      const pressed = () =>
+        [...el.querySelectorAll('[data-line][aria-pressed="true"]')].map((l) =>
+          l.getAttribute('data-line'),
+        );
+      // Without every line on, a need shows only for its card.
+      const card = el.querySelector('[data-batch-id="b2"]')!;
+      card.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      settle(fixture);
+      document.elementsFromPoint = () => [];
+      el.querySelector('[data-line="a1->b2"] .bx-wg-hit')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      el.querySelector('.bx-rv')!.dispatchEvent(new PointerEvent('pointerleave'));
+      settle(fixture);
+      expect(pressed()).toEqual(['a1->b2']);
+      fixture.componentRef.setInput('batches', structuredClone(waiting));
+      settle(fixture);
+      expect(pressed()).toEqual(['a1->b2']);
+      fixture.componentRef.setInput(
+        'batches',
+        waiting.filter((b) => b.id !== 'b2'),
+      );
+      settle(fixture);
+      expect(pressed()).toEqual([]);
+      fixture.componentRef.setInput('batches', waiting);
+      settle(fixture);
+      expect(pressed()).toEqual([]);
+      el.remove();
+    }));
+
   it('says it in words on the card where a line has no room, unless the host says it itself', () => {
     // Without a layout there is no gap at all.
     const { fixture, el } = make({

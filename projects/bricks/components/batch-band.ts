@@ -175,6 +175,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     '[attr.data-status]': 'batch().status',
     '[attr.data-genes]': 'genes() || null',
     '[attr.data-queued]': "queued() ? '' : null",
+    '[attr.data-quiet]': "quiet() ? '' : null",
   },
   template: `
     <div class="bx-bb-frame">
@@ -191,7 +192,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         @if (!genes() && showQueue()) {
           <span class="bx-bb-queue">{{ batch().queue }}&ngsp;</span>
         }
-        <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
+        <bx-badge [tone]="quiet() ? 'neutral' : tone()" [appearance]="quiet() ? 'outline' : 'solid'">{{ statusWord() }}</bx-badge>&ngsp;
         @if (!genes()) {
           <!-- F-033-T54: with less room the start time gives way first, then words; the count of steps is never cut. -->
           <span class="bx-bb-meta">
@@ -230,7 +231,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           label=""
           [value]="batch().done"
           [max]="batch().total"
-          [tone]="tone()"
+          [tone]="quiet() ? 'neutral' : tone()"
         />
       }
     </button>
@@ -378,6 +379,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     :host([data-queued]) .bx-bb-frame {
       border-style: dashed;
       border-width: calc(var(--bx-line-width) * 2);
+    }
+    /* F-033-T63: its queue is quiet: the theme's muted text, never faded, so the words stay easy to read. */
+    :host([data-quiet]) .bx-bb {
+      color: var(--bx-text-muted);
     }
     .bx-bb-top {
       position: relative;
@@ -739,6 +744,8 @@ export class BxBatchBand {
   readonly hoursLeftLabel = input('h left');
   /** F-033-T09: a queued batch, drawn dashed. */
   readonly queued = input(false);
+  /** F-033-T63: the word that says it waits because its queue is quiet ("paused"): the card is then muted. */
+  readonly quiet = input('');
   /**
    * F-033-T09: the steps as step cards (`BatchBandStep.card`) instead of the step icons; F-033-T26: the done ones
    * folded first into "✓ N done", at most `openCards` open ones, the rest in "+ N more"; queued, all folded into
@@ -846,7 +853,7 @@ export class BxBatchBand {
   protected readonly tone = computed(() => STATUS_TONE[this.batch().status]);
   protected readonly statusWord = computed(() => {
     const s = this.batch().status;
-    return this.statusLabels()[s] ?? s;
+    return this.quiet() || (this.statusLabels()[s] ?? s);
   });
   protected readonly skipped = computed(
     () => this.batch().steps.filter((s) => s.state === 'skipped').length,

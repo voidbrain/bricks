@@ -12,7 +12,11 @@ export type BadgeAppearance = (typeof BADGE_APPEARANCES)[number];
  */
 @Component({
   selector: 'bx-badge',
-  host: { '[attr.data-tone]': 'tone()', '[attr.data-appearance]': 'appearance()' },
+  host: {
+    '[attr.data-tone]': 'tone()',
+    '[attr.data-appearance]': 'appearance()',
+    '[attr.data-shorten]': "shorten() ? '' : null",
+  },
   template: `<span class="bx-badge" [attr.role]="live() ? 'status' : null"><ng-content /></span>`,
   styles: `
     :host {
@@ -64,10 +68,22 @@ export type BadgeAppearance = (typeof BADGE_APPEARANCES)[number];
     :host([data-appearance='dashed']) .bx-badge {
       border-style: dashed;
     }
+    :host([data-shorten]) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :host([data-shorten]) .bx-badge {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   `,
 })
 export class BxBadge {
   readonly tone = input<BadgeTone>('accent');
   readonly appearance = input<BadgeAppearance>('solid');
   readonly live = input(false);
+  /** F-033-T64: in a row with less room its text is cut with an ellipsis; the host shows the whole words elsewhere. */
+  readonly shorten = input(false);
 }

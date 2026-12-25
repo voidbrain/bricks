@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "B-096-T03",
+  "parent": "B-096",
+  "title": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
+  "goal": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
+  "status": "implemented",
+  "acceptance": [
+    "Found by the review of NERV #2573, in WebKit only: with one wheel step as 120 trains arrived the now line ended about 6,590 px away; with one new train on a refresh it jumped 77 px for a frame.",
+    "Cause: WebKit scrolls on a thread of its own. A scroll position set while the reader scrolls is applied to the old place (Safari 18.5: thrown up by all that arrived) or loses the reader's step (Safari 27.2).",
+    "While the reader scrolls, drags or touches the river, it draws nothing new. It draws all that arrived, and takes its scroll step at once, 0.2 s after they have stopped. A tap that scrolled nothing shows at once.",
+    "In WebKit at 390 px, with the now line out of view, the card the reader looked at moved 40 px as a train landed: the river was shorter for a moment while its rows were swapped, and WebKit cut the scroll position. The river takes that back. Two tests of e2e/river-past.spec.ts failed in WebKit because of it; CI now runs that file there too, but for the mouse drag.",
+    "Browser tests, failing first, in Chromium and WebKit at 1440 and 390 px: one wheel step and scrolling on, as 400 trains arrive and as a refresh brings one: the river goes as far as the wheel, at every frame. CI runs them in WebKit.",
+    "Open: seen by the owner on a real iPhone; Playwright's WebKit has no touch momentum.",
+    "2026-12-24, a first way was given up on the coordinator's decision: a margin took up what arrived, and the scroll step followed at rest. WebKit still lost wheel steps to that later step on a busy page (CI, Linux; locally 5 of 56 refreshes, and 5 of 77 with the step in an animation frame). Drawing nothing meanwhile lost 0 of 51 on the same probe.",
+    "Drawing at rest alone was not enough for the older engine (Safari 18.5): one wheel step within about 45 ms of a drawing threw the reader up by all that arrived, and they stayed there (19 of 56 runs aimed at that moment). The river now takes that drawing's scroll step again, once, when a wheel has turned and the river stands between the old place and as far as the wheel went: 0 of 189 such runs, and no jump in 96 that scrolled on from there. The Home key, the scroll bar and a jump to a date turn no wheel and win; tested with made-up events only.",
+    "Known and left: a wheel step within about 45 ms of a drawing can be lost: 10 px, no jump (27.2: 33 of 176 runs aimed at that moment; 18.5: 3 of 96 while scrolling on).",
+    "2026-12-24, from the review of #664 at 210de9c6: a mouse drag, also one under way as a train lands, goes as far as the pointer; a finger whose row is drawn away does not leave the river waiting. Tests in WebKit with synthetic pointer and touch events.",
+    "2026-12-24, from the review of #664 at abe895c6: only fingers that began on the river count, so a thumb that rests beside it no longer leaves the river undrawn; a mouse drag whose release is lost ends (a move with no button, the capture lost, the window left); a line's words go as the river begins to scroll in WebKit too. Tests failing first, with made-up touch and pointer events. How to measure the Safari 18.5 figures: B-096.md."
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/ci.yml",
+    "README.md",
+    "changelog/unreleased/B-096-T03-webkit-scroll.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-096.md",
+    "docs/work/tasks/B-096-T03.json",
+    "docs/work/tasks/F-074-T02.json",
+    "e2e/catalogue.spec.ts",
+    "e2e/river-past-scroll.spec.ts",
+    "playwright.config.ts",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 664,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

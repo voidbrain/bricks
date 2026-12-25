@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   afterEveryRender,
@@ -12,6 +13,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { IconName } from '@voidbrain/bricks/foundations';
@@ -33,6 +35,9 @@ import {
   OWNER_KIND_FACE,
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
+import { lineSelection } from './line-selection';
+import { BxRiverSigns, signPlace, type RiverSign } from './river-sign';
+import { RIVER_LINE_STYLES } from './river-line-styles';
 import { routeLines, type LineBox, type PoolLane } from './river-lines';
 import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
@@ -81,6 +86,15 @@ const QUEUE_TONE_ICON: Readonly<Record<RiverQueueTone, IconName>> = {
   owner: 'owner-check',
 };
 
+/**
+ * F-033-T63: a queue that starts nothing now (paused, stopped, over a limit), in the host's words: `text` in its head
+ * and as the name of the pause sign on its lines ("Paused"), `card` on each batch that waits in it ("paused").
+ */
+export interface RiverQueueQuiet {
+  readonly text: string;
+  readonly card: string;
+}
+
 /** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
 export interface RiverQueue {
   readonly name: string;
@@ -95,6 +109,15 @@ export interface RiverQueue {
   readonly number?: number;
   /** F-033-T44: its state, on a line under its name; a press opens the runner, the words and the detail in full. */
   readonly status?: RiverQueueStatus;
+  /**
+   * F-033-T63: its waiting batches and the lines between them are muted, with a pause sign and no arrow; what runs in
+   * it, the past and the lines of other work that waits on it keep their look. Its `start` is then nowhere, and on a
+   * phone `text` stands under the queue tabs.
+   *
+   * In a river that places its batches by time, give a held batch its `start` and no `time`: a `time` is still shown,
+   * and with one batch without a `start` every queue falls back from its times to the zones.
+   */
+  readonly quiet?: RiverQueueQuiet;
 }
 
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
@@ -582,6 +605,11 @@ export function riverAllLinks(
   return [...follows, ...needs];
 }
 
+/** B-096-T03: how long, in ms, the reader has rested before the river draws again in WebKit. */
+const QUIET = 200;
+/** B-096-T03: how long after a drawing, in ms, WebKit may still scroll on from the place before it. */
+const LATE = 300;
+
 /**
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
  * queued and future, with the present as a labelled line between past and running. Each queue is a column of
@@ -617,6 +645,7 @@ export function riverAllLinks(
     BxTabPanel,
     BxRiver,
     BxDependencyLines,
+    BxRiverSigns,
     BxRiverPool,
   ],
   template: `
@@ -733,6 +762,7 @@ export function riverAllLinks(
         (pointermove)="panMove($event)"
         (pointerup)="panEnd($event)"
         (pointercancel)="panEnd($event)"
+        (lostpointercapture)="panEnd($event)"
       >
       <div
         class="bx-rv"
@@ -744,7 +774,6 @@ export function riverAllLinks(
         (pointerover)="pointAt($event)"
         (pointermove)="overLines($event)"
         (pointerleave)="pointed.set(null); offLines()"
-        (click)="tapLine($event)"
         (focusin)="focusAt($event.target)"
         (focusout)="focusAt($event.relatedTarget)"
       >
@@ -779,10 +808,15 @@ export function riverAllLinks(
             [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
           >
           @if (queues && narrow() && queueOf(tab()); as queue) {
-            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status stands under the tabs. -->
-            @if (queue.status) {
-              <div class="bx-rv-head bx-rv-head-phone">
-                <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status, and why it is quiet, stand under the tabs. -->
+            @if (queue.status || queue.quiet) {
+              <div class="bx-rv-head bx-rv-head-phone" [attr.title]="queue.quiet?.text">
+                @if (queue.quiet; as quiet) {
+                  <bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
+                }
+                @if (queue.status) {
+                  <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+                }
               </div>
             }
           }
@@ -806,7 +840,9 @@ export function riverAllLinks(
                         [attr.data-shown]="needPaths().length ? '' : null"
                       ></span>
                     }{{ q }}</span>
-                  @if (startOf(q); as start) {
+                  @if (queueOf(q)?.quiet; as quiet) {
+                    &ngsp;<bx-badge class="bx-rv-head-quiet" tone="neutral" appearance="outline" [shorten]="true">{{ quiet.text }}</bx-badge>
+                  } @else if (startOf(q); as start) {
                     &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
                   }
                   @if (metaOf(q); as meta) {
@@ -1031,17 +1067,17 @@ export function riverAllLinks(
           }
         </svg>
         @if (returnPaths().length) {
-          <!-- F-033-T55: the words at both ends say it to a screen reader. -->
-          <svg class="bx-rv-lines bx-rv-returns" aria-hidden="true">
+          <!-- F-098: each line is a button, as a dependency line is. -->
+          <svg class="bx-rv-lines bx-rv-returns">
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
+              <svg:g class="bx-rv-return" role="button" tabindex="0" [attr.aria-label]="returnName(l)" [attr.aria-pressed]="lineSelected.has(lineId(l))" (keydown.space)="$event.preventDefault()" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
                 <svg:path class="bx-rv-return-edge" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-line" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-hit" [attr.d]="l.d" />
               </svg:g>
             }
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return-ends" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind">
+              <svg:g class="bx-rv-return-ends" aria-hidden="true" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind">
                 <svg:polygon [attr.points]="l.head" />
                 <svg:circle class="bx-rv-return-start" r="4.5" [attr.cx]="l.start[0]" [attr.cy]="l.start[1]" />
                 @for (n of l.nodes; track $index) {
@@ -1050,6 +1086,10 @@ export function riverAllLinks(
               </svg:g>
             }
           </svg>
+        }
+        @if (signs().length) {
+          <!-- F-033-T63: over every line, so none runs through a sign. -->
+          <svg class="bx-rv-lines" bxRiverSigns [signs]="signs()"></svg>
         }
         @if (tipRows().length) {
           <!-- B-106-T03: a line's name says its reason to a screen reader. -->
@@ -1168,6 +1208,7 @@ export function riverAllLinks(
         [showQueue]="false"
         [returns]="bandReturns().get(b.id) ?? []"
         [queued]="b.zone === 'queued'"
+        [quiet]="quietOf(b)?.card ?? ''"
         [stacked]="isStacked(b.id)"
         [stackedNote]="stackedNote()"
         [stackable]="true"
@@ -1276,6 +1317,10 @@ export function riverAllLinks(
     }
     .bx-rv-train-open:hover .bx-rv-train-label {
       text-decoration: underline;
+    }
+    /* F-098: Chromium draws its own box around a clicked line too; the mark is for the keyboard. */
+    [data-line]:focus:not(:focus-visible) {
+      outline: none;
     }
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
@@ -1925,140 +1970,8 @@ export function riverAllLinks(
     .bx-rv-lane {
       inline-size: fit-content;
     }
-    /* F-033-T55: over the cards' edges, where the lines start and end, and the now line. */
-    .bx-rv-returns {
-      z-index: 2;
-    }
-    .bx-rv-returns [data-kind='fix'] {
-      --bx-rv-return: var(--bx-danger);
-      --bx-rv-return-dash: 9 5;
-    }
-    .bx-rv-returns [data-kind='carry'] {
-      --bx-rv-return: var(--bx-warn);
-      --bx-rv-return-dash: 0 5;
-    }
-    .bx-rv-return path {
-      fill: none;
-    }
-    .bx-rv-return-edge {
-      stroke: var(--bx-surface);
-      stroke-width: calc(var(--bx-line-width) * 6);
-    }
-    .bx-rv-return-line {
-      stroke: var(--bx-rv-return);
-      stroke-width: calc(var(--bx-line-width) * 2);
-      stroke-dasharray: var(--bx-rv-return-dash);
-    }
-    /* B-106-T03: as wide as a dependency line's; the cards keep their own presses, as a line only touches their edge. */
-    .bx-rv-return-hit {
-      stroke: transparent;
-      stroke-width: 12;
-      pointer-events: stroke;
-    }
-    .bx-rv-return[data-lit] .bx-rv-return-line {
-      stroke-width: calc(var(--bx-line-width) * 3);
-    }
-    /* In the browser's top layer: no scroll area cuts it. It never stands between the pointer and the river. */
-    .bx-rv-tip {
-      position: fixed;
-      inset: auto;
-      box-sizing: border-box;
-      inline-size: max-content;
-      max-inline-size: min(22rem, calc(100vw - 2 * var(--bx-space-2)));
-      margin: 0;
-      padding: var(--bx-space-1) var(--bx-space-2);
-      border: 0;
-      border-radius: var(--bx-control-radius);
-      background: var(--bx-text);
-      color: var(--bx-surface);
-      font-size: var(--bx-font-size-sm);
-      line-height: var(--bx-line-height-tight);
-      pointer-events: none;
-    }
-    .bx-rv-tip > span {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow-wrap: anywhere;
-    }
-    .bx-rv-tip > span + span {
-      margin-block-start: var(--bx-space-1);
-    }
-    .bx-rv-return[data-kind='carry'] .bx-rv-return-line {
-      stroke-linecap: round;
-    }
-    /* B-106 (owner 2026-12-22, "colour per queue"): in the colour of the queue waited for, as the mark at its name. */
-    [data-colour='1'] {
-      --bx-rv-return: var(--bx-river-queue-1);
-    }
-    [data-colour='2'] {
-      --bx-rv-return: var(--bx-river-queue-2);
-    }
-    [data-colour='3'] {
-      --bx-rv-return: var(--bx-river-queue-3);
-    }
-    [data-colour='4'] {
-      --bx-rv-return: var(--bx-river-queue-4);
-    }
-    .bx-rv-need {
-      --bx-dependency-line-color: var(--bx-rv-return);
-      --bx-dependency-line-lit-color: var(--bx-rv-return);
-    }
-    .bx-rv-need[data-long] {
-      --bx-dependency-line-dash: 11 4;
-    }
-    /* Its room is kept while its colour is on no line, so the head stays as it is. */
-    .bx-rv-head-mark {
-      display: inline-block;
-      inline-size: 0.7em;
-      block-size: 0.7em;
-      margin-inline-end: 0.45em;
-      border-radius: 2px;
-      background: var(--bx-rv-return);
-      forced-color-adjust: none;
-      visibility: hidden;
-    }
-    /* As long as the longer dash. */
-    .bx-rv-head-mark[data-long] {
-      inline-size: 1.4em;
-      block-size: 0.35em;
-      margin-block-end: 0.175em;
-    }
-    .bx-rv-head-mark[data-shown] {
-      visibility: visible;
-    }
-    /* A card or a line is looked at: the lines that are not its own step back. */
-    :is(.bx-rv-return, .bx-rv-return-ends)[data-quiet],
-    .bx-rv-need[data-quiet] {
-      opacity: 0.25;
-      /* Together, so that lines on one way are no brighter than one. */
-      --bx-dependency-line-quiet: 1;
-    }
-    .bx-rv-return-node,
-    .bx-rv-return-ends polygon {
-      fill: var(--bx-rv-return);
-    }
-    .bx-rv-return-start {
-      fill: var(--bx-surface);
-      stroke: var(--bx-rv-return);
-      stroke-width: calc(var(--bx-line-width) * 2);
-    }
-    .bx-rv-lines {
-      /* F-033-T55 (owner 2026-12-22): every line of the river is as thick; the lit ones stay thicker. */
-      --bx-dependency-line-width: calc(var(--bx-line-width) * 2);
-      /* B-105: plain to see without a pointer; the border's colour is too faint. */
-      --bx-dependency-line-color: var(--bx-text-muted);
-      --bx-dependency-line-lit-color: var(--bx-text-muted);
-      --bx-dependency-line-dash: 4 3;
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      overflow: visible;
-      pointer-events: none;
-    }
   `,
+    RIVER_LINE_STYLES,
   ],
 })
 export class BxRiver {
@@ -2167,8 +2080,16 @@ export class BxRiver {
   protected queueOf(queue: string): RiverQueue | undefined {
     return this.queueItems().find((q) => q.name === queue);
   }
+  /** F-033-T64: a quiet queue starts nothing, so it says no time. */
   protected startOf(queue: string): string | undefined {
-    return this.queueOf(queue)?.start;
+    const q = this.queueOf(queue);
+    return q?.quiet ? undefined : q?.start;
+  }
+  /** F-033-T63: why a batch is held: it waits in a quiet queue. */
+  protected quietOf(batch: RiverBatch | undefined): RiverQueueQuiet | undefined {
+    return batch && batch.zone !== 'past' && batch.status === 'waiting'
+      ? this.queueOf(batch.queue)?.quiet
+      : undefined;
   }
   protected metaOf(queue: string): string | undefined {
     return this.queueOf(queue)?.meta;
@@ -2176,7 +2097,7 @@ export class BxRiver {
   /** F-033-T44: all a head may cut, in its tooltip. */
   protected headTitle(queue: string): string {
     const q = this.queueOf(queue);
-    return [queue, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
+    return [queue, q?.quiet?.text, this.startOf(queue), q?.meta, q?.status?.text, q?.status?.detail]
       .filter((part) => part)
       .join(' · ');
   }
@@ -2189,7 +2110,7 @@ export class BxRiver {
     const out = new Map<string, string>();
     const rows = (['running', 'queued', 'future'] as const).flatMap((z) => this.rows()[z]);
     for (const q of this.queueItems()) {
-      if (!q.start) continue;
+      if (!this.startOf(q.name)) continue;
       const row = rows.find((r) => r.batches.some((b) => b.queue === q.name));
       if (row) out.set(q.name, row.key);
     }
@@ -2573,7 +2494,7 @@ export class BxRiver {
   protected focusAt(target: EventTarget | null): void {
     const id = this.cardAt(target);
     if (id !== undefined) this.focused.set(id);
-    const line = target instanceof Element ? target.closest('.bx-wg-line') : null;
+    const line = target instanceof Element ? target.closest('[data-line]') : null;
     this.lineFocused.set(line?.getAttribute('data-line') ?? '');
     // A press focuses a line too, but there the pointer has the tip.
     this.keyLine = line?.matches(':focus-visible') ? line : null;
@@ -2586,11 +2507,26 @@ export class BxRiver {
   }
   /** B-106-T03: the line the keyboard is on, until Escape puts its words away. */
   private keyLine: Element | null = null;
-  /** The middle of that line. */
+  /** The middle of that line; else, of the line selected, the place in view that is nearest to its middle. */
   private keyPlace(): { readonly x: number; readonly y: number } | null {
-    const way = this.keyLine?.querySelector<SVGPathElement>('.bx-wg-edge');
+    const selected = this.lineSelected.at().split('\n')[0];
+    const line =
+      this.keyLine ??
+      (selected ? this.host.querySelector(`[data-line="${CSS.escape(selected)}"]`) : null);
+    const way = line?.querySelector<SVGPathElement>(
+      '.bx-wg-edge, .bx-rv-return-line, [data-arrow]',
+    );
     const at = way?.getScreenCTM?.();
     if (!way || !at) return null;
+    if (!this.keyLine) {
+      const all = way.getTotalLength();
+      const view = this.scrollArea()?.nativeElement.getBoundingClientRect();
+      for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0.02, 0.98]) {
+        const { x, y } = way.getPointAtLength(all * part).matrixTransform(at);
+        if (y >= Math.max(0, view?.top ?? 0) && y <= Math.min(innerHeight, view?.bottom ?? y))
+          return { x, y };
+      }
+    }
     const { x, y } = way.getPointAtLength(way.getTotalLength() / 2).matrixTransform(at);
     return { x, y };
   }
@@ -2599,14 +2535,19 @@ export class BxRiver {
     // Another panel that scrolls by itself moves nothing here.
     if (!(target instanceof Node && (target.contains(this.host) || this.host.contains(target))))
       return;
+    // In WebKit the river's drawing waits: the words go at once.
+    if (this.waits) this.tip()?.nativeElement.hidePopover?.();
     if (this.lineAt()) this.offLines();
-    else if (this.keyLine && this.tipAt()) this.tipAt.set(this.keyPlace());
+    else if (this.tipAt()) this.tipAt.set(this.keyPlace());
   };
-  private readonly pressed = (event: Event) => {
-    if (!(event.target instanceof Node && this.host.contains(event.target))) this.offLines();
+  private readonly pressed = (event: PointerEvent) => {
+    const inside = event.target instanceof Node && this.host.contains(event.target);
+    if (!inside || event.pointerType === 'touch') this.offLines();
   };
   private readonly escaped = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return;
+    // F-098: a line a press selected has the focus too, and goes back to its own look.
+    if (!this.keyLine) this.lineFocused.set('');
     this.keyLine = null;
     this.tipAt.set(null);
   };
@@ -2615,33 +2556,52 @@ export class BxRiver {
   private readonly lineFocused = signal('');
   /** Where two lines cross, the one on top. */
   protected overLines(event: PointerEvent): void {
-    if (event.pointerType !== 'touch') this.lookAtLines(event);
-  }
-  /** B-106-T03: a finger has no hover: a tap on a line says why, one beside it puts the words away. */
-  protected tapLine(event: Event): void {
-    if ((event as PointerEvent).pointerType === 'touch') this.lookAtLines(event as PointerEvent);
-  }
-  private lookAtLines(event: PointerEvent): void {
+    // A finger has no hover: a tap selects the line (F-098).
+    if (event.pointerType === 'touch') return;
     if (!(event.target instanceof Element && event.target.closest('[data-line]'))) {
       this.offLines();
       return;
     }
+    this.lineAt.set(this.linesAt(event.clientX, event.clientY));
+    this.tipAt.set({ x: event.clientX, y: event.clientY });
+  }
+  /** The ids of the lines at a point that go one way there. */
+  private linesAt(x: number, y: number): string {
     const lines = document
-      .elementsFromPoint(event.clientX, event.clientY)
+      .elementsFromPoint(x, y)
       .flatMap((e) => (this.host.contains(e) ? (e.closest('[data-line]') ?? []) : []))
       .map((l) => l.getAttribute('data-line')!);
     const whys = this.lineWhys();
     const way = whys.get(lines[0] ?? '')?.way;
-    this.lineAt.set([...new Set(lines.filter((l) => whys.get(l)?.way === way))].join('\n'));
-    this.tipAt.set({ x: event.clientX, y: event.clientY });
+    return [...new Set(lines.filter((l) => whys.get(l)?.way === way))].join('\n');
   }
+  /** F-098: the line the reader selected: it keeps the look and the words a pointer gives it. */
+  protected readonly lineSelected = lineSelection(this.host, (x, y) => this.linesAt(x, y));
   protected offLines(): void {
     if (!this.lineAt()) return;
     this.lineAt.set('');
     this.tipAt.set(this.keyPlace());
   }
   protected lineId(l: LineEnds): string {
-    return l.key === undefined ? `${l.from}->${l.to}` : `back ${l.key}`;
+    if (l.key === undefined) return `${l.from}->${l.to}`;
+    // By what it is, not by its place in the list: a refresh may move it.
+    const r = this.returns()[l.key];
+    return `back ${r?.kind} ${r?.what} ${l.from}->${l.to}`;
+  }
+  /** F-098: a line that goes back, named as a dependency line is. */
+  protected returnName(l: LineEnds): string {
+    const r = this.returns()[l.key!];
+    return this.lineName(
+      r?.from.label ?? l.from,
+      `${r?.to?.label ?? l.to}, ${r?.what}`,
+      this.lineId(l),
+    );
+  }
+  /** F-098: a line that is no dependency line, named as one; the landing board's arrows too. */
+  lineName(from: string, to: string, id: string): string {
+    const name = `${this.words().lineFrom} ${from} ${this.words().lineTo} ${to}`;
+    const reason = this.lineWhys().get(id)?.reason;
+    return reason ? `${name}: ${reason}` : name;
   }
   /** B-106-T03: set by the `bx-landing-board` in the slot: its arrows, by the id each has as `data-line`. */
   readonly boardLines = signal<ReadonlyMap<string, LineWhy>>(new Map());
@@ -2665,7 +2625,7 @@ export class BxRiver {
   protected readonly tipRows = computed(() => {
     if (!this.tipAt()) return [];
     const whys = this.lineWhys();
-    const at = (this.lineAt() || this.lineFocused())
+    const at = (this.lineAt() || this.lineFocused() || this.lineSelected.at())
       .split('\n')
       .flatMap((id) => whys.get(id) ?? []);
     const none = this.words().noReason;
@@ -2733,26 +2693,31 @@ export class BxRiver {
       return (l: LineEnds) => set.has(this.lineId(l));
     };
     const card = (id: string | null) => (l: LineEnds) => l.from === id || l.to === id;
-    // An arrow of the landing board: every line of the river steps back.
-    if (
-      this.lineAt()
-        .split('\n')
-        .some((id) => this.boardLines().has(id))
-    )
-      return () => false;
-    return (
-      [
-        lines(this.lineAt()),
-        card(this.pointed()),
-        lines(this.lineFocused()),
-        card(this.focused()),
-        card(this.selected()),
-      ].find((look) => all.some(look)) ?? null
-    );
+    for (const look of [
+      this.lineAt(),
+      card(this.pointed()),
+      this.lineFocused(),
+      this.lineSelected.at(),
+      card(this.focused()),
+      card(this.selected()),
+    ]) {
+      // An arrow of the landing board: every line of the river steps back.
+      if (typeof look === 'string' && this.onBoard(look)) return () => false;
+      const its = typeof look === 'string' ? lines(look) : look;
+      if (all.some(its)) return its;
+    }
+    return null;
   });
-  private looked<T extends LineEnds>(l: T): T & { lit: boolean; quiet: boolean } {
+  private onBoard(lines: string): boolean {
+    return lines.split('\n').some((id) => this.boardLines().has(id));
+  }
+  /** A selected line stays lit while another is looked at. */
+  private looked<T extends LineEnds>(
+    l: T,
+  ): T & { lit: boolean; quiet: boolean; selected: boolean } {
     const look = this.lookedAt();
-    return { ...l, lit: !!look?.(l), quiet: !!look && !look(l) };
+    const selected = this.lineSelected.has(this.lineId(l));
+    return { ...l, selected, lit: selected || !!look?.(l), quiet: !!look && !look(l) && !selected };
   }
   protected readonly shownPaths = computed(() => this.paths().map((l) => this.looked(l)));
   protected readonly shownNeeds = computed(() =>
@@ -2766,19 +2731,28 @@ export class BxRiver {
   }
   /** Only the line itself, not every line of a card: all are as thick else (F-033-T55). */
   protected backLit(l: LineEnds): boolean {
-    return this.lineAt().split('\n').includes(this.lineId(l));
+    const id = this.lineId(l);
+    return this.lineLooked().split('\n').includes(id) || this.lineSelected.has(id);
   }
   /** B-106-T03: a line of the river is pointed at or has the focus: every arrow of the landing board steps back. */
   readonly arrowsQuiet = computed(() => {
-    const at = this.lineAt() || this.lineFocused();
-    return !!at && !at.split('\n').some((id) => this.boardLines().has(id));
+    const at = this.lineLooked();
+    return !!at && !this.onBoard(at) && !this.onBoard(this.lineSelected.at());
   });
   /** B-106-T03: for the landing board's arrows: whether this one is pointed at, or another line is. */
   arrowLook(id: string): 'lit' | 'quiet' | null {
-    const at = this.lineAt();
+    const at = this.lineLooked();
     if (!at) return null;
-    return at.split('\n').includes(id) ? 'lit' : 'quiet';
+    return at.split('\n').includes(id) || this.lineSelected.has(id) ? 'lit' : 'quiet';
   }
+  /** F-098: for the landing board's arrows. */
+  arrowSelected(id: string): boolean {
+    return this.lineSelected.has(id);
+  }
+  /** The line pointed at, the one with the focus, else the selected one. */
+  private readonly lineLooked = computed(
+    () => this.lineAt() || this.lineFocused() || this.lineSelected.at(),
+  );
   /** B-106: a queue's colour, 1 to 4, and whether its dash is the longer one. */
   protected colourOf(queue: string): { readonly colour: number; readonly long: boolean } {
     const n = this.queueOf(queue)?.number ?? this.names().indexOf(queue) + 1;
@@ -2793,7 +2767,9 @@ export class BxRiver {
   private readonly drawn = computed(() => {
     const picked = this.selected();
     const looked = new Set([picked, this.focused(), this.pointed()]);
-    const at = (l: RiverLink) => looked.has(l.from) || looked.has(l.to);
+    // F-098: a selected line stays when the pointer leaves the card it was drawn for.
+    const at = (l: RiverLink) =>
+      looked.has(l.from) || looked.has(l.to) || this.lineSelected.has(this.lineId(l));
     const shown = new Set(this.batches().flatMap((b) => (b.zone === 'past' ? [] : [b.id])));
     const all = riverAllLinks(this.batches(), this.poolSteps());
     const follows = all.filter((l) => l.kind === 'queue');
@@ -2815,6 +2791,7 @@ export class BxRiver {
   );
   protected readonly paths = signal<readonly DependencyLine[]>([]);
   protected readonly needPaths = signal<readonly NeedPath[]>([]);
+  protected readonly signs = signal<readonly RiverSign[]>([]);
   /** B-106: the needs with no room for a line (`allLines`), a row each: words on the card that waits. */
   private readonly needWords = signal('');
   /** B-106: the words where a line has no room; off for a host whose cards say what they wait on themselves. */
@@ -2931,10 +2908,28 @@ export class BxRiver {
       document.addEventListener('scroll', this.moved, { capture: true, passive: true });
       document.addEventListener('pointerdown', this.pressed, { capture: true, passive: true });
       document.addEventListener('keydown', this.escaped);
+      // A window left in a drag may never hear of its release.
+      const left = () => this.panEnd();
+      window.addEventListener('blur', left);
       onCleanup(() => {
         document.removeEventListener('scroll', this.moved, { capture: true });
         document.removeEventListener('pointerdown', this.pressed, { capture: true });
         document.removeEventListener('keydown', this.escaped);
+        window.removeEventListener('blur', left);
+      });
+    });
+    effect((onCleanup) => {
+      const area = this.scrollArea()?.nativeElement;
+      if (!area || !this.waits) return;
+      const kinds = ['wheel', 'touchstart', 'touchend', 'touchcancel'];
+      const own = ['keydown', 'pointerdown'];
+      const meant = () => (this.stepTaken = null);
+      for (const kind of kinds) area.addEventListener(kind, this.reading, { passive: true });
+      for (const kind of own) area.addEventListener(kind, meant, { passive: true });
+      onCleanup(() => {
+        for (const kind of kinds) area.removeEventListener(kind, this.reading);
+        for (const kind of own) area.removeEventListener(kind, meant);
+        this.stopWait();
       });
     });
     effect((onCleanup) => {
@@ -2990,10 +2985,20 @@ export class BxRiver {
         const d = drawn();
         this.paths.set(d?.lines ?? []);
         this.needPaths.set(d?.needs ?? []);
+        this.signs.set(d?.signs ?? []);
         this.needWords.set(d?.words ?? '');
         this.returnPaths.set(d?.returns ?? []);
         this.unrouted.set(d?.unrouted ?? '');
       },
+    });
+    // F-098: a line that is gone is no longer selected; the words of one that stays follow it.
+    afterRenderEffect(() => {
+      const whys = this.lineWhys();
+      const selected = this.lineSelected.at();
+      untracked(() => {
+        if (selected) this.lineSelected.keep((id) => whys.has(id));
+        if (!this.lineAt()) this.tipAt.set(this.keyPlace());
+      });
     });
     afterRenderEffect(() => {
       this.tipRows();
@@ -3018,6 +3023,8 @@ export class BxRiver {
   private place: {
     readonly marks: readonly (readonly [Element, number])[];
     readonly height: number;
+    /** The area was scrolled to its end. */
+    readonly end: boolean;
   } | null = null;
   private held = 0;
   private rest = 0;
@@ -3044,6 +3051,7 @@ export class BxRiver {
     this.place = {
       marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
       height,
+      end: this.waits && area.scrollTop + area.clientHeight >= area.scrollHeight - 1,
     };
     this.held = area.scrollTop;
     this.starting = null;
@@ -3071,7 +3079,10 @@ export class BxRiver {
     const moved = Math.abs(by) >= 0.5;
     const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
     // Content that got shorter: the browser has already scrolled back by what was missing.
-    const cut = height < this.place!.height - 0.5 && area.scrollTop < this.held - 0.5;
+    // B-096-T03: WebKit also does so when it is shorter only while a render swaps its rows; no scroll of the reader's.
+    const cut =
+      area.scrollTop < this.held - 0.5 &&
+      (height < this.place!.height - 0.5 || (this.place!.end && !this.still));
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
       let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
@@ -3118,6 +3129,93 @@ export class BxRiver {
   }
 
   /**
+   * B-096-T03: WebKit (Safari, and every browser on an iPhone) scrolls on a thread of its own: a scroll position set
+   * while the reader scrolls loses their step, or is lost itself and throws them far up. There the river draws nothing
+   * new while the reader scrolls, drags or touches it, and draws all of it once they have rested.
+   */
+  // A property only WebKit knows, on Linux too, where CI tests it.
+  private readonly waits = !!globalThis.CSS?.supports?.('-webkit-nbsp-mode', 'space');
+  private readonly view = inject(ChangeDetectorRef);
+  private still = false;
+  /** Where the fingers on the river began: one that rests beside it is not the reader's. */
+  private readonly fingers = new Set<EventTarget>();
+  private hasScrolled = false;
+  private quiet: ReturnType<typeof setTimeout> | undefined;
+  private frame = 0;
+  /** The scroll step of the last drawing, until the reader's first scroll after it. */
+  private stepTaken: { readonly from: number; readonly to: number; readonly at: number } | null =
+    null;
+  /** How far the wheel has turned since. */
+  private wheeled = 0;
+
+  private stopWait(): void {
+    clearTimeout(this.quiet);
+    cancelAnimationFrame(this.frame);
+  }
+
+  private touching({ type, target, touches }: TouchEvent): void {
+    for (const began of this.fingers)
+      if (!Array.prototype.some.call(touches, (t: Touch) => t.target === began))
+        this.fingers.delete(began);
+    if (type !== 'touchstart') return;
+    this.fingers.add(target!);
+    // A row drawn away under the finger takes the touch's end with it: the area never hears it.
+    for (const end of ['touchend', 'touchcancel'])
+      target!.addEventListener(end, this.reading, { passive: true });
+  }
+
+  private readonly reading = (event?: Event): void => {
+    if (event?.type.startsWith('touch')) this.touching(event as TouchEvent);
+    else this.hasScrolled = true;
+    if (event?.type === 'wheel') this.wheeled += (event as WheelEvent).deltaY;
+    if (!this.still) this.view.detach();
+    this.still = true;
+    this.stopWait();
+    if (this.fingers.size || this.panning()) return;
+    // A tap scrolls nothing: what it opens shows at once.
+    if (!this.hasScrolled) return this.drawAgain();
+    // In a frame: WebKit tells of what has scrolled meanwhile just before it, and that waits anew.
+    this.quiet = setTimeout(() => {
+      this.frame = requestAnimationFrame(() => this.drawAgain());
+    }, QUIET);
+  };
+
+  private drawAgain(): void {
+    this.still = this.hasScrolled = false;
+    this.takeRoom();
+    this.lookAt();
+    this.view.reattach();
+    this.view.markForCheck();
+  }
+
+  /**
+   * A wheel step in the very moment of a drawing: Safari 18 scrolls on from the place before it, and stays there. The
+   * drawing's step is taken again, once. Only the wheel's own distance tells: the Home key, the scroll bar and a jump
+   * to a date turn no wheel, and go where they mean to.
+   */
+  private stepAgain(area: HTMLElement): void {
+    const { stepTaken: drawn, wheeled } = this;
+    // The drawing's own step tells of itself first.
+    if (!drawn || Math.abs(area.scrollTop - drawn.to) < 1) return;
+    this.stepTaken = null;
+    if (!wheeled || performance.now() - drawn.at > LATE) return;
+    const by = area.scrollTop - drawn.from;
+    if (by < Math.min(0, wheeled) - 1 || by > Math.max(0, wheeled) + 1) return;
+    if (Math.abs(area.scrollTop - drawn.to - wheeled) <= Math.abs(by - wheeled)) return;
+    area.scrollTop = drawn.to + by;
+  }
+
+  /** The empty room above goes once the reader has scrolled past it. */
+  private takeRoom(): void {
+    const area = this.scrollArea()?.nativeElement;
+    if (!area?.clientHeight) return;
+    const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
+    const to = area.scrollTop - this.spareAbove(area);
+    if (to < 0 || !(paddingBlockStart || paddingBlockEnd || blockSize)) return;
+    this.settle(to, !!blockSize);
+  }
+
+  /**
    * B-096: draws the river from `to` down, whatever its height. Less above than the reader's place needs (landers that
    * go with no past): the missing room stands empty above. An area with room to spare (`fit`) would grow by what is
    * above, with nothing left to scroll: it ends where the river ends, and takes its room back as the reader scrolls up;
@@ -3139,7 +3237,14 @@ export class BxRiver {
     }
     const below = Math.ceil(top + area.clientHeight - height - 0.5);
     area.style.paddingBlockEnd = below > 0 ? `${below}px` : '';
-    if (area.scrollTop !== top) area.scrollTop = top;
+    if (area.scrollTop === top) return;
+    if (this.waits && !this.panning() && Math.abs(area.scrollTop - top) >= 1) {
+      const at = performance.now();
+      const again = this.stepTaken && at - this.stepTaken.at < LATE;
+      this.stepTaken = { from: again ? this.stepTaken!.from : area.scrollTop, to: top, at };
+      if (!again) this.wheeled = 0;
+    }
+    area.scrollTop = top;
   }
 
   protected acted(event: Event): void {
@@ -3149,13 +3254,13 @@ export class BxRiver {
 
   protected scrolled(): void {
     const area = this.scrollArea()?.nativeElement;
+    // Before the comparison: a render between the wheel and this event has taken the old place for the reader's.
+    if (area) this.stepAgain(area);
     if (area && Math.abs(area.scrollTop - this.held) >= 1) {
       this.rest = 0;
-      const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
-      const to = area.scrollTop - this.spareAbove(area);
-      // The empty room above goes once the reader has scrolled past it.
-      if (to >= 0 && (paddingBlockStart || paddingBlockEnd || blockSize))
-        this.settle(to, !!blockSize);
+      if (this.waits) this.reading();
+      // Room taken from above is a scroll step: in WebKit it waits too.
+      if (!this.waits || !area.style.paddingBlockStart) this.takeRoom();
       this.lookAt();
     }
     this.checkNow();
@@ -3178,6 +3283,7 @@ export class BxRiver {
   }
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
+    this.stepTaken = null;
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
   }
 
@@ -3186,6 +3292,8 @@ export class BxRiver {
     id: number;
     x: number;
     y: number;
+    /** The buttons held at the press. */
+    buttons: number;
     /** Where the pointer is now. */
     at: number;
     left: number;
@@ -3208,6 +3316,7 @@ export class BxRiver {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      buttons: event.buttons,
       at: event.clientY,
       left: area.scrollLeft,
       top: area.scrollTop,
@@ -3217,22 +3326,32 @@ export class BxRiver {
   protected panMove(event: PointerEvent): void {
     const pan = this.pan;
     if (!pan || pan.id !== event.pointerId) return;
+    // The release was lost: no button is down any more.
+    if (pan.buttons && !event.buttons) return this.panEnd();
     pan.at = event.clientY;
     const dx = event.clientX - pan.x;
     const dy = event.clientY - pan.y;
     if (!this.panning()) {
       if (Math.hypot(dx, dy) < 4) return;
       this.panning.set(true);
+      if (this.waits) {
+        // The drag's own look is drawn first.
+        if (!this.still) this.view.detectChanges();
+        this.reading();
+      }
     }
     const area = event.currentTarget as HTMLElement;
     area.scrollLeft = pan.left - dx;
     area.scrollTop = pan.top - dy;
   }
 
-  protected panEnd(event: PointerEvent): void {
-    if (this.pan?.id !== event.pointerId) return;
+  /** Without an event the drag ends whatever its pointer. */
+  protected panEnd(event?: PointerEvent): void {
+    if (!this.pan || (event && this.pan.id !== event.pointerId)) return;
     this.pan = null;
+    const dragged = this.panning();
     this.panning.set(false);
+    if (dragged && this.waits) this.reading();
   }
 
   protected linkOf(id: string): string | null {
@@ -3343,6 +3462,11 @@ export class BxRiver {
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const lane = this.poolLane(boxes, steps, head, local, cols, gap, tracks);
     const obstacles = [...texts, ...axes];
+    const byId = new Map(this.batches().map((b) => [b.id, b]));
+    /** F-033-T63: per line, the word of the quiet queue whose waiting batch it leads on to. */
+    const held = shown.map((l) =>
+      l.kind === 'queue' ? (this.quietOf(byId.get(l.to))?.text ?? null) : null,
+    );
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
       shown,
@@ -3357,6 +3481,7 @@ export class BxRiver {
       needs,
       ways,
       words,
+      held,
     ]);
     if (key === this.routed?.key) return this.routed.drawn;
     const paths = routeLines(shown, boxes, gutters, bounds, obstacles, lane);
@@ -3373,13 +3498,25 @@ export class BxRiver {
           kind: l.kind,
           role: l.kind === 'waits' ? 'waits' : l.kind === 'queue' ? null : 'needs',
           reason: this.saidAt(l),
+          ...(held[i] === null ? {} : { held: true }),
         },
       ];
     });
+    const back = this.returnsOn(routes);
+    const waits = this.needsOn(needs, ways);
+    const all = [...lines, ...back, ...waits.flatMap((n) => n.lines)];
+    const signs = shown.flatMap((l, i): RiverSign[] => {
+      const [d, text] = [paths[i], held[i]];
+      if (!d || !text) return [];
+      const others = all.flatMap((o) => (o.d === d ? [] : [o.d]));
+      const at = signPlace(d, others, obstacles);
+      return at ? [{ key: this.lineId(l), at, text }] : [];
+    });
     const drawn: RiverLines = {
+      signs,
       lines,
-      returns: this.returnsOn(routes),
-      needs: this.needsOn(needs, ways),
+      returns: back,
+      needs: waits,
       words,
       unrouted: routes.flatMap((r, i) => (r || !this.returnPlan().lines[i] ? [] : [i])).join(' '),
     };
@@ -3594,6 +3731,7 @@ interface NeedPath {
 }
 
 interface RiverLines {
+  readonly signs: readonly RiverSign[];
   readonly needs: readonly NeedPath[];
   readonly words: string;
   readonly lines: readonly DependencyLine[];

@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BROWSER_JOBS, browserPlan, passedInFull, readChange } from './browser-plan.mjs';
 
 const pr = (files, headRef = 'records/close-steps') => browserPlan({ event: 'pull_request', headRef, files }).browser;
@@ -132,11 +133,50 @@ const job = (name) => {
 test('the browser jobs run unless the plan says none, and are the ones a full run is known by', () => {
   assert.match(job('browser'), /^ {4}needs: plan$/m);
   assert.match(job('browser'), /^ {4}if: needs\.plan\.outputs\.browser != 'none'$/m);
+  // One job's parts: any that fails or is cancelled is the result `check` reads, and none is let off.
+  assert.doesNotMatch(job('browser'), /^ {4}continue-on-error|^ {6,8}(exclude|include):/m);
   const parts = job('browser').match(/part: \[(.*)\]/)[1].split(', ');
   assert.deepEqual(
-    parts.map((p) => (p === 'other' ? 'browser (other spec files)' : `browser (catalogue ${p} of 7)`)),
+    parts.map((p) => ({ other: 'browser (other spec files)', webkit: 'browser (WebKit)' })[p] ?? `browser (catalogue ${p} of 7)`),
     BROWSER_JOBS,
   );
+});
+
+test('every browser test outside the catalogue runs in exactly one of the jobs other and WebKit (B-084-T27)', () => {
+  const step = job('browser').split('- name: ').find((s) => s.startsWith('Browser suite'));
+  const lines = step.slice(step.indexOf('run: |\n') + 7).split('\n');
+  const end = lines.findIndex((l) => l && !l.startsWith(' '.repeat(10)));
+  const script = lines.slice(0, end === -1 ? undefined : end).map((l) => l.slice(10)).join('\n');
+  const dir = mkdtempSync(join(tmpdir(), 'browser-parts-'));
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const listed = (args) => {
+    const out = execFileSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '--list', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, CI: '1' },
+    });
+    return out.split('\n').filter((line) => /^ +\[/.test(line)).map((line) => line.trim());
+  };
+  // What the step gives to npm, without the reporters.
+  const part = (PART) => {
+    const said = spawnSync('bash', ['-e', '-c', `npm() { printf '%s\\n' "$@"; }\n${script}`], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, RUNNER_TEMP: dir, PART },
+    });
+    assert.equal(said.status, 0, said.stderr);
+    const args = said.stdout.trim().split('\n');
+    return listed(args.slice(args.indexOf('--') + 1).filter((a) => !/^--(reporter|trace)=/.test(a)));
+  };
+  try {
+    const [other, webkit] = [part('other'), part('webkit')];
+    const all = listed([]).filter((line) => !/ › catalogue\.spec\.ts:/.test(line));
+    assert.ok(webkit.length && webkit.every((line) => line.startsWith('[webkit]')));
+    assert.ok(other.length && other.every((line) => line.startsWith('[chromium]')));
+    assert.deepEqual([...other, ...webkit].sort(), all.sort());
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the required check passes only when every job passed, or the browser jobs were skipped by plan', () => {
