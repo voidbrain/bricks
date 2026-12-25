@@ -212,7 +212,6 @@ export function resizeShared(
   return out;
 }
 
-/** `r` where it is when it overlaps nothing, else the nearest place beside another window (or in the area) that is free. */
 /** How far (px) the edge of `id` may go before it meets a window that was clear of it; null when it meets none. */
 function roomFor(
   before: ReadonlyMap<string, PxRect>,
@@ -235,6 +234,7 @@ function roomFor(
     : null;
 }
 
+/** `r` where it is when it overlaps nothing, else the nearest place beside another window (or in the area) that is free. */
 export function freePlace(r: PxRect, others: readonly PxRect[], area: AreaSize): PxRect {
   const fits = (c: PxRect) =>
     c.x >= -EPSILON &&
@@ -383,7 +383,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
  */
 @Component({
   selector: 'bx-window-layout',
-  host: { '(focusout)': 'left($event)' },
+  host: { '(focusout)': 'left($event)', '[class.bx-wl-over-page]': 'overPage()' },
   imports: [NgTemplateOutlet, BxTabs, BxTabPanel, BxIcon, BxIconButton],
   template: `
     @if (narrow()) {
@@ -739,6 +739,21 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
     .bx-wl-handle[data-edge='bottom-left'] {
       cursor: nesw-resize;
     }
+    /* F-095-T07: empty parts let presses, wheel and hover reach the page behind; windows, bar and tabs keep them. */
+    :host(.bx-wl-over-page),
+    :host(.bx-wl-over-page) .bx-wl-area {
+      pointer-events: none;
+    }
+    :host(.bx-wl-over-page) .bx-wl-window,
+    :host(.bx-wl-over-page) .bx-wl-handle,
+    :host(.bx-wl-over-page) .bx-wl-bar,
+    :host(.bx-wl-over-page) bx-tabs {
+      pointer-events: auto;
+    }
+    :host(.bx-wl-over-page) .bx-wl-away,
+    :host(.bx-wl-over-page) .bx-wl-away .bx-wl-handle {
+      pointer-events: none;
+    }
   `,
 })
 export class BxWindowLayout {
@@ -751,6 +766,12 @@ export class BxWindowLayout {
   readonly narrowWidth = input(720);
   /** F-095-T03: a maximize and a minimize button in each title bar. */
   readonly windowButtons = input(false);
+  /**
+   * F-095-T07: lets pointer presses, wheel scrolling and hover pass through empty parts of the area to the page
+   * behind it. Only decides who takes pointer events; where the layout stands on the page (such as `position: fixed`)
+   * stays the page's own business.
+   */
+  readonly overPage = input(false);
   /** The window that fills the area. */
   readonly maximized = model<string | null>(null);
   /** The windows in the bar, in its order. */
@@ -866,9 +887,10 @@ export class BxWindowLayout {
     });
     const move = (ev: PointerEvent) => this.dragTo(ev);
     const end = (ev: PointerEvent) => this.endDrag(ev);
-    this.host.addEventListener('pointermove', move);
-    this.host.addEventListener('pointerup', end);
-    this.host.addEventListener('pointercancel', end);
+    // On document so a drag over empty parts continues and ends even without pointer capture (F-095-T07).
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
     // The browser names the iframe as focused only after this event.
     const blurred = () => {
       clearTimeout(this.iframeWatch);
@@ -877,6 +899,9 @@ export class BxWindowLayout {
     window.addEventListener('blur', blurred);
     inject(DestroyRef).onDestroy(() => {
       observer?.disconnect();
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
       window.removeEventListener('blur', blurred);
       clearTimeout(this.iframeWatch);
     });
@@ -1160,7 +1185,7 @@ export class BxWindowLayout {
     ev.preventDefault();
     this.enter(id);
     if (this.big() !== null) return;
-    (ev.target as Element).setPointerCapture?.(ev.pointerId);
+    bar.setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
     this.dragged.set(id);
   }
