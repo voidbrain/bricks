@@ -195,7 +195,7 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
       color: var(--bx-on-accent);
     }
     .bx-sp-toggle:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 2px;
     }
     .bx-sp-empty {
