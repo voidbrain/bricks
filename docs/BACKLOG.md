@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 258.25 h agent + 0.25 h owner across 177 open steps of 38 features and 40 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 259.25 h agent + 0.25 h owner across 178 open steps of 38 features and 41 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2527,6 +2527,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-133-T01: [PR #673](https://github.com/voidbrain/bricks/pull/673) implementation. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-25 |
+| Verification | Pending |
+| Reviewed | 2026-12-25 |
+
+</details>
+
+---
+
+### <a id="b-134"></a>[🐞 B-134](#top)
+
+**A resized window goes back to its old size, and the active one stays under the others**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-134-T01 — A resized window goes back to its old size, and the active one stays under the others (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | In bx-window-layout a resize whose end touches another window is thrown away whole on the drop, so where windows already overlap no resize holds. The active window gets its frame on top, but its content stays under the window drawn after it (NERV's Coding page, owner 2026-12-25) |
+| **Reproduce** | Let two windows overlap. Resize one so that it still overlaps: on release it has its old size. Click the one drawn first: the frame is over the other window, the content under it |
+| **Check** | A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-134-t01"></a>B-134-T01 — A resized window goes back to its old size, and the active one stays under the others | — | 0 h | 1 h | Implemented; verification pending | library | [PR #681](https://github.com/voidbrain/bricks/pull/681) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-134.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-134-T01: [PR #681](https://github.com/voidbrain/bricks/pull/681) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-25 |

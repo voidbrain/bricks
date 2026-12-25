@@ -213,6 +213,28 @@ export function resizeShared(
 }
 
 /** `r` where it is when it overlaps nothing, else the nearest place beside another window (or in the area) that is free. */
+/** How far (px) the edge of `id` may go before it meets a window that was clear of it; null when it meets none. */
+function roomFor(
+  before: ReadonlyMap<string, PxRect>,
+  after: ReadonlyMap<string, PxRect>,
+  id: string,
+  edge: WindowEdge,
+): number | null {
+  const [from, to] = [before.get(id)!, after.get(id)!];
+  const [at, size] =
+    edge === 'left' || edge === 'right' ? (['x', 'width'] as const) : (['y', 'height'] as const);
+  const rooms = [...after]
+    .filter(([key, o]) => key !== id && overlapsPx(to, o) && !overlapsPx(from, before.get(key)!))
+    .map(([, o]) =>
+      edge === 'right' || edge === 'bottom'
+        ? o[at] - (from[at] + from[size])
+        : o[at] + o[size] - from[at],
+    );
+  return rooms.length
+    ? rooms.reduce((least, d) => (Math.abs(d) < Math.abs(least) ? d : least))
+    : null;
+}
+
 export function freePlace(r: PxRect, others: readonly PxRect[], area: AreaSize): PxRect {
   const fits = (c: PxRect) =>
     c.x >= -EPSILON &&
@@ -410,6 +432,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               [style.top.%]="r.y * 100"
               [style.width.%]="r.width * 100"
               [style.height.%]="r.height * 100"
+              [style.z-index]="layers().get(w.bxWindow())"
               (focusin)="entered($any($event.target), w.bxWindow())"
               (keydown)="onKey($event, w.bxWindow())"
             >
@@ -441,6 +464,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
             [style.top.%]="r.y * 100"
             [style.width.%]="r.width * 100"
             [style.height.%]="r.height * 100"
+            [style.z-index]="layers().get(r.id)"
           ></div>
         }
         @for (l of snapLines(); track $index) {
@@ -449,6 +473,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
             aria-hidden="true"
             [attr.data-axis]="l.axis"
             [style.--at]="l.at + '%'"
+            [style.z-index]="windows().length + 1"
           ></span>
         }
       </div>
@@ -772,6 +797,22 @@ export class BxWindowLayout {
     source: this.ids,
     computation: (ids, last) => (last?.value && ids.includes(last.value) ? last.value : null),
   });
+  /** The windows once active, the last one at the end. */
+  private readonly order = signal<readonly string[]>([]);
+  /**
+   * A layer for each window that overlaps another, the last active one on top; it also keeps the layers of its content
+   * to itself. The others have none, so a menu open in one shows above its neighbours.
+   */
+  protected readonly layers = computed<ReadonlyMap<string, number>>(() => {
+    if (this.big() !== null) return new Map();
+    const rects = [...this.px()];
+    const order = this.order();
+    return new Map(
+      rects
+        .filter(([id, r]) => rects.some(([key, o]) => key !== id && overlapsPx(r, o)))
+        .map(([id]) => [id, order.indexOf(id) + 1]),
+    );
+  });
   protected readonly words = computed<WindowLayoutLabels>(() => ({ ...ENGLISH, ...this.labels() }));
   protected readonly inBar = computed(() =>
     this.minimized().flatMap((id) => this.windows().find((w) => w.bxWindow() === id) ?? []),
@@ -859,6 +900,11 @@ export class BxWindowLayout {
 
   protected entered(at: Element, id: string): void {
     this.active.set(id);
+    if (this.order().at(-1) !== id)
+      this.order.update((all) => [
+        ...all.filter((other) => other !== id && this.ids().includes(other)),
+        id,
+      ]);
     this.focused = id;
     if (at.closest('.bx-wl-body')) this.lastIn.set(id, at as HTMLElement);
   }
@@ -1059,7 +1105,7 @@ export class BxWindowLayout {
 
   /**
    * Moves or resizes `id` by (dx, dy) px from `start`, snapped, with the lines its edges lie on; `drop` also keeps it
-   * off the others.
+   * off the others, but for a resize off those it overlapped already.
    */
   private apply(
     start: ReadonlyMap<string, PxRect>,
@@ -1083,7 +1129,9 @@ export class BxWindowLayout {
     for (const edge of kind.split('-') as WindowEdge[]) {
       const delta = edge === 'left' || edge === 'right' ? dx : dy;
       const before = rects;
-      rects = resizeShared(rects, id, edge, delta, area, this.min());
+      rects = resizeShared(before, id, edge, delta, area, this.min());
+      const room = drop ? roomFor(before, rects, id, edge) : null;
+      if (room !== null) rects = resizeShared(before, id, edge, room, area, this.min());
       const rest = [...rects].filter(([key]) => key !== id);
       const snapped = edgeOnto(
         rects.get(id)!,
@@ -1099,11 +1147,6 @@ export class BxWindowLayout {
       // A window that shares the edge moves along with it: that is no snap.
       const still = rest.filter(([key, r]) => before.get(key) === r).map(([, r]) => r);
       on.push(...snapped.on.filter((l) => lines(still, area, l.axis).includes(l.at)));
-    }
-    if (drop) {
-      const r = rects.get(id)!;
-      const rest = [...rects].filter(([key]) => key !== id).map(([, o]) => o);
-      if (rest.some((o) => overlapsPx(r, o))) return { rects: new Map(start), on: [] };
     }
     return { rects, on };
   }
