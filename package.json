@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve catalogue",
+    "app": "node tools/app.mjs",
     "build": "ng build bricks && ng build catalogue",
     "watch": "ng build bricks --watch --configuration development",
     "test": "ng test bricks --watch=false && ng test catalogue --watch=false",

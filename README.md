@@ -73,6 +73,17 @@ BRICKS_E2E_WEBKIT=1 npm run test:browser -- --project=webkit   # the river's pas
 
 Node 24 or later.
 
+### Installed catalogue app
+
+On macOS, the built catalogue can run outside this checkout on `http://127.0.0.1:4360` through launchd (`com.voidbrain.bricks`, on demand via `~/.bricks/agent.plist`), without a terminal or npm once installed:
+
+```bash
+npm run app -- install     # build and install into ~/.bricks
+npm run app -- start       # start through launchd
+npm run app -- stop        # stop through launchd
+npm run app -- uninstall   # stop and remove ~/.bricks
+```
+
 ## Where things are
 
 ```
