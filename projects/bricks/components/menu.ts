@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
+  computed,
   input,
   model,
   output,
@@ -11,9 +12,82 @@ import {
 
 /** One choice in a `bx-menu`; a disabled item stays in the list, is announced as disabled and cannot be chosen. */
 export interface MenuItem {
+  readonly kind?: 'item';
   readonly label: string;
   readonly value: string;
   readonly disabled?: boolean;
+  /** Draws the choice in `--bx-danger`; its label still says what it does, never colour alone (F-094-T07). */
+  readonly danger?: boolean;
+}
+
+/** A group heading between items: starts a named `role="group"` for the choices that follow (F-094-T07). */
+export interface MenuHeading {
+  readonly kind: 'heading';
+  readonly label: string;
+}
+
+/** A dividing line between items (`role="separator"`, F-094-T07). */
+export interface MenuSeparator {
+  readonly kind: 'separator';
+}
+
+/** One entry in a `bx-menu`: a choice, a group heading or a separator. */
+export type MenuEntry = MenuItem | MenuHeading | MenuSeparator;
+
+type MenuSection =
+  | {
+      readonly kind: 'group';
+      readonly key: string;
+      readonly id: string;
+      readonly label: string;
+      readonly items: readonly MenuItem[];
+    }
+  | { readonly kind: 'heading'; readonly key: string; readonly label: string }
+  | { readonly kind: 'separator'; readonly key: string }
+  | { readonly kind: 'item'; readonly key: string; readonly item: MenuItem };
+
+let nextMenuId = 0;
+
+function isMenuItem(entry: MenuEntry): entry is MenuItem {
+  return entry.kind === undefined || entry.kind === 'item';
+}
+
+/** Splits entries into named groups, separators and standalone items. */
+function menuSections(entries: readonly MenuEntry[], prefix: string): readonly MenuSection[] {
+  const out: MenuSection[] = [];
+  let group: { label: string; index: number; items: MenuItem[] } | null = null;
+  const flush = () => {
+    if (!group) return;
+    out.push(
+      group.items.length
+        ? {
+            kind: 'group',
+            key: `group:${group.index}`,
+            id: `${prefix}-group-${group.index}`,
+            label: group.label,
+            items: group.items,
+          }
+        : { kind: 'heading', key: `heading:${group.index}`, label: group.label },
+    );
+    group = null;
+  };
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i]!;
+    if (entry.kind === 'heading') {
+      flush();
+      const label = entry.label.trim();
+      if (label) group = { label, index: i, items: [] };
+    } else if (entry.kind === 'separator') {
+      flush();
+      out.push({ kind: 'separator', key: `sep:${i}` });
+    } else if (group) {
+      group.items.push(entry);
+    } else {
+      out.push({ kind: 'item', key: `item:${entry.value}`, item: entry });
+    }
+  }
+  flush();
+  return out;
 }
 
 /** A point in viewport pixels (for example a right click's `clientX` and `clientY`). */
@@ -53,13 +127,16 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
 }
 
 /**
- * A menu popup (F-030-T01): `items` at an `anchor` element (below it, or above when there is no room) or at a `point`,
- * always kept inside the viewport. `role="menu"` with `menuitem`s; opening focuses the first enabled item, or the menu
- * itself when every item is disabled. ArrowUp and ArrowDown move (skipping disabled items, wrapping), Home and End
- * jump, Enter and Space choose (`chosen` emits the value). Escape, Tab and a pointer press outside close it; every
- * close returns focus to the element that had it when the menu opened. `[(open)]` carries the open state; `label`
- * names the menu for screen readers. The button it opens from (the anchor, or the one in it) gets `aria-haspopup`
- * and `aria-expanded`, unless it has either of its own (B-097-T01).
+ * A menu popup (F-030-T01): `items` (`MenuEntry`: choices, group headings and separators, F-094-T07) at an `anchor`
+ * element (below it, or above when there is no room) or at a `point`, always kept inside the viewport. `role="menu"`
+ * with `menuitem`s (grouped under a heading in a named `role="group"`, divided by `role="separator"`); opening focuses
+ * the first enabled item, or the menu itself when every item is disabled. ArrowUp and ArrowDown move (skipping
+ * headings, separators and disabled items, wrapping), Home and End jump, Enter and Space choose (`chosen` emits the
+ * value). A choice with `danger` takes `--bx-danger`; its words say what it does, never colour alone. Escape, Tab and
+ * a pointer press outside close it; every close returns focus to the element that had it when the menu opened.
+ * `[(open)]` carries the open state; `label` names the menu for screen readers; `--bx-menu-shadow` sets its shadow
+ * (`none` when unset). The button it opens from (the anchor, or the one in it) gets `aria-haspopup` and
+ * `aria-expanded`, unless it has either of its own (B-097-T01).
  */
 @Component({
   selector: 'bx-menu',
@@ -75,17 +152,48 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
         [style.top.px]="position().y"
         (keydown)="onKey($event)"
       >
-        @for (item of items(); track item.value) {
-          <button
-            type="button"
-            role="menuitem"
-            class="bx-menu-item"
-            tabindex="-1"
-            [attr.aria-disabled]="item.disabled ? 'true' : null"
-            (click)="choose(item)"
-          >
-            {{ item.label }}
-          </button>
+        @for (section of sections(); track section.key) {
+          @switch (section.kind) {
+            @case ('group') {
+              <div class="bx-menu-group" role="group" [attr.aria-labelledby]="section.id">
+                <div class="bx-menu-heading" role="presentation" [id]="section.id">
+                  {{ section.label }}
+                </div>
+                @for (item of section.items; track item.value) {
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="bx-menu-item"
+                    tabindex="-1"
+                    [attr.aria-disabled]="item.disabled ? 'true' : null"
+                    [attr.data-danger]="item.danger ? '' : null"
+                    (click)="choose(item)"
+                  >
+                    {{ item.label }}
+                  </button>
+                }
+              </div>
+            }
+            @case ('heading') {
+              <div class="bx-menu-heading" role="presentation">{{ section.label }}</div>
+            }
+            @case ('separator') {
+              <div class="bx-menu-separator" role="separator"></div>
+            }
+            @case ('item') {
+              <button
+                type="button"
+                role="menuitem"
+                class="bx-menu-item"
+                tabindex="-1"
+                [attr.aria-disabled]="section.item.disabled ? 'true' : null"
+                [attr.data-danger]="section.item.danger ? '' : null"
+                (click)="choose(section.item)"
+              >
+                {{ section.item.label }}
+              </button>
+            }
+          }
         }
       </div>
     }
@@ -107,6 +215,25 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
       border-radius: var(--bx-radius);
       background: var(--bx-listbox-bg);
       color: var(--bx-text);
+      box-shadow: var(--bx-menu-shadow, none);
+    }
+    .bx-menu-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .bx-menu-heading {
+      padding: var(--bx-space-1) var(--bx-space-3);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .bx-menu-separator {
+      flex-shrink: 0;
+      block-size: var(--bx-line-width);
+      margin: var(--bx-space-1) 0;
+      background: var(--bx-listbox-border);
     }
     .bx-menu-item {
       display: block;
@@ -120,9 +247,16 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
       text-align: start;
       cursor: pointer;
     }
+    .bx-menu-item[data-danger] {
+      color: var(--bx-danger);
+    }
     .bx-menu-item:hover:not([aria-disabled]),
     .bx-menu-item:focus-visible {
       background: color-mix(in srgb, var(--bx-listbox-active) 12%, var(--bx-listbox-bg));
+    }
+    .bx-menu-item[data-danger]:hover:not([aria-disabled]),
+    .bx-menu-item[data-danger]:focus-visible {
+      background: color-mix(in srgb, var(--bx-danger) 10%, var(--bx-listbox-bg));
     }
     .bx-menu:focus-visible,
     .bx-menu-item:focus-visible {
@@ -137,13 +271,16 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
   host: { '(document:pointerdown)': 'onOutside($event)' },
 })
 export class BxMenu {
-  readonly items = input.required<readonly MenuItem[]>();
+  readonly items = input.required<readonly MenuEntry[]>();
   readonly open = model(false);
   readonly anchor = input<HTMLElement | null>(null);
   readonly point = input<MenuPoint | null>(null);
   readonly label = input('Menu');
   readonly chosen = output<string>();
 
+  private readonly id = `bx-menu-${nextMenuId++}`;
+  protected readonly sections = computed(() => menuSections(this.items(), this.id));
+  private readonly choices = computed(() => this.items().filter(isMenuItem));
   protected readonly position = signal<MenuPoint>({ x: 0, y: 0 });
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
   private opener: HTMLElement | null = null;
@@ -254,7 +391,7 @@ export class BxMenu {
         const index = [...this.menu()!.nativeElement.querySelectorAll('[role="menuitem"]')].indexOf(
           document.activeElement as Element,
         );
-        const item = this.items()[index];
+        const item = this.choices()[index];
         if (item) this.choose(item);
         return;
       }

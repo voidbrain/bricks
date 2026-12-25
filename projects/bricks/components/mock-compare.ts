@@ -1,5 +1,6 @@
 import { Component, computed, input, model } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { BxRange } from './range';
 
 /** A mock picture or the built screenshot: its source, alt text, caption and, when known, its date. */
 export interface MockPicture {
@@ -45,19 +46,14 @@ export type MockCompareMode = 'beside' | 'overlay';
               </select>
             </label>
           }
-          <label class="bx-mc-field">
-            {{ fadeLabel() }}
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              [value]="fade()"
-              [attr.aria-valuetext]="fade() + ' %'"
-              (input)="setFade($event)"
-            />
-            <span class="bx-mc-value" aria-hidden="true">{{ fade() }} %</span>
-          </label>
+          <bx-range
+            [label]="fadeLabel()"
+            [min]="0"
+            [max]="100"
+            [step]="5"
+            unit="%"
+            [(value)]="fade"
+          />
         }
       </div>
     }
@@ -98,7 +94,7 @@ export type MockCompareMode = 'beside' | 'overlay';
       }
     </ng-template>
   `,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BxRange],
   styles: `
     :host {
       display: block;
@@ -147,8 +143,7 @@ export type MockCompareMode = 'beside' | 'overlay';
       color: var(--bx-on-accent);
     }
     .bx-mc-modes button:focus-visible,
-    .bx-mc-field select:focus-visible,
-    .bx-mc-field input:focus-visible {
+    .bx-mc-field select:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
@@ -167,15 +162,6 @@ export type MockCompareMode = 'beside' | 'overlay';
       background: var(--bx-control-bg);
       color: var(--bx-text);
       font: inherit;
-    }
-    .bx-mc-field input {
-      accent-color: var(--bx-accent);
-      inline-size: 10rem;
-      max-inline-size: 100%;
-    }
-    .bx-mc-value {
-      min-inline-size: 3.5em;
-      font-variant-numeric: tabular-nums;
     }
     .bx-mc-grid {
       display: grid;
@@ -261,9 +247,5 @@ export class BxMockCompare {
 
   protected choose(event: Event): void {
     this.chosen.set(Number((event.target as HTMLSelectElement).value));
-  }
-
-  protected setFade(event: Event): void {
-    this.fade.set(Number((event.target as HTMLInputElement).value));
   }
 }
