@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { BxButton, BxThemeSwitch } from '@voidbrain/bricks/components';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
+import { startAppPing } from './app-ping';
 import { CATALOGUE_STYLES } from './catalogue-styles';
 import { pickSections } from './sections';
 import { CatSemanticTokensSection } from './sections/semantic-tokens';
@@ -497,4 +498,8 @@ export class App {
   protected readonly variant = signal(
     themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),
   );
+
+  constructor() {
+    inject(DestroyRef).onDestroy(startAppPing());
+  }
 }
