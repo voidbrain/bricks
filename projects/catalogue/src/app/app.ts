@@ -29,6 +29,7 @@ import { CatPhotoStripSection } from './sections/photo-strip';
 import { CatEditableTableSection } from './sections/editable-table';
 import { CatMarkdownEditorSection } from './sections/markdown-editor';
 import { CatDateTimeAndCheckboxSection } from './sections/date-time-and-checkbox';
+import { CatRangeSection } from './sections/range';
 import { CatTagSection } from './sections/tag';
 import { CatBadgeSection } from './sections/badge';
 import { CatMeterSection } from './sections/meter';
@@ -124,6 +125,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatEditableTableSection,
     CatMarkdownEditorSection,
     CatDateTimeAndCheckboxSection,
+    CatRangeSection,
     CatTagSection,
     CatBadgeSection,
     CatMeterSection,
@@ -301,6 +303,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-date-time-and-checkbox-section />
+      }
+      @defer (on immediate) {
+        <cat-range-section />
       }
       @defer (on immediate) {
         <cat-tag-section [key]="key" />
