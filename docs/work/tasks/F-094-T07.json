@@ -4,7 +4,7 @@
   "parent": "F-094",
   "title": "bx-menu: heading, separator, danger item and a shadow token",
   "goal": "A right-click menu with groups and a dangerous choice",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Needed by 🏚️ OpenBando: request R6 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for its right-click menu in the editor. No OpenBando step waits for it yet",
     "Between items, a menu takes a heading and a separator: a group with its name for screen readers; the arrow keys skip both",
