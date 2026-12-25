@@ -1,4 +1,5 @@
 import { Component, input, model, output } from '@angular/core';
+import type { ButtonSize } from './button';
 
 export const INPUT_TYPES = [
   'text',
@@ -40,6 +41,7 @@ export type InputValue = string | number | null;
     <input
       class="bx-input"
       [type]="type()"
+      [attr.data-size]="size()"
       [value]="value() ?? ''"
       [placeholder]="placeholder()"
       [disabled]="disabled()"
@@ -77,6 +79,12 @@ export type InputValue = string | number | null;
       font-size: var(--bx-control-font-size, var(--bx-font-size-md));
       line-height: var(--bx-line-height-tight);
     }
+    .bx-input[data-size='sm'] {
+      display: block;
+      block-size: var(--bx-control-height-sm);
+      padding: var(--bx-control-padding-sm);
+      font-size: var(--bx-font-size-sm);
+    }
     .bx-input::placeholder {
       color: var(--bx-text-muted);
       opacity: 1;
@@ -93,6 +101,8 @@ export type InputValue = string | number | null;
 export class BxInput<T extends InputValue = string> {
   readonly value = model<T>('' as T);
   readonly type = input<InputType>('text');
+  /** `sm` is the compact size for dense side panels; use `md` on touch screens (F-094-T03). */
+  readonly size = input<ButtonSize>('md');
   readonly placeholder = input<string>('');
   /** F-077-T01: the phone keypad, such as `decimal` for doses and thresholds. */
   readonly inputMode = input<InputMode | ''>('');
