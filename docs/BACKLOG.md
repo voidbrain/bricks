@@ -3986,7 +3986,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-094-t03"></a>F-094-T03 — A compact size for bx-input, bx-select and bx-checkbox | — | 0 h | 1.5 h | Ready | — | [F-094-T04](#f-094-t04) | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟡 Medium | <a id="f-094-t05"></a>F-094-T05 — bx-range: a slider with its label and value | — | 0 h | 1.5 h | Ready | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟡 Medium | <a id="f-094-t06"></a>F-094-T06 — A file picker as a small button, with bx-file-drop's checks | — | 0 h | 1.5 h | Ready | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
-| 🟡 Medium | <a id="f-094-t07"></a>F-094-T07 — bx-menu: heading, separator, danger item and a shadow token | — | 0 h | 1.5 h | Ready | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
+| 🟡 Medium | <a id="f-094-t07"></a>F-094-T07 — bx-menu: heading, separator, danger item and a shadow token | — | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented |
 | 🟡 Medium | <a id="f-094-t04"></a>F-094-T04 — bx-segmented: one choice of a few words, as radios | — | 0 h | 2 h | Planned | [F-094-T03](#f-094-t03) | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 10.75 h | 0 of 7 completed | | | | |
 
@@ -3997,7 +3997,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded. — |
+| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
