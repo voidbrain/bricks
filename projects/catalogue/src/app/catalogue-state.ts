@@ -208,6 +208,11 @@ export class CatalogueState {
   ];
   readonly buttonVariants = BUTTON_VARIANTS;
   readonly filterText = signal('relay-01');
+  /** F-094-T05: invented slider values for bx-range. */
+  readonly throttleLimit = signal(75);
+  readonly throttleCommitted = signal(75);
+  readonly cameraTilt = signal(15);
+  readonly windLevel = signal(4);
   /** F-077-T01: a number input and a select of numbers, both empty as null. */
   readonly dose = signal<number | null>(2.5);
   readonly interval = signal<number | null>(6);

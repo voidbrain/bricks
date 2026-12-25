@@ -1,0 +1,2 @@
+### Added
+- `bx-range` (`BxRange`, F-094-T05, for 🏚️ OpenBando:F-060-T04): a labelled slider over the native range input with `min`, `max`, `step`, an optional `unit` shown beside the slider and announced via `aria-valuetext`, `[(value)]` updating while sliding (and binding with `[formField]` and reactive forms), `committed` emitting once when sliding ends, token colours, a visible focus ring and a 24 px target. `bx-mock-compare` uses `bx-range` for its fade slider. Nothing breaks.
