@@ -1,0 +1,2 @@
+### Added
+- `bx-file-button` (`BxFileButton`, `FileButtonLabels`, and shared `checkFiles`, `FILE_CHECK_LABELS`, `FileCheckLabels`, `FileCheckOptions`, `FileCheckResult` from `file-drop.ts`; F-094-T06, for 🏚️ OpenBando): a file picker button in `bx-button`'s variants (`primary`, `secondary`, `danger`, `ghost`), sizes (`sm`, `md`, `lg`) and `block`, with `bx-file-drop`'s `accept`, `maxBytes` and `multiple` checks and refusal words; resets the native input so the same file counts twice, and keeps focus on the button when the picker closes. Nothing breaks.

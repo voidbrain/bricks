@@ -1,13 +1,7 @@
 import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 
-/** Every word `bx-file-drop` shows, in the host's words; English by default. */
-export interface FileDropLabels {
-  /** The zone's prompt ("Drop files here"). */
-  prompt: string;
-  /** The choose button ("Choose files"). */
-  choose: string;
-  /** A muted line under the prompt, such as the types and size taken; empty shows nothing. */
-  hint: string;
+/** Why a file was refused by `bx-file-drop` or `bx-file-button`, after its name; English by default. */
+export interface FileCheckLabels {
   /** Why a file of a type outside `accept` was refused, after its name. */
   wrongType: string;
   /** Why a file over `maxBytes` was refused, after its name. */
@@ -16,13 +10,39 @@ export interface FileDropLabels {
   onlyOne: string;
 }
 
+export const FILE_CHECK_LABELS: FileCheckLabels = {
+  wrongType: 'not an accepted type',
+  tooLarge: 'larger than the limit',
+  onlyOne: 'only one file is taken',
+};
+
+export interface FileCheckOptions {
+  accept: string;
+  maxBytes: number | null;
+  multiple: boolean;
+  labels: FileCheckLabels;
+}
+
+export interface FileCheckResult {
+  taken: File[];
+  refused: { text: string }[];
+}
+
+/** Every word `bx-file-drop` shows, in the host's words; English by default. */
+export interface FileDropLabels extends FileCheckLabels {
+  /** The zone's prompt ("Drop files here"). */
+  prompt: string;
+  /** The choose button ("Choose files"). */
+  choose: string;
+  /** A muted line under the prompt, such as the types and size taken; empty shows nothing. */
+  hint: string;
+}
+
 const LABELS: FileDropLabels = {
   prompt: 'Drop files here',
   choose: 'Choose files',
   hint: '',
-  wrongType: 'not an accepted type',
-  tooLarge: 'larger than the limit',
-  onlyOne: 'only one file is taken',
+  ...FILE_CHECK_LABELS,
 };
 
 let nextId = 0;
@@ -45,6 +65,24 @@ function accepts(accept: string, file: File): boolean {
           : type === e,
     )
   );
+}
+
+/**
+ * Splits `files` into accepted files and refusal lines (`"<name>: <reason>"`), shared by `bx-file-drop` and
+ * `bx-file-button` (F-094-T06). Each refusal is a fresh object so a repeated refusal is announced again.
+ */
+export function checkFiles(files: readonly File[], options: FileCheckOptions): FileCheckResult {
+  const taken: File[] = [];
+  const refused: { text: string }[] = [];
+  const refuse = (file: File, reason: string) => refused.push({ text: `${file.name}: ${reason}` });
+  for (const file of files) {
+    if (!accepts(options.accept, file)) refuse(file, options.labels.wrongType);
+    else if (options.maxBytes !== null && file.size > options.maxBytes)
+      refuse(file, options.labels.tooLarge);
+    else if (taken.length && !options.multiple) refuse(file, options.labels.onlyOne);
+    else taken.push(file);
+  }
+  return { taken, refused };
 }
 
 /**
@@ -210,18 +248,12 @@ export class BxFileDrop {
   }
 
   private take(files: File[]): void {
-    const words = this.words();
-    const max = this.maxBytes();
-    const taken: File[] = [];
-    const refused: { text: string }[] = [];
-    const refuse = (file: File, reason: string) =>
-      refused.push({ text: `${file.name}: ${reason}` });
-    for (const file of files) {
-      if (!accepts(this.accept(), file)) refuse(file, words.wrongType);
-      else if (max !== null && file.size > max) refuse(file, words.tooLarge);
-      else if (taken.length && !this.multiple()) refuse(file, words.onlyOne);
-      else taken.push(file);
-    }
+    const { taken, refused } = checkFiles(files, {
+      accept: this.accept(),
+      maxBytes: this.maxBytes(),
+      multiple: this.multiple(),
+      labels: this.words(),
+    });
     this.refused.set(refused);
     if (taken.length) this.filesChosen.emit(taken);
   }

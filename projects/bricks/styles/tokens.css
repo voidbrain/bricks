@@ -274,6 +274,7 @@
   --bx-control-font-size: initial;
   --bx-control-letter-spacing: normal;
   --bx-control-height: 36px;
+  --bx-control-height-sm: 24px;
   --bx-control-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-control-padding-sm: 2px var(--bx-space-2);
 }
