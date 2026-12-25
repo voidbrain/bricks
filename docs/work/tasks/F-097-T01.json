@@ -4,11 +4,12 @@
   "parent": "F-097",
   "title": "Copy the changed files from v14.15.0 and move the stamp",
   "goal": "Copy the changed files from v14.15.0 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness matches v14.15.0, and a review is written as a new file in docs/agents/maintenance-reviews/.",
     "2026-12-23, implemented: 14.14.0 -> 14.15.0. 21 copied files byte for byte; no adapted page and no line of AGENTS.md changes. Coordinator's running service reads both review places (coordinator:F-065, live since 2026-12-23). No script, workflow or guide here calls work:tasks without an ID.",
-    "2026-12-23: hand-built UI goes from 6 to 5 at this reconcile (conventions.uiReconciled): the catalogue's icon button example uses bx-toolbar in place of a hand-written role=toolbar, so its arrow keys work too."
+    "2026-12-23: hand-built UI goes from 6 to 5 at this reconcile (conventions.uiReconciled): the catalogue's icon button example uses bx-toolbar in place of a hand-written role=toolbar, so its arrow keys work too.",
+    "2026-12-24, closed (derived closing, F-034-T02): #657 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,6 +45,10 @@
     {
       "pr": 657,
       "note": "recorded"
+    },
+    {
+      "pr": 663,
+      "note": "derived closing 2026-12-24"
     }
   ],
   "areas": [
