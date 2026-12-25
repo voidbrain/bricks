@@ -1,5 +1,11 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { BxButton, BxMenu, type MenuItem } from '@voidbrain/bricks/components';
+import {
+  BxButton,
+  BxMenu,
+  type MenuEntry,
+  type MenuItem,
+  type MenuPoint,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -32,6 +38,40 @@ import { CatalogueState } from '../catalogue-state';
       />
       <span class="hint" data-testid="menu-chosen">chosen: {{ s.menuChosen() || 'none' }}</span>
     </div>
+    <!-- F-094-T07: headings, a separator, a danger item and a page's shadow token. -->
+    <div
+      class="row"
+      data-testid="menu-groups-demo"
+      style="--bx-menu-shadow: 0 6px 18px color-mix(in srgb, var(--bx-text) 20%, transparent)"
+    >
+      <span #groupOpener
+        ><bx-button size="sm" (pressed)="groupAt.set(null); groupOpen.set(true)"
+          >Layer actions</bx-button
+        ></span
+      >
+      <p
+        class="hint"
+        data-testid="menu-groups-area"
+        (contextmenu)="
+          $event.preventDefault();
+          groupAt.set({ x: $event.clientX, y: $event.clientY });
+          groupOpen.set(true)
+        "
+      >
+        Right click here for the grouped menu at the pointer.
+      </p>
+      <bx-menu
+        [label]="'Layer actions (' + key() + ')'"
+        [items]="groupItems"
+        [anchor]="groupOpener"
+        [point]="groupAt()"
+        [(open)]="groupOpen"
+        (chosen)="groupChosen.set($event)"
+      />
+      <span class="hint" data-testid="menu-groups-chosen"
+        >chosen: {{ groupChosen() || 'none' }}</span
+      >
+    </div>
     <div class="row" data-testid="menu-off-demo">
       <span #offOpener><bx-button size="sm" (pressed)="offOpen.set(true)">Moves</bx-button></span>
       <bx-menu label="Moves" [items]="offItems" [anchor]="offOpener" [(open)]="offOpen" />
@@ -41,6 +81,19 @@ import { CatalogueState } from '../catalogue-state';
 export class CatMenuSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  /** F-094-T07: a grouped right-click menu with a dangerous choice and a shadow token. */
+  protected readonly groupOpen = signal(false);
+  protected readonly groupAt = signal<MenuPoint | null>(null);
+  protected readonly groupChosen = signal('');
+  protected readonly groupItems: readonly MenuEntry[] = [
+    { kind: 'heading', label: 'Arrange' },
+    { label: 'Duplicate', value: 'duplicate' },
+    { label: 'Lock layer', value: 'lock', disabled: true },
+    { label: 'Rename', value: 'rename' },
+    { kind: 'separator' },
+    { kind: 'heading', label: 'Remove' },
+    { label: 'Delete layer', value: 'delete', danger: true },
+  ];
   /** B-097-T01: a menu with nothing to choose right now. */
   protected readonly offOpen = signal(false);
   protected readonly offItems: readonly MenuItem[] = [
