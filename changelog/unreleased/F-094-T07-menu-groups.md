@@ -1,0 +1,2 @@
+### Added
+- `bx-menu` (F-094-T07, for 🏚️ OpenBando): `items` takes `MenuEntry` (`MenuItem`, `MenuHeading`, `MenuSeparator`): a heading (`kind: 'heading'`) starts a named `role="group"` for screen readers, a separator (`kind: 'separator'`) draws a `role="separator"` line, and arrow keys skip both; a `MenuItem` with `danger: true` draws in `--bx-danger` (its words say what it does, never colour alone); new shadow token `--bx-menu-shadow` (unset: `none`, as before) for both anchored and `point` menus. Without the new fields nothing changes.
