@@ -5064,9 +5064,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-078-T02 — Four more focus rings name the token no theme defines (Ready).
+💻 **→** Next: B-078-T02 — Four more focus rings name the token no theme defines (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -5078,7 +5078,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-078-t02"></a>B-078-T02 — Four more focus rings name the token no theme defines | — | 0 h | 0.5 h | Ready | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
+| 🟢 Small | <a id="b-078-t02"></a>B-078-T02 — Four more focus rings name the token no theme defines | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #674](https://github.com/voidbrain/bricks/pull/674) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -5096,7 +5096,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-078-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded; [PR #582](https://github.com/voidbrain/bricks/pull/582) fix; [PR #586](https://github.com/voidbrain/bricks/pull/586) records; [PR #594](https://github.com/voidbrain/bricks/pull/594) derived closing 2026-12-22; [PR #595](https://github.com/voidbrain/bricks/pull/595) recorded · B-078-T02: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
+| PR / evidence | Steps: B-078-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded; [PR #582](https://github.com/voidbrain/bricks/pull/582) fix; [PR #586](https://github.com/voidbrain/bricks/pull/586) records; [PR #594](https://github.com/voidbrain/bricks/pull/594) derived closing 2026-12-22; [PR #595](https://github.com/voidbrain/bricks/pull/595) recorded · B-078-T02: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #674](https://github.com/voidbrain/bricks/pull/674) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-17 |
