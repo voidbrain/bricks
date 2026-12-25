@@ -147,4 +147,47 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
       await expect(notes).not.toBeInViewport();
       expect(Math.abs((await gap()) - before), 'the box moved').toBeLessThan(1);
     });
+
+  test('F-067-T06: a Markdown table draws as a real table, scrolls on its own when wide and is reached by keyboard; axe', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 390, height: 800 });
+    const editor = page
+      .locator('section[data-bx-theme="base"] [data-testid="markdown-editor"]')
+      .first();
+    const preview = editor.getByRole('region', { name: 'Preview' });
+    await expect(preview.getByRole('table')).toBeVisible();
+    await expect(preview.getByRole('columnheader', { name: 'Part' })).toBeVisible();
+
+    const notes = editor.getByRole('textbox', { name: 'Build notes' });
+    await notes.fill(
+      [
+        '| Component | Material | Specification | Supplier | Tolerance | Notes |',
+        '| :--- | :---: | --- | --- | ---: | ---: |',
+        '| **Bracket** | `PETG` | 40mm_reinforced_mount | [Parts](https://parts.example/bracket) | 0.2 mm | 12 |',
+      ].join('\n'),
+    );
+    const wrap = preview.locator('.bx-markdown-editor-table');
+    await expect(wrap).toHaveAttribute('role', 'region');
+    await expect(wrap).toHaveAttribute('tabindex', '0');
+    await expect(wrap).toHaveAccessibleName(
+      'Component, Material, Specification, Supplier, Tolerance, Notes',
+    );
+    const box = await wrap.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    expect(box.scroll).toBeGreaterThan(box.client);
+    expect(box.page).toBeLessThanOrEqual(0);
+
+    await notes.focus();
+    await page.keyboard.press('Tab');
+    await expect(wrap).toBeFocused();
+    expect(await wrap.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    expect(
+      await axe(page, 'section[data-bx-theme="base"] [data-testid="markdown-editor"]'),
+    ).toEqual([]);
+  });
 });

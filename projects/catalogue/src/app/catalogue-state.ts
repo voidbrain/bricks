@@ -165,7 +165,7 @@ export class CatalogueState {
   ]);
   /** Invented build notes. */
   readonly notes = signal(
-    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\n| Part | Material | Qty |\n| :--- | :---: | ---: |\n| **Lid** | PETG | `1` |\n| Base | PLA | `1` |\n\nSee the [hinge sheet](https://parts.example/hinge).',
   );
   readonly firstPhoto = computed(() => this.photos().slice(0, 1));
   private addedPhotos = 0;
