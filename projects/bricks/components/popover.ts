@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   DestroyRef,
   ElementRef,
@@ -8,16 +9,18 @@ import {
   input,
   model,
 } from '@angular/core';
+import { clipBounds } from './clip-bounds';
 
 /**
  * F-061-T02: a panel under its anchor, the opener beside it in the same parent (`bx-toolbar-overflow`,
  * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
- * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
- * further; a click outside the parent closes it, and so does focus leaving the parent (F-033-T44), but not into a
- * modal dialog, which gives the focus back when it closes; focus inside it goes back to the opener, the
- * parent's element whose `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
- * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection. The parent must be
- * positioned (`position: relative`): the panel is placed against it.
+ * hidden while `open` is false, on `--bx-combobox-popover-z`. When it opens or the window resizes, it moves or narrows
+ * only as far as needed to stay inside its nearest clipping container and the screen (B-133). Escape anywhere in the
+ * parent closes it and goes no further; a click outside the parent closes it, and so does focus leaving the parent
+ * (F-033-T44), but not into a modal dialog, which gives the focus back when it closes; focus inside it goes back to
+ * the opener, the parent's element whose `aria-controls` is this panel's `id`. The parent sets the `id`; its opener
+ * sets `open` on a template reference (`#pop`, `pop.open.set(...)`), so the state changes at once, before change
+ * detection. The parent must be positioned (`position: relative`): the panel is placed against it.
  */
 @Component({
   selector: 'bx-popover',
@@ -81,6 +84,19 @@ export class BxPopover {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    // B-133: follows `open` itself (openers set it directly) and keeps the panel inside its clipping box and screen.
+    afterRenderEffect((onCleanup) => {
+      const open = this.open();
+      this.end();
+      if (!open) {
+        this.resetPlace();
+        return;
+      }
+      this.place();
+      const onResize = () => this.place();
+      window.addEventListener('resize', onResize);
+      onCleanup(() => window.removeEventListener('resize', onResize));
+    });
     afterNextRender(() => {
       const parent = this.host.parentElement!;
       const key = (event: KeyboardEvent) => {
@@ -121,5 +137,36 @@ export class BxPopover {
     const parent = this.host.parentElement!;
     const dialog = to.closest?.('dialog, [aria-modal="true"]');
     return !parent.contains(to) && (!dialog || dialog.contains(parent));
+  }
+
+  /** Moves or narrows the panel only as far as needed to fit its clipping container and the screen (B-133). */
+  private place(): void {
+    this.resetPlace();
+    const { start, end } = clipBounds(this.host);
+    const room = end - start;
+    let rect = this.host.getBoundingClientRect();
+    if (room <= 0 || rect.width <= 0) return;
+    if (rect.width > room) {
+      this.host.style.maxWidth = `${room}px`;
+      rect = this.host.getBoundingClientRect();
+    }
+    const style = getComputedStyle(this.host);
+    const rtl = style.direction === 'rtl';
+    const target = rtl
+      ? Math.min(Math.max(rect.left, start), end - rect.width)
+      : Math.max(start, Math.min(rect.left, end - rect.width));
+    const shift = target - rect.left;
+    if (!shift) return;
+    if (rtl === this.end()) {
+      this.host.style.left = `${(parseFloat(style.left) || 0) + shift}px`;
+    } else {
+      this.host.style.right = `${(parseFloat(style.right) || 0) - shift}px`;
+    }
+  }
+
+  private resetPlace(): void {
+    this.host.style.left = '';
+    this.host.style.right = '';
+    this.host.style.maxWidth = '';
   }
 }

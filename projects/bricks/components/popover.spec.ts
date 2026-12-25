@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BxPopover } from './popover';
 
 // F-061-T02: the panel bx-toolbar-overflow and bx-filter-chip share.
@@ -123,5 +123,184 @@ describe('BxPopover', () => {
     q('.elsewhere').click();
     fixture.detectChanges();
     expect(pop.hidden).toBe(true);
+  });
+});
+
+// B-133: when opened directly via `open.set(...)`, the panel stays inside its clipping container and the screen.
+describe('BxPopover placement (B-133)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function mockLayout(
+    pop: HTMLElement,
+    viewportWidth: number,
+    rect: () => DOMRect,
+  ): { setViewport: (width: number) => void } {
+    let vw = viewportWidth;
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockImplementation(() => vw);
+    vi.spyOn(pop, 'getBoundingClientRect').mockImplementation(rect);
+    return {
+      setViewport: (width: number) => {
+        vw = width;
+      },
+    };
+  }
+
+  it('keeps an end-aligned panel inside the start edge when opened directly', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      fixture.componentInstance.end.set(true);
+      fixture.detectChanges();
+      mockLayout(pop, 390, () => new DOMRect(-80, 40, 160, 80));
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.right).toBe('-80px');
+      expect(pop.style.left).toBe('');
+      expect(pop.style.maxWidth).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('keeps a start-aligned panel inside the end edge', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      mockLayout(pop, 390, () => new DOMRect(300, 40, 160, 80));
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('-70px');
+      expect(pop.style.right).toBe('');
+      expect(pop.style.maxWidth).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('leaves inline placement untouched when the panel already fits', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      mockLayout(pop, 390, () => new DOMRect(100, 40, 160, 80));
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('');
+      expect(pop.style.right).toBe('');
+      expect(pop.style.maxWidth).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('stays inside the nearest clipping container when narrower than the screen', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      el.style.overflowX = 'hidden';
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 0, 204, 200));
+      vi.spyOn(el, 'clientLeft', 'get').mockReturnValue(2);
+      vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(200);
+      mockLayout(pop, 800, () => new DOMRect(150, 40, 140, 80));
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      // Container content span is [42, 242]; panel [150, 290] moves left by 48 px to [102, 242].
+      expect(pop.style.left).toBe('-48px');
+      expect(pop.style.maxWidth).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('narrows a panel wider than the room and keeps its start edge in view', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      fixture.componentInstance.end.set(true);
+      fixture.detectChanges();
+      mockLayout(pop, 320, () => {
+        const capped = pop.style.maxWidth === '320px';
+        return capped ? new DOMRect(-272, 40, 320, 80) : new DOMRect(-352, 40, 400, 80);
+      });
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.maxWidth).toBe('320px');
+      expect(pop.style.right).toBe('-272px');
+      expect(pop.style.left).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('handles right-to-left pages for both edges and a panel wider than the room', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      pop.style.direction = 'rtl';
+      let rect = new DOMRect(-60, 40, 160, 80);
+      mockLayout(pop, 390, () => rect);
+      // RTL, end=false: start edge is physical right; overflowing left shifts right via `right`.
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.right).toBe('-60px');
+      expect(pop.style.left).toBe('');
+
+      // RTL, end=true: end edge is physical left; overflowing right shifts left via `left`.
+      rect = new DOMRect(300, 40, 160, 80);
+      fixture.componentInstance.end.set(true);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('-70px');
+      expect(pop.style.right).toBe('');
+
+      // RTL, wider than the room: pins the inline-start (physical right) edge to the viewport end.
+      rect = new DOMRect(100, 40, 450, 80);
+      window.dispatchEvent(new Event('resize'));
+      expect(pop.style.maxWidth).toBe('390px');
+      // Target left is 390 - 450 = -60, shift = -60 - 100 = -160.
+      expect(pop.style.left).toBe('-160px');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('re-places on window resize while open and clears styles on close', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      const { setViewport } = mockLayout(pop, 390, () => new DOMRect(200, 40, 160, 80));
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('');
+
+      setViewport(320);
+      window.dispatchEvent(new Event('resize'));
+      expect(pop.style.left).toBe('-40px');
+
+      setViewport(390);
+      window.dispatchEvent(new Event('resize'));
+      expect(pop.style.left).toBe('');
+
+      setViewport(320);
+      window.dispatchEvent(new Event('resize'));
+      expect(pop.style.left).toBe('-40px');
+
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('');
+      expect(pop.style.right).toBe('');
+      expect(pop.style.maxWidth).toBe('');
+
+      // Closed, a resize does nothing.
+      window.dispatchEvent(new Event('resize'));
+      expect(pop.style.left).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
+  it('changes nothing when layout is unmeasured (jsdom without geometry)', () => {
+    const { fixture, el, pop } = setup();
+    try {
+      fixture.componentInstance.end.set(true);
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pop.style.left).toBe('');
+      expect(pop.style.right).toBe('');
+      expect(pop.style.maxWidth).toBe('');
+    } finally {
+      el.remove();
+    }
   });
 });
