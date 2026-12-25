@@ -4,7 +4,7 @@
   "parent": "F-094",
   "title": "bx-range: a slider with its label and value",
   "goal": "Set a number by sliding",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Needed by 🏚️ OpenBando: request R3 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-060-T04 (3 sliders: racing 1, editor 2)",
     "A labelled slider over the native range input, with `min`, `max`, `step`, and its value shown beside it with a unit the page gives; the screen reader hears the same words",
