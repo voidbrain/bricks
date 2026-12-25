@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxMenu, type MenuItem } from './menu';
+import { BxMenu, type MenuEntry, type MenuItem } from './menu';
 
 @Component({
   imports: [BxMenu],
@@ -325,6 +325,162 @@ describe('BxMenu on buttons with another use (B-097-T01)', () => {
       await settle();
       expect(said('.both')).toEqual(['menu', 'false']);
     }
+    el.remove();
+  });
+});
+
+@Component({
+  imports: [BxMenu],
+  template: `
+    <button #opener type="button" class="opener" (click)="open.set(true)">Layer actions</button>
+    <bx-menu
+      label="Layer actions"
+      [items]="items()"
+      [anchor]="opener"
+      [(open)]="open"
+      (chosen)="chosen.set($event)"
+    />
+  `,
+})
+class GroupedHost {
+  readonly open = signal(false);
+  readonly chosen = signal('');
+  readonly items = signal<readonly MenuEntry[]>([
+    { kind: 'heading', label: 'Arrange' },
+    { label: 'Duplicate', value: 'duplicate' },
+    { label: 'Lock layer', value: 'lock', disabled: true },
+    { label: 'Rename', value: 'rename' },
+    { kind: 'separator' },
+    { kind: 'heading', label: 'Remove' },
+    { label: 'Delete layer', value: 'delete', danger: true },
+  ]);
+}
+
+async function openGrouped(entries?: readonly MenuEntry[]) {
+  const f = TestBed.createComponent(GroupedHost);
+  if (entries) f.componentInstance.items.set(entries);
+  f.detectChanges();
+  const el: HTMLElement = f.nativeElement;
+  document.body.append(el);
+  const opener = el.querySelector<HTMLButtonElement>('.opener')!;
+  opener.focus();
+  opener.click();
+  f.detectChanges();
+  await f.whenStable();
+  const key = async (k: string, target: HTMLElement = document.activeElement as HTMLElement) => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    f.detectChanges();
+    await f.whenStable();
+  };
+  return { f, el, opener, key };
+}
+
+describe('BxMenu headings, separators and danger items (F-094-T07)', () => {
+  it('groups items under headings, draws separators, and marks danger items', async () => {
+    const { el } = await openGrouped();
+    const menu = el.querySelector('[role="menu"]')!;
+    const groups = [...menu.querySelectorAll('[role="group"]')];
+    expect(groups).toHaveLength(2);
+
+    const firstHeading = menu.querySelector(`#${groups[0]!.getAttribute('aria-labelledby')}`)!;
+    expect(firstHeading.getAttribute('role')).toBe('presentation');
+    expect(firstHeading.textContent!.trim()).toBe('Arrange');
+    expect(
+      [...groups[0]!.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent!.trim()),
+    ).toEqual(['Duplicate', 'Lock layer', 'Rename']);
+
+    const secondHeading = menu.querySelector(`#${groups[1]!.getAttribute('aria-labelledby')}`)!;
+    expect(secondHeading.getAttribute('role')).toBe('presentation');
+    expect(secondHeading.textContent!.trim()).toBe('Remove');
+    expect(
+      [...groups[1]!.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent!.trim()),
+    ).toEqual(['Delete layer']);
+
+    const separators = [...menu.querySelectorAll('[role="separator"]')];
+    expect(separators).toHaveLength(1);
+    expect(separators[0]!.parentElement).toBe(menu);
+
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(items[0]!.hasAttribute('data-danger')).toBe(false);
+    expect(items[3]!.hasAttribute('data-danger')).toBe(true);
+    expect(document.activeElement).toBe(items[0]);
+    el.remove();
+
+    const plain = await opened();
+    expect(plain.el.querySelectorAll('[role="group"]')).toHaveLength(0);
+    expect(plain.el.querySelectorAll('[role="separator"]')).toHaveLength(0);
+    expect(plain.el.querySelectorAll('[data-danger]')).toHaveLength(0);
+    plain.el.remove();
+  });
+
+  it('arrows, Home and End skip headings and separators; Enter and Space choose', async () => {
+    const first = await openGrouped();
+    const items = [...first.el.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(document.activeElement).toBe(items[0]);
+    await first.key('ArrowDown');
+    expect(document.activeElement).toBe(items[2]);
+    await first.key('ArrowDown');
+    expect(document.activeElement).toBe(items[3]);
+    await first.key('ArrowDown');
+    expect(document.activeElement).toBe(items[0]);
+    await first.key('ArrowUp');
+    expect(document.activeElement).toBe(items[3]);
+    await first.key('Home');
+    expect(document.activeElement).toBe(items[0]);
+    await first.key('End');
+    expect(document.activeElement).toBe(items[3]);
+    await first.key('Enter');
+    expect(first.f.componentInstance.chosen()).toBe('delete');
+    expect(first.el.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(first.opener);
+    first.el.remove();
+
+    const second = await openGrouped();
+    await second.key('ArrowDown');
+    await second.key(' ');
+    expect(second.f.componentInstance.chosen()).toBe('rename');
+    expect(second.el.querySelector('[role="menu"]')).toBeNull();
+    second.el.remove();
+  });
+
+  it('clicking a heading or separator chooses nothing and leaves the menu open', async () => {
+    const { f, el } = await openGrouped();
+    el.querySelector<HTMLElement>('.bx-menu-heading')!.click();
+    el.querySelector<HTMLElement>('[role="separator"]')!.click();
+    f.detectChanges();
+    await f.whenStable();
+    expect(f.componentInstance.chosen()).toBe('');
+    expect(el.querySelector('[role="menu"]')).not.toBeNull();
+    el.remove();
+  });
+
+  it('separator ends a group, empty heading makes no group, disabled danger is off', async () => {
+    const { f, el } = await openGrouped([
+      { kind: 'heading', label: 'Empty' },
+      { kind: 'separator' },
+      { kind: 'heading', label: 'Edit' },
+      { label: 'Duplicate', value: 'duplicate' },
+      { kind: 'separator' },
+      { label: 'Delete layer', value: 'delete', danger: true, disabled: true },
+    ]);
+    const menu = el.querySelector('[role="menu"]')!;
+    const groups = [...menu.querySelectorAll('[role="group"]')];
+    expect(groups).toHaveLength(1);
+    expect(
+      [...groups[0]!.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent!.trim()),
+    ).toEqual(['Duplicate']);
+
+    const headings = [...menu.querySelectorAll('.bx-menu-heading')];
+    expect(headings.map((h) => h.textContent!.trim())).toEqual(['Empty', 'Edit']);
+    expect(headings[0]!.parentElement).toBe(menu);
+
+    const danger = menu.querySelector<HTMLElement>('[data-danger]')!;
+    expect(danger.parentElement).toBe(menu);
+    expect(danger.getAttribute('aria-disabled')).toBe('true');
+    danger.click();
+    f.detectChanges();
+    expect(f.componentInstance.chosen()).toBe('');
+    expect(el.querySelector('[role="menu"]')).not.toBeNull();
     el.remove();
   });
 });

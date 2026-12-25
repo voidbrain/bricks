@@ -870,7 +870,7 @@ const HOVER_GRACE_MS = 150;
       cursor: pointer;
     }
     .bx-wg-recap:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 1px;
     }
     .bx-wg-cell-item {
