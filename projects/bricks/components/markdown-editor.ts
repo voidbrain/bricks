@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model } from '@angular/core';
 import { BxFormField } from './form-field';
-import { parseMarkdown } from './markdown';
+import { parseMarkdown, type MarkdownInline } from './markdown';
 
 /** Every word `bx-markdown-editor` shows besides its label, in the host's words; English by default. */
 export interface MarkdownEditorLabels {
@@ -15,11 +15,15 @@ const LABELS: MarkdownEditorLabels = { preview: 'Preview', empty: 'Nothing to pr
 
 let nextEditorId = 0;
 
+function inlineText(runs: readonly MarkdownInline[]): string {
+  return runs.map((r) => r.text).join('');
+}
+
 /**
  * F-067-T02 (for 🏗️ Blueprints:F-004-T01, the BOM page's notes): a labelled text area bound with `[(value)]` and,
  * beside it (below on a narrow screen), the text rendered from Markdown as it is typed (`parseMarkdown`: headings,
- * paragraphs, lists, fenced code, bold, italic, code and http, https or mailto links). It is drawn as text by the
- * template, never as HTML, so raw HTML in the input shows as typed. A `#` heading is a heading at `headingLevel`
+ * paragraphs, lists, fenced code, tables, bold, italic, code and http, https or mailto links). It is drawn as text by
+ * the template, never as HTML, so raw HTML in the input shows as typed. A `#` heading is a heading at `headingLevel`
  * (default 3, so the notes sit under the page's own headings); deeper ones follow, up to 6.
  */
 @Component({
@@ -38,7 +42,7 @@ let nextEditorId = 0;
     </div>
     <div class="bx-markdown-editor-preview" role="region" [attr.aria-labelledby]="previewId">
       <p class="bx-markdown-editor-preview-label" [id]="previewId">{{ words().preview }}</p>
-      @for (block of blocks(); track $index) {
+      @for (block of blocks(); track $index; let blockIndex = $index) {
         @switch (block.kind) {
           @case ('heading') {
             <div
@@ -67,6 +71,48 @@ let nextEditorId = 0;
           }
           @case ('code') {
             <pre><code>{{ block.text }}</code></pre>
+          }
+          @case ('table') {
+            <div
+              class="bx-markdown-editor-table"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="tableNames().get(blockIndex)"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    @for (cell of block.header; track $index) {
+                      <th
+                        scope="col"
+                        [style.text-align]="
+                          block.align[$index] === 'none' ? null : block.align[$index]
+                        "
+                      >
+                        <ng-container *ngTemplateOutlet="runs; context: { $implicit: cell }" />
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                @if (block.rows.length) {
+                  <tbody>
+                    @for (row of block.rows; track $index) {
+                      <tr>
+                        @for (cell of row; track $index) {
+                          <td
+                            [style.text-align]="
+                              block.align[$index] === 'none' ? null : block.align[$index]
+                            "
+                          >
+                            <ng-container *ngTemplateOutlet="runs; context: { $implicit: cell }" />
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                }
+              </table>
+            </div>
           }
           @default {
             <p><ng-container *ngTemplateOutlet="runs; context: { $implicit: block.inlines }" /></p>
@@ -161,7 +207,8 @@ let nextEditorId = 0;
     p,
     ul,
     ol,
-    pre {
+    pre,
+    .bx-markdown-editor-table {
       margin: 0 0 var(--bx-space-2);
     }
     ul,
@@ -177,6 +224,32 @@ let nextEditorId = 0;
       border-radius: var(--bx-radius);
       background: var(--bx-surface-sunken);
       overflow-x: auto;
+    }
+    .bx-markdown-editor-table {
+      max-inline-size: 100%;
+      overflow-x: auto;
+      overflow-wrap: normal;
+    }
+    .bx-markdown-editor-table:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--bx-font-size-sm);
+    }
+    th,
+    td {
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      text-align: start;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bx-surface-sunken);
+      color: var(--bx-text);
+      font-weight: var(--bx-font-weight-medium);
     }
     a {
       color: var(--bx-accent);
@@ -199,6 +272,22 @@ export class BxMarkdownEditor {
 
   protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
   protected readonly blocks = computed(() => parseMarkdown(this.value()));
+  /** Unique accessible name per table scroll region, from its own words, distinct from the preview region. */
+  protected readonly tableNames = computed(() => {
+    const names = new Map<number, string>();
+    const preview = this.words().preview;
+    const seen = new Map<string, number>([[preview, 1]]);
+    this.blocks().forEach((block, index) => {
+      if (block.kind !== 'table') return;
+      const from = (cells: readonly MarkdownInline[][]) =>
+        cells.map(inlineText).filter(Boolean).join(', ');
+      const base = from(block.header) || block.rows.map(from).find(Boolean) || preview;
+      const count = (seen.get(base) ?? 0) + 1;
+      seen.set(base, count);
+      names.set(index, count === 1 ? base : `${base} (${count})`);
+    });
+    return names;
+  });
   protected readonly previewId = `bx-markdown-editor-${nextEditorId++}-preview`;
 
   protected levelOf(level: number): number {

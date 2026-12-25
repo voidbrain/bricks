@@ -149,3 +149,224 @@ describe('parseMarkdown review fixes (F-067-T02, #432 security review)', () => {
     ]);
   });
 });
+
+describe('parseMarkdown tables (F-067-T06)', () => {
+  it('reads a GitHub-style table with alignments, inline runs, escaped pipes and pipes in code', () => {
+    const text = [
+      '| Part | Material | Qty | Notes |',
+      '| :--- | :---: | ---: | --- |',
+      '| **Lid** | *PETG* _matte_ | `1` | [shop](https://parts.example/lid) |',
+      '| a \\| b | `x | y` | 2 | `p \\| q` |',
+    ].join('\n');
+    expect(parseMarkdown(text)).toEqual([
+      {
+        kind: 'table',
+        header: [
+          [{ kind: 'text', text: 'Part' }],
+          [{ kind: 'text', text: 'Material' }],
+          [{ kind: 'text', text: 'Qty' }],
+          [{ kind: 'text', text: 'Notes' }],
+        ],
+        align: ['start', 'center', 'end', 'none'],
+        rows: [
+          [
+            [{ kind: 'strong', text: 'Lid' }],
+            [
+              { kind: 'em', text: 'PETG' },
+              { kind: 'text', text: ' ' },
+              { kind: 'em', text: 'matte' },
+            ],
+            [{ kind: 'code', text: '1' }],
+            [{ kind: 'link', text: 'shop', href: 'https://parts.example/lid' }],
+          ],
+          [
+            [{ kind: 'text', text: 'a | b' }],
+            [{ kind: 'code', text: 'x | y' }],
+            [{ kind: 'text', text: '2' }],
+            [{ kind: 'code', text: 'p | q' }],
+          ],
+        ],
+      },
+    ]);
+  });
+
+  it('makes leading and trailing pipes optional and keeps a trailing escaped pipe', () => {
+    expect(parseMarkdown('Part | Qty\n--- | ---:\nLid | 2\nBase | a \\|')).toEqual([
+      {
+        kind: 'table',
+        header: [[{ kind: 'text', text: 'Part' }], [{ kind: 'text', text: 'Qty' }]],
+        align: ['none', 'end'],
+        rows: [
+          [[{ kind: 'text', text: 'Lid' }], [{ kind: 'text', text: '2' }]],
+          [[{ kind: 'text', text: 'Base' }], [{ kind: 'text', text: 'a |' }]],
+        ],
+      },
+    ]);
+    expect(parseMarkdown('| One |\n| --- |\n| Lid |')).toEqual([
+      {
+        kind: 'table',
+        header: [[{ kind: 'text', text: 'One' }]],
+        align: ['none'],
+        rows: [[[{ kind: 'text', text: 'Lid' }]]],
+      },
+    ]);
+  });
+
+  it('fills short rows, drops extra cells, and allows a header-only table', () => {
+    expect(parseMarkdown('| A | B |\n| - | - |\n| 1 |\n| 1 | 2 | 3 |')).toEqual([
+      {
+        kind: 'table',
+        header: [[{ kind: 'text', text: 'A' }], [{ kind: 'text', text: 'B' }]],
+        align: ['none', 'none'],
+        rows: [
+          [[{ kind: 'text', text: '1' }], []],
+          [[{ kind: 'text', text: '1' }], [{ kind: 'text', text: '2' }]],
+        ],
+      },
+    ]);
+    expect(parseMarkdown('| A | B |\n| --- | --- |')).toEqual([
+      {
+        kind: 'table',
+        header: [[{ kind: 'text', text: 'A' }], [{ kind: 'text', text: 'B' }]],
+        align: ['none', 'none'],
+        rows: [],
+      },
+    ]);
+  });
+
+  it('ends a table at a blank line or another block, and starts one after a paragraph line', () => {
+    const text = [
+      'Intro',
+      '| A | B |',
+      '| --- | --- |',
+      '| 1 | 2 |',
+      '# Next',
+      '| C | D |',
+      '| --- | --- |',
+      '| 3 | 4 |',
+      '- Bullet',
+      '| E | F |',
+      '| --- | --- |',
+      '| 5 | 6 |',
+      '',
+      'After',
+    ].join('\n');
+    expect(parseMarkdown(text).map((b) => b.kind)).toEqual([
+      'paragraph',
+      'table',
+      'heading',
+      'table',
+      'list',
+      'table',
+      'paragraph',
+    ]);
+  });
+
+  it('keeps lines that only look like a table as a paragraph', () => {
+    for (const sample of [
+      '| A | B |\n| --- |',
+      '| A | B |\n| --- | --- | --- |',
+      '| A | B |\n| --- | nope |',
+      '| A | B |\n| : | --- |',
+      '| A | B |\n| 1 | 2 |',
+      'Heading\n---',
+      '|\n|',
+    ]) {
+      expect(
+        parseMarkdown(sample).every((b) => b.kind === 'paragraph'),
+        sample,
+      ).toBe(true);
+    }
+  });
+
+  it('stays linear on long or malformed table lines (50k well under 250 ms)', () => {
+    for (const text of [
+      `${'| a '.repeat(12_500)}\n${'| - '.repeat(12_500)}`,
+      `|${'`'.repeat(50_000)}|`,
+      `|${'\\|'.repeat(25_000)}|`,
+      `| ${'-'.repeat(50_000)}x |`,
+      'a | b | c\n--- | ---\n'.repeat(5_000),
+    ]) {
+      const start = performance.now();
+      parseMarkdown(text);
+      expect(performance.now() - start, text.slice(0, 10)).toBeLessThan(250);
+    }
+  });
+});
+
+describe('bx-markdown-editor tables (F-067-T06)', () => {
+  it('draws a real table with scope=col, column alignment, inline runs, and a focusable scroll region', async () => {
+    const { fixture, host, preview } = await render();
+    host.text.set(
+      [
+        '| Part | Material | Qty | Note |',
+        '| :--- | :---: | ---: | --- |',
+        '| **Lid** | `PETG` | 1 | [sheet](https://parts.example/lid) |',
+        '| Base | a \\| b | `x | y` | |',
+      ].join('\n'),
+    );
+    await fixture.whenStable();
+
+    const wrap = preview.querySelector<HTMLElement>('.bx-markdown-editor-table')!;
+    expect(wrap).not.toBeNull();
+    expect(wrap.getAttribute('tabindex')).toBe('0');
+    expect(wrap.getAttribute('role')).toBe('region');
+    expect(wrap.getAttribute('aria-label')).toBe('Part, Material, Qty, Note');
+
+    const headers = [...wrap.querySelectorAll('thead th')];
+    expect(headers.map((th) => [th.textContent?.trim(), th.getAttribute('scope')])).toEqual([
+      ['Part', 'col'],
+      ['Material', 'col'],
+      ['Qty', 'col'],
+      ['Note', 'col'],
+    ]);
+    expect(headers.map((th) => (th as HTMLElement).style.textAlign)).toEqual([
+      'start',
+      'center',
+      'end',
+      '',
+    ]);
+
+    const rows = [...wrap.querySelectorAll('tbody tr')];
+    expect(rows.length).toBe(2);
+    expect(rows[0]!.querySelector('strong')?.textContent).toBe('Lid');
+    expect(rows[0]!.querySelector('code')?.textContent).toBe('PETG');
+    expect(rows[0]!.querySelector('a')?.getAttribute('href')).toBe('https://parts.example/lid');
+    expect(
+      [...rows[0]!.querySelectorAll('td')].map((td) => (td as HTMLElement).style.textAlign),
+    ).toEqual(['start', 'center', 'end', '']);
+    expect([...rows[1]!.querySelectorAll('td')].map((td) => td.textContent?.trim())).toEqual([
+      'Base',
+      'a | b',
+      'x | y',
+      '',
+    ]);
+  });
+
+  it('keeps raw HTML and unsafe links in table cells as text and gives repeated tables unique region names', async () => {
+    const { fixture, host, preview } = await render();
+    host.text.set(
+      [
+        '| Preview | Link |',
+        '| --- | --- |',
+        '| <img src=x onerror="alert(1)"> | [bad](javascript:alert(2)) |',
+        '',
+        '| Preview |',
+        '| --- |',
+        '| Second |',
+        '',
+        '| Preview |',
+        '| --- |',
+        '| Third |',
+      ].join('\n'),
+    );
+    await fixture.whenStable();
+
+    expect(preview.querySelector('img, a')).toBeNull();
+    expect(preview.textContent).toContain('<img src=x onerror="alert(1)">');
+    const names = [...preview.querySelectorAll('.bx-markdown-editor-table')].map((el) =>
+      el.getAttribute('aria-label'),
+    );
+    expect(new Set(['Preview', ...names]).size).toBe(4);
+  });
+});
