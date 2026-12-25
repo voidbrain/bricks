@@ -494,7 +494,8 @@ test.describe('catalogue', () => {
 
     await openTheme(page, 'eva');
     const toggle = page
-      .locator('section[data-bx-theme="eva"] bx-toggle button[role="switch"]')
+      .locator('section[data-bx-theme="eva"]')
+      .getByRole('switch', { name: 'Telemetry relay' })
       .first();
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await toggle.focus();

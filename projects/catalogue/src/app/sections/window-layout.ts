@@ -5,6 +5,7 @@ import {
   BxFormField,
   BxIconButton,
   BxInput,
+  BxToggle,
   BxWindow,
   BxWindowLayout,
   BxWindowMessage,
@@ -26,9 +27,54 @@ import { CatalogueState } from '../catalogue-state';
     BxFormField,
     BxIconButton,
     BxInput,
+    BxToggle,
     BxTerminal,
   ],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  styles: [
+    ':host { display: contents; }',
+    CATALOGUE_STYLES,
+    `
+      .window-over-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bx-space-2);
+      }
+      .window-over-demo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bx-space-2);
+        border: var(--bx-line-width) solid var(--bx-border);
+        border-radius: var(--bx-radius);
+        background: var(--bx-surface);
+      }
+      .window-over-page {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bx-space-2);
+        padding: var(--bx-space-3);
+        overflow: auto;
+        box-sizing: border-box;
+      }
+      .window-over-page .hint {
+        margin: 0;
+      }
+      .window-over-layer .hint {
+        margin: var(--bx-space-2);
+      }
+      @media (min-width: 720px) {
+        .window-over-demo {
+          position: relative;
+          display: block;
+          block-size: 22rem;
+        }
+        .window-over-page,
+        .window-over-layer {
+          position: absolute;
+          inset: 0;
+        }
+      }
+    `,
+  ],
   template: `
     <h3>Window layout</h3>
     <p class="hint">
@@ -96,6 +142,44 @@ import { CatalogueState } from '../catalogue-state';
       </bx-window-layout>
       <ng-template #draftBadge><bx-badge tone="warn">not saved</bx-badge></ng-template>
     </div>
+    <p class="hint">
+      With <code>overPage</code>, empty parts of the area let presses, scrolling and hover reach the page behind;
+      windows and the minimized bar keep them.
+    </p>
+    <div class="window-over-wrap" data-testid="window-layout-over-page">
+      <div class="row">
+        <bx-toggle [(checked)]="overPage">Pass through empty area</bx-toggle>
+      </div>
+      <div class="window-over-demo">
+        <div class="window-over-page" tabindex="0" data-testid="over-page-under">
+          <div class="row">
+            <bx-button size="sm" (pressed)="overClicks.set(overClicks() + 1)">Ping relay</bx-button>
+            <span class="hint" data-testid="over-page-clicks">Pings: {{ overClicks() }}</span>
+          </div>
+          <bx-form-field label="Station note" style="max-inline-size: min(16rem, 100%)">
+            <bx-input value="Channel 4 clear." />
+          </bx-form-field>
+          @for (row of overRows; track row) {
+            <p class="hint">{{ row }}</p>
+          }
+        </div>
+        <bx-window-layout
+          class="window-over-layer"
+          [label]="'Windows over a page (' + key() + ')'"
+          [overPage]="overPage()"
+          [windowButtons]="true"
+          [minHeight]="120"
+          [(layout)]="overPlaces"
+        >
+          <ng-template bxWindow="signal" bxWindowTitle="Signal">
+            <p class="hint">42 ms · steady</p>
+          </ng-template>
+          <ng-template bxWindow="beacon" bxWindowTitle="Beacon">
+            <p class="hint">Channel 4 open.</p>
+          </ng-template>
+        </bx-window-layout>
+      </div>
+    </div>
   `,
 })
 export class CatWindowLayoutSection {
@@ -136,6 +220,30 @@ export class CatWindowLayoutSection {
     { id: 'checks', x: 0.5, y: 0, width: 0.5, height: 0.5 },
     { id: 'visits', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
   ];
+  protected readonly overPage = signal(true);
+  protected readonly overClicks = signal(0);
+  protected readonly overPlaces = signal<readonly WindowRect[]>([
+    { id: 'signal', x: 0.55, y: 0, width: 0.45, height: 0.5 },
+    { id: 'beacon', x: 0.55, y: 0.5, width: 0.45, height: 0.5 },
+  ]);
+  protected readonly overRows = [
+    'Relay north · channel 4 · steady',
+    'Relay east · channel 7 · waiting',
+    'Relay south · channel 9 · steady',
+    'Relay west · channel 11 · quiet',
+    'Beacon north · log archived',
+    'Beacon east · antenna clear',
+    'Beacon south · link steady',
+    'Beacon west · battery ok',
+    'Station ridge · standby',
+    'Station valley · standby',
+    'Station harbor · standby',
+    'Station pier · standby',
+    'Station bluff · standby',
+    'Station cove · standby',
+    'Station mesa · standby',
+    'Station shoal · standby',
+  ] as const;
   protected close(id: string): void {
     this.open.update((all) => all.filter((w) => w.id !== id));
   }

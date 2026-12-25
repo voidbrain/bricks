@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 260 h agent + 0.25 h owner across 179 open steps of 38 features and 41 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 261 h agent + 0.25 h owner across 180 open steps of 38 features and 41 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3758,7 +3758,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-095-T03 — bx-window-layout: a window maximizes, and minimizes to a small bar (Implemented; verification pending).
 
@@ -3773,7 +3773,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-095-t03"></a>F-095-T03 — bx-window-layout: a window maximizes, and minimizes to a small bar | — | 0 h | 2 h | Implemented; verification pending | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #654](https://github.com/voidbrain/bricks/pull/654) recorded; [PR #655](https://github.com/voidbrain/bricks/pull/655) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 6 steps recorded) | 2 h | 5 of 6 completed | | |
+| 🟢 Small | <a id="f-095-t07"></a>F-095-T07 — A window layout can lie over a page that stays usable where no window stands | — | 0 h | 1 h | Implemented; verification pending | library | [PR #684](https://github.com/voidbrain/bricks/pull/684) implemented |
+| 🟡 Medium | **Total** | — | 0 h (0 of 7 steps recorded) | 3 h | 5 of 7 completed | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -3794,7 +3795,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-095-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T03: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #654](https://github.com/voidbrain/bricks/pull/654) recorded; [PR #655](https://github.com/voidbrain/bricks/pull/655) recorded · F-095-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T05: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T06: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded. — |
+| PR / evidence | Steps: F-095-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T03: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #654](https://github.com/voidbrain/bricks/pull/654) recorded; [PR #655](https://github.com/voidbrain/bricks/pull/655) recorded · F-095-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T05: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T06: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T07: [PR #684](https://github.com/voidbrain/bricks/pull/684) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
