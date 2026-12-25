@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-067-T06",
+  "parent": "F-067",
+  "title": "The Markdown preview draws tables",
+  "goal": "Notes with a table read as a table in bx-markdown-editor's preview",
+  "status": "implemented",
+  "acceptance": [
+    "Owner, 2026-12-25 in chat: 'blueprints markdown preview dont render tables'",
+    "A GitHub-style table (a header row, a row of dashes, body rows) is drawn as a real table with header cells; :--- , :---: and ---: align a column; bold, italic, code and links work in cells; an escaped pipe and a pipe in code stay text",
+    "Lines that only look like a table stay a paragraph; a row with fewer cells is filled, extra cells are dropped; raw HTML still shows as typed",
+    "A table wider than the preview scrolls on its own and is reached by keyboard; unit tests and axe, failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-25",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 685,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
