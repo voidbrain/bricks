@@ -64,6 +64,7 @@ export * from './spinner';
 export * from './swipe-confirm';
 export * from './theme-switch';
 export * from './file-drop';
+export * from './file-button';
 export * from './photo-strip';
 export * from './mock-compare';
 export * from './sparkline';

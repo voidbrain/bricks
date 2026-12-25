@@ -24,6 +24,7 @@ import { CatFormFieldSection } from './sections/form-field';
 import { CatToggleSection } from './sections/toggle';
 import { CatSwipeToConfirmSection } from './sections/swipe-to-confirm';
 import { CatFileDropSection } from './sections/file-drop';
+import { CatFileButtonSection } from './sections/file-button';
 import { CatWiringBoardSection } from './sections/wiring-board';
 import { CatPhotoStripSection } from './sections/photo-strip';
 import { CatEditableTableSection } from './sections/editable-table';
@@ -119,6 +120,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatToggleSection,
     CatSwipeToConfirmSection,
     CatFileDropSection,
+    CatFileButtonSection,
     CatWiringBoardSection,
     CatPhotoStripSection,
     CatEditableTableSection,
@@ -286,6 +288,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-file-drop-section />
+      }
+      @defer (on immediate) {
+        <cat-file-button-section />
       }
       @defer (on immediate) {
         <cat-wiring-board-section [key]="key" />
