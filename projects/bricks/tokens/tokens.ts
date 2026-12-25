@@ -71,6 +71,7 @@ export const COMPONENT_TOKENS = [
   '--bx-control-radius',
   '--bx-control-letter-spacing',
   '--bx-control-height',
+  '--bx-control-height-sm',
   '--bx-control-padding',
   '--bx-control-padding-sm',
   '--bx-badge-outline-bg',

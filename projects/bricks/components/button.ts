@@ -69,7 +69,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
     }
     .bx-button[data-size='sm'] {
       gap: var(--bx-space-1);
-      min-block-size: 24px;
+      min-block-size: var(--bx-control-height-sm);
       padding: var(--bx-control-padding-sm);
       font-size: var(--bx-font-size-sm);
     }
