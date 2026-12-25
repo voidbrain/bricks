@@ -4,10 +4,11 @@
   "parent": "F-074",
   "title": "The browser test of the owner kinds waits until the river is drawn",
   "goal": "The browser test of the owner kinds waits until the river is drawn",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test of F-074-T01 read the ticks once, before the river was drawn: it failed in two themes at the start of a run on 2026-12-23 and then passed 20 of 20.",
-    "It waits for the ticks; what it expects of them is unchanged."
+    "It waits for the ticks; what it expects of them is unchanged.",
+    "2026-12-26, closed (derived closing, F-034-T02): #664 merged 2026-12-24, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 664,
       "note": "recorded"
+    },
+    {
+      "pr": 686,
+      "note": "derived closing 2026-12-26"
     }
   ],
   "areas": [

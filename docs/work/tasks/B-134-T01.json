@@ -4,9 +4,10 @@
   "parent": "B-134",
   "title": "A resized window goes back to its old size, and the active one stays under the others",
   "goal": "A resized window goes back to its old size, and the active one stays under the others",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today"
+    "A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today",
+    "2026-12-26, closed (derived closing, F-034-T02): #681 merged 2026-12-25, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
     "reviewed": "2026-12-25",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 681,
       "note": "implemented"
+    },
+    {
+      "pr": 686,
+      "note": "derived closing 2026-12-26"
     }
   ],
   "areas": [
