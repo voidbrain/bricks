@@ -4,11 +4,12 @@
   "parent": "B-084",
   "title": "The browser tests at 45 to 67 s open one theme per page",
   "goal": "The browser tests at 45 to 67 s open one theme per page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "#642's run 51279783039 failed in catalogue part 1 on the half-time check alone: F-017-T17's folded heads took 61.7 s of 120. The part's saved report shows seven more at 45 to 58 s: the page around the theme sections, B-009, F-054-T05, F-033-T14, F-073-T01, F-017-T21, T23 and T27, and the still topology map. The other parts passed and saved no times (B-084-T18)",
     "Each opens the one theme it checks, or is split; no check is lost and no limit raised",
-    "2026-12-23, on fix/b-084-test-times"
+    "2026-12-23, on fix/b-084-test-times",
+    "2026-12-24, closed (derived closing, F-034-T02): #643 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 643,
       "note": "recorded"
+    },
+    {
+      "pr": 663,
+      "note": "derived closing 2026-12-24"
     }
   ],
   "areas": [
