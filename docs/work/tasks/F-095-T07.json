@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-095-T07",
+  "parent": "F-095",
+  "title": "A window layout can lie over a page that stays usable where no window stands",
+  "goal": "NERV's Coding page can let its windows move over the whole page (nerv:F-174-T75)",
+  "status": "implemented",
+  "acceptance": [
+    "Owner of NERV, 2026-12-25 in chat: 'draggable windows in code should be able to be drag all around the page, not only the section'",
+    "A new input, off by default, makes the empty part of the area let pointer presses, scrolling and hovering through to the page under it; windows, their handles, the bar of minimized windows and its buttons take them as today",
+    "Off, nothing changes. A drag that passes over empty parts goes on; snap lines, keyboard moves, presets, maximize and minimize work the same in both",
+    "Below narrowWidth the tabs take presses as today",
+    "Unit tests and a browser test with axe, failing first; the catalogue's page shows it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-25",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 684,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
