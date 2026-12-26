@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-file-tree: ask for a menu on a row, by right-click and by keyboard",
   "goal": "A page offers actions on a folder or a file",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T13 (\"Open a terminal here\" on a folder). Its owner, 2026-12-22 about 23:15 in chat: \"open in terminal on a tree folder?\"",
     "An output like `menuRequest` of `bx-work-graph`, with the row's path and the place for a `bx-menu`: on right-click, on Shift+F10 and the menu key, and on a long press on touch. The page draws the menu",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.75
+    "estimate": "0.25 h remaining",
+    "basis": "Implemented 2026-12-26; what remains is reading CI (its unit and browser suites did not run in the job's sandbox) and closing. Estimated at agent speed, not a measurement.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
