@@ -27,3 +27,28 @@ test('a block bx-button and its inner button take the container width, a plain o
     ).toEqual([]);
   }
 });
+
+test('one display: none class or hidden leaves a block bx-button shown; !important or a hidden wrapper hides it, as the style guide says (F-009-T06)', async ({
+  page,
+}) => {
+  await page.goto(`/?theme=${THEMES[0]}`);
+  await page.addStyleTag({
+    content: '.t06-gone { display: none; } .t06-gone-important { display: none !important; }',
+  });
+  const sample = page.locator(`section[data-bx-theme="${THEMES[0]}"]`).getByTestId('block-buttons');
+  const host = sample.locator('bx-button').first();
+  await expect(host).toBeVisible();
+
+  await host.evaluate((el) => el.classList.add('t06-gone'));
+  await expect(host).toHaveCSS('display', 'block');
+  await host.evaluate((el) => el.classList.replace('t06-gone', 't06-gone-important'));
+  await expect(host).toBeHidden();
+  await host.evaluate((el) => el.classList.remove('t06-gone-important'));
+
+  await host.evaluate((el) => el.toggleAttribute('hidden', true));
+  await expect(host).toHaveCSS('display', 'block');
+  await host.evaluate((el) => el.toggleAttribute('hidden', false));
+
+  await sample.evaluate((el) => el.classList.add('t06-gone'));
+  await expect(host).toBeHidden();
+});
