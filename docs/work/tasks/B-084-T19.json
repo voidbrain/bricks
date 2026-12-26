@@ -4,12 +4,13 @@
   "parent": "B-084",
   "title": "No browser test waits on the whole catalogue page for something that appears later",
   "goal": "No browser test waits on the whole catalogue page for something that appears later",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Measured 2026-12-23 with Playwright 1.65.1 (F-058-T02): on the page with every theme (117,000 elements) `toBeVisible` for a button that is not there at its first look misses its 5 s limit, 6 of 6 times, for a plain button that a script adds after 60 ms as well; with one theme (19,700 elements) it takes 0.4 s",
     "Every test in e2e/catalogue.spec.ts without the tag @one-theme that acts and then waits for something to appear opens one theme (`openTheme`), or its reason not to is in the test; its checks stay the same, no limit is raised",
     "A test that needs every theme at once keeps the whole page and looks for what appears in the page itself (`waitForFunction`)",
-    "Seen once in the review of F-058-T02 (2026-12-23, 1 of 21 runs, load about 30): \"a live timeline follows its end…\" read the list 32 px from its end in the `eva` theme and got no further answer in 5 s, though the scroll log shows it at its end after about 100 ms, following on; 32 px is the first frame of the smooth scroll. If CI shows it, look at the trace before touching timeline.ts"
+    "Seen once in the review of F-058-T02 (2026-12-23, 1 of 21 runs, load about 30): \"a live timeline follows its end…\" read the list 32 px from its end in the `eva` theme and got no further answer in 5 s, though the scroll log shows it at its end after about 100 ms, following on; 32 px is the first frame of the smooth scroll. If CI shows it, look at the trace before touching timeline.ts",
+    "2026-12-27, implemented on coding/b-084-t19-9f0ceaf9: 33 tests open one theme (@one-theme), the bx-swipe-confirm touch test opens simple alone in its own context, and F-033-T08's 320 px test, which needs every theme, asks the page (`waitForFunction`). Pending: CI's browser run, as no browser starts in the job"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed: about 80 tests to read, the ones that wait to change, one run. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "estimate": "0.25 h agent remaining",
+    "basis": "2026-12-27: the tests are changed; CI's browser run remains to be read. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0.25
   },
   "category": "code",
   "areas": [
