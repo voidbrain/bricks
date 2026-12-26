@@ -4,7 +4,7 @@
   "parent": "B-060",
   "title": "bx-river: the look of its lines in a sheet of its own",
   "goal": "The next change to the river's look fits the build's limit",
-  "status": "closed",
+  "status": "implemented",
   "acceptance": [
     "The rules move as they are and stay last, so the compiled styles are the same, in the same order",
     "No sheet of bx-river over the warning of 10 kB; the limits in angular.json unchanged",
@@ -44,6 +44,10 @@
     {
       "pr": 670,
       "note": "recorded"
+    },
+    {
+      "pr": 693,
+      "note": "implemented"
     }
   ],
   "areas": [
