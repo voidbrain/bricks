@@ -477,10 +477,18 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       gap: var(--bx-space-1);
       white-space: nowrap;
     }
+    /* F-033-T57: a label longer than its room is cut, never the status after it; the tooltip has it whole. */
     .bx-bb-label {
+      min-inline-size: 0;
+      overflow: hidden;
       font-weight: var(--bx-font-weight-bold);
+      text-overflow: ellipsis;
     }
-    .bx-bb-head > :not(.bx-bb-meta) {
+    /* The rest of the line is for the status and the count. */
+    .bx-bb-head:has(.bx-bb-meta) > .bx-bb-label {
+      max-inline-size: 45%;
+    }
+    .bx-bb-head > bx-badge {
       flex: none;
     }
     .bx-bb-queue,
