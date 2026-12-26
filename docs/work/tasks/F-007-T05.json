@@ -4,7 +4,7 @@
   "parent": "F-007",
   "title": "Changelog: every app with bx-theme-switch will offer Hobo",
   "goal": "Review of #425: consumers need to know that the new theme appears in their switch",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Before the release that carries #425, changelog/unreleased/F-007-T03-hobo-theme.md says that every app with bx-theme-switch will offer Hobo (🗿 Clay does), because the switch lists every theme and has no input to limit it"
   ],
@@ -25,12 +25,20 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. 2026-12-26: no work remains.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
+    {
+      "pr": 425,
+      "note": "the changelog sentence (c5a04046, 839169ea)"
+    },
+    {
+      "pr": 642,
+      "note": "released in 0.41.0"
+    },
     {
       "pr": 606,
       "note": "recorded"
