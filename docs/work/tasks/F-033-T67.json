@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-river: opening a batch moves only what is below it in its own queue",
   "goal": "bx-river: opening a batch moves only what is below it in its own queue",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-26 in chat: \"why expanding a batch pushes down others?\". Read in river.ts: all queues share the rows of the start times, so a row is as tall as its tallest card and every later row of every queue moves down",
     "Failing browser test first: with three queues, opening a batch leaves the other queues' batches where they are while the space down to its own queue's next batch is enough; the start times on the rail still stand at their batches, and the lines follow",
-    "Checked in light, dark and Eva, at 1440 and 390 px, axe clean; a picture before and after for the owner"
+    "Checked in light, dark and Eva, at 1440 and 390 px, axe clean; a picture before and after for the owner",
+    "2026-12-26, implemented: each row of start times is as high as its closed cards, and grows only by what the next card of an opened one's own queue needs; the opened card hangs over the rows below in its own column. When its own next batch has to move down, the rows from there on move with it, as the start times are shared. A day line stays below all that is above it. e2e/river-opens-alone.spec.ts failed first (240 px), then passed in every theme, light and dark, 1440 and 390 px, axe clean; 156 unit tests of the river pass."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement.",
+    "estimate": "0 h agent",
+    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement. 2026-12-26: built; CI and landing remain.",
     "reviewed": "2026-12-26",
-    "agentHours": 3
+    "agentHours": 0,
+    "baselineAgentHours": 3
   },
   "category": "code",
   "prs": [
