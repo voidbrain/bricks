@@ -535,6 +535,8 @@ interface RiverRow {
   readonly key: string;
   readonly time?: string;
   readonly dayLine?: string;
+  /** F-033-T66: a batch here comes right under one of its own queue, with no other row between them. */
+  readonly follows?: boolean;
   readonly batches: readonly RiverBatch[];
 }
 
@@ -960,11 +962,14 @@ const LATE = 300;
             }
             @for (row of rows()[zone]; track row.key) {
               @if (row.dayLine) {
-                <p class="bx-rv-axisday">
+                <p class="bx-rv-axisday" [attr.data-follows]="row.follows ? '' : null">
                   <bx-icon name="calendar" /><span>{{ row.dayLine }}</span>
                 </p>
               }
-              <div class="bx-rv-cols">
+              <div
+                class="bx-rv-cols"
+                [attr.data-follows]="row.follows && !row.dayLine ? '' : null"
+              >
                 @if (row.time && !phoneBoard()) {
                   <span class="bx-rv-rail">{{ row.time }}</span>
                 }
@@ -1722,6 +1727,13 @@ const LATE = 300;
       column-gap: var(--bx-rv-gap);
       row-gap: var(--bx-river-gap);
     }
+    /* F-033-T66: rows are close, as another queue's card is between most; two of one queue keep the river's gap. */
+    .bx-rv-cols[data-follows] {
+      margin-block-start: calc(var(--bx-river-gap) - var(--bx-space-2));
+    }
+    .bx-rv-axisday[data-follows] {
+      padding-block: var(--bx-space-2);
+    }
     .bx-rv-head,
     .bx-rv-zone-label {
       color: var(--bx-text-muted);
@@ -2171,6 +2183,11 @@ export class BxRiver {
       for (const zone of ['queued', 'future'] as const)
         out[zone] = [{ key: zone, time: rail ? earliest(z[zone]) : undefined, batches: z[zone] }];
     }
+    for (const zone of ['running', 'queued', 'future'] as const)
+      out[zone] = out[zone].map((row, i, all) => {
+        const above = new Set(all[i - 1]?.batches.map((b) => b.queue));
+        return { ...row, follows: row.batches.some((b) => above.has(b.queue)) };
+      });
     if (!rail) return out;
     let day: string | undefined;
     for (const zone of ['running', 'queued', 'future'] as const)

@@ -3655,19 +3655,26 @@ test.describe('catalogue', () => {
       );
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
       const stacked = box.locator('bx-batch-band').first();
-      // F-033-T26 (deliberate change): a stacked band shows no step icons, and at most `openCards` open cards.
+      // F-033-T26 (deliberate change): a stacked band shows no step icons.
+      // F-033-T68 (deliberate change, owner 2026-12-26, "remove the +n more"): every open card shows, in one list.
       const ticks = box.locator('bx-batch-band[data-queued]');
       // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): each tick is a button named with its step.
       await expect(ticks.getByRole('list', { name: 'Passi' }).getByRole('button')).toHaveCount(5);
       await expect(ticks.getByRole('button', { name: 'S-44: da fare, tuo' })).toBeVisible();
       await expect(ticks.getByRole('button', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
-      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
+      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
       // F-033-T59 (deliberate change to F-033-T30, owner 2026-12-23: the bar stays in both views).
       await expect(stacked.locator('bx-meter')).toHaveCount(1);
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
       await stacked.locator('.bx-bb-stack summary').first().click();
-      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
+      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
+      // The folded cards keep the edges of the open ones.
+      const edge = (l: typeof stacked) => l.first().evaluate((e) => e.getBoundingClientRect().left);
+      expect(await edge(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card'))).toBeCloseTo(
+        await edge(stacked.locator('.bx-bb-stack > bx-step-card')),
+        0,
+      );
       await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
       await expect(events).toHaveText('step: S-43');
       const queued = box.locator('bx-batch-band[data-queued]');
@@ -3934,16 +3941,15 @@ test.describe('catalogue', () => {
         await expect(b8.locator('bx-step-card')).toHaveCount(8);
         await expect(b8.locator('bx-step-card').first()).toBeVisible();
         await fold.locator('summary').click();
-        // The rest of the open steps past `openCards` fold into "+ N more".
+        // F-033-T68: no "+ N more": only the done steps fold.
         const sample = page
           .locator(
             `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"] bx-batch-band`,
           )
           .first();
-        await expect(sample.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
+        await expect(sample.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
         await expect(sample.locator('.bx-bb-stack > bx-disclosure summary')).toHaveText([
           '✓ 2 done',
-          '+ 1 more',
         ]);
         for (const box of ['river-mock', 'batch-bands-steps']) {
           const results = await new AxeBuilder({ page })
