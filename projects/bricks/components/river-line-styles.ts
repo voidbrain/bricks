@@ -3,6 +3,25 @@
  * the ones in river.ts. The build limits the size of one sheet, and the river's own had none left.
  */
 export const RIVER_LINE_STYLES = `
+    /* B-106-T06: 100cqi in the river is the width it has before it scrolls. */
+    .bx-rv-scroll {
+      container-type: inline-size;
+    }
+    /* What the least columns and gaps miss of that width: when anything, the river scrolls anyway, and the gaps take the room for three lines at once. */
+    .bx-rv[data-needs='all'] {
+      --bx-rv-short: calc(
+        var(--bx-rv-rail, 0px) + var(--bx-rv-columns, 1) * var(--bx-rv-column-min) +
+          (var(--bx-rv-columns, 1) - 1) * var(--bx-rv-gap-fit) - 100cqi
+      );
+      --bx-rv-gap-least: calc(
+        var(--bx-rv-gap-fit) +
+          clamp(
+            0px,
+            1000 * var(--bx-rv-short),
+            max(0px, var(--bx-river-gap-lines) - var(--bx-rv-gap-fit))
+          )
+      );
+    }
     /* F-033-T55: over the cards' edges, where the lines start and end, and the now line. */
     .bx-rv-returns {
       z-index: 2;

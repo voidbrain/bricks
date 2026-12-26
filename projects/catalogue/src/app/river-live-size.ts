@@ -51,3 +51,24 @@ export const LIVE_BATCHES: readonly RiverBatch[] = LIVE_QUEUES.flatMap((queue, q
     };
   }),
 );
+
+export const MANY_QUEUES: readonly string[] = [...LIVE_QUEUES, 'Queue E', 'Queue F'];
+
+/** B-106-T06: more queues than fit, two batches each; the second waits on the first of the queue before it. */
+export const MANY_BATCHES: readonly RiverBatch[] = MANY_QUEUES.flatMap((queue, q) =>
+  [0, 1].map((i): RiverBatch => ({
+    id: `many-${'abcdef'[q]}${i + 1}`,
+    label: `${'ABCDEF'[q]}·${31 + i}`,
+    queue,
+    zone: i ? 'queued' : 'running',
+    status: i ? 'waiting' : 'running',
+    done: i ? 0 : 1,
+    total: 4,
+    hoursLeft: 4,
+    steps: Array.from({ length: 4 }, (_, n): BatchBandStep => ({
+      id: `S-${700 + 10 * q + 4 * i + n}`,
+      state: !i && !n ? 'done' : 'todo',
+    })),
+    dependsOn: i && q ? [`many-${'abcdef'[q - 1]}1`] : [],
+  })),
+);

@@ -4,12 +4,16 @@
   "parent": "B-106",
   "title": "The River keeps room for its dependency lines where it scrolls sideways",
   "goal": "With every line on and more queues than fit, bx-river widens the gaps between its columns itself",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "With more queues than fit, the gaps shrink to the least size and no dependency line has room, though the river scrolls sideways anyway (five queues at 1440 px, found in the review of NERV #2494): then the gaps keep room for three lines; where the queues fit, nothing changes",
     "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)",
     "2026-12-23, seen in NERV F-238-T13: a third line can miss a 46 px gap by about 2 px, as the first two take their tracks from one edge; pack them so that three fit",
-    "2026-12-23, from the review of NERV F-238-T13: the River's rule for a wait without a line of its own (impliedNeeds, throughNeeds) is exported, and NERV drops its copy (waitsThrough in src/river-reasons.ts). Until then a change in either can make the card's words and the lines disagree; so can a later round of a queue that starts earlier, as Bricks orders by start and NERV by round"
+    "2026-12-23, from the review of NERV F-238-T13: the River's rule for a wait without a line of its own (impliedNeeds, throughNeeds) is exported, and NERV drops its copy (waitsThrough in src/river-reasons.ts). Until then a change in either can make the card's words and the lines disagree; so can a later round of a queue that starts earlier, as Bricks orders by start and NERV by round",
+    "2026-12-27, implemented on branch coding/b-106-t06-9a429a0e (#642 only recorded the step): `--bx-river-gap-lines` (46 px) is the least gap with every line on, only where the queues do not fit; a third line from a column further fits in it; `impliedNeeds`, `throughNeeds` and `RiverNeed` are exported. Gaps under 46 px place their lines as before",
+    "2026-12-27, tests: unit tests for the third line and the exports; e2e/river-gap.spec.ts for four, five and six queues, not run in the job (no browser there): the PR's CI is its first run",
+    "2026-12-27, known limit: when lines run both ways in one 46 px gap, 4 of 27 orders of three still leave the third without room, and its card says it in words; a sure fit for every order needs a wider gap",
+    "NERV's part, in NERV's own backlog: drop its `--bx-river-gap-min` rule and its copy `waitsThrough`"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +34,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

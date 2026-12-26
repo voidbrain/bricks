@@ -1655,8 +1655,7 @@ const LATE = 300;
       /* B-096: the river keeps the place itself, in every browser. */
       overflow-anchor: none;
       overscroll-behavior: contain;
-      cursor: grab;
-    }
+      cursor: grab;    }
     .bx-rv-scroll[data-panning] {
       cursor: grabbing;
       user-select: none;
@@ -1665,7 +1664,8 @@ const LATE = 300;
     .bx-rv {
       --bx-rv-gaps: max(var(--bx-rv-columns, 1) - 1, 1);
       --bx-rv-column-min: var(--bx-river-column-min);
-      --bx-rv-gap-least: var(--bx-river-gap-min);
+      --bx-rv-gap-fit: var(--bx-river-gap-min);
+      --bx-rv-gap-least: var(--bx-rv-gap-fit);
       --bx-rv-gap-wish: var(--bx-rv-gap-least);
       /* B-106: as wide as the lines want it, while the columns leave the room; it never makes the river scroll. */
       --bx-rv-gap-min: max(
@@ -1696,7 +1696,7 @@ const LATE = 300;
       );
     }
     .bx-rv[data-returns] {
-      --bx-rv-gap-least: max(var(--bx-river-gap-min), var(--bx-river-gap-return));
+      --bx-rv-gap-fit: max(var(--bx-river-gap-min), var(--bx-river-gap-return));
     }
     .bx-rv[data-needs='some'] {
       --bx-rv-gap-wish: max(var(--bx-rv-gap-least), var(--bx-river-gap-return));
