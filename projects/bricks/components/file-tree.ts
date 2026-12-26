@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   inject,
@@ -9,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { BxIcon } from './icon';
+import type { MenuPoint } from './menu';
 
 /**
  * One file or folder in a `bx-file-tree`. A folder whose `children` are undefined has not been loaded yet: opening it
@@ -20,6 +22,16 @@ export interface FileTreeEntry {
   readonly kind: 'file' | 'folder';
   readonly children?: readonly FileTreeEntry[];
 }
+
+/** A row asked for its menu: the row's path and where a `bx-menu` opens (its `point`), in viewport pixels. */
+export interface FileTreeMenuRequest {
+  readonly path: string;
+  readonly point: MenuPoint;
+}
+
+/** How long a finger rests on a row to ask for its menu, and how far it may move meanwhile, as in `bx-work-graph`. */
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 8;
 
 /** `text` cut to `max` characters in the middle, keeping its start and its end (the extension). */
 export function truncateMiddle(text: string, max: number): string {
@@ -44,6 +56,9 @@ interface Row {
  * folders' paths, `[(selected)]` the selected path; `opened` reports a folder that opens (load its children then).
  * A name longer than `maxName` characters is cut in the middle on screen, with the full name for screen readers and
  * the full path as the row's tooltip.
+ * F-006-T29: a right click, Shift+F10, the Menu key or a long press on a row selects it, opens nothing and emits
+ * `menuRequest`; the page draws the `bx-menu`, which gives the focus back to the row. While no page listens to
+ * `menuRequest`, the browser's own menu shows.
  */
 @Component({
   selector: 'bx-file-tree',
@@ -65,9 +80,16 @@ interface Row {
           [attr.aria-selected]="selected() === e.path"
           [attr.title]="e.path"
           [tabindex]="e.path === focusPath() ? 0 : -1"
+          [class.bx-ft-asks]="listened"
           [style.padding-inline-start]="'calc(' + (row.level - 1) + ' * var(--bx-space-4) + var(--bx-space-1))'"
           (click)="activate(e)"
           (focus)="current.set(e.path)"
+          (contextmenu)="contextMenu($event, e.path)"
+          (pointerdown)="pressStart($event, e.path)"
+          (pointermove)="pressMove($event)"
+          (pointerup)="pressEnd()"
+          (pointercancel)="pressEnd()"
+          (touchend)="touchEnd($event)"
         >
           <span class="bx-ft-twisty" aria-hidden="true">
             @if (e.kind === 'folder') {
@@ -98,6 +120,11 @@ interface Row {
       white-space: nowrap;
       cursor: pointer;
     }
+    /* A long press asks for the menu, so it must not start a text selection. */
+    .bx-ft-asks {
+      -webkit-user-select: none;
+      user-select: none;
+    }
     .bx-ft-row:hover {
       background: color-mix(in srgb, var(--bx-listbox-active) 12%, transparent);
     }
@@ -122,9 +149,27 @@ export class BxFileTree {
   readonly label = input('Files');
   readonly maxName = input(32);
   readonly opened = output<string>();
+  readonly menuRequest = output<FileTreeMenuRequest>();
 
   protected readonly current = signal('');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Whether the page listens to `menuRequest`: `output()` does not say, so its `subscribe` is watched. */
+  protected listened = false;
+  /** A finger resting on a row, until it asks for the row's menu. */
+  private press: { id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null =
+    null;
+  /** The touch still down has asked: its contextmenu does not ask again, and lifting it is no click. */
+  private pressed = false;
+
+  constructor() {
+    const subscribe = this.menuRequest.subscribe.bind(this.menuRequest);
+    this.menuRequest.subscribe = (listener) => {
+      this.listened = true;
+      return subscribe(listener);
+    };
+    inject(DestroyRef).onDestroy(() => this.pressEnd());
+  }
 
   protected readonly rows = computed(() => {
     const open = new Set(this.expanded()),
@@ -167,14 +212,63 @@ export class BxFileTree {
     else this.selected.set(entry.path);
   }
 
+  private rowElement(path: string): HTMLElement | null {
+    return this.host.nativeElement.querySelector(`[data-path="${CSS.escape(path)}"]`);
+  }
+
   private focus(path: string): void {
     this.current.set(path);
     // After the rows render, so a row that just appeared can take focus.
-    queueMicrotask(() =>
-      this.host.nativeElement
-        .querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`)
-        ?.focus(),
-    );
+    queueMicrotask(() => this.rowElement(path)?.focus());
+  }
+
+  /** Selects the row and asks for its menu. The row takes the focus first: `bx-menu` gives it back there. */
+  private ask(path: string, point: MenuPoint): void {
+    this.rowElement(path)?.focus();
+    this.selected.set(path);
+    this.menuRequest.emit({ path, point });
+  }
+
+  protected contextMenu(event: MouseEvent, path: string): void {
+    if (!this.listened) return;
+    event.preventDefault();
+    if (this.pressed) return;
+    // The browser's own long press came first: the finger is still down.
+    this.pressed = this.press !== null;
+    this.pressEnd();
+    this.ask(path, { x: event.clientX, y: event.clientY });
+  }
+
+  protected pressStart(event: PointerEvent, path: string): void {
+    this.pressEnd();
+    this.pressed = false;
+    if (!this.listened || event.pointerType !== 'touch') return;
+    const { pointerId: id, clientX: x, clientY: y } = event;
+    const timer = setTimeout(() => {
+      this.press = null;
+      this.pressed = true;
+      this.ask(path, { x, y });
+    }, LONG_PRESS_MS);
+    this.press = { id, x, y, timer };
+  }
+
+  protected pressMove(event: PointerEvent): void {
+    const p = this.press;
+    if (
+      p?.id === event.pointerId &&
+      Math.hypot(event.clientX - p.x, event.clientY - p.y) > LONG_PRESS_SLOP
+    )
+      this.pressEnd();
+  }
+
+  protected pressEnd(): void {
+    if (this.press) clearTimeout(this.press.timer);
+    this.press = null;
+  }
+
+  /** Lifting the finger after a long press sends no click: it would open the folder and take the menu's focus. */
+  protected touchEnd(event: Event): void {
+    if (this.pressed) event.preventDefault();
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -182,6 +276,13 @@ export class BxFileTree {
     const at = rows.findIndex((r) => r.entry.path === this.focusPath());
     const row = rows[at];
     if (!row) return;
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      if (!this.listened) return;
+      event.preventDefault();
+      const box = this.rowElement(row.entry.path)!.getBoundingClientRect();
+      this.ask(row.entry.path, { x: box.left, y: box.bottom });
+      return;
+    }
     const go = (i: number) =>
       this.focus(rows[Math.max(0, Math.min(rows.length - 1, i))]!.entry.path);
     const e = row.entry;
