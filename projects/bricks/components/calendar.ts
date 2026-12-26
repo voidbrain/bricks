@@ -1002,6 +1002,10 @@ export class BxCalendar {
   protected readonly markKinds = MARK_KINDS;
   protected readonly markIcon = MARK_ICONS;
   protected readonly words = computed(() => ({ ...MARK_LABELS, ...this.markLabels() }));
+  /**
+   * F-029-T15: replaces the view buttons' words, "Week" and "Month" by default, and the accessible name of their
+   * group, by default `label` and " view" ("Calendar view"); a word left out keeps its default.
+   */
   readonly viewLabels = input<Partial<CalendarViewLabels>>({});
   protected readonly viewWords = computed(() => ({
     week: 'Week',
