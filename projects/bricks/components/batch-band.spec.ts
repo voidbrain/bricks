@@ -33,6 +33,17 @@ function make(inputs: Record<string, unknown>) {
 const button = (el: HTMLElement) => el.querySelector('button') as HTMLButtonElement;
 
 describe('BxBatchBand', () => {
+  // F-033-T57: the head cuts a long label with an ellipsis (e2e/batch-band-label.spec.ts); the tooltip has it whole.
+  it('cuts a long label with an ellipsis and keeps it whole in its tooltip and its name, in both zooms', () => {
+    const label = 'Night maintenance of the shared shelves 1·1';
+    for (const genes of [false, true]) {
+      const { el } = make({ batch: { ...batch, label }, genes });
+      expect(getComputedStyle(el.querySelector('.bx-bb-label')!).textOverflow).toBe('ellipsis');
+      expect(button(el).getAttribute('title')).toContain(label);
+      expect(button(el).getAttribute('aria-label')).toContain(label);
+    }
+  });
+
   it('lists its four statuses', () => {
     expect(BATCH_BAND_STATUSES).toEqual(['running', 'waiting', 'done', 'blocked']);
   });
