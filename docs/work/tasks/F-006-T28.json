@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "A busy state for bx-button, bx-icon-button and a bx-menu item",
   "goal": "A button shows that its action is running, in place and without moving anything",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: nerv:F-266. Owner 2026-12-22 in chat: \"a loader when something doing, like buttons, a feedback if failed, done etc\"",
     "`bx-button` and `bx-icon-button` take `busy`: a small spinner takes the place of the words or the icon, and the width and height stay the same (the words keep their room)",

@@ -13,6 +13,7 @@ import {
 import { BxIcon } from './icon';
 import { clipBounds } from './clip-bounds';
 import type { ButtonSize } from './button';
+import { BxSpinnerRing } from './spinner';
 
 export const ICON_BUTTON_KINDS = ['button', 'toggle', 'switch'] as const;
 /** `button` acts once; `toggle` is pressed or not (`aria-pressed`); `switch` is on or off (`role="switch"`). */
@@ -31,7 +32,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'bx-icon-button',
-  imports: [BxIcon],
+  imports: [BxIcon, BxSpinnerRing],
   host: {
     '(mouseenter)': 'hover()',
     '(mouseleave)': 'leave()',
@@ -51,13 +52,22 @@ let nextId = 0;
       [attr.role]="kind() === 'switch' ? 'switch' : null"
       [attr.aria-checked]="kind() === 'switch' ? on() : null"
       [attr.aria-pressed]="kind() === 'toggle' ? on() : null"
-      [attr.aria-disabled]="disabled() || null"
+      [attr.aria-disabled]="disabled() || busy() || null"
+      [attr.aria-busy]="busy() || null"
       [attr.aria-label]="label()"
       (click)="onClick($event)"
       (keydown.escape)="hide()"
     >
-      <bx-icon [name]="icon()" />
+      <bx-icon class="bx-icon-button-icon" [name]="icon()" />
+      @if (busy()) {
+        <bx-spinner-ring class="bx-icon-button-ring" />
+      }
     </button>
+    @if (busy() !== undefined) {
+      <span class="bx-sr-only bx-icon-button-said" role="status" aria-live="polite">{{
+        busy() ? busyLabel() : ''
+      }}</span>
+    }
     <span
       #tip
       class="bx-icon-button-tip"
@@ -121,6 +131,25 @@ let nextId = 0;
       opacity: 0.5;
       cursor: not-allowed;
     }
+    /* F-006-T28: the icon keeps its room, the ring lies over it at full strength. */
+    .bx-icon-button[aria-busy] {
+      opacity: 1;
+      cursor: progress;
+    }
+    .bx-icon-button[aria-busy] .bx-icon-button-icon {
+      opacity: 0;
+    }
+    .bx-icon-button-ring {
+      --bx-spinner-track: color-mix(in srgb, currentColor 30%, transparent);
+      --bx-spinner-head: currentColor;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+    .bx-icon-button-said {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
     .bx-icon-button-tip {
       position: absolute;
       z-index: 1;
@@ -156,6 +185,10 @@ export class BxIconButton {
   /** Pressed (`toggle`) or checked (`switch`); ignored for `button`. */
   readonly on = model(false);
   readonly disabled = input(false);
+  /** F-006-T28: its action is running, as `bx-button`'s `busy`: a ring in place of the icon, and a press does nothing. */
+  readonly busy = input<boolean | undefined>(undefined);
+  /** What runs, said once when it gets busy, in the host's words. */
+  readonly busyLabel = input('Saving');
   /** Where the tooltip sits: `below` the button, or at its `start` side where the space below holds content. */
   readonly tipSide = input<'below' | 'start'>('below');
   readonly pressed = output<MouseEvent>();
@@ -243,7 +276,7 @@ export class BxIconButton {
       this.tapped = !this.tipShown();
       this.tipShown.set(this.tapped);
     }
-    if (this.disabled()) return;
+    if (this.disabled() || this.busy()) return;
     if (this.kind() !== 'button') this.on.update((on) => !on);
     this.pressed.emit(event);
   }
