@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-033-T66",
+  "parent": "F-033",
+  "title": "bx-river: two batches of one queue that follow each other keep the river's gap, with room for the arrow",
+  "goal": "bx-river: two batches of one queue that follow each other keep the river's gap, with room for the arrow",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-26 in chat, on a picture of Q-01·292 and Q-01·293: \"why 292 and 293 so tight?\". Read in river.ts: in a timed river each start time is a row of its own, and the rows are only --bx-space-2 apart (.bx-rv-zone), while --bx-river-gap applies inside a row; elsewhere another queue's row between them hides it",
+    "Failing browser test first: two timed batches of one queue with no other start between them are at least --bx-river-gap apart, and the arrow between them shows its line",
+    "2026-12-26, implemented: a row whose batch comes right under one of its own queue keeps --bx-river-gap; it was 8 px. e2e/river-follows.spec.ts, committed with the fix after failing on the old code (14 of 14), in every theme, light and dark, 1440 and 390 px, axe clean."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent",
+    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement. 2026-12-26: built; CI and landing remain.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
+    "baselineAgentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-033-T68",
+  "parent": "F-033",
+  "title": "bx-batch-band: an open batch is one list, with no \"+ N more\" fold",
+  "goal": "bx-batch-band: an open batch is one list, with no \"+ N more\" fold",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-26 in chat, on pictures of Q-01·292 and Q-01·293: \"with 5 more that expand in a different sublist from the batch. this is ugly, remove the +n more\". Every open step shows in one list; only the done ones fold",
+    "The folded cards keep the edges of the open ones; failing unit and browser tests first",
+    "2026-12-26, implemented: openCards, the label more and the fold are gone; the folded lists keep the edges of the open cards. The unit test failed first; e2e/catalogue.spec.ts changed on purpose."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent",
+    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement. 2026-12-26: built; CI and landing remain.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

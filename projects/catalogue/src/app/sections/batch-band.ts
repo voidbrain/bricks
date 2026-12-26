@@ -28,7 +28,6 @@ import { CatalogueState } from '../catalogue-state';
       <bx-batch-band
         [batch]="s.steppedBand"
         [stacked]="true"
-        [openCards]="2"
         (stepOpen)="s.batchEvent.set('step: ' + $event)"
       />
       <bx-batch-band

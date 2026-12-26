@@ -267,24 +267,26 @@ describe('BxBatchBand', () => {
   });
 
   // F-033-T26: NERV's mock (docs/design/river-v2/mock2-1440.png, bands B·7 and B·8).
-  it('stacked, draws no step icons, shows at most `openCards` open cards on two lines and folds the rest', () => {
+  it('stacked, draws no step icons, shows every open card on two lines in one list and folds only the done ones', () => {
     const steps = Array.from({ length: 7 }, (_, i) => ({
       id: `S-${i + 1}`,
       state: i < 2 ? ('done' as const) : ('todo' as const),
       card: { id: `S-${i + 1}`, title: `Step ${i + 1}`, stateWord: 'code · to do', meta: '1 h' },
     }));
     const many: BatchBandItem = { ...batch, done: 2, total: 7, hoursLeft: 5, steps };
-    const { el } = make({ batch: many, stacked: true, openCards: 3, labels: { more: 'altri' } });
+    const { el } = make({ batch: many, stacked: true });
     expect(el.querySelector('.bx-bb-steps')).toBeNull();
     const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
     expect(open.map((c) => c.querySelector('.bx-sc-id')?.textContent?.trim())).toEqual([
       'S-3',
       'S-4',
       'S-5',
+      'S-6',
+      'S-7',
     ]);
     expect(open[0]!.querySelectorAll('.bx-sc-line').length).toBe(2);
     const summaries = [...el.querySelectorAll('.bx-bb-stack > bx-disclosure summary')];
-    expect(summaries.map((x) => x.textContent?.trim())).toEqual(['✓ 2 done', '+ 2 altri']);
+    expect(summaries.map((x) => x.textContent?.trim())).toEqual(['✓ 2 done']);
     // Queued, every card folds into the count and its hours.
     const queued = make({ batch: many, stacked: true, queued: true }).el;
     const folds = queued.querySelectorAll('.bx-bb-stack bx-disclosure');
