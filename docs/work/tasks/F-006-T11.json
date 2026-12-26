@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-code-view: highlighted code and diffs, editable on request",
   "goal": "NERV's Coding page shows files and diffs with code styles",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Built on Monaco (the VS Code editor) loaded lazily: read-only by default, an editable input with a change event, a side-by-side or inline diff of two texts, language from the file name, colours from the theme tokens; the bundle stays out of pages that do not use it",
@@ -13,7 +13,8 @@
     "2026-12-19: implemented in #535, tests committed failing first (code-view.spec.ts; e2e F-006-T11 in every theme with axe): bx-code-view in the new entry point @voidbrain/bricks/code-view on monaco-editor 0.58.0 (MIT, owner \"add monaco-editor\" 2026-12-19, an optional peer), loaded lazily; read-only by default, editable with codeChange, side-by-side or inline diff, language from fileName, colours from --bx-code-* tokens per view. Consumers serve Monaco's stylesheet as monaco-editor.css (style guide, README). Catalogue initial bundle 1013.41 kB to 1018.14 kB. Assumption (cheap to undo): no editor worker by default (diffs on the main thread, one warning); an app may set MonacoEnvironment.getWorker. No release.",
     "2026-12-21, kept implemented (closing sweep): merged on green CI (#535) but in no release tag yet (after v0.38.0); closes with the release that carries it",
     "2026-12-21: ships in the 0.39.0 release, PR #574.",
-    "2026-12-22, kept implemented (closing sweep): released in 0.39.0 and its tests pass, but closing a diff view can leave an uncaught Monaco error that also failed the unit run (B-091); closes with B-091-T01"
+    "2026-12-22, kept implemented (closing sweep): released in 0.39.0 and its tests pass, but closing a diff view can leave an uncaught Monaco error that also failed the unit run (B-091); closes with B-091-T01",
+    "2026-12-26, verified on main by a reader who did not build it, closed: code-view.ts:185; code-view.spec.ts:91-270 passes; catalogue.spec.ts:739 (lazy load, tokens in every theme light and dark, edit, diff, axe). B-091-T01, which it waited for, is closed. Released."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,10 +39,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 2

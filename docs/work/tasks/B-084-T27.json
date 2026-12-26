@@ -4,7 +4,7 @@
   "parent": "B-084",
   "title": "The WebKit tests run in a browser job of their own",
   "goal": "The WebKit tests run in a browser job of their own",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked for with the review of #664, 2026-12-24: the job `other spec files` took 28 of its 40 minutes, about 8 of them the two WebKit files (B-096-T03).",
     "One more part of the `browser` job runs `--project=webkit` and alone installs WebKit; `other` runs `--project=chromium`. No test runs twice or not at all.",
@@ -12,7 +12,8 @@
     "The required check stays `check`; no repository setting changes.",
     "It came into #664 after all, 2026-12-24, on the coordinator's decision: with the tests of its last review the job `other spec files` was cancelled at its 40 minutes on abe895c6, no test failed, and the required check could not pass. No time limit is raised and no test is dropped.",
     "The WebKit job is one more part of `browser`, which `check` waits for: a part that fails or is cancelled turns it red, and so do skipped browser jobs without the plan's own `none`. The test of tools/browser-plan.mjs counts that every browser test outside the catalogue runs in exactly one of the two jobs.",
-    "One expectation changed because the matrix did: `tools/deal-tests.test.mjs` names its parts, now with `webkit`; the seven catalogue shards are the same."
+    "One expectation changed because the matrix did: `tools/deal-tests.test.mjs` names its parts, now with `webkit`; the seven catalogue shards are the same.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: ci.yml:235-261 webkit part; tools/browser-plan.test.mjs \"every browser test outside the catalogue runs in exactly one of the jobs\" and deal-tests.test.mjs:43 pass; browser (WebKit) green on #684."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -12,7 +12,8 @@
     "The coordinator on the picture of 2026-12-22: lines of one batch step back together, not brighter where they run on one way; a batch waited for that has no line, because another line leads there, is named at that line (\"also Q-03·1, through Q-03·2\"), so no line looks missing",
     "2026-12-22, the owner of 𖣂 NERV on the picture where the landing board's arrows step back too while a line is pointed at: \"fade ok\"",
     "2026-12-23, review: the words, their place and the lit line are the latest input's; a scroll of the page or the river, a tap beside it, a press outside and Escape (wherever the focus is) put them away; a line with the keyboard's focus keeps its words, which go with it, also after the pointer was elsewhere; the landing board's arrows fade for a focused line too",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: No test asserts the 12 px to point at for the return lines and the landing arrows, promised for each line."
   ],
   "dependsOn": [
     "B-106-T01"

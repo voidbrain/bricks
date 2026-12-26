@@ -4,10 +4,11 @@
   "parent": "F-074",
   "title": "The browser test of the owner kinds waits until the river is drawn",
   "goal": "The browser test of the owner kinds waits until the river is drawn",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test of F-074-T01 read the ticks once, before the river was drawn: it failed in two themes at the start of a run on 2026-12-23 and then passed 20 of 20.",
-    "It waits for the ticks; what it expects of them is unchanged."
+    "It waits for the ticks; what it expects of them is unchanged.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: catalogue.spec.ts:3514 now polls the ticks (\"The river draws a moment after the page\"), same expectations; green in CI on #684."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

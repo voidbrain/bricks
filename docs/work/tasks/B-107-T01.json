@@ -4,10 +4,11 @@
   "parent": "B-107",
   "title": "The hidden start time takes back the gap that is there",
   "goal": "The hidden start time takes back the gap that is there",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Browser test over every theme: no count starts left of its box",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: catalogue.spec.ts:6747 \"on a card under 200 px the count is whole, its first digit never under the status\" loops over every layout theme; :6775 the start time that gave way draws nothing over the count. Read, green in CI."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

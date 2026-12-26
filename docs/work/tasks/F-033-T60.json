@@ -4,14 +4,15 @@
   "parent": "F-033",
   "title": "bx-river: a lane between the dates and the steps in no batch, for every line that ends there",
   "goal": "bx-river: a lane between the dates and the steps in no batch, for every line that ends there",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The owner of 𖣂 NERV, 2026-12-23, on two screenshots of the River: \"wouldnt be better all lines btwn dates and items\". The lines ran tight along the time axis, their arrowheads covered the dots of the dates, and some went round to the right end of a row.",
     "Between the time axis and the first step stands a lane of its own, always there, wide enough for the lines and their arrowheads, on a phone too: nothing moves when a line appears, and the now line keeps its place.",
     "Every line to a step in no batch comes down that lane and ends at the left of its row, never at the right; no arrowhead covers a dot, a date or a text; the lines of one card share a trunk. Lines still show only for the card picked, focused or pointed at.",
     "A line to a step inside \"+ N more\" ends at the left of its row, and that chip is marked while the line shows.",
     "Tests with invented data, failing first, in the flow and the list, at 1440 and 390 px. This changes F-033-T16 on purpose for these lines: they no longer leave or enter a row at its right edge, and lines of one card share their way.",
-    "2026-12-23: implemented; the tests of e2e/river-pool-lines.spec.ts committed failing first. The steps start 24 px further right."
+    "2026-12-23: implemented; the tests of e2e/river-pool-lines.spec.ts committed failing first. The steps start 24 px further right.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: e2e/river-pool-lines.spec.ts:139 (flow and list, 1440 and 390), :165, :269, :286: lane always there, nothing moves, enters at the left, one trunk, no dot or date covered, \"+ N more\" marked, axe; river-lines.spec.ts:361-404 pass."
   ],
   "dependsOn": [],
   "resources": [
@@ -56,10 +57,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

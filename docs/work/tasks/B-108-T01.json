@@ -4,7 +4,7 @@
   "parent": "B-108",
   "title": "The dragged window is on top",
   "goal": "A dragged window covers everything under it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03 (windows with magnetic borders)",
     "Browser test committed first, failing: a window is dragged over one that holds an element with its own z-index, and `document.elementFromPoint` finds the dragged one",
@@ -12,7 +12,8 @@
     "Only while dragging: after a drop windows do not overlap. A menu or popover opened inside a window still shows as today (existing tests, plus one look at a menu near the edge)",
     "2026-12-22, implemented: e2e/window-layout-top.spec.ts, for every theme, drags the first window of the list over one that holds a part with a z-index. On the build from before the fix it fails (\"notes\" shows where \"build\" should); with the fix it passes. The layers are set only while a drag or a resize runs, so a menu or popover in a window at rest shows as before: its styles are the same as before. Remaining: review, CI and a release",
     "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It also saw that a fixed box like bx-menu's, open in a window at rest, shows above its neighbour, and that a cancelled drag clears the layers. Its one wish, a check in the test that no layer stays after the drop, comes with the PR",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: e2e/window-layout-top.spec.ts:4 every theme: elementFromPoint finds the dragged window over a z-index 10 part, layers gone after the drop. Read, green in CI."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

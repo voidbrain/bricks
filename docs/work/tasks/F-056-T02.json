@@ -13,7 +13,8 @@
     "2026-12-15, #422 review fixes: the tooltip uses bx-icon-button's clip-aware placement (shared clipBounds, B-038), so a vertical strip at the end of a clipping container shows it at the strip's start (Playwright check); shortcuts ignore keys in an open dialog that does not hold the palette, in another widget (listbox, menu, toolbar, grid, contenteditable) and in another palette; a shortcut moves focus to its tool when focus is already in the strip; PaletteTool.icon is IconName. 11 unit tests.",
     "2026-12-15 ~22:00, owner in chat on the icon set cap (56 icons with the drawing tools, over the test cap of 48): \"icons cap 64\". projects/bricks/foundations/icons.spec.ts caps the set at 64",
     "2026-12-21, kept implemented (closing sweep): acceptance 'fits in a bx-floating-panel' still unchecked: F-056-T01's panel now exists but no test or note shows the palette inside it",
-    "2026-12-22, kept implemented (closing sweep): still no test or picture of the palette inside a bx-floating-panel, which the acceptance asks for"
+    "2026-12-22, kept implemented (closing sweep): still no test or picture of the palette inside a bx-floating-panel, which the acceptance asks for",
+    "2026-12-26, read on main: the step stays open. Left: \"Fits in a bx-floating-panel\" still has no test or picture."
   ],
   "dependsOn": [],
   "resources": [

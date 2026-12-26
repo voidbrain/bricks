@@ -4,11 +4,12 @@
   "parent": "B-093",
   "title": "bx-landing-board: the words of a row are apart, on screen and as text",
   "goal": "bx-landing-board: the words of a row are apart, on screen and as text",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "In every row the PR, where it comes from and its state are apart, drawn and in the text a screen reader reads; spec failing first",
     "2026-12-22: the middle dot got its spaces in 3078ae1a; F-033-T49's approved layout then took the dot away: the state stands at the row's right end, with a space in the text between the parts. The specs of the rows' words cover it.",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: landing-board.spec.ts:86 \"says a lander's PRs, where each comes from\", :103 train rows: words apart in the text; catalogue.spec.ts:6377 the parts of a row stay in their boxes at 1440 and 390 px."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

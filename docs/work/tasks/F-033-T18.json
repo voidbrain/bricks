@@ -12,7 +12,8 @@
     "2026-12-13 (Queue D batch 1): implemented, spec and browser test committed failing first: RiverBatch `lands` (host words) draws ↑ and the words on one line above a running batch's band (accent rule, ellipsis, full text as title), only while a train lands; dependency lines treat it as text. Catalogue sample; e2e with axe in every theme at 1440 and 320 px (no motion, so reduced motion needs nothing). Reading of 'line or arrow up to the Landing zone': an arrow above the band pointing to the zone, not a drawn line across the now line. No release (the owner's OK).",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: phone; CI needed a rerun or had a failed run on #297 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
-    "2026-12-22, kept implemented (closing sweep): the way to the landing part changes with open #603 (arrows from the queues to the landers); check on the release that carries it whether the words stay"
+    "2026-12-22, kept implemented (closing sweep): the way to the landing part changes with open #603 (arrows from the queues to the landers); check on the release that carries it whether the words stay",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with mock2 is named in the step."
   ],
   "dependsOn": [],
   "resources": [
