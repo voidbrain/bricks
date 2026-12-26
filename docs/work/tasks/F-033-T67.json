@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-033-T67",
+  "parent": "F-033",
+  "title": "bx-river: opening a batch moves only what is below it in its own queue",
+  "goal": "bx-river: opening a batch moves only what is below it in its own queue",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-26 in chat: \"why expanding a batch pushes down others?\". Read in river.ts: all queues share the rows of the start times, so a row is as tall as its tallest card and every later row of every queue moves down",
+    "Failing browser test first: with three queues, opening a batch leaves the other queues' batches where they are while the space down to its own queue's next batch is enough; the start times on the rail still stand at their batches, and the lines follow",
+    "Checked in light, dark and Eva, at 1440 and 390 px, axe clean; a picture before and after for the owner"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-26",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 694,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

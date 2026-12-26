@@ -6,7 +6,8 @@
   "goal": "bx-batch-band: a long batch label runs over its status badge and the next band",
   "status": "planned",
   "acceptance": [
-    "A label longer than its room is cut with an ellipsis, whole in the tooltip, and the badge stays inside the band's frame; failing browser test first. Seen 2026-12-22 in F-033-T44's demo with 'Night maintenance 1·1' at 6 queues, 1440 px: .bx-bb-label does not shrink. Real labels are short today ('Q-01·1')."
+    "A label longer than its room is cut with an ellipsis, whole in the tooltip, and the badge stays inside the band's frame; failing browser test first. Seen 2026-12-22 in F-033-T44's demo with 'Night maintenance 1·1' at 6 queues, 1440 px: .bx-bb-label does not shrink. Real labels are short today ('Q-01·1').",
+    "Seen 2026-12-26 beside F-033-T66: in the theme simple (monospace) a 264 px band \"Q-01·2\" with a start time and \"0/10 · 10 h left\" cuts the time to a sliver, and axe reports label-content-name-mismatch on it"
   ],
   "dependsOn": [],
   "resources": [
