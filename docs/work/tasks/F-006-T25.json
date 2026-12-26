@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "bx-icon-button: a tap opens and closes its tooltip on touch devices",
   "goal": "On an iPhone a tap on an info button shows its tooltip, and another tap (or a tap outside, or Escape) hides it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by 𖣂 NERV:F-166-T31 in nerv#1681 (2026-12-14): NERV's Summary puts the Areas basis in a bx-icon-button info tooltip, which shows only on hover or focus, so an iPhone tap may not open it. A tap (pointerType touch) on a bx-icon-button with a tooltip toggles it; a tap outside or Escape closes it; hover and focus keep working; the button's click output is unchanged. Failing tests first; catalogue; Playwright with a touch tap at 390 px and axe in every theme; CHANGELOG",
     "2026-12-16 (Queue QB9, branch queue/qb9-1216): implemented, specs committed failing first (icon-button.spec.ts 'a tap toggles the tooltip...' and the Playwright touch tap at 390 px with axe in every theme). A touch pointerdown marks a tap: the compatibility mouseenter and focus do not open the tooltip, the click toggles it; a document pointerdown outside the host hides it; Escape still hides it; the click output is unchanged. STYLE-GUIDE bx-icon-button row; changelog fragment.",
     "2026-12-17 review (design-reviewer, #458): fixed a stuck tap flag (a touch ending in pointercancel, or a key press, clears it; unit test committed failing first) and the e2e waits for the page to settle before the first tap.",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: icon-button.spec.ts:76 tap toggles, outside and Escape close, click still emits: passes; e2e/icon-button-tap.spec.ts:8 touch tap at 390 px in every theme, axe."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

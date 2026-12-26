@@ -8,7 +8,8 @@
   "acceptance": [
     "ok, info and the default accent links each have their own dash or weight (colour never carries meaning alone), or the style guide and changelog stop claiming a dash of its own for every tone",
     "A packet already drawn is not drawn again when the page is hidden and shown or reduced motion is turned off (packet ids remembered, or the animation stopped rather than the packets removed); unit test committed failing first",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: No test fails if two link tones get the same dash or weight."
   ],
   "dependsOn": [],
   "resources": [

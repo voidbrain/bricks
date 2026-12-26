@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing browser test first, at 390 px",
-    "At the end, the log stays at the end as its height changes; `follow` off, or a reader who scrolled up: nothing moves"
+    "At the end, the log stays at the end as its height changes; `follow` off, or a reader who scrolled up: nothing moves",
+    "2026-12-26, read on main: the step stays open. Left: No test checks that with follow off nothing moves when the log's height changes (the code does it)."
   ],
   "dependsOn": [],
   "resources": [

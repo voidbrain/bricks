@@ -16,7 +16,8 @@
     "The focus goes to the bar's button on minimize and back to the window on restore; both are announced. Below `narrowWidth`, with tabs, there are no buttons and every window has its tab",
     "Failing tests first, one of them that the content of a minimized window is the same element after it comes back; every theme and mode, axe clean, 320 px; off, nothing changes; catalogue example, style guide and changelog in the same change",
     "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23",
-    "2026-12-23, implemented: 13 unit tests and 7 browser tests of the step (every theme, dark and light, 320 px) and the other window layout tests pass locally; the whole browser suite is CI's. With no free place left, a window comes back where it was, above the others"
+    "2026-12-23, implemented: 13 unit tests and 7 browser tests of the step (every theme, dark and light, 320 px) and the other window layout tests pass locally; the whole browser suite is CI's. With no free place left, a window comes back where it was, above the others",
+    "2026-12-26, read on main: the step stays open. Left: Only a side-by-side with the Coding pictures the owner said yes to is missing; close it if NERV's page step carries that."
   ],
   "dependsOn": [
     "F-095-T02"

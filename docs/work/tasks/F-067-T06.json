@@ -4,12 +4,13 @@
   "parent": "F-067",
   "title": "The Markdown preview draws tables",
   "goal": "Notes with a table read as a table in bx-markdown-editor's preview",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner, 2026-12-25 in chat: 'blueprints markdown preview dont render tables'",
     "A GitHub-style table (a header row, a row of dashes, body rows) is drawn as a real table with header cells; :--- , :---: and ---: align a column; bold, italic, code and links work in cells; an escaped pipe and a pipe in code stay text",
     "Lines that only look like a table stay a paragraph; a row with fewer cells is filled, extra cells are dropped; raw HTML still shows as typed",
-    "A table wider than the preview scrolls on its own and is reached by keyboard; unit tests and axe, failing first"
+    "A table wider than the preview scrolls on its own and is reached by keyboard; unit tests and axe, failing first",
+    "2026-12-26, verified on main by a reader who did not build it, closed: markdown-editor.ts; markdown-editor.spec.ts:153-346 (alignment, inline, pipes, short and long rows, look-alikes, raw HTML); e2e/markdown-editor.spec.ts \"F-067-T06\" (own scroll, keyboard, axe)."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-25",
-    "agentHours": 0.75
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

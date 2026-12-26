@@ -4,10 +4,11 @@
   "parent": "B-131",
   "title": "bx-markdown-editor: the box stays under its label and in reach beside a long preview",
   "goal": "The box stands right under its label, however long the preview is",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing browser test first, at 1200 px, in each theme with a layout of its own",
-    "The box is right under its label and stays in view along the preview; below the preview's width, one under the other as before"
+    "The box is right under its label and stays in view along the preview; below the preview's width, one under the other as before",
+    "2026-12-26, verified on main by a reader who did not build it, closed: markdown-editor.ts; e2e/markdown-editor.spec.ts \"long notes: the box stands under its label and stays in reach\" at 1200 px and \"long notes at 390 px\", each layout theme."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,13 +32,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-24: a style and a browser test. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24: a style and a browser test. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [{ "pr": 667, "note": "recorded" }],
+  "prs": [
+    {
+      "pr": 667,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]

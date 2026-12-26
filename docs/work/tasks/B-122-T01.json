@@ -4,12 +4,13 @@
   "parent": "B-122",
   "title": "A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name",
   "goal": "A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests first. In every theme, dark, light and mono, no pixel of a patterned edge is the card's background, and each of the six patterns differs from the others",
     "The edge of a row is 8 px wide (the NERV owner, 2026-12-23: \"try 8px\"); the rest of the card stays as it is",
     "`StepCardItem.areaLabel`: one ready text from the host (\"Area: Garden · 5 steps left\"), said in the row's accessible name; the hover stays the host's `tooltip`",
-    "Real screenshots at 1440 and 390 px, dark and light, beside today's edge; the owner sees them before it lands. He saw the picture and said yes (chat, 2026-12-23: \"8px edge ok\"); each title shows at most 1 letter less"
+    "Real screenshots at 1440 and 390 px, dark and light, beside today's edge; the owner sees them before it lands. He saw the picture and said yes (chat, 2026-12-23: \"8px edge ok\"); each title shows at most 1 letter less",
+    "2026-12-26, verified on main by a reader who did not build it, closed: catalogue.spec.ts:2157 no gap pixel, six patterns differ, 8 px, every theme, mode and mono; step-card.spec.ts:117 areaLabel in the name passes. Owner on the built picture: \"8px edge ok\" (2026-12-23)."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,8 +34,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

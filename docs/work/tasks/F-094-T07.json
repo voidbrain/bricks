@@ -4,14 +4,15 @@
   "parent": "F-094",
   "title": "bx-menu: heading, separator, danger item and a shadow token",
   "goal": "A right-click menu with groups and a dangerous choice",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 🏚️ OpenBando: request R6 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for its right-click menu in the editor. No OpenBando step waits for it yet",
     "Between items, a menu takes a heading and a separator: a group with its name for screen readers; the arrow keys skip both",
     "An item can be marked as dangerous: the danger colour, and its words say what it does, never colour alone",
     "A token for the menu's shadow, by default as today; the menu opened at a `point` uses it too",
     "F-006-T28 (a busy item) changes the same item type: build one after the other, not side by side",
-    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
+    "2026-12-26, verified on main by a reader who did not build it, closed: menu.spec.ts:379-457 pass; e2e/menu-groups.spec.ts:16,76: groups, separator, danger colour, shadow token, point menu, plain menu unchanged, every theme and mode, 320 px, axe."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

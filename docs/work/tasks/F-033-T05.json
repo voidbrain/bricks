@@ -13,7 +13,8 @@
     "2026-12-11 (𖣂 NERV F-181-T12, river v2): the outside column is replaced by the bottom pool of F-033-T08: lines to a step in no batch end at its pool chip there; build this step after F-033-T08 and drop the outside column input",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: phone; UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
-    "2026-12-22, kept implemented (closing sweep): the lines change with open #603 (new gutters, landing arrows); compare them with the mock on the release that carries it"
+    "2026-12-22, kept implemented (closing sweep): the lines change with open #603 (new gutters, landing arrows); compare them with the mock on the release that carries it",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the mock is named, and the sweep's comparison on 0.41.0 is not recorded."
   ],
   "dependsOn": [
     "F-033-T08"
