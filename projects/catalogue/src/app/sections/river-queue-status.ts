@@ -66,6 +66,14 @@ const at = (b: RiverBatch, day: number, time: string): RiverBatch => ({
   day: day === 11 ? 'Fri 11' : 'Sat 12',
   start: Date.parse(`2026-12-${day}T${time}:00Z`),
 });
+/** Its steps as cards, to open it (F-033-T67). */
+const withCards = (b: RiverBatch): RiverBatch => ({
+  ...b,
+  steps: b.steps.map((s) => ({
+    ...s,
+    card: { id: s.id, title: 'An invented step', stateWord: 'code · to do', meta: '1 h' },
+  })),
+});
 /** The queues' states in turn. */
 const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
 
@@ -111,6 +119,19 @@ const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
         [batches]="followBatches"
         [labels]="{ done: '' }"
         [nowLabel]="words().now"
+      />
+    </div>
+    <div class="bx-stack bx-gap-2">
+      <!-- F-033-T67: opening Q1·2 leaves Q2 and Q3 where they are; Q1·3 makes room for it. -->
+      <h4>A batch opens alone</h4>
+      <bx-river
+        data-testid="river-opens"
+        [queues]="openQueues"
+        [batches]="openBatches"
+        [labels]="{ done: '' }"
+        [nowLabel]="words().now"
+        [stacked]="opened()"
+        (stackToggle)="flip($event)"
       />
     </div>
   `,
@@ -190,6 +211,26 @@ export class CatRiverQueueStatusSection {
     held('q4-1', 'Q-04', 'queued', 6),
     held('q4-2', 'Q-04', 'future', 9),
   ];
+  protected readonly openQueues: readonly RiverQueue[] = [
+    { name: 'Q-01', meta: 'claude' },
+    { name: 'Q-02', meta: 'codex' },
+    { name: 'Q-03', meta: 'claude' },
+  ];
+  protected readonly openBatches: readonly RiverBatch[] = [
+    withCards(at(held('o1-1', 'Q-01', 'running', 4), 11, '04:00')),
+    withCards(at(held('o1-2', 'Q-01', 'queued', 5), 11, '07:13')),
+    withCards(at(held('o2-2', 'Q-02', 'queued', 6), 11, '08:00')),
+    withCards(at(held('o3-2', 'Q-03', 'queued', 5), 11, '09:30')),
+    withCards(at(held('o2-3', 'Q-02', 'queued', 4, ['o3-2']), 11, '11:00')),
+    withCards(at(held('o3-3', 'Q-03', 'queued', 5), 11, '12:15')),
+    withCards(at(held('o1-3', 'Q-01', 'queued', 6), 11, '13:28')),
+    withCards(at(held('o3-4', 'Q-03', 'queued', 12), 11, '15:00')),
+    withCards(at(held('o2-4', 'Q-02', 'queued', 4), 11, '16:00')),
+  ];
+  protected readonly opened = signal<readonly string[]>([]);
+  protected flip(id: string): void {
+    this.opened.update((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  }
   protected readonly followQueues: readonly RiverQueue[] = [
     { name: 'Q-01', meta: 'claude' },
     { name: 'Q-02', meta: 'codex' },

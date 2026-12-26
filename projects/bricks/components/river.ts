@@ -969,6 +969,8 @@ const LATE = 300;
               <div
                 class="bx-rv-cols"
                 [attr.data-follows]="row.follows && !row.dayLine ? '' : null"
+                [attr.data-row]="row.key"
+                [style.block-size.px]="rowSizes().get(row.key)"
               >
                 @if (row.time && !phoneBoard()) {
                   <span class="bx-rv-rail">{{ row.time }}</span>
@@ -2901,6 +2903,80 @@ export class BxRiver {
    */
   protected readonly phoneBoard = computed(() => this.narrow() && this.board() !== null);
 
+  /**
+   * F-033-T67: in a river with start times and more than one queue, each row's height: enough for its cards when
+   * closed, then what the next card of an opened one's own queue needs. An opened card hangs over the rows below, in
+   * its own column, so the other queues stay where they are. A row not listed keeps its cards' height.
+   */
+  protected readonly rowSizes = signal<ReadonlyMap<string, number>>(new Map());
+  /** Each card's height when it was last drawn closed. */
+  private readonly closed = new Map<string, number>();
+  private readRowSizes(): Map<string, number> {
+    const out = new Map<string, number>();
+    const phone = this.columns().length < 2;
+    for (const zone of this.host.querySelectorAll('.bx-rv-zone')) {
+      const rows = [...zone.querySelectorAll<HTMLElement>(':scope > .bx-rv-cols[data-row]')];
+      let run: {
+        key: string;
+        gap: number;
+        cols: { size: number; open: boolean; own: number }[];
+      }[] = [];
+      const settle = () => {
+        if (run.length && !phone && run.some((r) => r.cols.some((c) => c.open))) {
+          // How far down each queue's last card ends, from the top of the row at hand.
+          const ends = run[0]!.cols.map(() => -Infinity);
+          for (const [i, row] of run.entries()) {
+            row.cols.forEach((c, q) => {
+              if (c.size) ends[q] = c.size;
+            });
+            const next = run[i + 1];
+            let height = Math.max(0, ...row.cols.map((c) => c.own));
+            if (next)
+              next.cols.forEach((c, q) => {
+                if (c.size) height = Math.max(height, ends[q]! + this.ownGap(zone) - next.gap);
+              });
+            else height = Math.max(height, ...ends);
+            out.set(row.key, height);
+            if (next) ends.forEach((e, q) => (ends[q] = e - height - next.gap));
+          }
+        }
+        run = [];
+      };
+      const between = parseFloat(getComputedStyle(zone).rowGap) || 0;
+      for (const el of rows) {
+        // A day line goes across all the queues: what is above it ends above it.
+        if (el.previousElementSibling?.classList.contains('bx-rv-axisday')) settle();
+        const cols = [...el.querySelectorAll(':scope > .bx-rv-col')].map((col) => {
+          let [size, own, open] = [0, 0, false];
+          const top = col.getBoundingClientRect().top;
+          for (const card of col.querySelectorAll('[data-batch-id]')) {
+            const id = card.getAttribute('data-batch-id')!;
+            const r = card.getBoundingClientRect();
+            const list = card.querySelector('.bx-bb-stack');
+            if (!list) this.closed.set(id, r.height);
+            const less = list
+              ? r.height - (this.closed.get(id) ?? r.height - list.getBoundingClientRect().height)
+              : 0;
+            open ||= !!list;
+            // The cards of one column of a row stand one under the other.
+            size = Math.max(size, r.bottom - top);
+            own = Math.max(own, r.bottom - top - Math.max(0, less));
+          }
+          return { size, own, open };
+        });
+        const margin = parseFloat(getComputedStyle(el).marginBlockStart) || 0;
+        run.push({ key: el.dataset['row']!, gap: between + margin, cols });
+      }
+      settle();
+    }
+    return out;
+  }
+  /** The river's gap in pixels, between two batches of one queue. */
+  private ownGap(zone: Element): number {
+    const cols = zone.querySelector('.bx-rv-cols');
+    return cols ? parseFloat(getComputedStyle(cols).rowGap) || 0 : 0;
+  }
+
   /** B-106: the cards whose size is watched, and a count of their changes: the lines are then drawn anew. */
   private cards: ResizeObserver | null = null;
   private readonly watched = new Set<Element>();
@@ -2968,10 +3044,31 @@ export class BxRiver {
       this.cardSizes.update((n) => n + 1);
       onCleanup(() => observer.disconnect());
     });
+    // F-033-T67: before the lines, which are drawn again on the rows as they then are.
+    afterRenderEffect({
+      earlyRead: () => {
+        this.width();
+        this.columns();
+        this.rows();
+        this.stacked();
+        this.needWords();
+        this.cardSizes();
+        return this.readRowSizes();
+      },
+      write: (read) => {
+        const next = read();
+        const now = untracked(this.rowSizes);
+        const same =
+          next.size === now.size &&
+          [...next].every(([key, h]) => Math.abs((now.get(key) ?? Infinity) - h) < 0.5);
+        if (!same) this.rowSizes.set(next);
+      },
+    });
     afterRenderEffect({
       earlyRead: () => {
         this.width();
         this.slotHeight();
+        this.rowSizes();
         this.columns();
         // F-033-T44: on a phone a status is a line of its own, above the cards.
         this.queueItems();
