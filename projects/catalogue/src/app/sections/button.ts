@@ -1,12 +1,12 @@
-import { Component, inject, input } from '@angular/core';
-import { BxButton } from '@voidbrain/bricks/components';
+import { Component, inject, input, signal } from '@angular/core';
+import { BxButton, BxIcon, BxIconButton, BxToggle } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Button" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-button-section',
-  imports: [BxButton],
+  imports: [BxButton, BxIcon, BxIconButton, BxToggle],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Button</h3>
@@ -55,6 +55,36 @@ import { CatalogueState } from '../catalogue-state';
         ><span aria-hidden="true">📍</span> Waypoints</bx-button
       >
     </div>
+    <!-- F-006-T28: while an action runs, a ring takes the place of the words or the icon; nothing moves. -->
+    <div data-testid="busy-buttons">
+      <div class="row">
+        <bx-toggle ariaLabel="Run the actions" [(checked)]="running" />
+        <span class="hint" aria-hidden="true">Run the actions</span>
+      </div>
+      <div class="row" data-testid="busy-samples">
+        <bx-button variant="primary" busyLabel="Sending" [busy]="running()">Send note</bx-button>
+        <bx-button busyLabel="Syncing" [busy]="running()"
+          ><bx-icon name="clock" /> Sync notes</bx-button
+        >
+        <bx-button variant="danger" busyLabel="Erasing" [busy]="running()">Erase note</bx-button>
+        <bx-button variant="ghost" size="sm" busyLabel="Pinning" [on]="true" [busy]="running()"
+          >Pin note</bx-button
+        >
+        <bx-button variant="ghost" size="lg" busyLabel="Sharing" [busy]="running()"
+          >Share note</bx-button
+        >
+        <bx-icon-button icon="copy" label="Copy note" busyLabel="Copying" [busy]="running()" />
+        <bx-icon-button
+          icon="chain"
+          label="Link note"
+          size="sm"
+          kind="toggle"
+          busyLabel="Linking"
+          [on]="true"
+          [busy]="running()"
+        />
+      </div>
+    </div>
     <div class="row" data-testid="expand-button">
       <bx-button
         size="sm"
@@ -72,4 +102,5 @@ import { CatalogueState } from '../catalogue-state';
 export class CatButtonSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  protected readonly running = signal(false);
 }
