@@ -42,6 +42,14 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
           category: 'Dinner',
           body: '1. Soften an onion in olive oil.\n2. Add tomatoes and simmer for 20 minutes.\n3. Blend and season.',
           working: 'Doubles well; freezes for a month.',
+          photos: [
+            {
+              id: 'soup',
+              url: '/api/photos/soup',
+              caption: 'Blended soup in a bowl',
+              stepIndex: 2,
+            },
+          ],
         },
       },
     },
@@ -575,6 +583,9 @@ export function placeholder(fill: string): string {
     )
   );
 }
+
+/** F-091-T01: the image the page supplies for the recipe sample's photo, as a project does for one it fetched itself. */
+export const RECIPE_PHOTO_SOURCES = { '/api/photos/soup': placeholder('#b5651d') };
 
 export function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
   return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };

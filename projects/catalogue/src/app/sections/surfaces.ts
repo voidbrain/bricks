@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
+import { RECIPE_PHOTO_SOURCES } from '../samples';
 
 /** The catalogue's "Surfaces" section, loaded lazily with the page (B-020). */
 @Component({
@@ -17,6 +18,7 @@ import { CatalogueState } from '../catalogue-state';
           <bx-surface
             [surface]="sample.surface"
             [imageUrlPattern]="s.imagePattern"
+            [photoSources]="photoSources"
             (chosen)="s.imageChoice.set(key() + ': ' + ($event.candidateId ?? 'none'))"
           />
         </div>
@@ -28,4 +30,5 @@ import { CatalogueState } from '../catalogue-state';
 export class CatSurfacesSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  protected readonly photoSources = RECIPE_PHOTO_SOURCES;
 }
