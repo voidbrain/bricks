@@ -19,7 +19,7 @@ const optionalNumber = (v: unknown): number | null =>
     '[attr.aria-valuemin]': 'min()',
     '[attr.aria-valuemax]': 'max()',
     '[attr.aria-valuenow]': 'clamped() ?? min()',
-    '[attr.aria-valuetext]': 'valueText()',
+    '[attr.aria-valuetext]': 'spoken()',
     '[attr.data-tone]': 'tone()',
     '[attr.data-size]': 'size()',
   },
@@ -121,6 +121,8 @@ export class BxRingMeter {
   readonly text = input('');
   readonly tone = input<MeterTone>('ok');
   readonly size = input<'sm' | 'md'>('md');
+  /** The value in the host's words for a screen reader (F-057-T02); empty says `value of max`, or `unknown`. */
+  readonly valueText = input('');
 
   private readonly span = computed(() => Math.max(this.max() - this.min(), 0));
   protected readonly clamped = computed(() => {
@@ -139,8 +141,8 @@ export class BxRingMeter {
       return null;
     return ((t - this.min()) / this.span()) * 360;
   });
-  protected readonly valueText = computed(() => {
+  protected readonly spoken = computed(() => {
     const v = this.clamped();
-    return v === null ? 'unknown' : `${v} of ${this.max()}`;
+    return this.valueText() || (v === null ? 'unknown' : `${v} of ${this.max()}`);
   });
 }

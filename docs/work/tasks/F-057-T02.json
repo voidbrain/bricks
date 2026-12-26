@@ -4,7 +4,7 @@
   "parent": "F-057",
   "title": "bx-usage-meter: a bar or ring against its limit, a state word and a sparkline",
   "goal": "One compact tile per host metric (CPU, GPU, memory, disk) for NERV's host usage panel",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-usage-meter: label, value, limit and unit; appearance bar (bx-meter) or ring (bx-ring-meter); high and full thresholds (defaults 75 % and 90 % of the limit) give the state ok, high or full, said in words the host can translate and shown with the existing ok, warn and danger tone tokens, never colour alone; an optional detail line (e.g. 'swap 1.2 GB', 'pressure: warn'); an optional bx-sparkline of the recent samples; an unknown value (null) shows 'not available' with an empty meter",
     "Unit and browser tests (state at each threshold, unknown value, ring and bar), axe clean in every theme, a catalogue demo with CPU, GPU, memory and disk examples; released together with F-057-T01"
@@ -19,6 +19,12 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-26",
+      "text": "Implemented on branch coding/f-057-t02-5161c0df (Q-03, batch 36), spec committed failing first: `bx-usage-meter` composes `bx-stat` (value, state word, detail), `bx-meter` or `bx-ring-meter`, and `bx-sparkline`; `bx-ring-meter` gains an optional `valueText` so its value can be translated. Unit tests pass; the browser tests (e2e/usage-meter.spec.ts: states, unknown value, bar and ring, axe in every theme light and dark, 320 px) run in the PR's CI, not run locally. Not met: 'released together with F-057-T01', which shipped alone in v0.37.0; this part ships in the next release. Remaining: the PR's CI, that release and the closure."
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -26,11 +32,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed: composes bx-meter, bx-ring-meter and bx-sparkline; the state logic and tests are most of it. Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 2
+    "size": "small",
+    "estimate": "0.25 h agent remaining",
+    "basis": "Reassessed 2026-12-26 after implementation (2 h estimated 2026-12-13): the PR's CI, the next release and the closure remain. Not a measurement.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
