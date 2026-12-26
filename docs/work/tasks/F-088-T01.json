@@ -4,14 +4,15 @@
   "parent": "F-088",
   "title": "Install, start and stop the built catalogue without npm",
   "goal": "Install, start and stop the built catalogue without npm",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "One command installs a built copy outside the checkout with a launchd label; start and stop go through launchd, not at login (NERV starts it on the owner's tap), with no terminal and no npm once installed",
     "It listens on the loopback address only, on a port of its own, and answers only its own page there; no new address on the network",
     "An update that does not answer leaves the version that ran before running; an install or uninstall never changes or deletes the owner's data",
     "NERV's app contract (nerv:F-265-T02) names the file and the health answer. This step does not wait for it: until it is written, the file and the answer hold the app's id, name, version, loopback address, launchd label and last use, an open page counting as use",
     "Tests first, with a fake launchctl and a scratch home; the real launchd once under a scratch label with invented data",
-    "The version shown is the catalogue's release; the published package is unchanged"
+    "The version shown is the catalogue's release; the published package is unchanged",
+    "2026-12-26, verified on main by a reader who did not build it, closed: tools/app-install.test.mjs:122-485 (not in LaunchAgents, failed update keeps the old version, data untouched), app-serve.test.mjs:73-213 (loopback, own page, health, ping) pass; app-ping.spec.ts. Real launchd once, by #683."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. The catalogue build exists; the install is new and follows the shape of Hobo's service. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. The catalogue build exists; the install is new and follows the shape of Hobo's service. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

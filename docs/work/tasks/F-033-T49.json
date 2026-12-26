@@ -10,7 +10,8 @@
     "2026-12-22: the first version (7645b757: the slot under the queues, full-width rows, a second row of queue names) was sent back by its review and rejected by the owner the same day. Reworked to the approved picture; specs committed before the code (8e2b45f4).",
     "The phone (under 480 px) keeps the Landing zone in this step; the phone drawing the owner approved later the same day is F-033-T51.",
     "2026-12-22: reviewed (CHANGES on #600); fixed on #603, specs failing first (e2320c33): a PR's number is never cut and every cut text has its whole words as a title; the Landing zone keeps the trains no lander on the board has; a list shows five PRs, then \"+N more\", beside the true count; a PR sent back has its own icon",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: Only the side-by-side picture with the approved drawing is missing; the step names none."
   ],
   "dependsOn": [],
   "resources": [

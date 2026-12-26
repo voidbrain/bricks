@@ -10,7 +10,8 @@
     "`RiverQueue.quiet` gives the host's words: `text` in the queue's head, in an outlined badge, and as the spoken name of the sign; `card` in place of the status on each batch that waits there. The queue's colour stays only as the mark at its name.",
     "Its waiting batches take --bx-text-muted, with no opacity on the text; the lines that lead on to them are muted and thin, with no arrowhead and a pause sign. AA in every theme, light and dark.",
     "No line runs through a sign: it stands where the others leave it room, and is drawn over them all.",
-    "A batch that runs there keeps its look, and so do the past, a blocked batch and the line of other work that waits on the queue."
+    "A batch that runs there keeps its look, and so do the past, a blocked batch and the line of other work that waits on the queue.",
+    "2026-12-26, read on main: the step stays open. Left: The owner said yes to a picture (\"grey with a pause sign\"); neither it nor a side-by-side with it is named."
   ],
   "dependsOn": [
     "F-098-T01"

@@ -12,7 +12,8 @@
     "2026-12-22, from the review of the River PRs: the runner stands at the right end of the head, before the ⋯, as in the approved drawing (return-lines-1440.png); browser test failing first.",
     "2026-12-22, from this step's review (CHANGES at 7cc27b3e), each with a failing test first: a runner or queue name of any length is cut before the ⋯ and the next head; the panel closes when focus leaves; \"needs you since …\" for what waits on the reader, in the docs and the demo; on a phone each tab has its queue's mark and words; the focus ring clears the line above; a later queue with a status no longer makes the row taller.",
     "2026-12-22, from the second review (CHANGES at 32e7ddf4), each with a failing test first: a mouse press on the panel's words is not a drag of the river; a queue that needs the owner has its own tone and mark (`owner`), on the heads and the phone tabs; a dialog opened from the panel leaves it open and gives the focus back.",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: Only the side-by-side picture with return-lines-1440.png is missing; the step names none."
   ],
   "dependsOn": [],
   "resources": [

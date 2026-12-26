@@ -10,7 +10,8 @@
     "One line at a time and one rule for every component (`lineSelection`); lines that share a way at the point clicked are selected together, as they are pointed at together.",
     "The lines that go back and the landing board's arrows were hidden from the keyboard and a screen reader: they are now buttons named by both ends, as a dependency line is.",
     "A finger up to 12 px beside a line selects it, unless a card or a control is under it: the lines' own press area stays 12 px wide, so no card loses a press.",
-    "Deliberate change to B-106-T03: a line tapped keeps its words as the page scrolls; before, a scroll put them away."
+    "Deliberate change to B-106-T03: a line tapped keeps its words as the page scrolls; before, a scroll put them away.",
+    "2026-12-26, read on main: the step stays open. Left: No test checks that lines sharing a way at the point clicked are selected together."
   ],
   "dependsOn": [],
   "resources": [

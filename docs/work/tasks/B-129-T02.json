@@ -4,12 +4,13 @@
   "parent": "B-129",
   "title": "bx-code-view: the cursor, the line of a found match and the chosen menu entry take the theme's colours",
   "goal": "Who types in dark mode sees the cursor",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From the review of #665. A failing browser test first, simple and eva, light and dark",
     "The text cursor has `--bx-code-cursor`: Monaco writes its own colour from its script, black in dark mode",
     "The line of a found match has no ground, which took contrast from the code (keywords 4.4:1); the match keeps the line around it",
-    "The chosen entry of the menu has an edge in `--bx-focus`"
+    "The chosen entry of the menu has an edge in `--bx-focus`",
+    "2026-12-26, verified on main by a reader who did not build it, closed: code-view.ts:233; catalogue.spec.ts:1108 \"B-129-T02\" in simple and eva, light and dark: cursor token, found line without a ground, chosen entry edged in --bx-focus."
   ],
   "dependsOn": [
     "B-129-T01"
@@ -43,10 +44,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-24: three colours and a browser test. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24: three colours and a browser test. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "prs": [
     {

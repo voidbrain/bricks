@@ -4,11 +4,12 @@
   "parent": "B-060",
   "title": "bx-river: the look of its lines in a sheet of its own",
   "goal": "The next change to the river's look fits the build's limit",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The rules move as they are and stay last, so the compiled styles are the same, in the same order",
     "No sheet of bx-river over the warning of 10 kB; the limits in angular.json unchanged",
-    "Pictures of every River view in the catalogue, before and after, are the same"
+    "Pictures of every River view in the catalogue, before and after, are the same",
+    "2026-12-26, verified on main by a reader who did not build it, closed: river-line-styles.ts is the last of three sheets (river.ts:1973); measured minified 4.5 and 9.4 kB, the third 4.6 kB; angular.json:96 still 10/12 kB. #670: compiled styles same to the byte, 816 pictures the same. One-time comparison, no kept test."
   ],
   "dependsOn": [
     "B-060-T01",
@@ -33,13 +34,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-24: rules moved, pictures compared. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24: rules moved, pictures compared. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [{ "pr": 670, "note": "recorded" }],
+  "prs": [
+    {
+      "pr": 670,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]
