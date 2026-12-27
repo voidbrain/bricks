@@ -201,6 +201,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             <span
               class="bx-bb-count"
               [attr.data-short]="batch().done + '/' + batch().total"
+              [attr.data-steps]="countsSteps() ? '' : null"
               [attr.data-skipped]="skipped() ? '' : null"
               ><span>{{ doneText() }}</span></span
             >
@@ -560,10 +561,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     /* Narrower still: "3/6" without its word, a smaller status word; hours that do not fit wrap out of the line whole,
        so half a number is never read. */
     @container (max-width: 12.5rem) {
-      .bx-bb-count::before {
+      .bx-bb-count:not([data-steps])::before {
         content: attr(data-short);
       }
-      .bx-bb-count > span {
+      .bx-bb-count:not([data-steps]) > span {
         display: none;
       }
       .bx-bb-hours {
@@ -590,6 +591,15 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       .bx-bb-head > bx-badge {
         --bx-badge-padding: 0 3px;
         --bx-badge-font-size: var(--bx-font-size-xs);
+      }
+    }
+    /* F-033-T71: a waiting band keeps "6 steps" while its hours have room beside them, then it is "0/6" too. */
+    @container (max-width: 10.99rem) {
+      .bx-bb-count[data-steps]::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count[data-steps] > span {
+        display: none;
       }
     }
     .bx-bb-note-lead {
@@ -882,15 +892,19 @@ export class BxBatchBand {
     () => this.batch().steps.filter((s) => s.state === 'skipped').length,
   );
   /**
-   * F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". F-033-T70: a waiting band with
-   * nothing done says its steps, "6 steps"; queued and open, its fold says them.
+   * F-033-T70: a waiting band with nothing done says its steps, "6 steps"; queued and open, its
+   * fold says them.
    */
+  protected readonly countsSteps = computed(() => {
+    const { status, done, total } = this.batch();
+    const folded = this.queued() && this.stacked();
+    return status === 'waiting' && !folded && !done && !this.skipped() && total > 1;
+  });
+  /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
   protected readonly doneText = computed(() => {
     const { done, total } = this.batch();
     const skipped = this.skipped();
-    const folded = this.queued() && this.stacked();
-    if (this.batch().status === 'waiting' && !folded && !done && !skipped && total > 1)
-      return `${total} ${this.words().stepCount}`;
+    if (this.countsSteps()) return `${total} ${this.words().stepCount}`;
     if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
