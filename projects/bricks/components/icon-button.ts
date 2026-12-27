@@ -33,6 +33,7 @@ let nextId = 0;
   selector: 'bx-icon-button',
   imports: [BxIcon],
   host: {
+    '(pointerenter)': 'enter($event)',
     '(mouseenter)': 'hover()',
     '(mouseleave)': 'leave()',
     '(keyup)': 'onKeyup($event)',
@@ -199,6 +200,14 @@ export class BxIconButton {
       this.tipSide() === 'start' ? host.left - width : atEnd ? host.right - width : host.left;
     this.tipMax.set(end - start);
     this.tipLeft.set(Math.min(Math.max(want, start), end - width) - host.left);
+  }
+
+  /**
+   * A mouse or pen that arrives ends a tap whose click never came (two fingers, B-094). Not cleared when the touch
+   * ends: the mouse events a browser sends after a tap, which have no pointer event of their own, come later.
+   */
+  protected enter(event: PointerEvent): void {
+    if (event.pointerType !== 'touch') this.untap();
   }
 
   /** Hover opens the tooltip, unless it is the mouse event a browser sends after a tap (the click toggles it then). */
