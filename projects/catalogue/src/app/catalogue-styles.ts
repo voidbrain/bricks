@@ -140,6 +140,9 @@ export const CATALOGUE_STYLES = `
     .git-demo {
       block-size: 16rem;
     }
+    .schema-demo {
+      block-size: 22rem;
+    }
     .window-demo {
       block-size: 22rem;
     }
