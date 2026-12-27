@@ -9,13 +9,13 @@
     "𖣂 NERV:F-216-T05 needs the compact bx-timeline-ticks on the row of a running step in the River's batch panel. Read in the code 2026-12-27: bx-group-panel gives bx-step-card only the item, no bodyTemplate or handleTemplate, and they would not help: both are drawn in the full size alone, never in a row. details (F-045-T02) is closed until pressed",
     "An optional input rowContent (step id to ng-template, the step as context), drawn between the step and its buttons, outside the row's own button, so the host may put a button in it; without it nothing changes",
     "Failing tests first; catalogue sample with the compact ticks; axe in every theme; 390 and 1440 px",
-    "2026-12-27, implemented: rowContent. The unit test did not compile before it (no such input), then passed (12 in the file). e2e/group-panel-ticks.spec.ts passes in Chromium in all six themes at 1440 and 390 px: the compact ticks stand on the step's line, at most 40 % of it, a press on them opens the job and not the step; axe clean in light and dark. NERV uses it once a release carries it."
+    "2026-12-27, implemented: rowContent. The unit test did not compile before it (no such input), then passed (12 in the file). Its tests in e2e/catalogue.spec.ts pass in Chromium in all six themes at 1440 and 390 px: the compact ticks stand on the step's line, at most 40 % of it, a press on them opens the job and not the step; axe clean in light and dark. NERV uses it once a release carries it."
   ],
   "dependsOn": [],
   "resources": [
     "changelog/unreleased/F-045-T03-row-content.md",
     "docs/STYLE-GUIDE.md",
-    "e2e/group-panel-ticks.spec.ts",
+    "e2e/catalogue.spec.ts",
     "projects/bricks/components/group-panel.spec.ts",
     "projects/bricks/components/group-panel.ts",
     "projects/catalogue/src/app/sections/group-panel.ts"
