@@ -4,11 +4,12 @@
   "parent": "B-077",
   "title": "Two-line step card: a wrap option so the meta line ends visible",
   "goal": "A host can let the two-line row's meta wrap instead of being cut, so its end (hours and finish) stays visible",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After B-077-T01. A failing spec first: bx-step-card (size row, twoLines) takes an input that wraps the second line instead of cutting it with an ellipsis, and bx-batch-band passes it to its stacked cards; a long meta then ends visible inside a 300 px band at 390 and 1440 px, en and it; the default stays the ellipsis. 𖣂 NERV:B-458-T01 (NERV#2062) drops its CSS override of .bx-sc-meta-text in web/src/river-view.ts on adoption",
     "2026-12-21 (closing sweep): status reconciled to implemented: #562 merged 2026-12-21 with every PR check green (wrapMeta on bx-step-card and bx-batch-band, specs committed failing first); in no release yet, so it closes with the release that carries it",
-    "2026-12-22, kept implemented (closing sweep): released in 0.39.0, but the acceptance's measure is missing: specs check only the attribute, and nothing shows a long meta's end visible in a 300 px band at 390 and 1440 px, en and it. NERV still has its CSS override"
+    "2026-12-22, kept implemented (closing sweep): released in 0.39.0, but the acceptance's measure is missing: specs check only the attribute, and nothing shows a long meta's end visible in a 300 px band at 390 and 1440 px, en and it. NERV still has its CSS override",
+    "2026-12-26, verified on main by a reader who did not build it, closed: step-card.ts:917, batch-band.ts:761; step-card.spec.ts:296, batch-band.spec.ts:740. The measure missed on 22 Dec is there: e2e/step-card-meta.spec.ts: with wrapMeta nothing is cut in a 300 px column, 390 and 1440 px, en and it."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-19",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

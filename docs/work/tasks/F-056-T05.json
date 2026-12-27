@@ -16,7 +16,8 @@
     "Assumed, cheap to undo: a panel folded to make room opens again when there is room; a closed panel that was floating opens where it floated; an unknown name in the kept arrangement stays there and draws nothing, so a closed panel comes back as it was",
     "2026-12-22, #604's review (CHANGES at 6f416d9b), all nine points and its notes fixed, tests committed first: a dragged-out panel keeps its height; show(id); Escape cancels a drag; the focus always goes back to a control; the panel in use never folds for room; a scrolling panel is a keyboard stop; scroll positions survive a reorder; reset keeps the focus; a control slot in the bar and a readable drop place; panels folded for room are announced. --bx-dock-height is required: the free height below the dock depends on the page's own layout and scrolling, which only the app knows",
     "2026-12-22, #604's second review (CHANGES at 8c9dff69), fixed with tests committed first: a floating panel the reader has not resized takes its content's height, up to 70 % of the window, its top where it was dropped (this replaces 'a dragged-out panel keeps its height', which now holds only for one the reader resized); a long heading ends in an ellipsis",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the two approved drawings is saved or named."
   ],
   "dependsOn": [],
   "resources": [

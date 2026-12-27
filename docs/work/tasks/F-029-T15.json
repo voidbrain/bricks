@@ -4,11 +4,12 @@
   "parent": "F-029",
   "title": "bx-calendar: Week and Month and the view group's name in the host's words",
   "goal": "A calendar in Italian says Settimana and Mese, not Week and Month",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-14 building F-029-T14's Italian catalogue demo: bx-calendar's Week and Month buttons and the view group's name ('<label> view') are English whatever the page language; add a word input (as markLabels) with English defaults. Failing tests first; catalogue Italian demo; axe in every theme; CHANGELOG",
     "2026-12-16 (Queue QB9, branch queue/qb9-1216): implemented, spec committed failing first (calendar.spec.ts 'says Week, Month and \"<label> view\" by default, and the host words when given'). `viewLabels` input (`CalendarViewLabels`: week, month, optional group) with English defaults, as `markLabels`; the catalogue's Italian demo (calendar-drafts-it) says Settimana, Mese and Vista delle notti, checked with axe in every theme at 1440 and 320 px by the F-029-T14 browser test. STYLE-GUIDE bx-calendar row; changelog fragment.",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: calendar.spec.ts:1067-1090 defaults and host words, passes; catalogue.spec.ts:12450 Settimana, Mese, Vista delle notti, with axe."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.75
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

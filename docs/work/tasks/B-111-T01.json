@@ -4,10 +4,11 @@
   "parent": "B-111",
   "title": "An action row fills the timeline's width: a short one stays on one line, its time at the end",
   "goal": "Read a job's actions one per line, with the times in one column",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The browser test of B-111-T01 passes in every layout theme; it fails on main at 65f04e05",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: timeline.ts; catalogue.spec.ts:1406 \"B-111: an action row fills the timeline\" in every layout theme. Released in 0.41.0."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -99,8 +99,6 @@ export interface BatchBandLabels {
   /** F-033-T14: before the other batch's label in the tick's name, "carried from Q1·6" and "carried to Q1·8". */
   readonly from: string;
   readonly to: string;
-  /** F-033-T26: the open steps past `openCards`, "+ 2 more". */
-  readonly more: string;
   /** F-033-T26: a queued stacked band folded to its count, "8 steps · 16 h". */
   readonly stepCount: string;
   /** F-033-T31: the band's Stack toggle (`stackable`), named with the band's label: "Stack B·7". */
@@ -123,7 +121,6 @@ const DEFAULT_LABELS: BatchBandLabels = {
   of: 'of',
   from: 'carried from',
   to: 'carried to',
-  more: 'more',
   stepCount: 'steps',
   stack: 'Stack',
   hours: 'h',
@@ -310,7 +307,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       </p>
     }
     @if (stacked() && !genes() && cards().length) {
-      <!-- F-033-T26: as NERV's mock: the done steps folded first, the next ones as cards, the rest folded. -->
+      <!-- F-033-T26: as NERV's mock: the done steps folded first, then every open one (F-033-T68). -->
       <div class="bx-bb-stack">
         @if (queued()) {
           <bx-disclosure [markerEnd]="true" [summary]="queuedText()">
@@ -328,13 +325,6 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           }
           @for (s of shownCards(); track s.id) {
             <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
-          }
-          @if (moreCards().length) {
-            <bx-disclosure [markerEnd]="true" [summary]="'+ ' + moreCards().length + ' ' + words().more">
-              @for (s of moreCards(); track s.id) {
-                <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
-              }
-            </bx-disclosure>
           }
         }
       </div>
@@ -419,6 +409,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     /* F-033-T54: the Stack toggle at the end of the title line, which leaves it room (owner 2026-12-22). */
     .bx-bb-top:has(.bx-bb-stack-toggle) .bx-bb-head {
       padding-inline-end: calc(24px + var(--bx-space-1));
+    }
+    /* F-033-T68: the folded cards keep the edges of the open ones. */
+    .bx-bb-stack {
+      --bx-disclosure-indent: 0px;
     }
     .bx-bb-stack-toggle {
       position: absolute;
@@ -748,7 +742,7 @@ export class BxBatchBand {
   readonly quiet = input('');
   /**
    * F-033-T09: the steps as step cards (`BatchBandStep.card`) instead of the step icons; F-033-T26: the done ones
-   * folded first into "✓ N done", at most `openCards` open ones, the rest in "+ N more"; queued, all folded into
+   * folded first into "✓ N done", then every open one (F-033-T68); queued, all folded into
    * "N steps · H h". F-033-T34: a stacked band whose steps have no cards (a past band) still draws the step icons.
    */
   readonly stacked = input(false);
@@ -759,8 +753,6 @@ export class BxBatchBand {
   readonly stackedNote = input(false);
   /** B-077-T02: the stacked cards' second line wraps instead of being cut, so a long meta ends visible. */
   readonly wrapMeta = input(false);
-  /** F-033-T26: how many open steps a stacked band shows as cards. */
-  readonly openCards = input(4);
   /** F-033-T31: a Stack toggle beside the head, which emits `stackToggle`; the host changes `stacked`. */
   readonly stackable = input(false);
   /** The step words (F-033-T09). */
@@ -841,9 +833,7 @@ export class BxBatchBand {
         pattern: s.category && s.category.pattern !== 'solid' ? s.category.pattern : null,
       })),
   );
-  private readonly undone = computed(() => this.cards().filter((c) => !c.done));
-  protected readonly shownCards = computed(() => this.undone().slice(0, this.openCards()));
-  protected readonly moreCards = computed(() => this.undone().slice(this.openCards()));
+  protected readonly shownCards = computed(() => this.cards().filter((c) => !c.done));
   protected readonly doneCards = computed(() => this.cards().filter((c) => c.done));
   protected readonly queuedText = computed(() => {
     const w = this.words();

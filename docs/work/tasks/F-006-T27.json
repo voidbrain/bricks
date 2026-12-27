@@ -11,7 +11,8 @@
     "Touch: `bx-button` offers a 44 px high target for phones (`md` is 36 px, `sm` 24 px)",
     "Every theme and mode, 320 px without overflow, long Italian words wrap; a card without the new inputs looks as before (existing tests unchanged); catalogue examples, style guide and changelog in the same change",
     "Built and measured 2026-12-22 in the catalogue: at 390 px the sample card (heading, badge, two lines, `sm` buttons) is 112 px high in every theme, light and dark; three cards of one row are 133 px each at 1440 px; nothing overflows at 320 px; axe finds nothing in the five themes in light and dark. Compared with nerv docs/design/F-265/apps-1440.png and apps-390.png: same head, lines and button row; on the phone the page itself puts its `lg` button beside the text",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: It was compared by eye with NERV's approved docs/design/F-265 pictures, but no side-by-side picture is kept."
   ],
   "dependsOn": [],
   "resources": [
