@@ -110,6 +110,42 @@ describe('BxSearchPopover', () => {
     expect(box.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('draws a result with a step item as a step card row, without a button in the option (F-100-T01)', () => {
+    const item = {
+      id: 'F-10-T01',
+      title: 'River search box',
+      projectMark: '🧱',
+      projectLabel: 'Bricks',
+      state: 'available' as const,
+      stateWord: 'to do',
+      meta: '2 h',
+    };
+    const { fixture, el, type, key } = make({
+      results: [results[0], { ...results[1], item }, results[2]],
+    });
+    const opened: unknown[] = [];
+    fixture.componentInstance.resultOpen.subscribe((r) => opened.push(r));
+    type('river');
+    const options = [...el.querySelectorAll('[role="option"]')];
+    expect(options.map((o) => !!o.querySelector('bx-step-card'))).toEqual([false, true, false]);
+    const card = options[1]!;
+    expect(el.querySelector('[role="option"] button')).toBeNull();
+    expect(card.querySelector('[aria-label]')).toBeNull();
+    expect(card.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Bricks 🧱 F-10-T01 River search box to do 2 h One search for all',
+    );
+    expect(card.querySelector('.bx-sc-title mark')?.textContent).toBe('River');
+    key('ArrowDown');
+    key('ArrowDown');
+    key('Enter');
+    type('river');
+    (el.querySelectorAll('[role="option"]')[1] as HTMLElement).click();
+    expect(opened).toEqual([
+      { kind: 'step', id: 'F-10-T01' },
+      { kind: 'step', id: 'F-10-T01' },
+    ]);
+  });
+
   it('a click on a result emits it', () => {
     const { fixture, el, type } = make();
     const opened: unknown[] = [];

@@ -76,6 +76,19 @@ import { CatalogueState } from '../catalogue-state';
       <span #offOpener><bx-button size="sm" (pressed)="offOpen.set(true)">Moves</bx-button></span>
       <bx-menu label="Moves" [items]="offItems" [anchor]="offOpener" [(open)]="offOpen" />
     </div>
+    <div class="row" data-testid="menu-busy-demo">
+      <span #busyOpener
+        ><bx-button size="sm" (pressed)="busyOpen.set(true)">File actions</bx-button></span
+      >
+      <bx-menu label="File actions" [items]="busyItems" [anchor]="busyOpener" [(open)]="busyOpen" />
+    </div>
+    <!-- F-094-T08: each choice with the colour it stands for. -->
+    <div class="row" data-testid="menu-marks-demo">
+      <span #marksOpener
+        ><bx-button size="sm" (pressed)="marksOpen.set(true)">Sites</bx-button></span
+      >
+      <bx-menu label="Sites" [items]="markItems" [anchor]="marksOpener" [(open)]="marksOpen" />
+    </div>
   `,
 })
 export class CatMenuSection {
@@ -99,5 +112,24 @@ export class CatMenuSection {
   protected readonly offItems: readonly MenuItem[] = [
     { label: 'Move up', value: 'up', disabled: true },
     { label: 'Move down', value: 'down', disabled: true },
+  ];
+  /** F-006-T28: a choice whose action still runs. */
+  protected readonly busyOpen = signal(false);
+  protected readonly busyItems: readonly MenuItem[] = [
+    { label: 'Export as PDF', value: 'export', busy: true },
+    { label: 'Print', value: 'print' },
+  ];
+  /** F-094-T08: choices with a colour of their own. */
+  protected readonly marksOpen = signal(false);
+  protected readonly markItems: readonly MenuItem[] = [
+    {
+      label: 'North (you are here)',
+      value: 'north',
+      mark: 'var(--bx-series-orange)',
+      disabled: true,
+    },
+    { label: 'East', value: 'east', mark: 'var(--bx-series-green)' },
+    { label: 'South', value: 'south', mark: 'var(--bx-series-blue)' },
+    { label: 'All sites', value: 'all' },
   ];
 }

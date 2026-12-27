@@ -155,4 +155,26 @@ export const RIVER_LINE_STYLES = `
       overflow: visible;
       pointer-events: none;
     }
+    /* F-033-T69: 100cqi in the river is the width in view. */
+    .bx-rv-scroll {
+      container-type: inline-size;
+    }
+    /* Where the river scrolls sideways, the side with more fades and the scrollbar stays drawn. */
+    .bx-rv-scroll:is([data-more-left], [data-more-right]) {
+      --bx-rv-fade: calc(2 * var(--bx-space-3));
+      scrollbar-color: var(--bx-scrollbar-thumb) var(--bx-scrollbar-track);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--bx-rv-fade-left, 0px) calc(100% - var(--bx-rv-fade-right, 0px)),
+        transparent
+      );
+    }
+    .bx-rv-scroll[data-more-left] {
+      --bx-rv-fade-left: var(--bx-rv-fade);
+      --bx-rv-pool-head-bg: var(--bx-surface);
+    }
+    .bx-rv-scroll[data-more-right] {
+      --bx-rv-fade-right: var(--bx-rv-fade);
+    }
 `;

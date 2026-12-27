@@ -4,7 +4,7 @@ import { BxButton, BxThemeSwitch } from '@voidbrain/bricks/components';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { startAppPing } from './app-ping';
 import { CATALOGUE_STYLES } from './catalogue-styles';
-import { pickSections } from './sections';
+import { pickSamples, pickSections } from './sections';
 import { CatSemanticTokensSection } from './sections/semantic-tokens';
 import { CatBrandAndSeriesSection } from './sections/brand-and-series';
 import { CatButtonSection } from './sections/button';
@@ -225,259 +225,267 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     </main>
 
     <ng-template #body let-key>
-      @defer (on immediate) {
+      @defer (when drawn('semantic-tokens')) {
         <cat-semantic-tokens-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('brand-and-series')) {
         <cat-brand-and-series-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('button')) {
         <cat-button-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('file-tree')) {
         <cat-file-tree-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('menu')) {
         <cat-menu-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('mock-compare')) {
         <cat-mock-compare-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('terminal')) {
         <cat-terminal-section [key]="key" />
       }
       <!-- F-006-T11: Monaco is heavy (15 editors over the whole page slowed every full-page test on CI): the section
            loads when its button is pressed, so only the code view's own tests load Monaco. -->
-      @defer (when codeViewOpen().has(key)) {
-        <cat-code-view-section [key]="key" />
-      } @placeholder {
-        <div>
-          <h3>Code view</h3>
-          <bx-button size="sm" (pressed)="openCodeView(key)">Load the code view (Monaco, about 1 MB)</bx-button>
-        </div>
+      @if (drawn('code-view')) {
+        @defer (when codeViewOpen().has(key)) {
+          <cat-code-view-section [key]="key" />
+        } @placeholder {
+          <div>
+            <h3>Code view</h3>
+            <bx-button size="sm" (pressed)="openCodeView(key)">Load the code view (Monaco, about 1 MB)</bx-button>
+          </div>
+        }
       }
-      @defer (on immediate) {
+      @defer (when drawn('model-viewer')) {
         <cat-model-viewer-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('git-graph')) {
         <cat-git-graph-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('window-layout')) {
         <cat-window-layout-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('copy-block')) {
         <cat-copy-block-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('icon-buttons')) {
         <cat-icon-buttons-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('app-header')) {
         <cat-app-header-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('toolbar')) {
         <cat-toolbar-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('input-and-select')) {
         <cat-input-and-select-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('form-field')) {
         <cat-form-field-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('toggle')) {
         <cat-toggle-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('swipe-to-confirm')) {
         <cat-swipe-to-confirm-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('file-drop')) {
         <cat-file-drop-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('file-button')) {
         <cat-file-button-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('wiring-board')) {
         <cat-wiring-board-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('photo-strip')) {
         <cat-photo-strip-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('editable-table')) {
         <cat-editable-table-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('markdown-editor')) {
         <cat-markdown-editor-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('date-time-and-checkbox')) {
         <cat-date-time-and-checkbox-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('range')) {
         <cat-range-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('tag')) {
         <cat-tag-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('badge')) {
         <cat-badge-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('meter')) {
         <cat-meter-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('sparkline')) {
         <cat-sparkline-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('ring-meter')) {
         <cat-ring-meter-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('heartbeat-trace')) {
         <cat-heartbeat-trace-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('disclosure')) {
         <cat-disclosure-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('inline-alert')) {
         <cat-inline-alert-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('timeline')) {
         <cat-timeline-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('avatar')) {
         <cat-avatar-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('message-log-and-composer')) {
         <cat-message-log-and-composer-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('chat-inline-and-in-a-floating-popover')) {
         <cat-chat-inline-and-in-a-floating-popover-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('layout')) {
         <cat-layout-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('icons')) {
         <cat-icons-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('card')) {
         <cat-card-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('floating-panel')) {
         <cat-floating-panel-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('dock')) {
         <cat-dock-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('live-view-helper')) {
         <cat-live-view-helper-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('step-card-five-sizes')) {
         <cat-step-card-five-sizes-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('draft-bar')) {
         <cat-draft-bar-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('batch-band')) {
         <cat-batch-band-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('group-panel')) {
         <cat-group-panel-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('search-popover')) {
         <cat-search-popover-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('filter-chip')) {
         <cat-filter-chip-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('popover')) {
         <cat-popover-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('river')) {
         <cat-river-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('river-owner-kinds')) {
         <cat-river-owner-kinds-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('river-queue-status')) {
         <cat-river-queue-status-section />
+      }
+      @defer (when drawn('river-stacked-note')) {
         <cat-river-stacked-note-section />
+      }
+      @defer (when drawn('river-live-size')) {
         <cat-river-live-size-section />
+      }
+      @defer (when drawn('river-landing-board')) {
         <cat-river-landing-board-section />
       }
       @defer (on immediate) {
       }
-      @defer (on immediate) {
+      @defer (when drawn('river-as-the-approved-mock')) {
         <cat-river-as-the-approved-mock-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('topology-map')) {
         <cat-topology-map-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('river-what-if')) {
         <cat-river-what-if-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('work-graph')) {
         <cat-work-graph-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('gantt-timeline')) {
         <cat-gantt-timeline-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('calendar')) {
         <cat-calendar-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('loading')) {
         <cat-loading-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('sortable-list')) {
         <cat-sortable-list-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('list-row')) {
         <cat-list-row-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('tabs')) {
         <cat-tabs-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('tabs-on-a-title-line')) {
         <cat-tabs-on-a-title-line-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('language-switch')) {
         <cat-language-switch-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('tool-palette')) {
         <cat-tool-palette-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('nav-bar')) {
         <cat-nav-bar-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('status-row')) {
         <cat-status-row-section />
       }
-      @defer (on immediate) {
+      @defer (when drawn('approval-card')) {
         <cat-approval-card-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('empty-state')) {
         <cat-empty-state-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('filter-bar-and-data-table')) {
         <cat-filter-bar-and-data-table-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('dialog')) {
         <cat-dialog-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('side-sheet')) {
         <cat-side-sheet-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('toast')) {
         <cat-toast-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('charts')) {
         <cat-charts-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('theme-switch')) {
         <cat-theme-switch-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('blueprint-pages')) {
         <cat-blueprint-pages-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('surfaces')) {
         <cat-surfaces-section [key]="key" />
       }
-      @defer (on immediate) {
+      @defer (when drawn('status-card-in-the-pages-words')) {
         <cat-status-card-in-the-pages-words-section />
       }
     </ng-template>
@@ -487,6 +495,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
 export class App {
   protected readonly allThemes = THEMES;
   private readonly picked = pickSections(globalThis.location?.search ?? '');
+  protected readonly drawn = pickSamples(globalThis.location?.search ?? '');
   protected readonly themes = this.picked.themes;
   protected readonly variants = this.picked.variant;
   /** F-006-T11: the sections (by key) whose code view button was pressed. */

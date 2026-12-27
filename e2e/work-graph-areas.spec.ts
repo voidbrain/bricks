@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 test.describe('bx-work-graph area folds (F-017-T28)', () => {
   test('an area folds into one head that keeps its steps counted and opens again, by click and keyboard', async ({
     page,
   }) => {
-    await page.goto('/?theme=base');
+    await openTheme(page, 'base', 'work-graph');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-areas"]');
     await demo.scrollIntoViewIfNeeded();
     const bar = demo.getByRole('group', { name: 'Areas' });
@@ -35,7 +36,7 @@ test.describe('bx-work-graph area folds (F-017-T28)', () => {
     page,
   }) => {
     for (const theme of LAYOUT_THEMES) {
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'work-graph');
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="work-graph-areas"]`,
       );

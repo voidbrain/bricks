@@ -148,6 +148,8 @@ export interface BatchBandItem {
   readonly time?: string;
   /** F-033-T21: one muted line of the host's words under the step icons ("F-181-T13 now · F-170-T16 ~00:40"). */
   readonly note?: string;
+  /** F-033-T70: a line of its own before the note, in the host's words ("Steps finished"). */
+  readonly noteLead?: string;
   /** B-106-T07: the whole text of a `note` the host has shortened: shown on hover and in the popover a press opens. */
   readonly noteFull?: string;
 }
@@ -199,6 +201,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             <span
               class="bx-bb-count"
               [attr.data-short]="batch().done + '/' + batch().total"
+              [attr.data-steps]="countsSteps() ? '' : null"
               [attr.data-skipped]="skipped() ? '' : null"
               ><span>{{ doneText() }}</span></span
             >
@@ -274,6 +277,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           </li>
         }
       </ul>
+    }
+    @if (batch().noteLead && !genes() && (!stacked() || stackedNote())) {
+      <p class="bx-bb-note-lead" [attr.title]="batch().noteLead">{{ batch().noteLead }}</p>
     }
     <!-- F-033-T45: a stacked band keeps its note with stackedNote, between the head and the cards. -->
     @if (batch().note && !genes() && (!stacked() || stackedNote())) {
@@ -471,14 +477,23 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       gap: var(--bx-space-1);
       white-space: nowrap;
     }
+    /* F-033-T57: a label longer than its room is cut, never the status after it; the tooltip has it whole. */
     .bx-bb-label {
+      min-inline-size: 0;
+      overflow: hidden;
       font-weight: var(--bx-font-weight-bold);
+      text-overflow: ellipsis;
     }
-    .bx-bb-head > :not(.bx-bb-meta) {
+    /* The rest of the line is for the status and the count. */
+    .bx-bb-head:has(.bx-bb-meta) > .bx-bb-label {
+      max-inline-size: 45%;
+    }
+    .bx-bb-head > bx-badge {
       flex: none;
     }
     .bx-bb-queue,
     .bx-bb-meta,
+    .bx-bb-note-lead,
     .bx-bb-note-text {
       min-inline-size: 0;
       overflow: hidden;
@@ -499,6 +514,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-time {
       flex-shrink: 1000;
+      /* F-033-T70: never less than the 2 px that count as drawn, so the words stay a part of the button's name. */
+      min-inline-size: 2px;
     }
     .bx-bb-count {
       flex: none;
@@ -526,6 +543,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         /* B-107: the 2 px stay blank, as the count stands on them. */
         text-indent: 2px;
       }
+      /* F-033-T57: the count keeps its room: a long label gives way, and the hours take only what is left. */
+      .bx-bb-meta {
+        min-inline-size: min-content;
+      }
+      .bx-bb-hours {
+        flex: 1;
+        inline-size: 0;
+      }
       .bx-bb-hours [data-short]::before {
         content: attr(data-short);
       }
@@ -536,11 +561,15 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     /* Narrower still: "3/6" without its word, a smaller status word; hours that do not fit wrap out of the line whole,
        so half a number is never read. */
     @container (max-width: 12.5rem) {
-      .bx-bb-count::before {
+      .bx-bb-count:not([data-steps])::before {
         content: attr(data-short);
       }
-      .bx-bb-count > span {
+      .bx-bb-count:not([data-steps]) > span {
         display: none;
+      }
+      .bx-bb-hours {
+        flex: 0 1 auto;
+        inline-size: auto;
       }
       .bx-bb-dot {
         margin-inline-end: -3px;
@@ -563,6 +592,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         --bx-badge-padding: 0 3px;
         --bx-badge-font-size: var(--bx-font-size-xs);
       }
+    }
+    /* F-033-T71: a waiting band keeps "6 steps" while its hours have room beside them, then it is "0/6" too. */
+    @container (max-width: 10.99rem) {
+      .bx-bb-count[data-steps]::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count[data-steps] > span {
+        display: none;
+      }
+    }
+    .bx-bb-note-lead {
+      margin: 0;
+      padding: 0 var(--bx-space-2);
+      white-space: nowrap;
     }
     .bx-bb-note {
       position: relative;
@@ -848,10 +891,20 @@ export class BxBatchBand {
   protected readonly skipped = computed(
     () => this.batch().steps.filter((s) => s.state === 'skipped').length,
   );
+  /**
+   * F-033-T70: a waiting band with nothing done says its steps, "6 steps"; queued and open, its
+   * fold says them.
+   */
+  protected readonly countsSteps = computed(() => {
+    const { status, done, total } = this.batch();
+    const folded = this.queued() && this.stacked();
+    return status === 'waiting' && !folded && !done && !this.skipped() && total > 1;
+  });
   /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
   protected readonly doneText = computed(() => {
     const { done, total } = this.batch();
     const skipped = this.skipped();
+    if (this.countsSteps()) return `${total} ${this.words().stepCount}`;
     if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;

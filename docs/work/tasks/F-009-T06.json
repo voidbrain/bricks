@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "Style guide: hiding a block button",
   "goal": "Review of #526: a consumer's single display: none class does not hide a block button",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "After #526 lands, the bx-button entry of the style guide says that a single-class display: none does not hide a block button, and what does (checked in the browser)"
   ],
@@ -16,6 +16,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-27",
+      "text": "Landed in a merge train",
+      "pr": 690,
+      "train": 704,
+      "commit": "bcfe73094f89a44b41d4f6e0e2441c4cf28c6f10"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -25,8 +34,8 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. 2026-12-26: written; the browser test's CI run and the closing remain.",
+    "reviewed": "2026-12-26",
     "agentHours": 0.25
   },
   "category": "docs",
@@ -34,6 +43,10 @@
     {
       "pr": 606,
       "note": "recorded"
+    },
+    {
+      "pr": 690,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

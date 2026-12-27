@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 test.describe('bx-popover inside the screen (B-133)', () => {
   for (const width of [390, 320])
@@ -8,7 +9,7 @@ test.describe('bx-popover inside the screen (B-133)', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('/?theme=base');
+      await openTheme(page, 'base', 'toolbar');
       const demo = page.getByTestId('toolbar-overflow-edges');
       await demo.scrollIntoViewIfNeeded();
       await demo.evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -50,7 +51,7 @@ test.describe('bx-popover inside the screen (B-133)', () => {
 
   test('a resize while open keeps the panel inside the screen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/?theme=base');
+    await openTheme(page, 'base', 'toolbar');
     const demo = page.getByTestId('toolbar-overflow-edges');
     await demo.scrollIntoViewIfNeeded();
     await demo.evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -73,7 +74,7 @@ test.describe('bx-popover inside the screen (B-133)', () => {
   for (const theme of LAYOUT_THEMES)
     test(`axe on the open overflow popovers in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'toolbar');
       const demo = page.getByTestId('toolbar-overflow-edges');
       await demo.scrollIntoViewIfNeeded();
       await demo.evaluate((el) => el.scrollIntoView({ block: 'center' }));

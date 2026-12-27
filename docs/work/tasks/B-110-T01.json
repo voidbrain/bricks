@@ -4,10 +4,11 @@
   "parent": "B-110",
   "title": "A dialog reopened within a frame of its close stays open",
   "goal": "Code that closes one dialog and opens it again never loses the second one",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The browser test in B-110's Check fails before the fix and passes after it",
-    "The focus goes back to the opener after each close, as today"
+    "The focus goes back to the opener after each close, as today",
+    "2026-12-27, implemented: onClose leaves a close event that comes while the dialog is open (dialog.spec.ts, e2e/dialog-again.spec.ts, failing first). It also failed nerv's base-update.browser.mjs once in CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,9 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 714
     }
   ]
 }

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 /** F-033-T63 (owner of NERV, 2026-12-24): a quiet queue is "grey with a pause sign". */
 const contrast = (a: readonly number[], b: readonly number[]) => {
@@ -21,7 +22,7 @@ for (const [theme, width] of [...THEMES.map((t) => [t, 1440] as const), ['base',
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'river-queue-status');
       await page
         .locator(`section[data-bx-theme="${theme}"]`)
         .evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
@@ -102,7 +103,7 @@ test('F-033-T64: a long word in the head is shortened and stays inside it; on a 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-queue-status');
   const river = page.locator('section[data-bx-theme="base"] [data-testid="river-quiet"]');
   await river.scrollIntoViewIfNeeded();
   await expect(river).not.toContainText('starts 21:00');

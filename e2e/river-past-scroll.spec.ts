@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 /**
  * B-096-T03: the past arrives while the reader scrolls. WebKit scrolls on a thread of its own and has no scroll
@@ -16,7 +17,7 @@ const BUSY_FROM = 140;
 
 async function open(page: Page, width: number, height: number): Promise<void> {
   await page.setViewportSize({ width, height });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-landing-board');
   const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
   await river.scrollIntoViewIfNeeded();
   await expect(river.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible();

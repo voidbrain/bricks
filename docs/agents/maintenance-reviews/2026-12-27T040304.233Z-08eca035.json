@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-27T04:03:04.233Z",
+  "inputs": {
+    "docs/agents/areas.md": "27c41d17a2b7855bb94ced4b6d3d4f5310eec3b73eaa5f11ced35f98cccc68d0"
+  },
+  "measurements": {
+    "samples": 5,
+    "latestAt": "2026-12-21T12:20:30.259Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 2700000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 4,
+        "durationMs": {
+          "observed": 4,
+          "missing": 0,
+          "median": 253361
+        },
+        "conflicts": {
+          "observed": 4,
+          "missing": 0,
+          "median": 0.5
+        },
+        "unnecessaryPrompts": {
+          "observed": 2,
+          "missing": 2,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 2,
+          "missing": 2,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/areas.md",
+      "evidence": "B-084-T29: one line added, that a browser test of one component opens its samples alone. No other rule says it or contradicts it. Checked on CI run 52051512532: the other spec files took 10 min (36 min 40 s on #695 and #699), the catalogue parts 5 to 6 min each (11 to 18 before); an unknown section and a test that opens no page both fail."
+    }
+  ]
+}
