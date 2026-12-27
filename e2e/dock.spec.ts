@@ -375,6 +375,8 @@ test.describe('bx-dock (F-056-T05)', () => {
   }) => {
     const d = await open(page);
     await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+    // The panel takes the focus to its title once it is drawn.
+    await expect(d.title('step')).toBeFocused();
     await d.stage.locator('.bx-dock-width').focus();
     await page.keyboard.press('Home');
     await expect.poll(async () => (await box(d.panel('step'))).width).toBe(240);
