@@ -4,12 +4,13 @@
   "parent": "F-033",
   "title": "bx-landing-board PR line: the review state (approved, review running, outdated) in the host's words",
   "goal": "bx-landing-board PR line: the review state (approved, review running, outdated) in the host's words",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For NERV:F-241-T03: a PR's line on bx-landing-board can say approved, review running and outdated in the host's words, beside its checks or its reason, said to screen readers too. \"Waiting for review\" and \"sent back\" are already there (bricks#603)",
     "First: a waiting PR's `why` is already free text from the host. If that is enough for the three words, NERV says them there and this step closes with no new field; a field is added only for what `why` cannot do (review and checks said together, a mark of its own, a PR in a train, which has no `why`)",
     "If a field is added: failing component tests first, for each state and for its absence, with the line unchanged without it; the catalogue shows a lander and a train with each state; axe clean at 390 and 1440 px",
-    "2026-12-22, rewritten (coordinator): the first version put the field on bx-river's PR cell, which 𖣂 NERV's River no longer draws since nerv#2392. Its PR #540 was approved but never landed; closed as replaced by #603, branch coding/f-033-t42-512da83d kept"
+    "2026-12-22, rewritten (coordinator): the first version put the field on bx-river's PR cell, which 𖣂 NERV's River no longer draws since nerv#2392. Its PR #540 was approved but never landed; closed as replaced by #603, branch coding/f-033-t42-512da83d kept",
+    "2026-12-27, read on main (job branch coding/f-033-t42-6db3d644): no new field is needed. A waiting PR's `why` is free text that the row, the chip's title and its screen-reader words all carry (landing-board.ts, prList/chips), so NERV says \"approved\", \"review running\" and \"outdated\" there; a PR in a train is already past review and has no review state to say. #606 (in train #640) was the record rewrite only. Left for NERV:F-241-T03: to put the three words in `why`; if it finds a case `why` cannot say, it opens a new bricks step then."
   ],
   "dependsOn": [
     "F-033-T49",
@@ -22,6 +23,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-27",
+      "text": "Landed in a merge train",
+      "pr": 702,
+      "train": 712,
+      "commit": "6bb325a30733b683be0fdd82e88f7cbc29670b33"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -30,10 +40,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed, for the field; less if `why` is enough. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed; `why` is enough, so no field. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -52,6 +62,10 @@
     {
       "pr": 606,
       "note": "rewritten for the landing board"
+    },
+    {
+      "pr": 702,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
