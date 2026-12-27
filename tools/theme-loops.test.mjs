@@ -1,7 +1,10 @@
 // Tests for tools/theme-loops.mjs (B-084-T22). Run with `npm run test:tools`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { wholePageThemeLoops } from './theme-loops.mjs';
 
 const spec = (body) => `test.beforeEach(({ page }) => page.goto('/'));\n${body}`;
@@ -24,6 +27,47 @@ test('a loop in a function of the file counts for a test on the whole page that 
   }
 });
 
+test('a loop behind a helper that only calls a looping helper counts too, in whatever order they stand', () => {
+  const helpers = [
+    'async function outer(page) { await middle(page); }',
+    'const middle = async (page) => { await everyTheme(page); };',
+    'async function everyTheme(page) { for (const theme of THEMES) await axe(page, theme); }',
+  ];
+  for (const order of [helpers, helpers.toReversed()])
+    assert.deepEqual(
+      wholePageThemeLoops(spec(`${order.join('\n')}\ntest('axe', async ({ page }) => { await outer(page); });`)),
+      ['5: axe'],
+    );
+});
+
+test('a loop in a helper imported from another file counts, under its name here and through further files', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'theme-loops-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  writeFileSync(
+    join(dir, 'loops.ts'),
+    `export async function everyTheme(page) { for (const theme of THEMES) await axe(page, theme); }
+     export async function oneTheme(page, theme) { await axe(page, theme); }`,
+  );
+  writeFileSync(
+    join(dir, 'outer.ts'),
+    `import { everyTheme as each } from './loops';
+     export const outer = async (page) => { await each(page); };`,
+  );
+  const found = (line, call, title = 'axe') =>
+    wholePageThemeLoops(
+      spec(`${line}\ntest('${title}', async ({ page }) => { await ${call}; });`),
+      join(dir, 'x.spec.ts'),
+    );
+  assert.deepEqual(found("import { everyTheme } from './loops';", 'everyTheme(page)'), ['3: axe']);
+  assert.deepEqual(found("import { everyTheme as all } from './loops';", 'all(page)'), ['3: axe']);
+  assert.deepEqual(found("import * as loops from './loops';", 'loops.everyTheme(page)'), ['3: axe']);
+  assert.deepEqual(found("import { outer } from './outer';", 'outer(page)'), ['3: axe']);
+
+  assert.deepEqual(found("import { everyTheme } from './loops';", 'everyTheme(page)', 'axe @one-theme'), []);
+  assert.deepEqual(found("import { everyTheme, oneTheme } from './loops';", "oneTheme(page, 'eva')"), []);
+  assert.deepEqual(found("import { everyTheme } from 'elsewhere';", 'everyTheme(page)'), []);
+});
+
 test('one test per theme, a test that opens its own theme and a file without the whole page are fine', () => {
   const loop = 'for (const theme of THEMES) { await openTheme(page, theme); }';
   for (const source of [
@@ -35,11 +79,13 @@ test('one test per theme, a test that opens its own theme and a file without the
 });
 
 test('no browser test goes through the themes on the whole page: open one theme at a time (e2e/open-theme.ts)', () => {
-  const dir = new URL('../e2e/', import.meta.url);
+  const dir = fileURLToPath(new URL('../e2e/', import.meta.url));
   const files = readdirSync(dir).filter((f) => f.endsWith('.spec.ts'));
   assert.ok(files.includes('catalogue.spec.ts'));
   assert.deepEqual(
-    files.flatMap((f) => wholePageThemeLoops(readFileSync(new URL(f, dir), 'utf8'), f).map((t) => `${f}:${t}`)),
+    files.flatMap((f) =>
+      wholePageThemeLoops(readFileSync(join(dir, f), 'utf8'), join(dir, f)).map((t) => `${f}:${t}`),
+    ),
     [],
   );
 });

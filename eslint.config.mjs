@@ -74,6 +74,19 @@ export default tseslint.config(
     languageOptions: { globals: { process: 'readonly', URL: 'readonly', console: 'readonly' } },
   },
   {
+    // B-084-T28: a fork of the template's lander, linted here; its Node globals and a throw the template wrote
+    files: ['tools/merge-when-green.mjs'],
+    languageOptions: {
+      globals: {
+        setTimeout: 'readonly',
+        fetch: 'readonly',
+        AbortSignal: 'readonly',
+        Buffer: 'readonly',
+      },
+    },
+    rules: { 'preserve-caught-error': 'off' },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       ...angularEslint.configs.templateRecommended,
