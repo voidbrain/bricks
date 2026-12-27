@@ -9,7 +9,7 @@ for (const theme of LAYOUT_THEMES)
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'river-queue-status');
       const root = page.locator('[data-testid="river-queue-status"]');
       await root.getByRole('button', { name: 'Queues: 6' }).click();
       const bands = root.locator('bx-batch-band');

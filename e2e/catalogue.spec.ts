@@ -4359,7 +4359,7 @@ test.describe('catalogue', () => {
     test(`group panel row content (F-045-T03): a job's ticks stand on the step's row and open the job at 1440 and 390 px, axe in light and dark, in ${theme} @one-theme`, async ({
       page,
     }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'group-panel');
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const scope = `section[data-bx-theme="${theme}"] [data-testid="group-panel-ticks"]`;
       const rows = page.locator(`${scope} li`);

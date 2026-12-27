@@ -65,7 +65,7 @@ for (const theme of THEMES)
   test(`F-006-T28: busy buttons keep their size and show their ring in ${theme}, axe clean`, async ({
     page,
   }) => {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'button');
     const selector = `section[data-bx-theme="${theme}"]`;
     await checkBusy(page, page.locator(selector), selector, theme);
   });
@@ -75,7 +75,7 @@ for (const theme of VARIANT_THEMES)
     test(`F-006-T28: busy buttons keep their size and show their ring in ${theme} ${mode}, axe clean`, async ({
       page,
     }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'button');
       const selector = '[data-testid="variant-preview"]';
       const preview = page.locator(selector);
       await page.selectOption('#variant-theme', theme);
@@ -89,7 +89,7 @@ test('F-006-T28: a busy button keeps the focus and its tab stop, its ring stands
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'button,menu');
   const section = page.locator('section[data-bx-theme="base"]');
   const demo = section.getByTestId('busy-buttons');
   await demo.getByRole('switch', { name: 'Run the actions' }).click();

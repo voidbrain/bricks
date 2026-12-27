@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 /** B-096-T04: a river scrolled to its end: the area keeps its height, and a refresh keeps the reader's place. */
 const ROOT = 'section[data-bx-theme="base"]';
@@ -14,9 +15,8 @@ async function open(
   part = 0,
 ): Promise<void> {
   await page.setViewportSize({ width, height });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-landing-board');
   const area = page.locator(AREA);
-  // In WebKit on CI the whole page takes long to draw.
   await expect(area.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible({
     timeout: 30_000,
   });

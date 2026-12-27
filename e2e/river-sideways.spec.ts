@@ -16,7 +16,7 @@ for (const theme of LAYOUT_THEMES)
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 1000 });
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'river-live-size');
       const river = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="river-pool-lines"]`,
       );
@@ -68,7 +68,7 @@ test('a river whose queues fit shows nothing at its sides (F-033-T69) @one-theme
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'river-live-size');
   const area = page.locator(
     'section[data-bx-theme="base"] [data-testid="river-pool-lines"] .bx-rv-scroll',
   );
