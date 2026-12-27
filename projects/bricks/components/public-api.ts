@@ -72,6 +72,7 @@ export * from './mock-compare';
 export * from './sparkline';
 export * from './window-layout';
 export * from './git-graph';
+export * from './schema-diagram';
 export * from './edit-table';
 export * from './markdown';
 export * from './markdown-editor';
