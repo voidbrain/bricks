@@ -12,7 +12,8 @@
     "The invented 390 px and 1440 px samples are compared with the approved pictures side by side, light and dark, and the pictures are named in the PR; the owner's look is a Blueprints step",
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The side-by-side pictures (light and dark, 390 and 1440), to be named in the PR, are not named or saved anywhere."
+    "2026-12-26, read on main: the step stays open. Left: The side-by-side pictures (light and dark, 390 and 1440), to be named in the PR, are not named or saved anywhere.",
+    "2026-12-27, read on main by a reader who did not build it, kept implemented. The pictures are now compared and saved: docs/design/F-090-T03/side-by-side-1440-2026-12-27.png, side-by-side-1440-dark-2026-12-27.png and side-by-side-390-picked-2026-12-27.png (approved left, built right in the blueprint theme): same parts, lanes, legend and words. A dark 390 px picture was not approved, so there is nothing to compare it with. Left, a check that fails: e2e/wiring-drawing.spec.ts, \"zoomed in, the view follows the wire, part or pad the keyboard is on\" failed in 6 of 10 runs on a busy Mac (load about 35): the first wire reached with Tab stays out of view (\"Receiver 5V to Flight controller 5V: plus is out of view\"). Repeat: npm run build, then npx playwright test wiring-drawing.spec.ts -g F-090-T03 --workers=1 --repeat-each=3. Whether the board or the test is at fault is not known."
   ],
   "dependsOn": [
     "F-090-T02"
@@ -55,6 +56,10 @@
     },
     {
       "pr": 642,
+      "note": "recorded"
+    },
+    {
+      "pr": 720,
       "note": "recorded"
     }
   ],
