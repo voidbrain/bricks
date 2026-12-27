@@ -123,6 +123,41 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
   });
 
+  it('a two-finger touch, which sends no click and no cancel, leaves the mouse hover opening the tooltip (B-094)', async () => {
+    const { fixture, el, button, tip } = await render();
+    const host = el.querySelector('#plain') as HTMLElement;
+    for (const type of ['pointerdown', 'pointerup'])
+      for (const pointerId of [2, 3])
+        button('plain').dispatchEvent(
+          new PointerEvent(type, { pointerType: 'touch', pointerId, bubbles: true }),
+        );
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+    host.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+  });
+
+  // Accepted (B-094): a pen hovers, so it works as the mouse does; its taps never toggle the tooltip.
+  it('a pen opens the tooltip on hover, keeps it over its taps, and closes it when it leaves', async () => {
+    const { fixture, el, button, tip } = await render();
+    const host = el.querySelector('#plain') as HTMLElement;
+    host.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'pen' }));
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    for (let tap = 0; tap < 2; tap++) {
+      button('plain').dispatchEvent(
+        new PointerEvent('pointerdown', { pointerType: 'pen', bubbles: true }),
+      );
+      button('plain').click();
+      await fixture.whenStable();
+      expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    }
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+  });
+
   // A finger never hovers: on Linux and Windows the browser reports the real cursor, elsewhere, right after a tap.
   it('a mouse leave after a tap keeps the tapped tooltip open; after a hover it closes it', async () => {
     const { fixture, el, button, tip } = await render();
