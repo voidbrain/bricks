@@ -53,6 +53,7 @@ export * from './filter-chip';
 export * from './popover';
 export * from './landing-board';
 export * from './river';
+export { impliedNeeds, throughNeeds, type RiverNeed } from './river-needs';
 export type { RiverReturn, RiverReturnEnd } from './river-returns';
 export * from './train-panel';
 export * from './topology-map';

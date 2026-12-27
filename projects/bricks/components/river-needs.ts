@@ -176,10 +176,11 @@ export function routeNeeds(
     return at.length ? at : [Math.round((box.top + box.bottom) / 2)];
   };
   const sides = (column: number) => [column + 1, column].filter((g) => g > 0 && g < columns.length);
-  const tracks = (gap: number, near: 'left' | 'right') => {
+  /** `first`: from the near edge to the first track. */
+  const tracks = (gap: number, near: 'left' | 'right', first = room.start) => {
     const [left, right] = [columns[gap - 1]!.right, columns[gap]!.left];
     const at: number[] = [];
-    for (let x = room.start; x <= right - left - room.start; x += room.step)
+    for (let x = first; x <= right - left - room.start; x += room.step)
       at.push(near === 'left' ? left + x : right - x);
     return at;
   };
@@ -224,7 +225,10 @@ export function routeNeeds(
             return fits(x) && free(key, head[1]!, [x, y]) && free(key, [x, y], [enter, y])
               ? [...head, [x, y], [enter, y]]
               : null;
-          const downs = tracks(side, near).filter(
+          // B-106-T06: in a gap for three lines (46 px), as near the card as its arrowhead lets it, so that three fit.
+          const wide = columns[side]!.left - columns[side - 1]!.right;
+          const three = wide >= room.start + 2 * room.apart + room.head;
+          const downs = tracks(side, near, three ? room.head : room.start).filter(
             (down) => fits(down) && free(key, [down, y], [enter, y]),
           );
           if (!downs.length) return null;
