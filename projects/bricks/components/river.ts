@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
+  type DoCheck,
   ElementRef,
   afterEveryRender,
   afterRenderEffect,
@@ -1988,7 +1989,7 @@ const LATE = 300;
     RIVER_LINE_STYLES,
   ],
 })
-export class BxRiver {
+export class BxRiver implements DoCheck {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
   readonly queues = input.required<readonly (string | RiverQueue)[]>();
   /** F-033-T31: the bands drawn stacked (`bx-batch-band`'s stacked look): every band, or the batch ids listed. */
@@ -3142,6 +3143,15 @@ export class BxRiver {
   } | null = null;
   private held = 0;
   private rest = 0;
+  /**
+   * B-096-T04: the scroll position as a render begins, until it has ended: a script runs in one go, so what is missing
+   * then is what WebKit cut, never the reader's own scroll.
+   */
+  private before: number | null = null;
+
+  ngDoCheck(): void {
+    if (this.waits) this.before = this.scrollArea()?.nativeElement.scrollTop ?? null;
+  }
 
   private lookAt(pressed: Element | null = null): void {
     const area = this.scrollArea()?.nativeElement;
@@ -3180,6 +3190,11 @@ export class BxRiver {
     const area = this.scrollArea()?.nativeElement;
     const river = area?.querySelector('.bx-rv');
     if (!area || !river) return;
+    this.keep(area, river);
+    this.before = null;
+  }
+
+  private keep(area: HTMLElement, river: Element): void {
     const { top: origin, height } = river.getBoundingClientRect();
     if (!height) return;
     const mark = this.place?.marks.find(([el]) => river.contains(el));
@@ -3194,11 +3209,13 @@ export class BxRiver {
     const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
     // Content that got shorter: the browser has already scrolled back by what was missing.
     // B-096-T03: WebKit also does so when it is shorter only while a render swaps its rows; no scroll of the reader's.
+    const from = this.before ?? this.held;
     const cut =
-      area.scrollTop < this.held - 0.5 &&
-      (height < this.place!.height - 0.5 || (this.place!.end && !this.still));
+      area.scrollTop < from - 0.5 &&
+      (height < this.place!.height - 0.5 ||
+        (!this.still && (this.before !== null || this.place!.end)));
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
-      let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
+      let to = (cut ? from : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
       // into view, never an empty river.
       const lost = to < 0 && mark === this.place!.marks.at(-1);
@@ -3346,7 +3363,8 @@ export class BxRiver {
     area.style.paddingBlockStart = above ? `${above}px` : '';
     if (fit) {
       const frame = area.offsetHeight - area.clientHeight;
-      const rest = Math.floor(height - top) + frame;
+      // B-096-T04: rounded as the browser rounds the height it scrolls, or the area gets lower at each step at the end.
+      const rest = Math.round(height - top) + frame;
       area.style.blockSize = top > 0 && rest > frame ? `${rest}px` : '';
     }
     const below = Math.ceil(top + area.clientHeight - height - 0.5);
