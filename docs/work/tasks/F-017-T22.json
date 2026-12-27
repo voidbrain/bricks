@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "bx-work-graph: tree and list rows take the host's row body, move and menu",
   "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by NERV Queue A batch 43 (nerv:F-164-T48 sitting 1, docs/design/F-164-T48-map.md on NERV branch graph/bricks-switch) against 0.27.0, for owner \"a a\" 2026-12-12: add what bx-work-graph lacks first, then NERV switches the whole Graph tab at once",
     "The tree and list rows accept a host row template (NERV draws search marks in the title, a recap of what the step waits on, hours, queue and working marks there), and each open row offers the move control and the card menu like a card; builds on B-021-T01 (rows as bx-step-card rows)",
@@ -13,7 +13,8 @@
     "2026-12-23: PR #627 was red for two reasons, both in the change itself: a row's menu said the ID twice (\"More actions for C C\") and the lanes sample's row template took away the queue marks that F-017-T16's test reads. Fixed: the menu is named by ID and title as on the card and follows a node's own `menu: false` (F-017-T32), the row template sample moved to the board graph, and e2e/work-graph-rows.spec.ts checks List and Tree rows, axe and 320 px. Search marks inside the row card's title stay out (a step-card change).",
     "2026-12-23, on today's main (with area folds, F-017-T28): the 1,437 unit tests and e2e/work-graph-rows.spec.ts pass, 20 browser runs of the ten row tests; the row's focus ring now takes `--bx-focus` (the others of that kind: B-078-T02)",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The search marks in a row's title, asked for in the acceptance, are not built; the record says so."
+    "2026-12-26, read on main: the step stays open. Left: The search marks in a row's title, asked for in the acceptance, are not built; the record says so.",
+    "2026-12-27, verified on main by a reader who did not build it, closed: work-graph.spec.ts (the host's row template, a move control and a card menu on open rows; none when turned off) and e2e/work-graph-rows.spec.ts (menu, move by keyboard, axe, 1280 and 320 px; 10 tests) pass; the style guide row and the changelog entry are there. The search marks in a row's own title are F-017-T36."
   ],
   "dependsOn": [
     "B-021-T01"
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 2.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-27 (verification).",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

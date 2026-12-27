@@ -13,7 +13,8 @@
     "2026-12-22, the owner of 𖣂 NERV on the picture where the landing board's arrows step back too while a line is pointed at: \"fade ok\"",
     "2026-12-23, review: the words, their place and the lit line are the latest input's; a scroll of the page or the river, a tap beside it, a press outside and Escape (wherever the focus is) put them away; a line with the keyboard's focus keeps its words, which go with it, also after the pointer was elsewhere; the landing board's arrows fade for a focused line too",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No test asserts the 12 px to point at for the return lines and the landing arrows, promised for each line."
+    "2026-12-26, read on main: the step stays open. Left: No test asserts the 12 px to point at for the return lines and the landing arrows, promised for each line.",
+    "2026-12-27, read on main by a reader who did not build it, kept implemented. The three tests in e2e/catalogue.spec.ts that hover, tap and focus a line pass, on every kind of line. Measured by hand in Chromium, each return line, landing arrow and dependency line has at least 12 px to point at on its own part. Left: a browser test that asserts those 12 px for the return lines and the landing arrows."
   ],
   "dependsOn": [
     "B-106-T01"
