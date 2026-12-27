@@ -4,9 +4,10 @@
   "parent": "B-135",
   "title": "The calendar's days take the focus while they scroll sideways",
   "goal": "The calendar's days take the focus while they scroll sideways",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "At 390 px the days take the focus after the view buttons, with the calendar's name and the theme's focus ring, and the arrow keys scroll them; axe is clean in every theme. Where nothing is hidden (the month's squares, 1440 px) there is no extra stop."
+    "At 390 px the days take the focus after the view buttons, with the calendar's name and the theme's focus ring, and the arrow keys scroll them; axe is clean in every theme. Where nothing is hidden (the month's squares, 1440 px) there is no extra stop.",
+    "2026-12-28, closed (derived closing, F-034-T02): #726 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
