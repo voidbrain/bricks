@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 204.25 h agent + 0.25 h owner across 129 open steps of 33 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 204 h agent + 0.25 h owner across 129 open steps of 33 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -7086,7 +7086,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-007-T03 — Migration note for Hobo and the release that carries it (Implemented; verification pending).
 
@@ -7101,8 +7101,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Implemented; verification pending | adoption | 🤖 | [PR #425](https://github.com/voidbrain/bricks/pull/425) queue BO, awaiting CI; [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — Changelog: every app with bx-theme-switch will offer Hobo | — | 0 h | 0.25 h | Planned | library | 🤖 | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded |
-| 🟡 Medium | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 3.25 h | 3 of 5 completed | | | |
+| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — Changelog: every app with bx-theme-switch will offer Hobo | — | 0 h | 0 h | Implemented; verification pending | library | 🤖 | [PR #425](https://github.com/voidbrain/bricks/pull/425) the changelog sentence (c5a04046, 839169ea); [PR #642](https://github.com/voidbrain/bricks/pull/642) released in 0.41.0; [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #688](https://github.com/voidbrain/bricks/pull/688) opened by NERV |
+| 🟡 Medium | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 3 h | 3 of 5 completed | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -7117,11 +7117,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-007.md)
+[Full notes & evidence](work/records/F-007.md) · [Notes](work/notes/F-007/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 · F-007-T02: [PR #91](https://github.com/voidbrain/bricks/pull/91) owner chose B · F-007-T03: [PR #425](https://github.com/voidbrain/bricks/pull/425) queue BO, awaiting CI; [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-007-T04: [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-007-T05: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded. — |
+| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 · F-007-T02: [PR #91](https://github.com/voidbrain/bricks/pull/91) owner chose B · F-007-T03: [PR #425](https://github.com/voidbrain/bricks/pull/425) queue BO, awaiting CI; [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-007-T04: [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-007-T05: [PR #425](https://github.com/voidbrain/bricks/pull/425) the changelog sentence (c5a04046, 839169ea); [PR #642](https://github.com/voidbrain/bricks/pull/642) released in 0.41.0; [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #688](https://github.com/voidbrain/bricks/pull/688) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
