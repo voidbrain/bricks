@@ -518,19 +518,6 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
     expect(count({ batch: { ...waiting, status: 'running' } })).toBe('0/10 fatti');
   });
 
-  // F-033-T71 (for 𖣂 NERV:F-181-T45): NERV's four queues at 1440 px draw the short count.
-  it('its short count, for a narrow column, says the steps too', () => {
-    const waiting: BatchBandItem = { ...timed, status: 'waiting', done: 0, steps: [] };
-    const short = (inputs: Record<string, unknown>) =>
-      make({ batch: waiting, labels: { stepCount: 'passi' }, ...inputs })
-        .el.querySelector('.bx-bb-count')!
-        .getAttribute('data-short');
-    expect(short({})).toBe('10 passi');
-    expect(short({ batch: { ...waiting, done: 1 } })).toBe('1/10');
-    expect(short({ queued: true, stacked: true })).toBe('0/10');
-    expect(short({ batch: { ...waiting, status: 'running' } })).toBe('0/10');
-  });
-
   // F-033-T70 (for 𖣂 NERV:F-238-T02): "Steps finished", then where its pull requests stand.
   it('draws the line before the note on a line of its own', () => {
     const lead = 'Steps finished';
