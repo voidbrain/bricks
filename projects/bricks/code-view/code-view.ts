@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  computed,
   effect,
   inject,
   input,
@@ -19,6 +20,19 @@ type Monaco = typeof MonacoApi;
 
 /** How a diff shows its two texts. */
 export type DiffLayout = 'side-by-side' | 'inline';
+
+/** Words `bx-code-view` speaks for a marked line, in the host's language; English by default. */
+export interface CodeViewLabels {
+  /** Spoken before the marked line number ("Marked line 12"). */
+  readonly markedLine: string;
+  /** Spoken before the column number when `column` is set (", column 4"). */
+  readonly column: string;
+}
+
+const CODE_VIEW_LABELS: CodeViewLabels = {
+  markedLine: 'Marked line',
+  column: 'column',
+};
 
 /** A language Monaco knows: its id, extensions (with the dot) and exact file names. */
 export interface CodeLanguage {
@@ -145,6 +159,49 @@ interface Loaded extends Texts {
   readonly view: MonacoApi.editor.IStandaloneCodeEditor | MonacoApi.editor.IStandaloneDiffEditor;
   /** The diff's own model of the two texts, which computes the changes. */
   readonly diff?: MonacoApi.editor.IDiffEditorViewModel;
+  /** F-006-T30: the marked line and column decorations on the code side. */
+  readonly lineMarks: MonacoApi.editor.IEditorDecorationsCollection;
+}
+
+/** Positive whole number, else null: zero, negatives, fractions and non-finite numbers are ignored. */
+function positiveInt(value: number | null): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : null;
+}
+
+/** F-006-T30: whole-line, line-number and optional column decorations for a marked place. */
+function markedLineDecorations(
+  line: number,
+  column: number | null,
+  maxColumn: number,
+  stickiness: MonacoApi.editor.TrackedRangeStickiness,
+): MonacoApi.editor.IModelDeltaDecoration[] {
+  const marks: MonacoApi.editor.IModelDeltaDecoration[] = [
+    {
+      range: { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 },
+      options: {
+        isWholeLine: true,
+        stickiness,
+        className: 'bx-code-view-marked-line',
+        lineNumberClassName: 'bx-code-view-marked-number',
+      },
+    },
+  ];
+  if (column !== null) {
+    marks.push({
+      range: {
+        startLineNumber: line,
+        startColumn: column,
+        endLineNumber: line,
+        endColumn: Math.min(column + 1, maxColumn),
+      },
+      options: {
+        stickiness,
+        className: 'bx-code-view-marked-column',
+        showIfCollapsed: true,
+      },
+    });
+  }
+  return marks;
 }
 
 /**
@@ -197,11 +254,15 @@ const NARROW_PX = 480;
     @if (error()) {
       <p class="bx-code-view-error" role="alert">{{ error() }}</p>
     }
+    <span class="bx-sr-only bx-code-view-status" role="status" aria-live="polite">{{
+      markedText()
+    }}</span>
   `,
   // Monaco draws its own nodes, outside Angular's style scoping: these rules name the element instead.
   encapsulation: ViewEncapsulation.None,
   styles: `
     bx-code-view {
+      position: relative;
       display: block;
       min-inline-size: 0;
       block-size: 16rem;
@@ -210,10 +271,29 @@ const NARROW_PX = 480;
       background: var(--bx-code-bg);
       overflow: hidden;
     }
+    .bx-code-view-status {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
     .bx-code-view-error {
       margin: 0;
       padding: var(--bx-space-3);
       color: var(--bx-danger);
+    }
+    /* F-006-T30: marked line, its number and optional column, from code tokens only. */
+    bx-code-view .monaco-editor .bx-code-view-marked-line {
+      box-sizing: border-box;
+      border-inline-start: 3px solid var(--bx-code-cursor);
+      background: color-mix(in srgb, var(--bx-code-cursor) 8%, transparent);
+    }
+    bx-code-view .monaco-editor .line-numbers.bx-code-view-marked-number {
+      color: var(--bx-code-fg);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    bx-code-view .monaco-editor .bx-code-view-marked-column {
+      box-sizing: border-box;
+      border-block-end: 2px solid var(--bx-code-cursor);
+      border-inline-start: var(--bx-line-width) solid var(--bx-code-cursor);
     }
     /*
      * B-112-T01: Monaco colours brackets by their depth, in colours of no theme. Its option to turn that off does not
@@ -401,12 +481,35 @@ export class BxCodeView {
   /** The text before: set (even to '') before the view renders for a diff of `original` and `code`. */
   readonly original = input<string | null>(null);
   readonly diffLayout = input<DiffLayout>('side-by-side');
+  /** Optional 1-based line to center in view and mark (on the new side in a diff). */
+  readonly line = input<number | null>(null);
+  /** Optional 1-based column on `line` to reveal and mark. */
+  readonly column = input<number | null>(null);
+  /** Words spoken for a marked line, in the host's language; English by default. */
+  readonly labels = input<Partial<CodeViewLabels>>({});
   /** The whole text after each edit in an editable view (never for a change of `code`). */
   readonly codeChange = output<string>();
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly loaded = signal<Loaded | null>(null);
   protected readonly error = signal('');
+  protected readonly marked = signal<{
+    readonly line: number;
+    readonly column: number | null;
+  } | null>(null);
+  protected readonly words = computed(() => ({ ...CODE_VIEW_LABELS, ...this.labels() }));
+  protected readonly markedText = computed(() => {
+    const at = this.marked();
+    if (!at) return '';
+    const words = this.words();
+    return at.column === null
+      ? `${words.markedLine} ${at.line}`
+      : `${words.markedLine} ${at.line}, ${words.column} ${at.column}`;
+  });
+
+  private lastRevealed: string | null = null;
+  private lastRevealedView: Loaded['view'] | null = null;
+  private revealToken = 0;
 
   constructor() {
     let destroyed = false;
@@ -457,8 +560,18 @@ export class BxCodeView {
       const l = this.loaded();
       if (l) this.applyOptions(l);
     });
+    effect(() => {
+      const l = this.loaded();
+      const rawLine = positiveInt(this.line());
+      const rawColumn = positiveInt(this.column());
+      this.code();
+      this.fileName();
+      if (!l) return;
+      untracked(() => this.applyLine(l, rawLine, rawColumn));
+    });
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
+      this.revealToken++;
       const l = this.loaded();
       if (!l) return;
       this.close(l);
@@ -487,6 +600,8 @@ export class BxCodeView {
       automaticLayout: true,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
+      // B-118-T01: Linux defaults to 'dimmed', whose colour drops below AA contrast.
+      renderFinalNewline: 'on',
       fontSize: 13,
       fontFamily: getComputedStyle(this.host).getPropertyValue('--bx-code-font').trim(),
     };
@@ -501,7 +616,8 @@ export class BxCodeView {
       view.setModel(diff);
       for (const side of [view.getOriginalEditor(), view.getModifiedEditor()])
         side.onDidChangeConfiguration(() => this.nameSides(view, untracked(this.label)));
-      loaded = { monaco, model, original, shape, view, diff };
+      const lineMarks = view.getModifiedEditor().createDecorationsCollection();
+      loaded = { monaco, model, original, shape, view, diff, lineMarks };
     } else {
       const shown = shape === 'deleted' ? original! : model;
       const view = monaco.editor.create(this.host, { ...options, model: shown });
@@ -509,7 +625,8 @@ export class BxCodeView {
         const marks = view.createDecorationsCollection(wholeFileMarks(shown, shape));
         view.onDidChangeModelContent(() => marks.set(wholeFileMarks(shown, shape)));
       }
-      loaded = { monaco, model, original, shape, view };
+      const lineMarks = view.createDecorationsCollection();
+      loaded = { monaco, model, original, shape, view, lineMarks };
     }
     this.applyLanguage(loaded);
     this.applyOptions(loaded);
@@ -573,5 +690,56 @@ export class BxCodeView {
     }
     const side = { file: '', diff: '', added: ', new file', deleted: ', deleted file' }[l.shape];
     l.view.updateOptions({ readOnly, ariaLabel: label + side, tabFocusMode: readOnly });
+  }
+
+  private applyLine(l: Loaded, rawLine: number | null, rawColumn: number | null): void {
+    if (rawLine === null) {
+      l.lineMarks.clear();
+      if (this.marked() !== null) this.marked.set(null);
+      this.lastRevealed = null;
+      this.lastRevealedView = null;
+      this.revealToken++;
+      return;
+    }
+    const editor = codeSide(l);
+    const model = editor.getModel();
+    if (!model) return;
+    const line = Math.min(rawLine, model.getLineCount());
+    const maxColumn = model.getLineMaxColumn(line);
+    const column = rawColumn === null ? null : Math.min(rawColumn, maxColumn);
+    l.lineMarks.set(
+      markedLineDecorations(
+        line,
+        column,
+        maxColumn,
+        l.monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+      ),
+    );
+    const prev = this.marked();
+    if (prev?.line !== line || prev?.column !== column) this.marked.set({ line, column });
+    // A text that comes after its line, or another file at the same line, is a new place to go to.
+    const late = rawLine > model.getLineCount();
+    const key = JSON.stringify([this.fileName(), rawLine, rawColumn, late]);
+    if (this.lastRevealed === key && this.lastRevealedView === l.view) return;
+    this.lastRevealed = key;
+    this.lastRevealedView = l.view;
+    const token = ++this.revealToken;
+    const reveal = () => {
+      if (column === null) editor.revealLineInCenter(line, l.monaco.editor.ScrollType.Immediate);
+      else
+        editor.revealPositionInCenter(
+          { lineNumber: line, column },
+          l.monaco.editor.ScrollType.Immediate,
+        );
+    };
+    reveal();
+    if (l.diff) {
+      void l.diff
+        .waitForDiff()
+        .then(() => {
+          if (this.loaded() === l && this.revealToken === token) reveal();
+        })
+        .catch(() => undefined);
+    }
   }
 }
