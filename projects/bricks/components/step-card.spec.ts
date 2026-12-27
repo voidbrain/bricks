@@ -84,6 +84,35 @@ describe('BxStepCard', () => {
     expect(el.querySelector('button')?.getAttribute('aria-label')).toBe('S-1 · Bare');
   });
 
+  it('marks the searched words in the ID and title of a full card and a row, not in their name (F-017-T36)', () => {
+    for (const [size, twoLines] of [
+      ['full', false],
+      ['row', false],
+      ['row', true],
+    ] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', { ...SAMPLE, id: 'F-9' });
+      fixture.componentRef.setInput('size', size);
+      fixture.componentRef.setInput('twoLines', twoLines);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const button = el.querySelector('button.bx-sc-btn')!;
+      const name = button.getAttribute('aria-label');
+      const text = button.textContent;
+      expect(el.querySelector('mark'), size).toBeNull();
+      const marked = (what: string) => {
+        fixture.componentRef.setInput('mark', what);
+        fixture.detectChanges();
+        return [...el.querySelectorAll('mark')].map((m) => m.textContent);
+      };
+      expect(marked('SENSOR'), size).toEqual(['sensor']);
+      expect(marked('f-9'), size).toEqual(['F-9']);
+      expect(button.getAttribute('aria-label'), size).toBe(name);
+      expect(button.textContent, size).toBe(text);
+      fixture.destroy();
+    }
+  });
+
   it('marks a waiting step only on its full card (F-017-T25)', () => {
     for (const size of STEP_CARD_SIZES) {
       const fixture = TestBed.createComponent(BxStepCard);
