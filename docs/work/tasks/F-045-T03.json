@@ -39,7 +39,12 @@
     "baselineAgentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 700,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]
