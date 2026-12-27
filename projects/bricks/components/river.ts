@@ -757,6 +757,8 @@ const LATE = 300;
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
+        [attr.data-more-left]="moreLeft() ? '' : null"
+        [attr.data-more-right]="moreRight() ? '' : null"
         (scroll)="scrolled()"
         (click)="acted($event)"
         #scrollArea
@@ -3032,8 +3034,10 @@ export class BxRiver {
       const observer = new ResizeObserver((entries) => {
         for (const { target, contentRect } of entries)
           if (this.watched.has(target)) this.cardSizes.update((n) => n + 1);
-          else if (content && target === content) this.keepPlace();
-          else if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
+          else if (content && target === content) {
+            this.keepPlace();
+            this.checkSides();
+          } else if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
           else this.width.set(Math.round(contentRect.width));
       });
       observer.observe(this.host);
@@ -3125,6 +3129,7 @@ export class BxRiver {
       this.batches();
       this.width();
       this.checkNow();
+      this.checkSides();
     });
   }
 
@@ -3378,6 +3383,19 @@ export class BxRiver {
       this.lookAt();
     }
     this.checkNow();
+    this.checkSides();
+  }
+
+  /** F-033-T69: whether more of the river lies to a side of its view. */
+  protected readonly moreLeft = signal(false);
+  protected readonly moreRight = signal(false);
+  private checkSides(): void {
+    const area = this.scrollArea()?.nativeElement;
+    if (!area) return;
+    const view = area.getBoundingClientRect();
+    const all = area.querySelector('.bx-rv')!.getBoundingClientRect();
+    this.moreLeft.set(all.left < view.left - 1);
+    this.moreRight.set(all.right > view.left + area.clientWidth + 1);
   }
 
   /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
