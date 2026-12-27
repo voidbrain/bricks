@@ -4,9 +4,10 @@
   "parent": "B-056",
   "title": "bx-river opens with less layout: off-screen items windowed, no forced size read in checkNow",
   "goal": "bx-river draws a large river (NERV's River) in well under three times NERV's Timeline, so NERV's budget has room again",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Measured before and after, committed as evidence: NERV's River budget index (NERV test/workshop-river-budget.browser.mjs; 1153 .bx-rv-milestone labels, a river about 34 000 px tall), busy ms per open and the forced-layout share, against NERV:B-346's profile of 2026-12-14 (about 210 ms per open, about 95 ms one forced layout in checkNow's getBoundingClientRect, about 30 ms routing); bx-river draws only the milestone labels and other items near the visible window (with a margin), the rest as they scroll in, without changing what a reader or a screen reader can reach; checkNow no longer reads layout synchronously in an afterRenderEffect on open (an IntersectionObserver on the now line, say); a spec committed failing first bounds the elements drawn on such a river; NERV's River budget test passes on the release with room to spare"
+    "Measured before and after, committed as evidence: NERV's River budget index (NERV test/workshop-river-budget.browser.mjs; 1153 .bx-rv-milestone labels, a river about 34 000 px tall), busy ms per open and the forced-layout share, against NERV:B-346's profile of 2026-12-14 (about 210 ms per open, about 95 ms one forced layout in checkNow's getBoundingClientRect, about 30 ms routing); bx-river draws only the milestone labels and other items near the visible window (with a margin), the rest as they scroll in, without changing what a reader or a screen reader can reach; checkNow no longer reads layout synchronously in an afterRenderEffect on open (an IntersectionObserver on the now line, say); a spec committed failing first bounds the elements drawn on such a river; NERV's River budget test passes on the release with room to spare",
+    "2026-12-27, closed as measured and not built; the draft #426 is not taken over. The goal is met without it: on NERV's budget index with next-f3e4f10 (the library as on main today) NERV's own River budget test passes, River 51 ms, Timeline 47 ms, budget 191 ms (medians of 3). checkNow costs 0 ms: other parts of the river read the layout before it. The part of the acceptance that asks for windowed items and an IntersectionObserver is given up on these numbers, which are in B-056's notes. Look again if NERV's budget test gets near its limit, or if a host opens the river with hundreds of pool rows drawn."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Closed 2026-12-27 as measured and not built.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
