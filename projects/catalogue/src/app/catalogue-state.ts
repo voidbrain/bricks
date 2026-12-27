@@ -164,6 +164,34 @@ export class CatalogueState {
     { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
     { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
   ]);
+  readonly kitColumns: EditColumn[] = [
+    { key: 'item', label: 'Item', type: 'text' },
+    { key: 'qty', label: 'Quantity', type: 'number' },
+    { key: 'made', label: 'Made in house', type: 'yes-no' },
+    {
+      key: 'shelf',
+      label: 'Shelf',
+      type: 'choice',
+      options: [
+        { value: 'north', label: 'North bay' },
+        { value: 'south', label: 'South bay' },
+        { value: 'spare', label: 'Spare bin' },
+      ],
+      editable: (row) => row['made'] !== true,
+      notEditableText: '—',
+    },
+  ];
+  /** Invented kit rows showing a choice column with a per-row non-editable cell (F-067-T05). */
+  readonly kitRows = signal<readonly EditRow[]>([
+    { item: 'Bracket M3', qty: 4, made: false, shelf: 'north' },
+    { item: 'Custom housing', qty: 1, made: true, shelf: '' },
+    { item: 'Rubber foot', qty: 8, made: false, shelf: '' },
+  ]);
+  readonly shelves = computed(() =>
+    this.kitRows()
+      .map((r) => r['shelf'] || 'empty')
+      .join(', '),
+  );
   /** Invented build notes. */
   readonly notes = signal(
     '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\n| Part | Material | Qty |\n| :--- | :---: | ---: |\n| **Lid** | PETG | `1` |\n| Base | PLA | `1` |\n\nSee the [hinge sheet](https://parts.example/hinge).',
