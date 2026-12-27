@@ -5991,6 +5991,9 @@ test.describe('catalogue', () => {
     const band = river.locator('bx-batch-band[data-batch-id="sn-1"]');
     const note = band.locator('.bx-bb-note');
     await expect(note).toHaveText('waiting for review · S-82 ~18:10');
+    // F-033-T70: the line of its own stands between the head and the note.
+    const lead = (await band.locator('.bx-bb-note-lead').boundingBox())!;
+    expect(lead.y + lead.height).toBeLessThanOrEqual((await note.boundingBox())!.y + 1);
     await expect(river.locator('bx-batch-band[data-batch-id="sn-2"] .bx-bb-note')).toHaveText(
       'Steps finished · closing sweep next',
     );

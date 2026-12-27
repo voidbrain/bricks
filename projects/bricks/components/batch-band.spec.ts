@@ -490,23 +490,21 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
   });
 
   // F-033-T70 (for 𖣂 NERV:F-181-T45): as drawn in NERV's compact-1440.png, "14:00 · 6 steps".
-  it('a queued band with nothing done says how many steps it has', () => {
+  it('a waiting band with nothing done says how many steps it has', () => {
     const waiting: BatchBandItem = { ...timed, status: 'waiting', done: 0, steps: [] };
     const words = { labels: { stepCount: 'passi' }, doneLabel: 'fatti' };
-    const { el } = make({ batch: waiting, queued: true, ...words });
+    const { el } = make({ batch: waiting, ...words });
     expect(flat(el.querySelector('.bx-bb-count'))).toBe('10 passi');
     expect(button(el).getAttribute('aria-label')).toContain('21:30, 10 passi, 9.5 h left');
-    // Begun, or open with its fold saying it, it keeps the count of steps done.
+    // Begun, not waiting, or queued and open with its fold saying it, it keeps the count of steps done.
     const count = (inputs: Record<string, unknown>) =>
-      flat(
-        make({ batch: waiting, queued: true, ...words, ...inputs }).el.querySelector(
-          '.bx-bb-count',
-        ),
-      );
+      flat(make({ batch: waiting, ...words, ...inputs }).el.querySelector('.bx-bb-count'));
     expect(count({ batch: { ...waiting, done: 1 } })).toBe('1/10 fatti');
     expect(count({ batch: { ...waiting, total: 1 } })).toBe('0/1 fatti');
-    expect(count({ stacked: true })).toBe('0/10 fatti');
-    expect(count({ queued: false })).toBe('0/10 fatti');
+    expect(count({ queued: true })).toBe('10 passi');
+    expect(count({ stacked: true })).toBe('10 passi');
+    expect(count({ queued: true, stacked: true })).toBe('0/10 fatti');
+    expect(count({ batch: { ...waiting, status: 'running' } })).toBe('0/10 fatti');
   });
 
   // F-033-T70 (for 𖣂 NERV:F-238-T02): "Steps finished", then where its pull requests stand.

@@ -505,6 +505,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-time {
       flex-shrink: 1000;
+      /* F-033-T70: never less than the 2 px that count as drawn, so the words stay a part of the button's name. */
+      min-inline-size: 2px;
     }
     .bx-bb-count {
       flex: none;
@@ -860,13 +862,14 @@ export class BxBatchBand {
     () => this.batch().steps.filter((s) => s.state === 'skipped').length,
   );
   /**
-   * F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". F-033-T70: a queued band with
-   * nothing done says its steps, "6 steps"; open, its fold says them.
+   * F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". F-033-T70: a waiting band with
+   * nothing done says its steps, "6 steps"; queued and open, its fold says them.
    */
   protected readonly doneText = computed(() => {
     const { done, total } = this.batch();
     const skipped = this.skipped();
-    if (this.queued() && !this.stacked() && !done && !skipped && total > 1)
+    const folded = this.queued() && this.stacked();
+    if (this.batch().status === 'waiting' && !folded && !done && !skipped && total > 1)
       return `${total} ${this.words().stepCount}`;
     if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
