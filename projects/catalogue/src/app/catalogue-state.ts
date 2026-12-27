@@ -8,6 +8,7 @@ import {
   type PaletteTool,
   type NavBarItem,
   type GitCommit,
+  type SchemaTable,
   type TimelineAction,
   type WindowRect,
   type MockPicture,
@@ -1361,6 +1362,49 @@ export class CatalogueState {
     return out.reverse();
   })();
   readonly gitSelected = signal<string | null>(null);
+  /** An invented database schema for bx-schema-diagram: layers, self-reference, missing target and unlinked table. */
+  readonly schemaTables: readonly SchemaTable[] = [
+    {
+      name: 'stations',
+      columns: [
+        { name: 'id', type: 'INTEGER', pk: true },
+        { name: 'name', type: 'TEXT', pk: false },
+        { name: 'parent_id', type: 'INTEGER', pk: false, fk: { table: 'stations', column: 'id' } },
+      ],
+    },
+    {
+      name: 'relays',
+      columns: [
+        { name: 'id', type: 'INTEGER', pk: true },
+        { name: 'station_id', type: 'INTEGER', pk: false, fk: { table: 'stations', column: 'id' } },
+        { name: 'channel', type: 'TEXT', pk: false },
+      ],
+    },
+    {
+      name: 'readings',
+      columns: [
+        { name: 'id', type: 'INTEGER', pk: true },
+        { name: 'relay_id', type: 'INTEGER', pk: false, fk: { table: 'relays' } },
+        { name: 'value', type: 'REAL', pk: false },
+        { name: 'operator_id', type: 'TEXT', pk: false, fk: { table: 'directory', column: 'uid' } },
+      ],
+    },
+    {
+      name: 'relay_notes',
+      columns: [
+        { name: 'relay_id', type: 'INTEGER', pk: true, fk: { table: 'relays', column: 'id' } },
+        { name: 'body', type: 'TEXT', pk: false },
+      ],
+    },
+    {
+      name: 'settings',
+      columns: [
+        { name: 'key', type: 'TEXT', pk: true },
+        { name: 'value', type: 'TEXT', pk: false },
+      ],
+    },
+  ];
+  readonly schemaPicked = signal<string | null>(null);
   /** F-058-T01: an invented coding job: reads fold into one row, the failed test starts open. */
   readonly jobActions: readonly TimelineAction[] = [
     {

@@ -15,6 +15,7 @@ import { CatTerminalSection } from './sections/terminal';
 import { CatCodeViewSection } from './sections/code-view';
 import { CatModelViewerSection } from './sections/model-viewer';
 import { CatGitGraphSection } from './sections/git-graph';
+import { CatSchemaDiagramSection } from './sections/schema-diagram';
 import { CatWindowLayoutSection } from './sections/window-layout';
 import { CatCopyBlockSection } from './sections/copy-block';
 import { CatIconButtonsSection } from './sections/icon-buttons';
@@ -112,6 +113,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatCodeViewSection,
     CatModelViewerSection,
     CatGitGraphSection,
+    CatSchemaDiagramSection,
     CatWindowLayoutSection,
     CatCopyBlockSection,
     CatIconButtonsSection,
@@ -263,6 +265,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('git-graph')) {
         <cat-git-graph-section [key]="key" />
+      }
+      @defer (when drawn('schema-diagram')) {
+        <cat-schema-diagram-section [key]="key" />
       }
       @defer (when drawn('window-layout')) {
         <cat-window-layout-section [key]="key" />
