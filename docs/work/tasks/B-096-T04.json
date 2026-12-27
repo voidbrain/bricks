@@ -4,16 +4,21 @@
   "parent": "B-096",
   "title": "bx-river: at the end of the river the area keeps its height, and a refresh keeps the reader there",
   "goal": "bx-river: at the end of the river the area keeps its height, and a refresh keeps the reader there",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-24 with NERV's River, there before B-096-T03: with the past above and the river scrolled to its end, each further wheel step makes the area 1 px less high, for as long as the reader scrolls (Chrome at 390 px: 358 to 258 px in 120 steps; WebKit too, and at 1440 px there). Read in the code: `settle` rounds the height left down, while the browser rounds the height to scroll up.",
     "In WebKit, a refresh with one new train while the river is scrolled to within about 130 px of its end moves it, also at rest: by 7 to 88 px at rest, and by up to 130 px while the reader scrolls on (Safari 18.5 and 27.2 engines, NERV's River). Seen before B-096-T03 while scrolling on. Read in the code: WebKit cuts the scroll position while the rows are swapped, and the river takes that back only at the very end and at rest.",
-    "Failing browser tests first, in Chromium and WebKit at 1440 and 390 px: 120 wheel steps at the end leave the area's height as it was; a refresh during a scroll at the end moves the now line by no more than the wheel."
+    "Failing browser tests first, in Chromium and WebKit at 1440 and 390 px: 120 wheel steps at the end leave the area's height as it was; a refresh during a scroll at the end moves the now line by no more than the wheel.",
+    "2026-12-27, implemented: the area is rounded as the browser rounds the height it scrolls (settle rounded down), and in WebKit the scroll position is read as a render begins, so what WebKit cuts while the rows are swapped is given back near the end too, never a scroll of the reader. e2e/river-end.spec.ts failed first: 120 px lost in 120 wheel steps (Chromium at 1440 and 390 px; WebKit 74 to 98 px), and in WebKit at 390 px a refresh at rest 8 and 30 px before the end moved the now line by 33 and 11 px. It passes now in Chromium and in an older WebKit (Playwright 2182, Safari 18.5) found on the Mac; CI runs it in the current WebKit. Not made to fail before the fix: a refresh while the reader scrolls on near the end; its tests passed before and after."
   ],
   "dependsOn": [],
   "resources": [
+    "changelog/unreleased/B-096-T04-river-end.md",
+    "docs/STYLE-GUIDE.md",
     "docs/work/tasks/B-096-T04.json",
+    "e2e/river-end.spec.ts",
     "e2e/river-past-scroll.spec.ts",
+    "playwright.config.ts",
     "projects/bricks/components/river.ts"
   ],
   "capabilities": [
