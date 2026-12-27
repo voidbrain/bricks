@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 194.75 h agent + 0.25 h owner across 138 open steps of 36 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 194.75 h agent + 0.25 h owner across 139 open steps of 36 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2675,6 +2675,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-25 |
+
+</details>
+
+---
+
+### <a id="b-135"></a>[🐞 B-135](#top)
+
+**An empty bx-calendar narrower than its days cannot be scrolled by keyboard**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-135-T01 — The calendar's days take the focus while they scroll sideways (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The week's days keep at least 630 px and scroll sideways in `.bx-cal-scroll` on a narrow screen. Without items nothing inside takes the focus, and the area itself does not either, so a keyboard user cannot reach the days outside it (WCAG 2.1.1; axe: scrollable-region-focusable). With items only the days that hold one are reached. Seen by an axe pass at 390 px in 𖣂 NERV (step F-170-T37). |
+| **Reproduce** | Show bx-calendar in the week view without sessions or nights at 390 px and press Tab after the Month button: the days are skipped. axe reports scrollable-region-focusable on `.bx-cal-scroll`. |
+| **Check** | At 390 px the days take the focus after the view buttons, with the calendar's name and the theme's focus ring, and the arrow keys scroll them; axe is clean in every theme. Where nothing is hidden (the month's squares, 1440 px) there is no extra stop. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-135-t01"></a>B-135-T01 — The calendar's days take the focus while they scroll sideways | — | 0 h | 0 h | Implemented; verification pending | library | [PR #726](https://github.com/voidbrain/bricks/pull/726) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-135.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-135-T01: [PR #726](https://github.com/voidbrain/bricks/pull/726) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 

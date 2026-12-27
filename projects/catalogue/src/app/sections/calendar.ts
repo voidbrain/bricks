@@ -46,6 +46,13 @@ import { CatalogueState } from '../catalogue-state';
       moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
       [nightSlots]="s.calendarDraftsIt"
     />
+    <h4>An empty week: narrower than its days, it scrolls by keyboard too (B-135)</h4>
+    <bx-calendar
+      data-testid="calendar-empty"
+      [label]="'Empty week (' + key() + ')'"
+      anchorDate="2026-12-07"
+      [dayMarks]="false"
+    />
     <h4>Planner (week and month, the same cells)</h4>
     <bx-calendar
       data-testid="calendar-planner"

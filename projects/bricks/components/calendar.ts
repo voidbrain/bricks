@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  type ElementRef,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
 import { BxStepCard, type StepCardItem } from './step-card';
@@ -304,8 +314,16 @@ function mondayOf(day: number): number {
         <div class="bx-cal-host"><ng-content select="[bx-calendar-tools]" /></div>
       </div>
 
-      <div class="bx-cal-scroll">
+      <!-- B-135: while days are out of view the area takes the focus, so the arrow keys reach them. -->
+      <div
+        #scroller
+        class="bx-cal-scroll"
+        [attr.tabindex]="scrolls() ? 0 : null"
+        [attr.role]="scrolls() ? 'group' : null"
+        [attr.aria-label]="scrolls() ? label() : null"
+      >
         <div
+          #grid
           class="bx-cal-grid"
           [class.bx-calendar-squares]="compact()"
           [class.bx-calendar-planner]="planner()"
@@ -1072,6 +1090,25 @@ export class BxCalendar {
   protected readonly compact = computed(() => this.view() === 'month' || this.planner());
   protected readonly slotWords = computed(() => ({ ...SLOT_LABELS, ...this.slotLabels() }));
   protected readonly dropOver = signal<string | null>(null);
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
+  /** B-135: the days are wider than their area, which then scrolls sideways. */
+  protected readonly scrolls = signal(false);
+
+  constructor() {
+    effect((onCleanup) => {
+      const area = this.scroller().nativeElement;
+      const grid = this.grid().nativeElement;
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() =>
+        this.scrolls.set(area.scrollWidth > area.clientWidth),
+      );
+      observer.observe(area);
+      observer.observe(grid);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
   protected stateText(slot: CalendarSession): string {
     return slot.state ? `, ${this.slotWords()[slot.state]}` : '';
   }

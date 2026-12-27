@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-135-T01",
+  "parent": "B-135",
+  "title": "The calendar's days take the focus while they scroll sideways",
+  "goal": "The calendar's days take the focus while they scroll sideways",
+  "status": "implemented",
+  "acceptance": [
+    "At 390 px the days take the focus after the view buttons, with the calendar's name and the theme's focus ring, and the arrow keys scroll them; axe is clean in every theme. Where nothing is hidden (the month's squares, 1440 px) there is no extra stop."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-135-calendar-scroll.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-135.md",
+    "docs/work/tasks/B-135-T01.json",
+    "e2e/calendar-scroll.spec.ts",
+    "projects/bricks/components/calendar.ts",
+    "projects/catalogue/src/app/sections/calendar.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. Implemented 2026-12-27.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 726,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
