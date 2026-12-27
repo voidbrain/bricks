@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "bx-dock: one column of panels that fold, reorder, float, snap back and resize",
   "goal": "One side column for every panel of a page: thin by default, arranged by the reader, never moving the page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-22, for 𖣂 NERV's River page: 'in the page calendar has a width. if i click a batch, its columns replaces calendar but is thinner (this is good for space). if i click a task, it opens details on a right col that moves all the page. i would: standardise, use the thinner as default, make col panels \"magnetic\" (reduce, resize to bigger move around). calendar planned scroll section is very small in height'; the owner then approved two drawings (default and open, 1440 px)",
     "One width for every panel, 320 px, dragged at the column's leading edge within limits. A panel's bar has a grip, title, summary, fold arrow and, when closable, a close button; a click folds it to one line with the summary readable. Dragged by its bar it is reordered, or floats over the page and can be resized; near the column a marked drop place shows and it snaps in. Each docked panel can be made taller, one may take the free height, long content scrolls inside its panel",
@@ -17,7 +17,8 @@
     "2026-12-22, #604's review (CHANGES at 6f416d9b), all nine points and its notes fixed, tests committed first: a dragged-out panel keeps its height; show(id); Escape cancels a drag; the focus always goes back to a control; the panel in use never folds for room; a scrolling panel is a keyboard stop; scroll positions survive a reorder; reset keeps the focus; a control slot in the bar and a readable drop place; panels folded for room are announced. --bx-dock-height is required: the free height below the dock depends on the page's own layout and scrolling, which only the app knows",
     "2026-12-22, #604's second review (CHANGES at 8c9dff69), fixed with tests committed first: a floating panel the reader has not resized takes its content's height, up to 70 % of the window, its top where it was dropped (this replaces 'a dragged-out panel keeps its height', which now holds only for one the reader resized); a long heading ends in an ellipsis",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the two approved drawings is saved or named."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the two approved drawings is saved or named.",
+    "2026-12-27, verified on main by a reader who did not build it, closed: dock.spec.ts, dock-arrangement.spec.ts and e2e/dock.spec.ts (20 tests at 1440x900, axe in the layout themes) pass; #604's third review approved c7f5af39; released in 0.41.0. Compared with the two approved drawings (NERV docs/design/river-v2/panels-default-1440.png and panels-open-1440.png): docs/design/F-056-T05/built-default-2026-12-27.png and side-by-side-open-2026-12-27.png (approved left, built right). Same column, panels, folds, floating panel and drop place. Differences: the opened panel has no accent outline, and the sample is invented and plainer. NERV's own page is nerv:F-261-T01."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement. Closed 2026-12-27 (verification).",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -49,6 +50,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 720,
+      "note": "Verified on main and closed"
     }
   ],
   "areas": [
