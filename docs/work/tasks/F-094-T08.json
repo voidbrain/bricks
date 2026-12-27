@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-094-T08",
+  "parent": "F-094",
+  "title": "bx-menu: a colour mark before a choice's words",
+  "goal": "A menu can show the colour each choice stands for",
+  "status": "ready",
+  "acceptance": [
+    "2026-12-27, from 𖣂 NERV:F-163-T07: its base switcher is a bx-menu and must show each base in its own colour; MenuItem has no field for one",
+    "An item can carry a `mark`, a CSS colour: a round mark before its words, hidden from screen readers; the words still say what the choice is, never colour alone",
+    "A disabled choice keeps its mark; an item without one, and the keyboard, stay as they are (existing tests unchanged)",
+    "Failing tests first; every theme and mode, axe clean, 320 px; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/menu.ts",
+    "projects/bricks/components/menu.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
