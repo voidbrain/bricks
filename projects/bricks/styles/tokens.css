@@ -246,6 +246,8 @@
   --bx-river-gap-return: 1.625rem;
   /* B-106: the gap wished for while every dependency line shows, if the columns leave it: two lines 10 px apart, a ring and an arrowhead. */
   --bx-river-gap-needs: 2.25rem;
+  /* B-106-T06: the least gap while every dependency line shows and the river scrolls sideways anyway: three lines 10 px apart, a ring and an arrowhead. */
+  --bx-river-gap-lines: 2.875rem;
   /* B-106 (owner 2026-12-22, "colour per queue"): what waits for a queue's batches. Cyan, pink, lime, indigo: clear of
      the red, amber and grey lines, and between the projects' colours. */
   --bx-river-queue-1: color-mix(in oklch, var(--bx-series-green), var(--bx-series-blue));

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 test.describe('bx-chat-popover on a phone (B-102)', () => {
   test('a tap on Close closes the panel over the round button; none shows from 480 px on', async ({
@@ -12,7 +13,7 @@ test.describe('bx-chat-popover on a phone (B-102)', () => {
       isMobile: true,
     });
     const page = await context.newPage();
-    await page.goto('/?theme=base');
+    await openTheme(page, 'base', 'chat-inline-and-in-a-floating-popover');
     for (const [box, name, close] of [
       ['chat-popover-base', 'Chat with the assistant', 'Close'],
       ['chat-inset-base', "Chatta con l'assistente", 'Chiudi'],
@@ -57,7 +58,7 @@ test.describe('bx-chat-popover on a phone (B-102)', () => {
   for (const theme of LAYOUT_THEMES)
     test(`axe on the open sheet in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'chat-inline-and-in-a-floating-popover');
       const demo = page.getByTestId(`chat-popover-${theme}`);
       await demo.getByRole('button', { name: 'Chat with the assistant' }).click();
       await expect(demo.getByRole('button', { name: 'Close', exact: true })).toBeVisible();

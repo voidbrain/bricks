@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 const box = (el: Element) => {
   const { left, right, top, width } = el.getBoundingClientRect();
@@ -10,7 +11,7 @@ for (const mode of ['light', 'dark'])
   test(`the blueprint report and drawing pages: no empty cell in the title block, heading names without their number, a measure on its own patch; axe clean (F-053-T02) in ${mode}`, async ({
     page,
   }) => {
-    await page.goto('/?theme=blueprint');
+    await openTheme(page, 'blueprint', 'blueprint-pages');
     const section = page.locator('section.theme[data-bx-theme="blueprint"]');
     await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
     const report = section.getByTestId('blueprint-report');

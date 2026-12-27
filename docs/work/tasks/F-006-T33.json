@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-006-T33",
+  "parent": "F-006",
+  "title": "bx-file-tree: a row that can be dragged out of the tree",
+  "goal": "A page lets a file of the tree be dropped on another part of it",
+  "status": "implemented",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T85, a file dragged from the Files window onto a terminal pastes its path (cut from NERV:F-174-T66 and T26, which had made the rows draggable by hand)",
+    "An optional input gives a row's data to drag, type and text, chosen by the app; off by default, and nothing changes for a tree without it. The keyboard way stays the row's menu",
+    "The picture under the pointer and the row's look come from the theme, light and dark; a finger starts no drag by accident",
+    "Failing tests first; every theme, axe clean; catalogue example, style guide and changelog in the same change",
+    "2026-12-27, built: `dragData`, `FileTreeDrag`; unit tests committed failing first (file-tree.spec.ts), a real mouse drag in Chromium in every layout theme with axe (e2e/file-tree-drag.spec.ts). Not seen: the picture as the system draws it under the pointer, Safari, Firefox and a real touch screen"
+  ],
+  "dependsOn": [
+    "F-006-T29"
+  ],
+  "resources": [
+    "projects/bricks/components/file-tree.ts",
+    "projects/bricks/components/file-tree.spec.ts",
+    "e2e/file-tree-drag.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-27. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 721,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

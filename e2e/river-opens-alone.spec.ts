@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 /** F-033-T67 (owner of NERV, 2026-12-26): "why expanding a batch pushes down others?" */
 for (const [theme, width] of [...THEMES.map((t) => [t, 1440] as const), ['base', 390] as const])
@@ -9,7 +10,7 @@ for (const [theme, width] of [...THEMES.map((t) => [t, 1440] as const), ['base',
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'river-queue-status');
       await page
         .locator(`section[data-bx-theme="${theme}"]`)
         .evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);

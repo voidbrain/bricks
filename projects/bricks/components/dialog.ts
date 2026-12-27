@@ -209,6 +209,8 @@ export class BxDialog {
   }
 
   protected onClose(): void {
+    // The browser sends `close` at the next frame: open again by then, it is the time before that it tells of.
+    if (this.dialog().nativeElement.open) return;
     if (this.open()) this.open.set(false);
     if (this.opener?.isConnected) this.opener.focus();
     this.opener = null;

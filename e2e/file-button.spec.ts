@@ -19,7 +19,7 @@ test.describe('bx-file-button (F-094-T06)', () => {
     page.locator(`section[data-bx-theme="${theme}"] [data-testid="file-button"]`);
 
   test('picks by key, counts repeats, keeps focus, refuses bad files; axe', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'file-button');
     const base = demo(page, 'base');
     const picked = base.getByTestId('file-button-picked');
     const importBtn = base.getByRole('button', { name: 'Import track', exact: true });
@@ -112,7 +112,7 @@ test.describe('bx-file-button (F-094-T06)', () => {
 
   for (const theme of THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'file-button');
       await page.selectOption('#variant-theme', theme);
       const preview = page.locator('[data-testid="variant-preview"] [data-testid="file-button"]');
       for (const mode of ['light', 'dark']) {
@@ -137,7 +137,7 @@ test.describe('bx-file-button (F-094-T06)', () => {
     });
 
   test('fits a 320 px phone', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'file-button');
     await page.setViewportSize({ width: 320, height: 800 });
     const sample = page.locator('[data-testid="file-button"]').first();
     await sample.scrollIntoViewIfNeeded();

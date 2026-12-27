@@ -1,15 +1,27 @@
 import { Component, inject, input } from '@angular/core';
-import { BxGroupPanel } from '@voidbrain/bricks/components';
+import { BxGroupPanel, BxTimelineTicks } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Group panel" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-group-panel-section',
-  imports: [BxGroupPanel],
+  imports: [BxGroupPanel, BxTimelineTicks],
   styles: [
     ':host { display: contents; }',
     '.group-detail-code { margin: 0; font-family: var(--bx-font-mono); font-size: var(--bx-font-size-sm); }',
+    `
+      .group-job {
+        display: flex;
+        align-items: center;
+        inline-size: 100%;
+        min-block-size: 24px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+    `,
     CATALOGUE_STYLES,
   ],
   template: `
@@ -48,6 +60,22 @@ import { CatalogueState } from '../catalogue-state';
         [steps]="detailSteps"
         [details]="{ 'S-11': paste, 'S-19': paste }"
         [itemActions]="{ 'S-19': s.groupItemActions['S-13'] }"
+      />
+    </div>
+    <!-- F-045-T03: the ticks of the job that runs a step, in the host's own button, on the step's row. -->
+    <ng-template #job let-step>
+      <button type="button" class="group-job" (click)="s.groupEvent.set('job: ' + step.id)">
+        <bx-timeline-ticks compact [label]="'Open the job of ' + step.id" [actions]="s.jobActions" />
+      </button>
+    </ng-template>
+    <div class="group-panel-demo" data-testid="group-panel-ticks">
+      <bx-group-panel
+        [heading]="'Batch A·4, job ticks (' + key() + ')'"
+        kind="Batch"
+        [steps]="detailSteps"
+        [rowContent]="{ 'S-11': job, 'S-19': job }"
+        [itemActions]="{ 'S-19': s.groupItemActions['S-13'] }"
+        (stepOpen)="s.groupEvent.set('step: ' + $event)"
       />
     </div>
   `,

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BxSpinnerRing } from './spinner';
 
 /** One choice in a `bx-menu`; a disabled item stays in the list, is announced as disabled and cannot be chosen. */
 export interface MenuItem {
@@ -16,8 +17,12 @@ export interface MenuItem {
   readonly label: string;
   readonly value: string;
   readonly disabled?: boolean;
+  /** F-006-T28: its action is running: a ring beside its words, said as busy and disabled, and it cannot be chosen. */
+  readonly busy?: boolean;
   /** Draws the choice in `--bx-danger`; its label still says what it does, never colour alone (F-094-T07). */
   readonly danger?: boolean;
+  /** F-094-T08: the colour the choice stands for (any CSS colour): a decorative round mark before its words. */
+  readonly mark?: string;
 }
 
 /** A group heading between items: starts a named `role="group"` for the choices that follow (F-094-T07). */
@@ -132,7 +137,8 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
  * with `menuitem`s (grouped under a heading in a named `role="group"`, divided by `role="separator"`); opening focuses
  * the first enabled item, or the menu itself when every item is disabled. ArrowUp and ArrowDown move (skipping
  * headings, separators and disabled items, wrapping), Home and End jump, Enter and Space choose (`chosen` emits the
- * value). A choice with `danger` takes `--bx-danger`; its words say what it does, never colour alone. Escape, Tab and
+ * value). A choice with `danger` takes `--bx-danger`; its words say what it does, never colour alone; one with
+ * `mark`, a CSS colour, has it as a round mark before its words (F-094-T08). Escape, Tab and
  * a pointer press outside close it; every close returns focus to the element that had it when the menu opened.
  * `[(open)]` carries the open state; `label` names the menu for screen readers; `--bx-menu-shadow` sets its shadow
  * (`none` when unset). The button it opens from (the anchor, or the one in it) gets `aria-haspopup` and
@@ -140,6 +146,7 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
  */
 @Component({
   selector: 'bx-menu',
+  imports: [BxSpinnerRing],
   template: `
     @if (open()) {
       <div
@@ -165,11 +172,18 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
                     role="menuitem"
                     class="bx-menu-item"
                     tabindex="-1"
-                    [attr.aria-disabled]="item.disabled ? 'true' : null"
+                    [attr.aria-disabled]="item.disabled || item.busy ? 'true' : null"
+                    [attr.aria-busy]="item.busy ? 'true' : null"
                     [attr.data-danger]="item.danger ? '' : null"
                     (click)="choose(item)"
                   >
+                    @if (item.mark) {
+                      <span class="bx-menu-mark" aria-hidden="true" [style.--bx-menu-mark]="item.mark"></span>
+                    }
                     {{ item.label }}
+                    @if (item.busy) {
+                      <bx-spinner-ring class="bx-menu-ring" />
+                    }
                   </button>
                 }
               </div>
@@ -186,11 +200,18 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
                 role="menuitem"
                 class="bx-menu-item"
                 tabindex="-1"
-                [attr.aria-disabled]="section.item.disabled ? 'true' : null"
+                [attr.aria-disabled]="section.item.disabled || section.item.busy ? 'true' : null"
+                [attr.aria-busy]="section.item.busy ? 'true' : null"
                 [attr.data-danger]="section.item.danger ? '' : null"
                 (click)="choose(section.item)"
               >
+                @if (section.item.mark) {
+                  <span class="bx-menu-mark" aria-hidden="true" [style.--bx-menu-mark]="section.item.mark"></span>
+                }
                 {{ section.item.label }}
+                @if (section.item.busy) {
+                  <bx-spinner-ring class="bx-menu-ring" />
+                }
               </button>
             }
           }
@@ -266,6 +287,23 @@ function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
     .bx-menu-item[aria-disabled] {
       color: var(--bx-text-muted);
       cursor: not-allowed;
+    }
+    .bx-menu-item[aria-busy] {
+      cursor: progress;
+    }
+    .bx-menu-mark {
+      display: inline-block;
+      inline-size: max(0.625em, 8px);
+      block-size: max(0.625em, 8px);
+      margin-inline-end: var(--bx-space-2);
+      border-radius: 50%;
+      background: var(--bx-menu-mark);
+    }
+    .bx-menu-ring {
+      --bx-spinner-track: color-mix(in srgb, currentColor 30%, transparent);
+      --bx-spinner-head: currentColor;
+      margin-inline-start: var(--bx-space-2);
+      vertical-align: -0.125em;
     }
   `,
   host: { '(document:pointerdown)': 'onOutside($event)' },
@@ -364,7 +402,7 @@ export class BxMenu {
   }
 
   protected choose(item: MenuItem): void {
-    if (item.disabled) return;
+    if (item.disabled || item.busy) return;
     this.chosen.emit(item.value);
     this.close();
   }

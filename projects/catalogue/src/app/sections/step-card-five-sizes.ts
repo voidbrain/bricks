@@ -31,6 +31,26 @@ import { CatalogueState } from '../catalogue-state';
         </div>
       }
     </div>
+    <h4>A search's words marked</h4>
+    <div class="bx-stack bx-gap-2" data-testid="step-card-marked" style="max-inline-size: 300px">
+      <bx-step-card size="row" mark="core" [item]="s.stepCardItem" />
+      <bx-step-card size="row" [twoLines]="true" mark="core" [item]="s.stepCardItem" />
+      <bx-step-card mark="core" [item]="s.stepCardItem" />
+    </div>
+    <h4>Boxes: the hours and what runs, each whole or not at all</h4>
+    <div class="bx-stack bx-gap-2" data-testid="step-card-boxes">
+      @for (b of boxes; track $index) {
+        <div [style.inline-size.px]="b.width" [style.block-size.px]="b.height" [style.max-inline-size.%]="100">
+          <bx-step-card
+            size="box"
+            [item]="boxItem"
+            [style.--bx-sc-fill]="b.fill"
+            [style.block-size.%]="b.height ? 100 : null"
+            (open)="s.stepCardEvent.set('open: ' + $event)"
+          />
+        </div>
+      }
+    </div>
     <h4>Rows with a word or letter mark</h4>
     <div class="bx-stack bx-gap-2" data-testid="step-card-rows">
       @for (it of s.stepCardRows; track it.id) {
@@ -69,6 +89,27 @@ import { CatalogueState } from '../catalogue-state';
 export class CatStepCardFiveSizesSection {
   protected readonly s = inject(CatalogueState);
   protected readonly patterns = WORK_GRAPH_AREA_PATTERNS;
+  /** F-099-T01: a treemap tile large, with the host's fill, narrow, low, a sliver, and a box alone. */
+  protected readonly boxes: readonly { width: number; height?: number; fill?: string }[] = [
+    { width: 280, height: 90 },
+    { width: 280, height: 90, fill: 'var(--bx-surface)' },
+    { width: 90, height: 90 },
+    { width: 280, height: 34 },
+    { width: 24, height: 90 },
+    { width: 280 },
+  ];
+  protected readonly boxItem: StepCardItem = {
+    id: 'S-68',
+    title: 'Mend the garden gate before the first frost',
+    projectMark: '📡',
+    projectLabel: 'Relay',
+    areaStyle: { area: 'Garden', colorSlot: 'series-green', pattern: 'solid' },
+    meta: '2 h',
+    queue: 'Q·1',
+    runner: 'robin',
+    working: '12 min',
+    note: 'has a note',
+  };
   /** B-077-T01: the words longer than the card, English and Italian. */
   protected readonly long: readonly StepCardItem[] = [
     {

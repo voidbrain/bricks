@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 /**
  * B-096-T02 (owner, 2026-12-22 and 2026-12-23): the past loads late and stands above; it never moves the now line, and
@@ -18,7 +19,7 @@ const rows = (river: Locator) => river.locator(ROW);
 
 async function open(page: Page, width: number, height: number, room?: string): Promise<Locator> {
   await page.setViewportSize({ width, height });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-landing-board');
   const river = lateRiver(page);
   if (room)
     await page.addStyleTag({
@@ -328,6 +329,50 @@ for (const [width, height] of SIZES)
         expect(view.now, `${landed} landed: the now line in view`).toBe(true);
         expect(view.above, `${landed} landed: empty room above`).toBeLessThanOrEqual(1);
         await expect(river.locator('.bx-rv-nowbtn')).toHaveCount(0);
+      }
+    });
+
+    // B-096-T05: WebKit draws the river once the reader rests, but the host's landing board goes at once: its gap goes
+    // with the river's own drawing, 200 ms later. Pressed in the scroll's own event, it always goes in those two steps.
+    test('landers that go in the moment of a scroll leave no empty room above either', async ({
+      page,
+    }) => {
+      for (const landed of [0, 1]) {
+        const river = await open(page, width, height);
+        await during(page, 'landers');
+        if (landed) await during(page, 'lands');
+        await river.evaluate((el) =>
+          (el as HTMLElement).style.setProperty('--bx-river-max-height', '200px'),
+        );
+        await scrollTo(river, 0);
+        await page.waitForTimeout(400);
+        await area(river).evaluate(
+          (el, top) =>
+            new Promise<void>((done) => {
+              const press = () => {
+                document
+                  .querySelector<HTMLElement>(
+                    'section[data-bx-theme="base"] [data-late="landers"]',
+                  )!
+                  .click();
+                done();
+              };
+              el.addEventListener('scroll', press, { once: true });
+              el.scrollTop = top;
+            }),
+          landed ? 90 : 20,
+        );
+        await page.waitForTimeout(700);
+        const view = await area(river).evaluate((el) => {
+          const frame = el.getBoundingClientRect();
+          const now = el.querySelector('.bx-rv-now')!.getBoundingClientRect();
+          return {
+            above: el.querySelector('.bx-rv')!.getBoundingClientRect().top - frame.top,
+            now: now.top >= frame.top && now.bottom <= frame.bottom,
+          };
+        });
+        expect(view.now, `${landed} landed: the now line in view`).toBe(true);
+        expect(view.above, `${landed} landed: empty room above`).toBeLessThanOrEqual(1);
       }
     });
 

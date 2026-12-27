@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-033-T71",
+  "parent": "F-033",
+  "title": "bx-batch-band: a waiting band says its steps in a narrow column too",
+  "goal": "bx-batch-band: a waiting band says its steps in a narrow column too",
+  "status": "implemented",
+  "acceptance": [
+    "2026-12-27, from 𖣂 NERV:F-181-T45: with four queues beside a panel at 1440 px a band is 232 px wide, and a waiting one said \"0/10 · 10 h\" where NERV's drawing (compact-1440.png) says its steps: under 12.5rem the short count took no notice of F-033-T70",
+    "A browser test failing first, in every layout theme: at 232 px a waiting band with nothing done says \"N steps\", its label whole; at 208 px, where the hours would no longer fit beside the words, it says \"0/N\" and the hours stay drawn (F-033-T54, F-033-T58, their tests unchanged)",
+    "2026-12-27, implemented: e2e/batch-band-steps.spec.ts, failing first; the line between the two is 11rem of the head's own width. Where a wide font leaves no room at 232 px (monospace, two-digit counts) the steps stay and the hours go whole, as the drawing cuts them; the band's name says both."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent",
+    "basis": "Built 2026-12-27; CI and landing remain. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0,
+    "baselineAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 715,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

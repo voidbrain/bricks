@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 const KEY = 'bricks-catalogue-dock-simple';
 
 const box = async (l: Locator) => (await l.boundingBox())!;
 
 async function open(page: Page, theme = 'simple') {
-  await page.goto(`/?theme=${theme}`);
+  await openTheme(page, theme, 'dock');
   const stage = page.locator('[data-testid="dock-stage"]');
   await expect(stage.locator('[data-panel]')).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready);
@@ -374,6 +375,8 @@ test.describe('bx-dock (F-056-T05)', () => {
   }) => {
     const d = await open(page);
     await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+    // The panel takes the focus to its title once it is drawn.
+    await expect(d.title('step')).toBeFocused();
     await d.stage.locator('.bx-dock-width').focus();
     await page.keyboard.press('Home');
     await expect.poll(async () => (await box(d.panel('step'))).width).toBe(240);
@@ -428,7 +431,13 @@ test.describe('bx-dock (F-056-T05)', () => {
     const d = await open(page);
     await d.title('notes').click();
     const scrolled = () => d.body('notes').evaluate((b) => b.scrollTop);
-    await d.body('notes').evaluate((b) => (b.scrollTop = 40));
+    // A panel that opens gets its height, and so its scrolling, a frame later.
+    await expect
+      .poll(async () => {
+        await d.body('notes').evaluate((b) => (b.scrollTop = 40));
+        return scrolled();
+      })
+      .toBe(40);
     for (let i = 0; i < 3; i++) {
       await d.title('notes').focus();
       await page.keyboard.press('ArrowUp');

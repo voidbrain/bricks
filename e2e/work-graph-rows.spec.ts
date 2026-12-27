@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 test.describe('bx-work-graph tree and list rows (F-017-T22)', () => {
   for (const mode of ['list', 'tree'])
     test(`${mode} rows show the host's words, a menu and, on an open step, the move buttons`, async ({
       page,
     }) => {
-      await page.goto('/?theme=base');
+      await openTheme(page, 'base', 'work-graph');
       const section = page.locator('section[data-bx-theme="base"]');
       const graph = section.locator('[data-testid="work-graph-board"]');
       const events = section.locator('[data-testid="work-graph-board-events"]');
@@ -31,7 +32,7 @@ test.describe('bx-work-graph tree and list rows (F-017-T22)', () => {
         page,
       }) => {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(`/?theme=${theme}`);
+        await openTheme(page, theme, 'work-graph');
         const graph = page.locator(
           `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
         );

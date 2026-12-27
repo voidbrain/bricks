@@ -15,7 +15,7 @@ const DOCS_ONLY = /^(docs\/.+|changelog\/.+|[^/]+\.md|LICENSE)$/;
 
 /** The browser jobs of a full run, by name. */
 export const BROWSER_JOBS = [
-  ...[1, 2, 3, 4, 5, 6, 7].map((n) => `browser (catalogue ${n} of 7)`),
+  ...[1, 2, 3, 4].map((n) => `browser (catalogue ${n} of 4)`),
   'browser (other spec files)',
   'browser (WebKit)',
 ];

@@ -35,7 +35,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
   test('the picker opens from the keyboard, refuses a wrong type and a large file with a reason; axe', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'file-drop');
     const base = demo(page, 'base');
     const taken = base.locator('p.hint');
     // Listen first: the interception starts before the key, or the native picker opens unseen.
@@ -67,7 +67,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
   });
 
   test('takes a drop, refuses a wrong type in it; axe', async ({ page }) => {
-    await openTheme(page, 'simple');
+    await openTheme(page, 'simple', 'file-drop');
     const sample = demo(page, 'simple');
     const zone = sample.locator('.bx-file-drop').first();
     await zone.evaluate((el) =>
@@ -85,7 +85,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
   });
 
   test('a disabled zone takes nothing; axe', async ({ page }) => {
-    await openTheme(page, 'eva');
+    await openTheme(page, 'eva', 'file-drop');
     const sample = demo(page, 'eva');
     await drop(sample.locator('.bx-file-drop').first(), ['rover.glb']);
     await expect(sample.locator('p.hint')).toHaveText('Taken: rover.glb');
@@ -100,7 +100,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
   // B-084-T22: one test and one page per theme; the others are checked above, after a drop or a refusal.
   for (const theme of LAYOUT_THEMES.filter((t) => !['base', 'simple', 'eva'].includes(t)))
     test(`axe passes in ${theme}`, async ({ page }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'file-drop');
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="file-drop"]`),
       ).toEqual([]);
@@ -108,7 +108,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
 
   for (const theme of LAYOUT_THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'file-drop');
       await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-mode', mode);
@@ -127,7 +127,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     });
 
   test('fits a 320 px phone', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'file-drop');
     await page.setViewportSize({ width: 320, height: 800 });
     const zone = page.locator('[data-testid="file-drop"] .bx-file-drop').first();
     await zone.scrollIntoViewIfNeeded();

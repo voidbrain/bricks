@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 const box = (el: Element) => {
   const { x, y, width, height, bottom } = el.getBoundingClientRect();
@@ -12,7 +13,7 @@ for (const theme of THEMES)
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/?theme=${theme}`);
+    await openTheme(page, theme, 'card');
     const section = page.locator(`section[data-bx-theme="${theme}"]`);
     const row = section.getByTestId('card-compact');
     const panels = row.locator('bx-card > section');

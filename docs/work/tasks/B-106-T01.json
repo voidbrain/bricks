@@ -4,7 +4,7 @@
   "parent": "B-106",
   "title": "Metro lines for dependencies: one per batch waited for",
   "goal": "Metro lines for dependencies: one per batch waited for",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size",
     "2026-12-22, the owner of 𖣂 NERV on the first picture: \"ok but all the same color?\", then on the colour proposal: \"colour per queue\". Each dashed line, its ring, dot and arrow in the colour of the queue it waits for (cyan, pink, lime, indigo mixed from tokens, 3:1 in every theme and mode); a mark in that colour at the queue's name while such a line is drawn; from the fifth queue the same colours with a longer dash; a queue keeps its colour by its own number; lines between a queue's batches stay grey. Approved picture: docs/design/river-lines/waits-on-colours.png",
@@ -12,7 +12,8 @@
     "2026-12-22, review of B-105: the words of a what-if stand left of the card's middle, so the line to the queue's next batch stays straight",
     "2026-12-22, the owner of 𖣂 NERV on its picture at 1440 px with every line on: \"idk why q-01 1 to q-03 2 turns arount q-02 2 but ok, it's accepaable\": the look is accepted, the detour is B-106-T02. Every card there shows its count and ten hours, and nothing scrolls sideways; a what-if with a fifth queue may scroll sideways (accepted by the coordinator): five columns do not fit beside the panel at their least width",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with waits-on-colours.png is saved or named, and the gap at a crossing has no test."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with waits-on-colours.png is saved or named, and the gap at a crossing has no test.",
+    "2026-12-27, verified on main by a reader who did not build it, closed: river-needs.spec.ts (no line for what the order or another line says, one way until it splits, 10 px apart, words where a gap is full) and the metro line tests in e2e/catalogue.spec.ts (distance, one colour for each queue, words, axe) pass. Compared with the approved picture: docs/design/river-lines/side-by-side-2026-12-27.png (approved left, built right, Eva). Rings, dots, arrows, colours and the gap where two lines cross are there. Differences: the grey arrows point up (B-120-T01, a later owner decision), and the sample's plan and card words are newer. The gap at a crossing was seen in the picture; it has no test. The owner accepted the look on 2026-12-22, above."
   ],
   "dependsOn": [
     "B-105-T01"
@@ -42,9 +43,9 @@
   ],
   "effort": {
     "size": "large",
-    "estimate": "8 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-27 (verification).",
+    "reviewed": "2026-12-27",
     "agentHours": 0
   },
   "category": "code",
@@ -56,6 +57,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 720,
+      "note": "Verified on main and closed"
     }
   ],
   "areas": [

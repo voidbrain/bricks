@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 test('B-116: where an action row wraps, its note and time go together, at the row’s end', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'timeline');
   const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-actions"]');
   await demo.scrollIntoViewIfNeeded();
   const rows = await demo.locator('.bx-tl-row:has(.bx-tl-result)').evaluateAll((all) =>
@@ -26,7 +27,7 @@ test('B-116: where an action row wraps, its note and time go together, at the ro
 
 test('B-116: a long note with no spaces keeps its beginning, inside the row', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'timeline');
   const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-actions"]');
   await demo.scrollIntoViewIfNeeded();
   const seen = await demo

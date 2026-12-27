@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 test.describe('bx-menu tells its button it is open, and closes by keyboard with nothing to choose (B-097-T01)', () => {
   for (const theme of LAYOUT_THEMES)
     test(`in ${theme}`, async ({ page }) => {
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'menu');
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
 
       // Every item disabled: the menu itself has the focus, so its keys work.

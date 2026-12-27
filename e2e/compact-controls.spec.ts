@@ -33,7 +33,7 @@ test('F-094-T03: sm input, select and button share one height, checkbox row is >
   page,
 }) => {
   for (const theme of THEMES) {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'date-time-and-checkbox,input-and-select');
     const section = page.locator(`section[data-bx-theme="${theme}"]`);
     const sample = section.getByTestId('compact-controls');
     await expect(sample).toBeVisible();
@@ -90,7 +90,7 @@ test('F-094-T03: sm input, select and button share one height, checkbox row is >
 test('F-094-T03: compact controls pass axe and keep aligned heights in every theme and mode', async ({
   page,
 }) => {
-  await openTheme(page, 'variant');
+  await openTheme(page, 'variant', 'date-time-and-checkbox,input-and-select');
   const preview = page.locator('[data-testid="variant-preview"]');
   const sample = preview.getByTestId('compact-controls');
   await expect(sample).toBeVisible();
@@ -129,7 +129,7 @@ test('F-094-T03: compact controls fit 320 px with aligned heights and axe clean 
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const theme of LAYOUT_THEMES) {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'date-time-and-checkbox,input-and-select');
     const sample = page.locator(
       `section[data-bx-theme="${theme}"] [data-testid="compact-controls"]`,
     );
@@ -155,7 +155,7 @@ test('F-094-T03: compact controls fit 320 px with aligned heights and axe clean 
 test('F-094-T03: sm input, select, button and checkbox follow --bx-control-height-sm', async ({
   page,
 }) => {
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'date-time-and-checkbox,input-and-select');
   const sample = page.locator('section[data-bx-theme="base"] [data-testid="compact-controls"]');
   await expect(sample).toBeVisible();
   await sample.evaluate((el) =>

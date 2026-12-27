@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { allDrawn, openTheme } from './open-theme';
+import { openTheme } from './open-theme';
 
 /**
  * F-098 (owner of NERV, 2026-12-24): "when i click arrow it should stay selected. deselect clicking out". In every
@@ -9,7 +9,7 @@ const SECTION = 'section[data-bx-theme="base"]';
 
 async function open(page: Page, testId = 'river-fit'): Promise<Locator> {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-landing-board,work-graph');
   const river = page.locator(`${SECTION} [data-testid="${testId}"]`);
   await river.scrollIntoViewIfNeeded();
   await expect(river.locator('.bx-wg-line').first()).toBeAttached();
@@ -247,9 +247,7 @@ test('in the work graph too: a line clicked stays selected until a click elsewhe
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openTheme(page, 'base');
-  // Its lines are drawn only near the screen: nothing above may still push it away.
-  await allDrawn(page);
+  await openTheme(page, 'base', 'river-landing-board,work-graph');
   const graph = page.locator(SECTION).getByTestId('work-graph-tones');
   const lines = graph.locator('.bx-wg-line[role="button"]');
   await graph.scrollIntoViewIfNeeded();
