@@ -5,6 +5,7 @@ import {
   BxEditTable,
   isLink,
   parsePastedRows,
+  type EditChoiceOption,
   type EditColumn,
   type EditRow,
   type EditTableLabels,
@@ -261,5 +262,245 @@ describe('bx-edit-table review fixes (F-067-T01, #432 security review)', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toBe(
       '1000 rows pasted, 3 left out (1000 at most per paste)',
     );
+  });
+});
+
+const SHELVES: readonly EditChoiceOption[] = [
+  { value: 'north', label: 'North bay' },
+  { value: 'south', label: 'South bay' },
+  { value: 'spare', label: 'Spare bin' },
+];
+
+const CHOICE_COLUMNS: EditColumn[] = [
+  { key: 'item', label: 'Item', type: 'text' },
+  {
+    key: 'shelf',
+    label: 'Shelf',
+    type: 'choice',
+    options: SHELVES,
+    editable: (row) => row['made'] !== true,
+    notEditableText: '—',
+  },
+  { key: 'made', label: 'Made in house', type: 'yes-no' },
+];
+
+const CHOICE_ROWS: EditRow[] = [
+  { item: 'Bracket', shelf: 'north', made: false },
+  { item: 'Housing', shelf: '', made: true },
+  { item: 'Foot', shelf: '', made: false },
+];
+
+@Component({
+  imports: [BxEditTable],
+  template: `<bx-edit-table
+    caption="Kit list"
+    [columns]="columns()"
+    [(rows)]="rows"
+    [labels]="labels()"
+  />`,
+})
+class ChoiceHost {
+  readonly columns = signal<readonly EditColumn[]>(CHOICE_COLUMNS);
+  readonly rows = signal<readonly EditRow[]>(CHOICE_ROWS);
+  readonly labels = signal<Partial<EditTableLabels>>({});
+}
+
+async function renderChoice(
+  columns: readonly EditColumn[] = CHOICE_COLUMNS,
+  rows: readonly EditRow[] = CHOICE_ROWS,
+) {
+  const fixture = TestBed.createComponent(ChoiceHost);
+  fixture.componentInstance.columns.set(columns);
+  fixture.componentInstance.rows.set(rows);
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  const control = <T extends HTMLElement = HTMLElement>(r: number, c: number) =>
+    el.querySelector<T>(`[data-row="${r}"][data-col="${c}"]`);
+  return { fixture, el, host: fixture.componentInstance, control };
+}
+
+describe('parsePastedRows choice column (F-067-T05)', () => {
+  it('matches choice value or label ignoring case, writes value, accepts empty', () => {
+    const text =
+      'Item\tShelf\tMade in house\nClip\tNORTH\tno\nPin\tsouth bay\tno\nRing\t\tno\nCover\t\tyes\n';
+    expect(parsePastedRows(text, CHOICE_COLUMNS)).toEqual({
+      rows: [
+        { item: 'Clip', shelf: 'north', made: false },
+        { item: 'Pin', shelf: 'south', made: false },
+        { item: 'Ring', shelf: '', made: false },
+        { item: 'Cover', shelf: '', made: true },
+      ],
+      errors: [],
+    });
+  });
+
+  it('refuses unknown choices and values in non-editable cells with row and column', () => {
+    const text = 'Clip\tattic\tno\nCover\tnorth\tyes\nLid\tSouth bay\tyes';
+    expect(parsePastedRows(text, CHOICE_COLUMNS)).toEqual({
+      rows: [],
+      errors: [
+        'Row 1, Shelf: not one of the choices: attic',
+        'Row 2, Shelf: not applicable: north',
+        'Row 3, Shelf: not applicable: South bay',
+      ],
+    });
+  });
+
+  it('uses custom labels for unknown choices and non-editable cells', () => {
+    const it_: Partial<EditTableLabels> = {
+      row: 'riga',
+      notChoice: 'non è una scelta',
+      notApplicable: 'non applicabile',
+      yes: 'sì',
+      no: 'no',
+    };
+    const cols: EditColumn[] = [
+      { key: 'item', label: 'Pezzo', type: 'text' },
+      {
+        key: 'shelf',
+        label: 'Ripiano',
+        type: 'choice',
+        options: SHELVES,
+        editable: (row) => row['made'] !== true,
+      },
+      { key: 'made', label: 'Interno', type: 'yes-no' },
+    ];
+    expect(parsePastedRows('A\tcantina\tno\nB\tnorth\tsì', cols, it_).errors).toEqual([
+      'Riga 1, Ripiano: non è una scelta: cantina',
+      'Riga 2, Ripiano: non applicabile: north',
+    ]);
+  });
+});
+
+describe('bx-edit-table choice column (F-067-T05)', () => {
+  it('draws a named select with an empty option and writes value, never label', async () => {
+    const { fixture, el, host, control } = await renderChoice();
+    const first = control<HTMLSelectElement>(0, 1)!;
+    const third = control<HTMLSelectElement>(2, 1)!;
+    expect(first.tagName).toBe('SELECT');
+    expect(first.getAttribute('aria-label')).toBe('Shelf, row 1');
+    expect(first.value).toBe('north');
+    expect([...first.options].map((o) => [o.value, o.textContent?.trim()])).toEqual([
+      ['', ''],
+      ['north', 'North bay'],
+      ['south', 'South bay'],
+      ['spare', 'Spare bin'],
+    ]);
+    expect(third.value).toBe('');
+
+    third.value = 'south';
+    third.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(host.rows()[2]!['shelf']).toBe('south');
+
+    first.value = '';
+    first.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(host.rows()[0]!['shelf']).toBe('');
+
+    el.querySelector<HTMLButtonElement>('.bx-edit-table-add button')!.click();
+    await fixture.whenStable();
+    expect(host.rows()[3]!['shelf']).toBe('');
+    expect(control<HTMLSelectElement>(3, 1)?.value).toBe('');
+  });
+
+  it('does not add a second empty option when the host already lists one', async () => {
+    const cols: EditColumn[] = [
+      { key: 'item', label: 'Item', type: 'text' },
+      {
+        key: 'shelf',
+        label: 'Shelf',
+        type: 'choice',
+        options: [{ value: '', label: 'None' }, ...SHELVES],
+      },
+    ];
+    const { control } = await renderChoice(cols, [{ item: 'Clip', shelf: '' }]);
+    const select = control<HTMLSelectElement>(0, 1)!;
+    expect([...select.options].map((o) => [o.value, o.textContent?.trim()])).toEqual([
+      ['', 'None'],
+      ['north', 'North bay'],
+      ['south', 'South bay'],
+      ['spare', 'Spare bin'],
+    ]);
+    expect(select.value).toBe('');
+  });
+
+  it('renders a non-editable cell without a select and announces not applicable', async () => {
+    const { fixture, el, host, control } = await renderChoice();
+    expect(control(1, 1)).toBeNull();
+    const cell = el.querySelectorAll('tbody tr')[1]!.querySelector('td[data-type="choice"]')!;
+    expect(cell.querySelector('select')).toBeNull();
+    expect(cell.querySelector('[aria-hidden="true"]')?.textContent).toBe('—');
+    expect(cell.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('Not applicable');
+
+    host.labels.set({ notApplicable: 'non applicabile' });
+    await fixture.whenStable();
+    expect(cell.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('Non applicabile');
+
+    // Without notEditableText, the cell stays visually empty but still announces to screen readers.
+    host.columns.set([
+      { key: 'item', label: 'Item', type: 'text' },
+      {
+        key: 'shelf',
+        label: 'Shelf',
+        type: 'choice',
+        options: SHELVES,
+        editable: (row) => row['made'] !== true,
+      },
+      { key: 'made', label: 'Made in house', type: 'yes-no' },
+    ]);
+    await fixture.whenStable();
+    const emptyCell = el.querySelectorAll('tbody tr')[1]!.querySelector('td[data-type="choice"]')!;
+    expect(emptyCell.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(emptyCell.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('Non applicabile');
+  });
+
+  it('keeps Up and Down in the select while Enter skips non-editable rows', async () => {
+    const { control } = await renderChoice();
+    const press = (target: HTMLElement, key: string, shiftKey = false) => {
+      const e = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true });
+      target.dispatchEvent(e);
+      return e;
+    };
+    const row0 = control<HTMLSelectElement>(0, 1)!;
+    const row2 = control<HTMLSelectElement>(2, 1)!;
+    row0.focus();
+    expect(press(row0, 'ArrowDown').defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(row0);
+    expect(press(row0, 'ArrowUp').defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(row0);
+
+    expect(press(row0, 'Enter').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(row2);
+    expect(press(row2, 'Enter', true).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(row0);
+  });
+
+  it('pastes choice rows and alerts on unknown words or non-editable cells', async () => {
+    const { fixture, el, host, control } = await renderChoice();
+    const input0 = control<HTMLInputElement>(0, 0)!;
+    paste(input0, 'Clip\tSpare bin\tno\nCover\t\tyes\n');
+    await fixture.whenStable();
+    expect(host.rows().length).toBe(5);
+    expect(host.rows()[3]).toEqual({ item: 'Clip', shelf: 'spare', made: false });
+    expect(host.rows()[4]).toEqual({ item: 'Cover', shelf: '', made: true });
+    expect(el.querySelector('[role="status"]')?.textContent).toBe('2 rows pasted');
+
+    paste(input0, 'Pin\tattic\tno\nLid\tnorth\tyes');
+    await fixture.whenStable();
+    expect(host.rows().length).toBe(5);
+    const alert = el.querySelector('[role="alert"]')?.textContent ?? '';
+    expect(alert).toContain('Row 1, Shelf: not one of the choices: attic');
+    expect(alert).toContain('Row 2, Shelf: not applicable: north');
+  });
+
+  it('shows a value that is no longer in the list instead of an empty cell, and leaves it in rows', async () => {
+    const { fixture, host, control } = await renderChoice();
+    host.rows.set([{ item: 'Clip', shelf: 'attic', made: false }]);
+    await fixture.whenStable();
+    const select = control<HTMLSelectElement>(0, 1)!;
+    expect(select.value).toBe('attic');
+    expect(select.selectedOptions[0]?.textContent?.trim()).toBe('attic');
+    expect(host.rows()[0]?.['shelf']).toBe('attic');
   });
 });
