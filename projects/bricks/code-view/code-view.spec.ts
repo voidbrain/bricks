@@ -2,7 +2,13 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { editor } from 'monaco-editor/editor/editor.api';
-import { BxCodeView, languageFor, tokenClassRules, type DiffLayout } from './code-view';
+import {
+  BxCodeView,
+  languageFor,
+  tokenClassRules,
+  type CodeViewLabels,
+  type DiffLayout,
+} from './code-view';
 import { loadOnce } from './load-once';
 
 // jsdom has no matchMedia, canvas or ResizeObserver; Monaco asks both while it draws (the overview ruler paints on a canvas).
@@ -45,6 +51,9 @@ globalThis.ResizeObserver ??= class {
         [original]="before()"
         [code]="code()"
         [diffLayout]="layout()"
+        [line]="line()"
+        [column]="column()"
+        [labels]="labels()"
       />
     } @else {
       <bx-code-view
@@ -52,6 +61,9 @@ globalThis.ResizeObserver ??= class {
         [fileName]="fileName()"
         [code]="code()"
         [editable]="editable()"
+        [line]="line()"
+        [column]="column()"
+        [labels]="labels()"
         (codeChange)="changes.push($event)"
       />
     }
@@ -65,6 +77,9 @@ class Host {
   readonly before = signal('const answer = 41;\n');
   readonly editable = signal(false);
   readonly layout = signal<DiffLayout>('side-by-side');
+  readonly line = signal<number | null>(null);
+  readonly column = signal<number | null>(null);
+  readonly labels = signal<Partial<CodeViewLabels>>({});
   readonly changes: string[] = [];
 }
 
@@ -72,6 +87,7 @@ interface Loaded {
   model: editor.ITextModel;
   original: editor.ITextModel | null;
   view: editor.IStandaloneCodeEditor | editor.IStandaloneDiffEditor;
+  diff?: editor.IDiffEditorViewModel;
 }
 
 async function setup(init: (host: Host) => void = () => undefined) {
@@ -213,6 +229,233 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
     await new Promise((r) => setTimeout(r, 50));
     expect(view.loaded()).toBeNull();
+  });
+
+  it('sets renderFinalNewline to on in a file and in a diff so the last line number is not dimmed (B-118-T01)', async () => {
+    const plain = await setup();
+    const view = plain.loaded().view as editor.IStandaloneCodeEditor;
+    expect(view.getRawOptions().renderFinalNewline).toBe('on');
+    plain.f.destroy();
+
+    const diffSetup = await setup((h) => h.diff.set(true));
+    const diff = diffSetup.loaded().view as editor.IStandaloneDiffEditor;
+    expect(diff.getOriginalEditor().getRawOptions().renderFinalNewline).toBe('on');
+    expect(diff.getModifiedEditor().getRawOptions().renderFinalNewline).toBe('on');
+    diffSetup.f.destroy();
+  });
+
+  it('opens at a line and column, clamps past the end, ignores invalid values, keeps scroll on the same value, announces and never takes focus (F-006-T30)', async () => {
+    const longFile = Array.from(
+      { length: 40 },
+      (_, i) => `const channel${i + 1} = ${i + 1}; // sample payload entry ${i + 1}`,
+    ).join('\n');
+    const outside = document.createElement('button');
+    outside.textContent = 'Outside';
+    document.body.append(outside);
+    outside.focus();
+
+    const { f, el, host, loaded } = await setup((h) => {
+      h.code.set(longFile);
+      h.line.set(25);
+    });
+    const view = loaded().view as editor.IStandaloneCodeEditor;
+    const markedLines = () =>
+      loaded()
+        .model.getAllDecorations()
+        .filter((d) => d.options.className === 'bx-code-view-marked-line')
+        .map((d) => d.range.startLineNumber);
+    const markedColumns = () =>
+      loaded()
+        .model.getAllDecorations()
+        .filter((d) => d.options.className === 'bx-code-view-marked-column')
+        .map((d) => [d.range.startLineNumber, d.range.startColumn]);
+    const status = () => el.querySelector('[role="status"]')?.textContent?.trim() ?? '';
+
+    await f.whenStable();
+    expect(markedLines()).toEqual([25]);
+    expect(
+      view
+        .getLineDecorations(25)
+        ?.some((d) => d.options.lineNumberClassName === 'bx-code-view-marked-number'),
+    ).toBe(true);
+    expect(view.getScrollTop()).toBeGreaterThan(0);
+    expect(status()).toBe('Marked line 25');
+    expect(document.activeElement).toBe(outside);
+
+    // Scrolling away and passing the same value again leaves the reader's scroll untouched.
+    view.setScrollTop(0);
+    const revealLine = vi.spyOn(view, 'revealLineInCenter');
+    const revealPos = vi.spyOn(view, 'revealPositionInCenter');
+    host.line.set(25);
+    f.detectChanges();
+    await f.whenStable();
+    expect(view.getScrollTop()).toBe(0);
+    expect(revealLine).not.toHaveBeenCalled();
+    expect(revealPos).not.toHaveBeenCalled();
+
+    // A new line moves there and updates the mark and announcement without taking focus.
+    host.line.set(35);
+    f.detectChanges();
+    await f.whenStable();
+    expect(revealLine).toHaveBeenCalledWith(35, 1);
+    expect(markedLines()).toEqual([35]);
+    expect(status()).toBe('Marked line 35');
+    expect(document.activeElement).toBe(outside);
+
+    // Line and column reveal the position, mark the column and announce both.
+    revealLine.mockClear();
+    revealPos.mockClear();
+    host.line.set(25);
+    host.column.set(32);
+    f.detectChanges();
+    await f.whenStable();
+    expect(revealPos).toHaveBeenCalledWith({ lineNumber: 25, column: 32 }, 1);
+    expect(markedLines()).toEqual([25]);
+    expect(markedColumns()).toEqual([[25, 32]]);
+    expect(status()).toBe('Marked line 25, column 32');
+
+    // Custom labels translate the announcement without moving scroll.
+    revealLine.mockClear();
+    revealPos.mockClear();
+    view.setScrollTop(0);
+    host.labels.set({ markedLine: 'Riga segnata', column: 'colonna' });
+    f.detectChanges();
+    await f.whenStable();
+    expect(status()).toBe('Riga segnata 25, colonna 32');
+    expect(view.getScrollTop()).toBe(0);
+    expect(revealLine).not.toHaveBeenCalled();
+    expect(revealPos).not.toHaveBeenCalled();
+
+    // A line past the end shows the last one.
+    host.column.set(null);
+    host.line.set(999);
+    f.detectChanges();
+    await f.whenStable();
+    expect(markedLines()).toEqual([40]);
+    expect(markedColumns().length).toBe(0);
+    expect(status()).toBe('Riga segnata 40');
+
+    // Zero, negative and fractional lines are ignored and clear the mark without scrolling.
+    for (const bad of [0, -4, 3.5, Number.NaN]) {
+      revealLine.mockClear();
+      revealPos.mockClear();
+      host.line.set(bad);
+      f.detectChanges();
+      await f.whenStable();
+      expect(markedLines().length).toBe(0);
+      expect(status()).toBe('');
+      expect(revealLine).not.toHaveBeenCalled();
+      expect(revealPos).not.toHaveBeenCalled();
+    }
+
+    // Invalid column values are ignored while a valid line still marks and reveals the line.
+    revealLine.mockClear();
+    revealPos.mockClear();
+    host.line.set(12);
+    host.column.set(-2);
+    f.detectChanges();
+    await f.whenStable();
+    expect(markedLines()).toEqual([12]);
+    expect(markedColumns().length).toBe(0);
+    expect(revealLine).toHaveBeenCalledWith(12, 1);
+    expect(revealPos).not.toHaveBeenCalled();
+    expect(status()).toBe('Riga segnata 12');
+
+    outside.remove();
+    f.destroy();
+  });
+
+  it('goes to the line when the text comes after it, and again in another file (F-006-T30 review)', async () => {
+    const text = Array.from({ length: 40 }, (_, i) => `const channel${i + 1} = ${i + 1};`).join(
+      '\n',
+    );
+    const { f, host, loaded } = await setup((h) => {
+      h.code.set('');
+      h.line.set(25);
+    });
+    await f.whenStable();
+    const view = loaded().view as editor.IStandaloneCodeEditor;
+    const reveal = vi.spyOn(view, 'revealLineInCenter');
+    host.code.set(text);
+    f.detectChanges();
+    await f.whenStable();
+    expect(reveal).toHaveBeenLastCalledWith(25, 1);
+
+    // An edit or a new text of the same file leaves the reader where they are.
+    reveal.mockClear();
+    host.code.set(text + '\n// more');
+    f.detectChanges();
+    await f.whenStable();
+    expect(reveal).not.toHaveBeenCalled();
+
+    // Another file at the same line is another place.
+    host.fileName.set('other.ts');
+    host.code.set(text.replaceAll('channel', 'relay'));
+    f.detectChanges();
+    await f.whenStable();
+    expect(reveal).toHaveBeenCalledWith(25, 1);
+    f.destroy();
+  });
+
+  it('marks and reveals the new side of a diff, side by side and inline, without taking focus (F-006-T30)', async () => {
+    const beforeLines = Array.from({ length: 42 }, (_, i) => `const before${i + 1} = ${i + 1};`);
+    const afterLines = Array.from({ length: 40 }, (_, i) => `const after${i + 1} = ${i + 1};`);
+    const before = beforeLines.join('\n') + '\n';
+    const after = afterLines.join('\n') + '\n';
+
+    for (const layout of ['side-by-side', 'inline'] as const) {
+      const outside = document.createElement('button');
+      outside.textContent = 'Outside diff';
+      document.body.append(outside);
+      outside.focus();
+
+      const { f, el, host, loaded } = await setup((h) => {
+        h.diff.set(true);
+        h.layout.set(layout);
+        h.before.set(before);
+        h.code.set(after);
+        h.line.set(25);
+      });
+      await f.whenStable();
+      await loaded().diff?.waitForDiff();
+      const diff = loaded().view as editor.IStandaloneDiffEditor;
+      const modified = diff.getModifiedEditor();
+      const modifiedMarks = () =>
+        loaded()
+          .model.getAllDecorations()
+          .filter((d) => d.options.className === 'bx-code-view-marked-line')
+          .map((d) => d.range.startLineNumber);
+      const originalMarks = () =>
+        loaded()
+          .original!.getAllDecorations()
+          .filter((d) => d.options.className === 'bx-code-view-marked-line');
+
+      expect(modifiedMarks(), layout).toEqual([25]);
+      expect(originalMarks().length, layout).toBe(0);
+      expect(modified.getScrollTop(), layout).toBeGreaterThan(0);
+      expect(el.querySelector('[role="status"]')?.textContent?.trim(), layout).toBe(
+        'Marked line 25',
+      );
+      expect(document.activeElement, layout).toBe(outside);
+
+      // Same value after scrolling does not move back; a new value moves there.
+      modified.setScrollTop(0);
+      host.line.set(25);
+      f.detectChanges();
+      await f.whenStable();
+      expect(modified.getScrollTop(), layout).toBe(0);
+
+      host.line.set(35);
+      f.detectChanges();
+      await f.whenStable();
+      await loaded().diff?.waitForDiff();
+      expect(modifiedMarks(), layout).toEqual([35]);
+      expect(modified.getScrollTop(), layout).toBeGreaterThan(0);
+      expect(document.activeElement, layout).toBe(outside);
+
+      outside.remove();
+      f.destroy();
+    }
   });
 });
 

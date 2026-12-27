@@ -4,14 +4,18 @@
   "parent": "B-118",
   "title": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
   "goal": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "On Linux: axe finds nothing on a file and a diff that end with a newline, in every theme",
     "Either renderFinalNewline is 'on', or the dimmed number takes a --bx-code-* colour; NERV then drops its own rule in web/src/job-changes.ts"
   ],
   "dependsOn": [],
   "resources": [
-    "projects/bricks/code-view/code-view.ts"
+    "projects/bricks/code-view/code-view.ts",
+    "projects/bricks/code-view/code-view.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/B-118-T01-code-view-final-newline.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -25,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 646,
       "note": "recorded"
+    },
+    {
+      "pr": 728,
+      "note": "built"
     }
   ],
   "areas": [

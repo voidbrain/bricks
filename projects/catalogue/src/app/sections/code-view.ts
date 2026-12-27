@@ -1,11 +1,12 @@
 import { Component, ElementRef, afterNextRender, input, signal, viewChild } from '@angular/core';
 import { BxCodeView } from '@voidbrain/bricks/code-view';
+import { BxButton } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
 /** The catalogue's "Code view" section (F-006-T11), loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-code-view-section',
-  imports: [BxCodeView],
+  imports: [BxButton, BxCodeView],
   styles: [
     ':host { display: contents; }',
     CATALOGUE_STYLES,
@@ -57,6 +58,39 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
         [original]="codeBefore"
         code=""
       />
+      <!-- F-006-T30: open at a line and column in a file and on the new side of a diff. -->
+      <div class="bx-cluster bx-gap-2">
+        <bx-button size="sm" (pressed)="jumpTo(24, null)">Line 24</bx-button>
+        <bx-button size="sm" (pressed)="jumpTo(36, null)">Line 36</bx-button>
+        <bx-button size="sm" (pressed)="jumpTo(24, 48)">Line 24, col 48</bx-button>
+        <bx-button size="sm" (pressed)="jumpTo(99, null)">Line 99</bx-button>
+        <bx-button size="sm" (pressed)="jumpTo(null, null)">Clear</bx-button>
+      </div>
+      <bx-code-view
+        data-testid="code-view-marked"
+        [label]="'Beacon source, marked (' + key() + ')'"
+        fileName="beacon.ts"
+        [code]="longAfter"
+        [line]="markedLine()"
+        [column]="markedColumn()"
+      />
+      <bx-code-view
+        data-testid="code-view-marked-diff"
+        [label]="'Beacon change, marked (' + key() + ')'"
+        fileName="beacon.ts"
+        [original]="longBefore"
+        [code]="longAfter"
+        [line]="24"
+      />
+      <bx-code-view
+        data-testid="code-view-marked-diff-inline"
+        [label]="'Beacon change, marked inline (' + key() + ')'"
+        fileName="beacon.ts"
+        diffLayout="inline"
+        [original]="longBefore"
+        [code]="longAfter"
+        [line]="24"
+      />
     </div>
   `,
 })
@@ -71,4 +105,32 @@ export class CatCodeViewSection {
   protected readonly codeAfter =
     '// Relay retry policy\nexport function retryDelay(attempt: number, cap = 30_000): number {\n  const delay = 500 * 2 ** attempt; // doubles\n  return Math.min(delay, cap);\n}\n';
   protected readonly codeNotes = signal('# Relay notes\n\n- retries double, up to `30 s`\n');
+  /** F-006-T30: a 40-line invented file and diff with deletions above line 24 and a changed line 24. */
+  protected readonly markedLine = signal<number | null>(24);
+  protected readonly markedColumn = signal<number | null>(null);
+  protected readonly longAfter = Array.from({ length: 40 }, (_, i) =>
+    i + 1 === 24
+      ? 'export function channelDelay24(step: number, limit = 12_000): number { return limit; }'
+      : `export const beaconChannel${i + 1} = ${i + 1}; // sample channel entry ${i + 1}`,
+  ).join('\n');
+  protected readonly longBefore = [
+    ...Array.from(
+      { length: 4 },
+      (_, i) => `export const beaconChannel${i + 1} = ${i + 1}; // sample channel entry ${i + 1}`,
+    ),
+    '// removed header note 1',
+    '// removed header note 2',
+    '// removed header note 3',
+    ...Array.from({ length: 36 }, (_, i) => {
+      const n = i + 5;
+      return n === 24
+        ? 'export function channelDelay24(step: number): number { return step * 500; }'
+        : `export const beaconChannel${n} = ${n}; // sample channel entry ${n}`;
+    }),
+  ].join('\n');
+
+  protected jumpTo(line: number | null, column: number | null): void {
+    this.markedLine.set(line);
+    this.markedColumn.set(column);
+  }
 }
