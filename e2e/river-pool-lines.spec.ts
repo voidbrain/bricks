@@ -9,7 +9,7 @@ import { openTheme } from './open-theme';
  */
 const open = async (page: Page, width: number, view: string, theme = 'base') => {
   await page.setViewportSize({ width, height: 1100 });
-  await openTheme(page, theme);
+  await openTheme(page, theme, 'river-landing-board,river-live-size');
   const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-pool-lines"]`);
   await river.scrollIntoViewIfNeeded();
   if (view === 'list') await river.getByRole('button', { name: 'List', exact: true }).click();
@@ -240,7 +240,7 @@ for (const width of [1100, 820])
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'river-landing-board,river-live-size');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]').first();
     for (const batch of ['lb-b', 'lb-b2']) {
       const card = river.locator(`[data-batch-id="${batch}"]`).first();

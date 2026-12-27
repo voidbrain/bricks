@@ -24,7 +24,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
   test('adds photos from the keyboard picker, removes one by key with focus kept in the strip; axe', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'photo-strip');
     const strip = page
       .locator('section[data-bx-theme="base"] [data-testid="photo-strip"] bx-photo-strip')
       .first();
@@ -71,7 +71,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
   });
 
   test('shows busy and error; axe', async ({ page }) => {
-    await openTheme(page, 'eva');
+    await openTheme(page, 'eva', 'photo-strip');
     const busy = page
       .locator('section[data-bx-theme="eva"] [data-testid="photo-strip"] bx-photo-strip')
       .nth(1);
@@ -94,7 +94,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
   // B-084-T22: one test and one page per theme; base and eva are checked above, after the edits and busy.
   for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base' && t !== 'eva'))
     test(`axe passes in ${theme}`, async ({ page }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'photo-strip');
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="photo-strip"]`),
       ).toEqual([]);
@@ -102,7 +102,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
 
   for (const theme of LAYOUT_THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'photo-strip');
       await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-mode', mode);
@@ -114,7 +114,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
     });
 
   test('fits a 320 px phone', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'photo-strip');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('[data-testid="photo-strip"]').first().scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(

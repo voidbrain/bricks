@@ -52,7 +52,7 @@ for (const mode of ['light', 'dark'] as const)
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const theme of THEMES) {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'window-layout');
       const demo = demoOf(page, theme);
       await page
         .locator(`section[data-bx-theme="${theme}"]`)
@@ -95,7 +95,7 @@ test("F-095-T04: the keyboard's ring stands inside the frame, and forced colours
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   await winOf(demo, 'notes').locator('.bx-wl-body').click();
   await page.keyboard.press('Shift+Tab');
@@ -119,7 +119,7 @@ test('F-095-T02: in a narrow window the message is cut first, then the title; ba
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   const win = winOf(demo, 'agent');
   const cut = () =>
@@ -151,7 +151,7 @@ test('F-095-T02: in a narrow window the message is cut first, then the title; ba
 
 test('F-095-T02: closing by keyboard gives the focus to the next window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   await winOf(demo, 'agent').getByRole('button', { name: 'Close' }).focus();
   await page.keyboard.press('Enter');
@@ -164,7 +164,7 @@ test('F-095-T02: at 320 px the state and the close button stand above the shown 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   const strip = demo.locator('[role="tabpanel"]:not([hidden]) .bx-wl-strip');
   await expect(strip).toBeVisible();
@@ -182,7 +182,7 @@ test('F-095-T01: a snapped edge has a 2 px accent line across the area while dra
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const theme of THEMES) {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'window-layout');
     const demo = demoOf(page, theme);
     await demo.scrollIntoViewIfNeeded();
     const area = (await demo.locator('.bx-wl-area').boundingBox())!;
@@ -213,7 +213,7 @@ test.describe('F-095-T04: the marked window is the one that takes the typing', (
   for (const by of ['click', 'tap'] as const)
     test(`after a ${by} on a title bar`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await openTheme(page, 'simple');
+      await openTheme(page, 'simple', 'window-layout');
       const demo = demoOf(page, 'simple');
       const press = (at: Locator) => (by === 'click' ? at.click() : at.tap());
       const typed = demo.locator('.xterm-rows');
@@ -233,6 +233,7 @@ test.describe('F-095-T04: the marked window is the one that takes the typing', (
       // An edge too, and a window that has the focus keeps it where it is.
       await winOf(demo, 'agent').locator('.bx-wl-name').click();
       await expect(demo.locator('.xterm-helper-textarea')).toBeFocused();
+      await winOf(demo, 'notes').scrollIntoViewIfNeeded();
       const edge = (await winOf(demo, 'notes').boundingBox())!;
       await page.mouse.click(edge.x + edge.width / 2, edge.y + edge.height - 2);
       await expect(winOf(demo, 'notes')).toBeFocused();
@@ -243,7 +244,7 @@ test('F-095-T02: a window that closes by itself leaves a reader who has gone els
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   await winOf(demo, 'notes').locator('.bx-wl-body').click();
   await page.evaluate(() => scrollTo(0, 0));
@@ -263,7 +264,7 @@ test('F-095-T02: a window closed through a confirm dialog gives the focus to the
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   const close = winOf(demo, 'agent').locator('.bx-wl-actions button');
   await close.focus();
@@ -289,7 +290,7 @@ test('F-095-T04: a click inside an iframe marks its window, also from one iframe
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   for (const id of ['editor', 'notes'])
     await winOf(demo, id)
@@ -318,7 +319,7 @@ test('F-095-T02: a panel that is no modal dialog, such as a chat, is a place the
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openTheme(page, 'simple');
+  await openTheme(page, 'simple', 'window-layout');
   const demo = demoOf(page, 'simple');
   await page.evaluate(() => {
     const panel = document.createElement('div');

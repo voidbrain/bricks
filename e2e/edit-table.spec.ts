@@ -29,7 +29,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
   test('edits, adds and removes rows by keyboard, pastes spreadsheet rows and names a bad cell; axe', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'editable-table');
     const table = page.locator('section[data-bx-theme="base"] [data-testid="edit-table"]').first();
     const part = (n: number) => table.getByRole('textbox', { name: `Part, row ${n}`, exact: true });
     await expect(table.getByRole('table', { name: 'Bill of materials' })).toBeVisible();
@@ -79,7 +79,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
   // B-084-T22: one test and one page per theme; base is checked above, after the edits.
   for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base'))
     test(`axe passes in ${theme}`, async ({ page }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'editable-table');
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="edit-table"]`),
       ).toEqual([]);
@@ -87,7 +87,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
 
   for (const theme of LAYOUT_THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'editable-table');
       await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-mode', mode);
@@ -101,7 +101,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
   test('F-067-T04: text and link columns share the free width, number and yes/no columns stay narrow; a phone scrolls the table, not the page', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'editable-table');
     await page.setViewportSize({ width: 1440, height: 900 });
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="edit-table"]').first();
     // The catalogue gives a sample one narrow column; here it has a page's width, as in a host.
@@ -149,7 +149,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
   });
 
   test('fits a 320 px phone: the table scrolls inside its box', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'editable-table');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('[data-testid="edit-table"]').first().scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(

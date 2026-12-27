@@ -6,9 +6,13 @@ import { expect, type Page } from '@playwright/test';
  * catalogue.spec.ts that opens its themes this way carries @one-theme in its title, which skips the whole-page load
  * before it. A test that checks every theme opens each in turn, or is one test per theme when it runs axe; going
  * through the themes on the whole page is refused (B-084-T22, tools/theme-loops.mjs).
+ *
+ * B-084-T29: `only` draws nothing but the named sample sections (`cat-<name>-section`, commas between): a page of some
+ * tens of elements instead of thousands. Name it in every test of one component; the page as a whole is tested in
+ * catalogue.spec.ts.
  */
-export async function openTheme(page: Page, theme: string): Promise<void> {
-  await page.goto(`/?theme=${theme}`);
+export async function openTheme(page: Page, theme: string, only?: string): Promise<void> {
+  await page.goto(`/?theme=${theme}${only ? `&only=${only}` : ''}`);
   const variant = theme === 'variant';
   await expect(page.locator('section.theme')).toHaveCount(variant ? 0 : 1);
   await expect(
@@ -16,6 +20,9 @@ export async function openTheme(page: Page, theme: string): Promise<void> {
       variant ? '[data-testid="variant-preview"]' : `section.theme[data-bx-theme="${theme}"]`,
     ),
   ).toHaveCount(1);
+  // A name that is no section's would leave an empty page, on which "nothing is wrong" passes.
+  for (const name of only?.split(',') ?? [])
+    await expect(page.locator(`cat-${name}-section`)).toHaveCount(1, { timeout: 30_000 });
 }
 
 /**

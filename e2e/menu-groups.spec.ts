@@ -16,7 +16,7 @@ const tokenColor = (at: Locator, name: string) =>
 test('F-094-T07: bx-menu headings, separators, danger colour and shadow token in every theme and mode, axe clean', async ({
   page,
 }) => {
-  await openTheme(page, 'variant');
+  await openTheme(page, 'variant', 'menu');
   const preview = page.locator('[data-testid="variant-preview"]');
   const plain = preview.getByTestId('menu-demo');
   const demo = preview.getByTestId('menu-groups-demo');
@@ -76,7 +76,7 @@ test('F-094-T07: bx-menu headings, separators, danger colour and shadow token in
 test('F-094-T07: arrow keys skip headings and separators, point menu uses the shadow token, and 320 px fits without overflow', async ({
   page,
 }) => {
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'menu');
   const demo = page.locator('section[data-bx-theme="base"] [data-testid="menu-groups-demo"]');
   const opener = demo.getByRole('button', { name: 'Layer actions' });
   await opener.click();

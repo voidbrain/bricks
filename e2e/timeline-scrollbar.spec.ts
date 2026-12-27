@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 // F-058-T02: scrollbars that take up space (Windows, most Linux, a Mac with a mouse); Playwright hides them, and lets
 // only a whole file show them.
@@ -7,7 +8,7 @@ test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
 test('F-058-T02: an opened row stays put when its late details bring the scrollbar', async ({
   page,
 }) => {
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'timeline');
   const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
   const list = demo.locator('.bx-tl-list').first();
   await list.scrollIntoViewIfNeeded();

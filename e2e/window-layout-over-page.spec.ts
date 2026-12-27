@@ -22,7 +22,7 @@ for (const theme of THEMES)
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'window-layout');
     const demo = demoOf(page, theme);
     await demo.scrollIntoViewIfNeeded();
 
@@ -108,7 +108,7 @@ test('F-095-T07: at 320 px with overPage on, tabs take clicks and axe finds noth
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'window-layout');
   const demo = demoOf(page, 'base');
   await expect(demo.getByRole('switch', { name: 'Pass through empty area' })).toHaveAttribute(
     'aria-checked',

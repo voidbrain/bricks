@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 test('B-130: bx-message-log keeps the newest message in view as its own height changes, and a reader who scrolled up stays', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'message-log-and-composer');
   const log = page.locator('section[data-bx-theme="base"] [data-testid="message-log"]');
   await log.scrollIntoViewIfNeeded();
   /** The log at `height` px: how far it is scrolled, and how much is hidden below. */
