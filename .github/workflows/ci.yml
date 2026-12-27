@@ -2,8 +2,8 @@ name: CI
 
 # Every pull request and every push to main: harness checks, lint, format, unit tests, type check, the library and
 # catalogue builds, and the browser suite (axe in every theme) on the built catalogue. Project layout (B-080-T01): the
-# `verify` job runs every non-browser step once (a records-only PR skips its tests and builds, F-093-T01), five `browser` jobs run the browser suite at the same time (four
-# catalogue shards and the other spec files), and the `check` job, which branch protection requires, passes only when
+# `verify` job runs every non-browser step once (a records-only PR skips its tests and builds, F-093-T01), six
+# `browser` jobs run the browser suite at the same time (four catalogue shards, the other spec files and WebKit), and the `check` job, which branch protection requires, passes only when
 # all of them passed. A `plan` job first says whether the browser jobs are needed (B-084-T07, tools/browser-plan.mjs).
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
@@ -217,22 +217,23 @@ jobs:
             node tools/backlog-queue.mjs --check
           fi
 
-  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in seven shards,
-  # its tests dealt in turn (B-084-T10, tools/deal-tests.mjs) and run by test (--fully-parallel). The other spec files
-  # have their own job on a fresh browser, as they ran on main: at the end of a 20 min catalogue shard their eight-axe
-  # tests passed their 60 s budget (twice in a row). That job leaves out catalogue.spec.ts alone, so a new spec file runs
-  # in it; each job builds its own catalogue. The WebKit tests (the river's past, B-096-T03: Safari, iPhone) have a job of
-  # their own, the others run in Chromium alone (B-084-T27).
+  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in four
+  # shards (seven until its tests opened their component's section alone, B-084-T30), its tests dealt in turn
+  # (B-084-T10, tools/deal-tests.mjs) and run by test (--fully-parallel). The other spec files have their own job on a
+  # fresh browser, as they ran on main: at the end of a 20 min catalogue shard their eight-axe tests passed their 60 s
+  # budget (twice in a row). That job leaves out catalogue.spec.ts alone, so a new spec file runs in it; each job
+  # builds its own catalogue. The WebKit tests (the river's past, B-096-T03: Safari, iPhone) have a job of their own,
+  # the others run in Chromium alone (B-084-T27).
   browser:
     needs: plan
     if: needs.plan.outputs.browser != 'none'
-    name: browser (${{ matrix.part == 'other' && 'other spec files' || matrix.part == 'webkit' && 'WebKit' || format('catalogue {0} of 7', matrix.part) }})
+    name: browser (${{ matrix.part == 'other' && 'other spec files' || matrix.part == 'webkit' && 'WebKit' || format('catalogue {0} of 4', matrix.part) }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40 # about 1.5 times a catalogue shard's 16-26 min (B-079, B-080); seven shards since the fifth theme (B-080-T02)
+    timeout-minutes: 40 # a limit, not the target: a catalogue shard should end within 15 min (B-084-T30)
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, other, webkit]
+        part: [1, 2, 3, 4, other, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -260,7 +261,7 @@ jobs:
           elif [ "$PART" = webkit ]; then
             select=(--project=webkit)
           else
-            node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
+            node tools/deal-tests.mjs "$PART" 4 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
             select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
           npm run test:browser -- "${select[@]}" --reporter=line,html,./tools/test-times.mjs --trace=retain-on-failure

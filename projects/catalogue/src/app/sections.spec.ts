@@ -1,4 +1,4 @@
-import { pickSections } from './sections';
+import { pickSamples, pickSections } from './sections';
 
 describe('pickSections (B-084-T02)', () => {
   it('picks the named theme alone', () => {
@@ -11,5 +11,18 @@ describe('pickSections (B-084-T02)', () => {
     const all = { themes: ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo'], variant: true };
     expect(pickSections('')).toEqual(all);
     expect(pickSections('?theme=nope')).toEqual(all);
+  });
+});
+
+describe('pickSamples (B-084-T29)', () => {
+  it('draws the named sample sections alone', () => {
+    const drawn = pickSamples('?theme=base&only=menu,tabs');
+    expect(['menu', 'tabs', 'tabs-on-a-title-line', 'river'].filter(drawn)).toEqual([
+      'menu',
+      'tabs',
+    ]);
+  });
+  it('draws every section without a name', () => {
+    expect(['menu', 'river'].filter(pickSamples('?theme=base'))).toEqual(['menu', 'river']);
   });
 });

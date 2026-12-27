@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 // F-054-T06: one test per theme, on that theme's page alone (B-084-T02).
 test.describe('board arrow colours (F-054-T06)', () => {
@@ -9,7 +10,7 @@ test.describe('board arrow colours (F-054-T06)', () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'surfaces');
       const selector = `section[data-bx-theme="${theme}"] bx-board-card[data-sample="Map of parts"]`;
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
@@ -134,7 +135,7 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(page, theme, 'surfaces');
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
         .filter({ hasText: 'Diagram of parts' });

@@ -2,11 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { MODES, THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 /** Opens the variant preview alone, and gives a drawing a page's width, as in a host. */
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto('/?theme=variant');
+  await openTheme(page, 'variant', 'wiring-board');
   const demo = page.locator(
     `[data-testid="variant-preview"] [data-testid="wiring-drawing-${width < 800 ? 'phone' : 'wide'}"]`,
   );
@@ -346,7 +347,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
 
   test('F-090-T03: no wire runs through a name on parts with pads on top', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/?theme=variant');
+    await openTheme(page, 'variant', 'wiring-board');
     const demo = page.locator('[data-testid="variant-preview"] [data-testid="wiring-top-pads"]');
     await expect(demo.locator('.bx-wiring-board-part-label')).toHaveCount(4);
     for (const theme of LAYOUT_THEMES) {
@@ -379,7 +380,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     test(`axe passes on the drawing, wide and phone, in ${theme}, light and dark`, async ({
       page,
     }) => {
-      await page.goto('/?theme=variant');
+      await openTheme(page, 'variant', 'wiring-board');
       await page.selectOption('#variant-theme', theme);
       for (const mode of MODES) {
         await page.selectOption('#variant-mode', mode);

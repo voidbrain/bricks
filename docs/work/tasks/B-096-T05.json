@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-096-T05",
+  "parent": "B-096",
+  "title": "bx-river in WebKit: landers that go can leave 12 px of empty room above the river",
+  "goal": "bx-river in WebKit: landers that go can leave 12 px of empty room above the river",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-27 with B-084-T29 in an older WebKit (Safari 18.5), now and then on a loaded machine: e2e/river-past.spec.ts, landers that go while the now line is out of view (B-096-T02), at 1440 and 390 px. The area keeps padding-block-start: 12px at scroll 0, still there 1.2 s later. The same on the whole theme's page (3 of 6 runs) as on the river's section alone; 0 of 20 on each a little later. Not seen on CI",
+    "Failing browser test first; no empty room above once the reader rests"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

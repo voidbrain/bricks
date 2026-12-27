@@ -59,4 +59,10 @@ describe('catalogue', () => {
       expect(section.querySelector('[data-testid=table-demo] bx-filter-bar')).not.toBeNull();
       expect(section.querySelector('[data-testid=table-demo] bx-data-table')).not.toBeNull();
     }, 30_000);
+
+  it('shows one sample section alone (B-084-T29)', async () => {
+    const el = await catalogue('?theme=base&only=menu');
+    const drawn = [...el.querySelectorAll('section.theme > *')].map((s) => s.localName);
+    expect(drawn).toEqual(['h2', 'cat-menu-section']);
+  });
 });

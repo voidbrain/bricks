@@ -9,7 +9,7 @@ for (const width of [1440, 390])
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await openTheme(page, 'simple');
+      await openTheme(page, 'simple', 'river-landing-board');
       const section = page.locator('section.theme[data-bx-theme="simple"]');
       await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
       const river = section.locator('[data-testid="river-fit"] bx-river');

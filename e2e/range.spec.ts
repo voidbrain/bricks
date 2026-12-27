@@ -17,7 +17,7 @@ test('F-094-T05: bx-range shows its label and value, uses theme tokens, keeps a 
   page,
 }) => {
   for (const theme of THEMES) {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'range,mock-compare');
     const scope = `section[data-bx-theme="${theme}"] [data-testid="range-demo"]`;
     const demo = page.locator(scope);
     const slider = demo.getByRole('slider', { name: 'Throttle limit' });
@@ -51,7 +51,7 @@ test('F-094-T05: bx-range shows its label and value, uses theme tokens, keeps a 
 test('F-094-T05: bx-range passes axe in every theme and mode and fits 320 px without overflow', async ({
   page,
 }) => {
-  await openTheme(page, 'variant');
+  await openTheme(page, 'variant', 'range,mock-compare');
   const preview = page.locator('[data-testid="variant-preview"]');
   const scope = '[data-testid="variant-preview"] [data-testid="range-demo"]';
   await expect(page.locator(scope)).toBeVisible();
@@ -73,7 +73,7 @@ test('F-094-T05: bx-range passes axe in every theme and mode and fits 320 px wit
     }
   }
 
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'range,mock-compare');
   await page.setViewportSize({ width: 320, height: 800 });
   const demo = page.locator('[data-testid="range-demo"]').first();
   await expect(demo).toBeVisible();
@@ -82,7 +82,7 @@ test('F-094-T05: bx-range passes axe in every theme and mode and fits 320 px wit
 });
 
 test('F-094-T05: bx-mock-compare uses bx-range for its fade slider', async ({ page }) => {
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'range,mock-compare');
   const compare = page.locator('[data-testid="mock-compare"]');
   await compare.getByRole('button', { name: 'Over' }).click();
   const slider = compare.locator('bx-range').getByRole('slider', { name: 'Screenshot' });

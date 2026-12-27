@@ -18,7 +18,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
   test('typed by keyboard into a labelled text area, rendered in the preview, raw HTML shown as text; axe', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'markdown-editor');
     const editor = page
       .locator('section[data-bx-theme="base"] [data-testid="markdown-editor"]')
       .first();
@@ -52,7 +52,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
   // B-084-T22: one test and one page per theme; base is checked above, after the edits.
   for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base'))
     test(`axe passes in ${theme}`, async ({ page }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'markdown-editor');
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="markdown-editor"]`),
       ).toEqual([]);
@@ -60,7 +60,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
 
   for (const theme of LAYOUT_THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'markdown-editor');
       await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-mode', mode);
@@ -72,7 +72,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
     });
 
   test('fits a 320 px phone: the preview goes below the text area', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'markdown-editor');
     await page.setViewportSize({ width: 320, height: 800 });
     const editor = page.locator('[data-testid="markdown-editor"]').first();
     await editor.scrollIntoViewIfNeeded();
@@ -90,7 +90,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
     test(`long notes: the box stands under its label and stays in reach along the preview, in ${theme}`, async ({
       page,
     }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'markdown-editor');
       await page.setViewportSize({ width: 1200, height: 800 });
       const editor = page
         .locator(`section[data-bx-theme="${theme}"] [data-testid="markdown-editor"]`)
@@ -126,7 +126,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
     test(`long notes at 390 px: the box does not stay over the preview, in ${theme}`, async ({
       page,
     }) => {
-      await openTheme(page, theme);
+      await openTheme(page, theme, 'markdown-editor');
       await page.setViewportSize({ width: 390, height: 800 });
       const editor = page
         .locator(`section[data-bx-theme="${theme}"] [data-testid="markdown-editor"]`)
@@ -151,7 +151,7 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
   test('F-067-T06: a Markdown table draws as a real table, scrolls on its own when wide and is reached by keyboard; axe', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'markdown-editor');
     await page.setViewportSize({ width: 390, height: 800 });
     const editor = page
       .locator('section[data-bx-theme="base"] [data-testid="markdown-editor"]')

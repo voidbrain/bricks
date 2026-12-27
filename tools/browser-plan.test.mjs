@@ -137,7 +137,7 @@ test('the browser jobs run unless the plan says none, and are the ones a full ru
   assert.doesNotMatch(job('browser'), /^ {4}continue-on-error|^ {6,8}(exclude|include):/m);
   const parts = job('browser').match(/part: \[(.*)\]/)[1].split(', ');
   assert.deepEqual(
-    parts.map((p) => ({ other: 'browser (other spec files)', webkit: 'browser (WebKit)' })[p] ?? `browser (catalogue ${p} of 7)`),
+    parts.map((p) => ({ other: 'browser (other spec files)', webkit: 'browser (WebKit)' })[p] ?? `browser (catalogue ${p} of 4)`),
     BROWSER_JOBS,
   );
 });

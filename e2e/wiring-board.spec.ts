@@ -25,7 +25,7 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
   test('pads and wires work by keyboard and the wiring list works without the board', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'wiring-board');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="wiring-board"]');
     const event = demo.locator('p.hint');
     const wires = demo.locator('path.bx-wiring-board-wire');
@@ -71,7 +71,7 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
       test(`axe passes on the wiring board, its list open, in ${theme}·${mode}`, async ({
         page,
       }) => {
-        await openTheme(page, 'variant');
+        await openTheme(page, 'variant', 'wiring-board');
         const preview = page.locator('[data-testid="variant-preview"]');
         await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
