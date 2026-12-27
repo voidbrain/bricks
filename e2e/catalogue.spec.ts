@@ -7582,7 +7582,12 @@ test.describe('catalogue', () => {
   }) => {
     await openAll(page);
     await page.setViewportSize({ width: 320, height: 800 });
-    await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
+    // B-084-T19: every theme at once, so the page itself is asked: `toBeVisible` can miss its 5 s on the whole page.
+    await page.waitForFunction(() =>
+      document
+        .querySelector('[data-testid="river"] .bx-rv-pool')
+        ?.checkVisibility({ visibilityProperty: true }),
+    );
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
