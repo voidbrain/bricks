@@ -207,4 +207,38 @@ describe('routeNeeds (B-106)', () => {
         .every((w) => w === null),
     ).toBe(true);
   });
+
+  it('gives a line to a batch whose place in a gap two earlier lines could take', () => {
+    // Measured in 𖣂 NERV with four queues, 46 px apart: two lines went down beside q1-b3, 17 and 27 px from it, and
+    // q1-b2 had no way left to q2-b3 in the same gap.
+    const cols = [56, 308, 560, 812].map((left) => ({ left, right: left + 206 }));
+    const cards: readonly (readonly [string, number, number, number])[] = [
+      ['q1-b1', 0, 332, 470],
+      ['q2-b1', 1, 332, 470],
+      ['q3-b1', 2, 332, 470],
+      ['q4-b1', 3, 332, 470],
+      ['q1-b2', 0, 519, 631],
+      ['q2-b2', 1, 639, 751],
+      ['q3-b2', 2, 639, 751],
+      ['q4-b2', 3, 639, 783],
+      ['q1-b3', 0, 824, 966],
+      ['q2-b3', 1, 974, 1112],
+    ];
+    const boxes = new Map(
+      cards.map(([id, c, top, bottom]): [string, LineBox] => [id, { ...cols[c]!, top, bottom }]),
+    );
+    const columnOf = new Map(cards.map(([id, c]) => [id, c]));
+    const heads = cols.map((c): LineBox => ({ ...c, top: 282, bottom: 311 }));
+    const needs = [
+      { from: 'q3-b1', to: 'q4-b2' },
+      { from: 'q2-b1', to: 'q4-b2' },
+      { from: 'q4-b1', to: 'q1-b3' },
+      { from: 'q3-b1', to: 'q1-b3' },
+      { from: 'q4-b1', to: 'q2-b3' },
+      { from: 'q1-b2', to: 'q2-b3' },
+    ];
+    const followed = new Set(['q1-b1', 'q2-b1', 'q3-b1', 'q4-b1', 'q1-b2', 'q2-b2']);
+    const ways = routeNeeds(needs, boxes, columnOf, cols, heads, [], undefined, followed);
+    expect(needs.filter((_, i) => !ways[i])).toEqual([]);
+  });
 });
