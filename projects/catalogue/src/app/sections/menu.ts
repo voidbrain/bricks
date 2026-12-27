@@ -82,6 +82,13 @@ import { CatalogueState } from '../catalogue-state';
       >
       <bx-menu label="File actions" [items]="busyItems" [anchor]="busyOpener" [(open)]="busyOpen" />
     </div>
+    <!-- F-094-T08: each choice with the colour it stands for. -->
+    <div class="row" data-testid="menu-marks-demo">
+      <span #marksOpener
+        ><bx-button size="sm" (pressed)="marksOpen.set(true)">Sites</bx-button></span
+      >
+      <bx-menu label="Sites" [items]="markItems" [anchor]="marksOpener" [(open)]="marksOpen" />
+    </div>
   `,
 })
 export class CatMenuSection {
@@ -111,5 +118,18 @@ export class CatMenuSection {
   protected readonly busyItems: readonly MenuItem[] = [
     { label: 'Export as PDF', value: 'export', busy: true },
     { label: 'Print', value: 'print' },
+  ];
+  /** F-094-T08: choices with a colour of their own. */
+  protected readonly marksOpen = signal(false);
+  protected readonly markItems: readonly MenuItem[] = [
+    {
+      label: 'North (you are here)',
+      value: 'north',
+      mark: 'var(--bx-series-orange)',
+      disabled: true,
+    },
+    { label: 'East', value: 'east', mark: 'var(--bx-series-green)' },
+    { label: 'South', value: 'south', mark: 'var(--bx-series-blue)' },
+    { label: 'All sites', value: 'all' },
   ];
 }
