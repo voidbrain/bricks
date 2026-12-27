@@ -9,6 +9,7 @@ import { CatalogueState } from '../catalogue-state';
   imports: [BxBadge, BxButton, BxCard, BxStat, BxTag, BxStepCard],
   styles: [
     ':host { display: contents; } .card-row { display: grid; gap: var(--bx-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }',
+    '.flow-room { block-size: 160px; overflow: auto; } .flow-meta { flex: 1 1 auto; text-align: end; } .flow-scroll { min-block-size: 0; overflow: auto; } .flow-text { margin-block: var(--bx-space-3); } .flow-sticky { position: sticky; inset-block-start: 0; margin: 0; background: var(--bx-card-bg); }',
     CATALOGUE_STYLES,
   ],
   template: `
@@ -78,6 +79,56 @@ import { CatalogueState } from '../catalogue-state';
     <bx-card [heading]="'Compact (' + key() + ')'" [headingLevel]="4" compact data-testid="card-compact-head">
       <p class="flush">The small size with the theme's own head.</p>
     </bx-card>
+
+    <!-- F-101-T01: a page's own panel content in plain flow; no line under a title of weight 600; nothing clipped. -->
+    <div
+      class="flow-room"
+      tabindex="0"
+      role="group"
+      data-testid="card-flow-room"
+      [attr.aria-label]="'Plain flow room (' + key() + ')'"
+    >
+      <bx-card
+        [heading]="'Plain flow (' + key() + ')'"
+        [headingLevel]="4"
+        flow
+        data-testid="card-flow"
+        style="--bx-card-header-line: none; --bx-card-header-gap: 8px; --bx-card-header-align: baseline; --bx-card-title-weight: 600; --bx-card-title-line-height: 1.6"
+      >
+        <span bx-card-meta class="flow-meta" data-part="meta">takes the space left</span>
+        <p class="flow-sticky" data-part="sticky">This line stays in sight while the room scrolls.</p>
+        <p class="flow-text" data-part="first">The body is a plain block: margins fold into one.</p>
+        <p class="flow-text" data-part="second">Inline parts share a line:</p>
+        <span data-part="one">one</span>&ngsp;<span data-part="two">two</span>
+        <p class="flow-text">A third line gives the room something to scroll.</p>
+        <p class="flow-text">A fourth line does too.</p>
+        <p class="flow-text">So does the fifth.</p>
+        <p class="flow-text">And the sixth.</p>
+      </bx-card>
+    </div>
+
+    <div class="card-room" data-testid="card-flow-fill-room">
+      <bx-card
+        [heading]="'Plain flow, filled (' + key() + ')'"
+        [headingLevel]="4"
+        flow
+        fill
+        data-testid="card-flow-fill"
+      >
+        <div
+          bx-card-grow
+          class="flow-scroll"
+          tabindex="0"
+          role="group"
+          data-part="scroll"
+          [attr.aria-label]="'Filled flow list (' + key() + ')'"
+        >
+          @for (n of s.fillSteps; track n) {
+            <p class="flow-text">Step {{ n }}</p>
+          }
+        </div>
+      </bx-card>
+    </div>
 
     <!-- F-033-T29: a side panel as NERV's River mock: a quiet head (sentence case, meta on the right, no rule) over
          slot cards that size to their one line of chips. -->
