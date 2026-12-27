@@ -8,6 +8,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { BxIcon } from './icon';
 import type { MenuPoint } from './menu';
@@ -27,6 +28,12 @@ export interface FileTreeEntry {
 export interface FileTreeMenuRequest {
   readonly path: string;
   readonly point: MenuPoint;
+}
+
+/** What a row gives to the place it is dropped on: `text`, under the `type` that place asks for. */
+export interface FileTreeDrag {
+  readonly type: string;
+  readonly text: string;
 }
 
 /** How long a finger rests on a row to ask for its menu, and how far it may move meanwhile, as in `bx-work-graph`. */
@@ -59,6 +66,9 @@ interface Row {
  * F-006-T29: a right click, Shift+F10, the Menu key or a long press on a row selects it, opens nothing and emits
  * `menuRequest`; the page draws the `bx-menu`, which gives the focus back to the row. While no page listens to
  * `menuRequest`, the browser's own menu shows.
+ * F-006-T33: a row that `dragData` gives data for can be dragged out of the tree with the mouse, as a copy; its name is
+ * the picture under the pointer. A finger starts no drag, as its long press is the menu's. Dragging has no keyboard
+ * form: the page offers the same in the row's menu.
  */
 @Component({
   selector: 'bx-file-tree',
@@ -81,6 +91,8 @@ interface Row {
           [attr.title]="e.path"
           [tabindex]="e.path === focusPath() ? 0 : -1"
           [class.bx-ft-asks]="listened"
+          [class.bx-ft-dragged]="dragged() === e.path"
+          [attr.draggable]="dragData()?.(e) ? 'true' : null"
           [style.padding-inline-start]="'calc(' + (row.level - 1) + ' * var(--bx-space-4) + var(--bx-space-1))'"
           (click)="activate(e)"
           (focus)="current.set(e.path)"
@@ -90,6 +102,8 @@ interface Row {
           (pointerup)="pressEnd()"
           (pointercancel)="pressEnd()"
           (touchend)="touchEnd($event)"
+          (dragstart)="dragStart($event, e)"
+          (dragend)="dragged.set('')"
         >
           <span class="bx-ft-twisty" aria-hidden="true">
             @if (e.kind === 'folder') {
@@ -102,6 +116,9 @@ interface Row {
         </div>
       }
     </div>
+    @if (dragData()) {
+      <div #picture class="bx-ft-picture" aria-hidden="true"></div>
+    }
   `,
   styles: `
     .bx-ft {
@@ -135,6 +152,23 @@ interface Row {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
+    .bx-ft-dragged {
+      outline: 1px dashed var(--bx-text-muted);
+      outline-offset: -1px;
+    }
+    /* Out of sight, yet drawn: the browser takes the picture of a drag from it. */
+    .bx-ft-picture {
+      position: fixed;
+      inset-block-start: -200vh;
+      inset-inline-start: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: 1px solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
     .bx-ft-twisty {
       display: inline-flex;
       inline-size: 1.25em;
@@ -148,10 +182,16 @@ export class BxFileTree {
   readonly selected = model('');
   readonly label = input('Files');
   readonly maxName = input(32);
+  /** What an entry's row gives when it is dragged; null for a row that is not dragged. Without it none is. */
+  readonly dragData = input<((entry: FileTreeEntry) => FileTreeDrag | null) | null>(null);
   readonly opened = output<string>();
   readonly menuRequest = output<FileTreeMenuRequest>();
 
   protected readonly current = signal('');
+  /** The path of the row being dragged. */
+  protected readonly dragged = signal('');
+  private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
+  private byTouch = false;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Whether the page listens to `menuRequest`: `output()` does not say, so its `subscribe` is watched. */
@@ -242,6 +282,8 @@ export class BxFileTree {
   protected pressStart(event: PointerEvent, path: string): void {
     this.pressEnd();
     this.pressed = false;
+    this.dragged.set('');
+    this.byTouch = event.pointerType === 'touch';
     if (!this.listened || event.pointerType !== 'touch') return;
     const { pointerId: id, clientX: x, clientY: y } = event;
     const timer = setTimeout(() => {
@@ -269,6 +311,21 @@ export class BxFileTree {
   /** Lifting the finger after a long press sends no click: it would open the folder and take the menu's focus. */
   protected touchEnd(event: Event): void {
     if (this.pressed) event.preventDefault();
+  }
+
+  protected dragStart(event: DragEvent, entry: FileTreeEntry): void {
+    const data = this.dragData()?.(entry);
+    if (!data || !event.dataTransfer) return;
+    if (this.byTouch) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer.setData(data.type, data.text);
+    event.dataTransfer.effectAllowed = 'copy';
+    const picture = this.picture()!.nativeElement;
+    picture.textContent = this.short(entry.name);
+    event.dataTransfer.setDragImage(picture, 0, 0);
+    this.dragged.set(entry.path);
   }
 
   protected onKey(event: KeyboardEvent): void {
