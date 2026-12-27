@@ -13,6 +13,8 @@ test.describe('F-100-T01: a step in the search is a step card row', () => {
       const box = popover.getByRole('combobox');
       for (const width of [1440, 320]) {
         await page.setViewportSize({ width, height: 900 });
+        // Emptied first: the same words typed again keep the active option.
+        await box.fill('');
         await box.fill('river');
         const steps = popover.getByRole('group', { name: 'Steps (3)' }).getByRole('option');
         await expect(steps).toHaveCount(3);

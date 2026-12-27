@@ -321,6 +321,13 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             }
           </span>
         </button>
+      } @else if (size() === 'row' && plain()) {
+        <span class="bx-sc-btn bx-sc-row-btn" [attr.title]="item().tooltip || null">
+          @if (item().projectLabel) {
+            <span class="bx-sr-only">{{ item().projectLabel }}</span>&ngsp;
+          }
+          <ng-container [ngTemplateOutlet]="rowBody" />
+        </span>
       } @else if (size() === 'row') {
         <button
           type="button"
@@ -331,27 +338,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
-          <!-- B-025-T01: a space between the parts, so the text read in the name is "category id title state meta". -->
-          <!-- B-033-T01: the mark too, so a word or letter mark is read apart from the ID. -->
-          @if (item().projectMark) {
-            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
-          }
-          @if (item().categoryIcon) {
-              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
-          }
-          <span class="bx-sc-id"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id }" /></span>
-          &ngsp;<span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
-          @if (item().state) {
-            &ngsp;<span class="bx-sc-row-state">
-              <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
-              @if (item().stateWord) {
-                <span>{{ item().stateWord }}</span>
-              }
-            </span>
-          }
-          @if (item().meta) {
-            &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
-          }
+          <ng-container [ngTemplateOutlet]="rowBody" />
         </button>
       } @else {
         <button
@@ -409,6 +396,29 @@ export function areaColor(style: WorkGraphAreaStyle): string {
         </span>
       }
 
+      <ng-template #rowBody>
+          <!-- B-025-T01: a space between the parts, so the text read in the name is "category id title state meta". -->
+          <!-- B-033-T01: the mark too, so a word or letter mark is read apart from the ID. -->
+          @if (item().projectMark) {
+            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
+          }
+          @if (item().categoryIcon) {
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
+          }
+          <span class="bx-sc-id"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id }" /></span>
+          &ngsp;<span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
+          @if (item().state) {
+            &ngsp;<span class="bx-sc-row-state">
+              <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
+              @if (item().stateWord) {
+                <span>{{ item().stateWord }}</span>
+              }
+            </span>
+          }
+          @if (item().meta) {
+            &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
+          }
+      </ng-template>
       <!-- One line: whitespace between the parts would show inside the text. -->
       <ng-template #marked let-text
         >@for (part of parts(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template
@@ -673,6 +683,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       text-align: start;
       cursor: pointer;
       min-width: 0;
+    }
+    span.bx-sc-btn {
+      cursor: inherit;
     }
     .bx-sc-btn:focus-visible {
       outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
@@ -993,6 +1006,11 @@ export class BxStepCard {
   readonly twoLines = input(false);
   /** B-077-T02: in a two-line row the second line wraps instead of being cut with an ellipsis (the meta's end stays visible). */
   readonly wrapMeta = input(false, { transform: booleanAttribute });
+  /**
+   * F-100-T01: a one-line row that is no button and takes no focus, for a place that is the control itself (an option
+   * of a listbox); its words, the project's name first, are read as text.
+   */
+  readonly plain = input(false, { transform: booleanAttribute });
   /** F-017-T36: text to mark in the ID and title of a full card and a row (a search's words); empty marks nothing. */
   readonly mark = input('');
   readonly selected = input(false);

@@ -9,8 +9,10 @@ import {
   output,
   signal,
   viewChild,
+  type TemplateRef,
 } from '@angular/core';
 import { BxListbox, type ListboxOption } from './listbox';
+import { BxStepCard, type StepCardItem } from './step-card';
 
 /** A group of results, in the order given: for example Records, Steps, Areas, Ideas. */
 export interface SearchKind {
@@ -26,6 +28,8 @@ export interface SearchResult {
   /** A short mark before the ID, such as a project icon. */
   readonly icon?: string;
   readonly detail?: string;
+  /** F-100-T01: a step's own item: the result is drawn as a `bx-step-card` row with it, in place of icon, ID and title. */
+  readonly item?: StepCardItem;
 }
 
 /** A field or project the search can include; `icon` replaces the label on the button, which keeps it as its name. */
@@ -48,15 +52,20 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
  * A search box whose popover lists results by kind (F-035-T01; NERV's Workshop search). Typing opens it under the
  * box (WAI-ARIA combobox on `bx-listbox`: arrows move, Enter opens, Escape closes, focus stays in the box). Each
  * kind is a group headed with its count, listing its first `limit` matches (icon, ID, title and detail, the typed
- * words marked) and a "more" row that shows the rest. Enter or a click emits `resultOpen` with the kind and id; the
+ * words marked; a step as a `bx-step-card` row) and a "more" row that shows the rest. Enter or a click emits `resultOpen` with the kind and id; the
  * app decides the page. Inside the popover, field toggles and project icon toggles (`aria-pressed`, the name on
  * hover) report their state through `[(fieldsOn)]` and `[(projectsOn)]`; the app filters `results`. Every word is an
  * input.
  */
 @Component({
   selector: 'bx-search-popover',
-  imports: [BxListbox],
+  imports: [BxListbox, BxStepCard],
   template: `
+    <ng-template #step let-option>
+      @if (itemOf(option); as item) {
+        <bx-step-card size="row" plain [item]="item" [mark]="query().trim()" />
+      }
+    </ng-template>
     <div class="bx-sp" (focusout)="onFocusOut($event)">
       <input
         class="bx-sp-input"
@@ -228,6 +237,8 @@ export class BxSearchPopover {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly listbox = viewChild(BxListbox);
+  private readonly stepTemplate =
+    viewChild.required<TemplateRef<{ $implicit: ListboxOption }>>('step');
   protected readonly open = signal(false);
   /** Kinds whose "more" row was opened; typing again folds them. */
   private readonly expanded = linkedSignal<string, ReadonlySet<string>>({
@@ -251,6 +262,7 @@ export class BxSearchPopover {
           label: [result.icon, result.id, result.title].filter(Boolean).join(' '),
           description: result.detail,
           group,
+          template: result.item && this.stepTemplate(),
         });
       }
       if (shown.length < all.length) {
@@ -278,6 +290,11 @@ export class BxSearchPopover {
     const i = this.active();
     return this.open() && listbox && i >= 0 ? listbox.optionId(i) : null;
   });
+
+  protected itemOf(option: ListboxOption): StepCardItem | undefined {
+    const row = this.rows().rows.get(option.value);
+    return row && 'result' in row ? row.result.item : undefined;
+  }
 
   protected flip(on: readonly string[], id: string): readonly string[] {
     return on.includes(id) ? on.filter((x) => x !== id) : [...on, id];

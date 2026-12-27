@@ -4,9 +4,10 @@
   "parent": "F-100",
   "title": "Step results as bx-step-card rows",
   "goal": "Step results as bx-step-card rows",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "A result with a step item is drawn as a `bx-step-card` row inside its option, with the typed words marked; a result without one stays as it is. No button stands inside an option: the card there is not interactive, and the keyboard, the click and the ARIA of the combobox do not change. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change"
+    "A result with a step item is drawn as a `bx-step-card` row inside its option, with the typed words marked; a result without one stays as it is. No button stands inside an option: the card there is not interactive, and the keyboard, the click and the ARIA of the combobox do not change. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
+    "2026-12-27, implemented, failing tests first (search-popover.spec.ts, e2e/step-card-search.spec.ts: six themes at 1440 and 320 px, keyboard, axe). For 𖣂 NERV:F-178-T17: pass the step's StepCardItem as the result's item"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

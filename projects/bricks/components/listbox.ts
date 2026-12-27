@@ -7,6 +7,7 @@ import {
   input,
   model,
   output,
+  type TemplateRef,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { highlightParts, type TextPart } from './highlight-parts';
@@ -17,6 +18,8 @@ export interface ListboxOption {
   readonly description?: string;
   readonly group?: string;
   readonly disabled?: boolean;
+  /** F-100-T01: drawn in place of the label; nothing in it may take the focus or be a button. */
+  readonly template?: TemplateRef<{ $implicit: ListboxOption }>;
 }
 
 interface ListboxEntry {
@@ -47,6 +50,16 @@ let nextListboxId = 0;
     <ng-template #marked let-text
       >@for (part of parts(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template
     >
+    <ng-template #body let-option>
+      @if (option.template) {
+        <ng-container *ngTemplateOutlet="option.template; context: { $implicit: option }" />
+      } @else {
+        <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.label }" /></span>
+      }
+      @if (option.description) {
+        &ngsp;<span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.description }" /></span>
+      }
+    </ng-template>
     @if (hasGroups()) {
       @for (section of sections(); track section.key; let s = $index) {
         @if (section.group !== undefined) {
@@ -64,10 +77,7 @@ let nextListboxId = 0;
                 (pointerdown)="$event.preventDefault()"
                 (click)="choose(entry.index)"
               >
-                <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
-                @if (entry.option.description) {
-                  <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
-                }
+                <ng-container *ngTemplateOutlet="body; context: { $implicit: entry.option }" />
               </div>
             }
           </div>
@@ -82,10 +92,7 @@ let nextListboxId = 0;
               (pointerdown)="$event.preventDefault()"
               (click)="choose(entry.index)"
             >
-              <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
-              @if (entry.option.description) {
-                <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
-              }
+              <ng-container *ngTemplateOutlet="body; context: { $implicit: entry.option }" />
             </div>
           }
         }
@@ -101,10 +108,7 @@ let nextListboxId = 0;
           (pointerdown)="$event.preventDefault()"
           (click)="choose(i)"
         >
-          <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.label }" /></span>
-          @if (option.description) {
-            <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.description }" /></span>
-          }
+          <ng-container *ngTemplateOutlet="body; context: { $implicit: option }" />
         </div>
       }
     }
