@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
-    "A tagged release with its changelog entry; nerv:F-178-T05 and Hobo adopt it"
+    "A tagged release with its changelog entry; nerv:F-178-T05 and Hobo adopt it",
+    "2026-12-26, read on main: the step stays open. Left: Hobo has not adopted it: drop that half from the step, or wait for hobo:F-010-T02."
   ],
   "dependsOn": [
     "F-025-T02"

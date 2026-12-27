@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-batch-band: a stacked band keeps its progress bar under the head",
   "goal": "bx-batch-band: a stacked band keeps its progress bar under the head",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The owner, 2026-12-23, seeing that Stack all removes the bars, agreed to keep the bar in both views. This changes F-033-T30 on purpose, whose stacked band had no meter, as NERV's mock.",
     "A stacked band draws the same thin bar under its head as a band that is not stacked, in light and dark, at 1440 and 390 px; the step icons stay hidden while the cards show, as each card gives its state. No new input: a host gets it with the version. Tests failing first.",
-    "2026-12-23: implemented; e2e/stacked-bar.spec.ts (light and dark, 1440 and 390 px) and the band specs committed failing first. A stacked band is 12 px higher."
+    "2026-12-23: implemented; e2e/stacked-bar.spec.ts (light and dark, 1440 and 390 px) and the band specs committed failing first. A stacked band is 12 px higher.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: batch-band.ts:228; batch-band.spec.ts:602,619; e2e/stacked-bar.spec.ts: same bar stacked and not, light and dark, 1440 and 390 px, no step icons while cards show, axe."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,10 +43,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -23,5 +23,8 @@ export async function openTheme(page: Page, theme: string): Promise<void> {
  * such as "no control is light" or "nothing overflows", which a page still drawing passes unseen.
  */
 export async function allDrawn(page: Page): Promise<void> {
-  await expect(page.locator('cat-status-card-in-the-pages-words-section')).toHaveCount(1);
+  // WebKit on a busy CI runner needs more than the default 5 s for the whole page.
+  await expect(page.locator('cat-status-card-in-the-pages-words-section')).toHaveCount(1, {
+    timeout: 30_000,
+  });
 }

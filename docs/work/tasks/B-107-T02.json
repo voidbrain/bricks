@@ -4,11 +4,12 @@
   "parent": "B-107",
   "title": "The hidden start time draws nothing over the count",
   "goal": "The hidden start time draws nothing over the count",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen by the coordinator of 𖣂 NERV on a picture of 2026-12-22: 0/10 reads as D/10 on the cards that start at 20:30, as the first 2 px of the start time are drawn over the count's first digit",
     "Browser test: the start time that gave way draws nothing in its 2 px, at both narrow widths",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: catalogue.spec.ts:6775 \"batch band: the start time that gave way draws nothing over the count\", at 900 and 1000 px. Released in 0.41.0."
   ],
   "dependsOn": [
     "B-107-T01"
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

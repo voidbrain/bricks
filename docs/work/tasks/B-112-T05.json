@@ -4,10 +4,11 @@
   "parent": "B-112",
   "title": "The browser test of the diff's sideways scroll at 390 px runs out of time on a slow machine",
   "goal": "The test of B-112-T02 passes on a slow machine too",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Catalogue 1 of 7 of run 51434308418 failed at the sideways scroll. Monaco moves 50 px for each wheel event and the line's end was 298 px away: six events. The test sent one in each round of a poll, whose pauses grow to 1 s and leave about 2 s of its 5 s for the six rounds.",
-    "The test sends its wheel events first, twice as many as it needs, and then waits. With the browser slowed 20 and 40 times the test before fails 8 of 8 and this one passes 8 of 8. The diff view itself scrolled right."
+    "The test sends its wheel events first, twice as many as it needs, and then waits. With the browser slowed 20 and 40 times the test before fails 8 of 8 and this one passes 8 of 8. The diff view itself scrolled right.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: catalogue.spec.ts:910-915: the wheel events go first, twice as many as needed, then the poll. Browser jobs green on #684 and #685."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-23: one browser test. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23: one browser test. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "prs": [
     {

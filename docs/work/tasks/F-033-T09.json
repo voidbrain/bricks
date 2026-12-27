@@ -13,7 +13,8 @@
     "𖣂 NERV owner 2026-12-11 (via the main session): \"river, progress bar in queues (and various containers like the delivering) is nice, will be kept in final version?\": bx-batch-band keeps its bx-meter (steps done out of total) beside the per-step icons; a test checks the meter (role, value, name in words) and axe",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
-    "2026-12-22, kept implemented (closing sweep): its browser test loads all themes on one page and failed on main on 2026-12-21 (run 50784051438); closes when B-084 settles it"
+    "2026-12-22, kept implemented (closing sweep): its browser test loads all themes on one page and failed on main on 2026-12-21 (run 50784051438); closes when B-084 settles it",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved River mock is named in the step."
   ],
   "dependsOn": [],
   "resources": [
