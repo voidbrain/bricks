@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-084-T30",
+  "parent": "B-084",
+  "title": "The catalogue's own browser tests open one section alone where they check one component",
+  "goal": "The catalogue's own browser tests open one section alone where they check one component",
+  "status": "planned",
+  "acceptance": [
+    "Follows B-084-T29, which did this for the other spec files: the seven catalogue parts take 11 to 18 min each (#699), and most of catalogue.spec.ts's tests check one component on a whole theme's page",
+    "openTheme's third argument in every test of one component; tests of the page as a whole keep the whole theme; no test, theme or width goes",
+    "The parts' times before and after are recorded; fewer parts than seven when the time allows, as GitHub gives all projects 20 machines at once"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
