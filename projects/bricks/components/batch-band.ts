@@ -471,10 +471,18 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       gap: var(--bx-space-1);
       white-space: nowrap;
     }
+    /* F-033-T57: a label longer than its room is cut, never the status after it; the tooltip has it whole. */
     .bx-bb-label {
+      min-inline-size: 0;
+      overflow: hidden;
       font-weight: var(--bx-font-weight-bold);
+      text-overflow: ellipsis;
     }
-    .bx-bb-head > :not(.bx-bb-meta) {
+    /* The rest of the line is for the status and the count. */
+    .bx-bb-head:has(.bx-bb-meta) > .bx-bb-label {
+      max-inline-size: 45%;
+    }
+    .bx-bb-head > bx-badge {
       flex: none;
     }
     .bx-bb-queue,
@@ -526,6 +534,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         /* B-107: the 2 px stay blank, as the count stands on them. */
         text-indent: 2px;
       }
+      /* F-033-T57: the count keeps its room: a long label gives way, and the hours take only what is left. */
+      .bx-bb-meta {
+        min-inline-size: min-content;
+      }
+      .bx-bb-hours {
+        flex: 1;
+        inline-size: 0;
+      }
       .bx-bb-hours [data-short]::before {
         content: attr(data-short);
       }
@@ -541,6 +557,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-count > span {
         display: none;
+      }
+      .bx-bb-hours {
+        flex: 0 1 auto;
+        inline-size: auto;
       }
       .bx-bb-dot {
         margin-inline-end: -3px;
