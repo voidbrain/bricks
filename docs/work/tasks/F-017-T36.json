@@ -12,6 +12,8 @@
   ],
   "dependsOn": [],
   "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
     "projects/catalogue/src/app/sections/step-card-five-sizes.ts"
   ],
   "capabilities": [
