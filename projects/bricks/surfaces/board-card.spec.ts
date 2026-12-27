@@ -228,6 +228,18 @@ describe('bx-board-card (F-021-T07)', () => {
     expect(host.ops.slice(-2).map((o) => o.op === 'add' && o.item.kind)).toEqual(['box', 'note']);
   });
 
+  it('moves between the toolbar buttons by ArrowRight, Home and End, past a disabled one (B-095)', async () => {
+    const { el, button, key } = await render();
+    expect(el.querySelector('[role="toolbar"]')!.getAttribute('aria-label')).toBe('Release plan');
+    button('Add note').focus();
+    await key(button('Add note'), 'ArrowRight');
+    expect(document.activeElement).toBe(button('Zoom in'));
+    await key(button('Zoom in'), 'End');
+    expect(document.activeElement).toBe(button('Reset view'));
+    await key(button('Reset view'), 'Home');
+    expect(document.activeElement).toBe(button('Add box'));
+  });
+
   it('zooms and pans from buttons and keys', async () => {
     const { el, button, key, fixture } = await render();
     const view = () => el.querySelector('svg.bx-board-card-board')!.getAttribute('viewBox');
