@@ -3148,6 +3148,11 @@ export class BxRiver implements DoCheck {
    * then is what WebKit cut, never the reader's own scroll.
    */
   private before: number | null = null;
+  /**
+   * B-096-T05: the now line came back into view while the river's own drawing still waits for the reader to rest (a
+   * host's landing board goes at once, the room it stood in only then): what that drawing takes away is one step with it.
+   */
+  private back = false;
 
   ngDoCheck(): void {
     if (this.waits) this.before = this.scrollArea()?.nativeElement.scrollTop ?? null;
@@ -3218,13 +3223,17 @@ export class BxRiver implements DoCheck {
       let to = (cut ? from : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
       // into view, never an empty river.
-      const lost = to < 0 && mark === this.place!.marks.at(-1);
+      const lost = to < 0 && (this.back || mark === this.place!.marks.at(-1));
+      this.back = this.still && (this.back || lost);
       if (lost)
         to = Math.max(0, mark[0].getBoundingClientRect().top - origin - area.clientHeight / 2);
       this.settle(to, moved || !!blockSize);
       if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
       if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
-    } else this.rest = by;
+    } else {
+      this.rest = by;
+      this.back &&= this.still;
+    }
     this.lookAt();
     // Landers or a past that changed may have brought the now line back, with nothing scrolled.
     this.checkNow();
@@ -3381,7 +3390,9 @@ export class BxRiver implements DoCheck {
 
   protected acted(event: Event): void {
     const pressed = (event.target as Element).closest('button, summary');
-    if (pressed) this.lookAt(pressed);
+    if (!pressed) return;
+    this.back = false;
+    this.lookAt(pressed);
   }
 
   protected scrolled(): void {
@@ -3390,6 +3401,7 @@ export class BxRiver implements DoCheck {
     if (area) this.stepAgain(area);
     if (area && Math.abs(area.scrollTop - this.held) >= 1) {
       this.rest = 0;
+      this.back = false;
       if (this.waits) this.reading();
       // Room taken from above is a scroll step: in WebKit it waits too.
       if (!this.waits || !area.style.paddingBlockStart) this.takeRoom();

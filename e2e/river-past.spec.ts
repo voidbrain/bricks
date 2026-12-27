@@ -351,7 +351,9 @@ for (const [width, height] of SIZES)
             new Promise<void>((done) => {
               const press = () => {
                 document
-                  .querySelector<HTMLElement>('section[data-bx-theme="base"] [data-late="landers"]')!
+                  .querySelector<HTMLElement>(
+                    'section[data-bx-theme="base"] [data-late="landers"]',
+                  )!
                   .click();
                 done();
               };
