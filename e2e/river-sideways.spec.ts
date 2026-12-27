@@ -41,9 +41,8 @@ for (const theme of LAYOUT_THEMES)
               parts.length > 3 && parts.every((r) => r.left >= view.left - 1 && r.right <= end + 1),
             left: area.hasAttribute('data-more-left'),
             right: area.hasAttribute('data-more-right'),
-            bar:
-              getComputedStyle(area).scrollbarColor !==
-              getComputedStyle(document.body).scrollbarColor,
+            // Drawn, though the pointer is not over it: a hidden one is transparent.
+            bar: !getComputedStyle(area).scrollbarColor.startsWith('rgba(0, 0, 0, 0)'),
           };
         });
       const over = await river.evaluate((el) => {
