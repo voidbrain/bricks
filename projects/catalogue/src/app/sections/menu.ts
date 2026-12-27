@@ -76,6 +76,12 @@ import { CatalogueState } from '../catalogue-state';
       <span #offOpener><bx-button size="sm" (pressed)="offOpen.set(true)">Moves</bx-button></span>
       <bx-menu label="Moves" [items]="offItems" [anchor]="offOpener" [(open)]="offOpen" />
     </div>
+    <div class="row" data-testid="menu-busy-demo">
+      <span #busyOpener
+        ><bx-button size="sm" (pressed)="busyOpen.set(true)">File actions</bx-button></span
+      >
+      <bx-menu label="File actions" [items]="busyItems" [anchor]="busyOpener" [(open)]="busyOpen" />
+    </div>
   `,
 })
 export class CatMenuSection {
@@ -99,5 +105,11 @@ export class CatMenuSection {
   protected readonly offItems: readonly MenuItem[] = [
     { label: 'Move up', value: 'up', disabled: true },
     { label: 'Move down', value: 'down', disabled: true },
+  ];
+  /** F-006-T28: a choice whose action still runs. */
+  protected readonly busyOpen = signal(false);
+  protected readonly busyItems: readonly MenuItem[] = [
+    { label: 'Export as PDF', value: 'export', busy: true },
+    { label: 'Print', value: 'print' },
   ];
 }

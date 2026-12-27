@@ -70,6 +70,11 @@ let nextGroupPanelId = 0;
         @for (s of steps(); track s.id) {
           <li class="bx-gp-step">
             <bx-step-card size="row" [item]="s" (open)="stepOpen.emit($event)" />
+            @if (rowContent()[s.id]; as content) {
+              <div class="bx-gp-row-content">
+                <ng-container *ngTemplateOutlet="content; context: { $implicit: s }" />
+              </div>
+            }
             @if (itemActions()[s.id]?.length) {
               <bx-icon-button
                 class="bx-gp-item-menu"
@@ -175,6 +180,12 @@ let nextGroupPanelId = 0;
       align-items: center;
       gap: var(--bx-space-1);
     }
+    /* The step's title keeps most of the row. */
+    .bx-gp-row-content {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      max-inline-size: 40%;
+    }
     .bx-gp-detail {
       flex: 1 1 100%;
       min-inline-size: 0;
@@ -220,6 +231,15 @@ export class BxGroupPanel {
    * context. A step with one has a toggle that opens it under the row, closed by default; a step with none is unchanged.
    */
   readonly details = input<Readonly<Record<string, TemplateRef<{ $implicit: StepCardItem }>>>>({});
+
+  /**
+   * F-045-T03: a step's own content, always shown on its row between the step and its buttons, by step id: an
+   * `<ng-template>` that gets the step as its implicit context, such as a compact `bx-timeline-ticks` in the host's own
+   * button. A step with none is unchanged.
+   */
+  readonly rowContent = input<Readonly<Record<string, TemplateRef<{ $implicit: StepCardItem }>>>>(
+    {},
+  );
 
   readonly stepOpen = output<string>();
   readonly action = output<string>();
