@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { BxButton, BxCard, BxIcon, BxIconButton } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxIcon, BxIconButton, BxToolbar } from '@voidbrain/bricks/components';
 import { isIconName } from '@voidbrain/bricks/foundations';
 import {
   applyBoardOps,
@@ -225,13 +225,13 @@ function clampSize(i: BoardItem, v: number): number {
  */
 @Component({
   selector: 'bx-board-card',
-  imports: [BxCard, BxButton, BxIcon, BxIconButton],
+  imports: [BxCard, BxButton, BxIcon, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
       <h3 class="bx-board-card-title">{{ title() }}</h3>
       @if (board(); as b) {
-        <div class="bx-board-card-toolbar" role="toolbar" [attr.aria-label]="title()">
+        <bx-toolbar class="bx-board-card-toolbar" [label]="title()">
           @if (!b.readOnly) {
             <bx-button size="sm" (pressed)="add('box')">{{ l.addBox }}</bx-button>
             <bx-button size="sm" (pressed)="add('note')">{{ l.addNote }}</bx-button>
@@ -251,7 +251,7 @@ function clampSize(i: BoardItem, v: number): number {
           </bx-button>
           <bx-button size="sm" [disabled]="zoomAt() === 0" (pressed)="zoomBy(-1)">{{ l.zoomOut }}</bx-button>
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
-        </div>
+        </bx-toolbar>
         @if (editing(); as e) {
           <label class="bx-board-card-label-edit">
             <span>{{ e.field === 'label' ? l.labelField : l.descriptionField }}</span>
@@ -565,8 +565,6 @@ function clampSize(i: BoardItem, v: number): number {
       font-weight: var(--bx-font-weight-medium);
     }
     .bx-board-card-toolbar {
-      display: flex;
-      flex-wrap: wrap;
       gap: var(--bx-space-2);
     }
     .bx-board-card-label-edit {

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 195 h agent + 0.25 h owner across 135 open steps of 36 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 194.75 h agent + 0.25 h owner across 135 open steps of 36 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -5759,9 +5759,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-095-T01 — Use bx-toolbar in the board card; failing keyboard test first (Planned).
+💻 **→** Next: B-095-T01 — Use bx-toolbar in the board card; failing keyboard test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -5773,8 +5773,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-095-t01"></a>B-095-T01 — Use bx-toolbar in the board card; failing keyboard test first | — | 0 h | 0.5 h | Planned | library | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-095-t01"></a>B-095-T01 — Use bx-toolbar in the board card; failing keyboard test first | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #722](https://github.com/voidbrain/bricks/pull/722) opened by NERV |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -5783,7 +5783,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-095-T01: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded. — |
+| PR / evidence | Steps: B-095-T01: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #722](https://github.com/voidbrain/bricks/pull/722) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

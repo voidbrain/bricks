@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 5,
+  "total": 4,
   "files": {
     "projects/bricks/components/chat.ts": {
       "dialog": 1
@@ -12,8 +12,7 @@
       "combobox": 1
     },
     "projects/bricks/surfaces/board-card.ts": {
-      "disclosure": 1,
-      "toolbar": 1
+      "disclosure": 1
     }
   }
 }
