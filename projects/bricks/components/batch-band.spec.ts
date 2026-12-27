@@ -500,6 +500,42 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
     expect(make({}).el.querySelector('.bx-bb-note')).toBeNull();
   });
 
+  // F-033-T70 (for 𖣂 NERV:F-181-T45): as drawn in NERV's compact-1440.png, "14:00 · 6 steps".
+  it('a waiting band with nothing done says how many steps it has', () => {
+    const waiting: BatchBandItem = { ...timed, status: 'waiting', done: 0, steps: [] };
+    const words = { labels: { stepCount: 'passi' }, doneLabel: 'fatti' };
+    const { el } = make({ batch: waiting, ...words });
+    expect(flat(el.querySelector('.bx-bb-count'))).toBe('10 passi');
+    expect(button(el).getAttribute('aria-label')).toContain('21:30, 10 passi, 9.5 h left');
+    // Begun, not waiting, or queued and open with its fold saying it, it keeps the count of steps done.
+    const count = (inputs: Record<string, unknown>) =>
+      flat(make({ batch: waiting, ...words, ...inputs }).el.querySelector('.bx-bb-count'));
+    expect(count({ batch: { ...waiting, done: 1 } })).toBe('1/10 fatti');
+    expect(count({ batch: { ...waiting, total: 1 } })).toBe('0/1 fatti');
+    expect(count({ queued: true })).toBe('10 passi');
+    expect(count({ stacked: true })).toBe('10 passi');
+    expect(count({ queued: true, stacked: true })).toBe('0/10 fatti');
+    expect(count({ batch: { ...waiting, status: 'running' } })).toBe('0/10 fatti');
+  });
+
+  // F-033-T70 (for 𖣂 NERV:F-238-T02): "Steps finished", then where its pull requests stand.
+  it('draws the line before the note on a line of its own', () => {
+    const lead = 'Steps finished';
+    const { el } = make({ batch: { ...timed, noteLead: lead } });
+    const line = el.querySelector('.bx-bb-note-lead')!;
+    expect(flat(line)).toBe(lead);
+    expect(line.getAttribute('title')).toBe(lead);
+    expect(line.nextElementSibling?.classList.contains('bx-bb-note')).toBe(true);
+    expect(flat(el.querySelector('.bx-bb-note'))).toBe(timed.note);
+    expect(make({ batch: timed }).el.querySelector('.bx-bb-note-lead')).toBeNull();
+    // As the note: gone while open, unless the host keeps it.
+    const stacked = { batch: { ...timed, noteLead: lead }, stacked: true };
+    expect(make(stacked).el.querySelector('.bx-bb-note-lead')).toBeNull();
+    expect(
+      make({ ...stacked, stackedNote: true }).el.querySelector('.bx-bb-note-lead'),
+    ).not.toBeNull();
+  });
+
   // B-106-T07 (for 𖣂 NERV:F-238-T14): a host that shortens the note itself still shows every batch it names.
   it('shows the longer text in the title and in the popover, the note in its line', () => {
     const noteFull = 'waits on Q-05·1, Q-01·3 and Q-02·2';
