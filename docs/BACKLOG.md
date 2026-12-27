@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 202.5 h agent + 0.25 h owner across 136 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 202.5 h agent + 0.25 h owner across 137 open steps of 34 features and 22 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3925,7 +3925,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-094-t02"></a>F-094-T02 — A picture of the page's own in an option, the tool palette and the icon button | — | 0 h | 2.5 h | Ready | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
 | 🟡 Medium | <a id="f-094-t04"></a>F-094-T04 — bx-segmented: one choice of a few words, as radios | — | 0 h | 2 h | Planned | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 7 steps recorded) | 4.5 h | 5 of 7 completed | | |
+| 🟢 Small | <a id="f-094-t08"></a>F-094-T08 — bx-menu: a colour mark before a choice's words | — | 0 h | 0 h | Implemented; verification pending | library | [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 8 steps recorded) | 4.5 h | 5 of 8 completed | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -3946,7 +3947,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented. — |
+| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented · F-094-T08: [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

@@ -484,3 +484,24 @@ describe('BxMenu headings, separators and danger items (F-094-T07)', () => {
     el.remove();
   });
 });
+
+describe('BxMenu colour marks (F-094-T08)', () => {
+  it('draws a mark before the words of an item that has one, hidden from screen readers', async () => {
+    const { el } = await openGrouped([
+      { label: 'Alpha', value: 'alpha', mark: 'rgb(1, 2, 3)' },
+      { kind: 'heading', label: 'More' },
+      { label: 'Beta', value: 'beta', mark: 'rgb(4, 5, 6)', disabled: true },
+      { label: 'Gamma', value: 'gamma' },
+    ]);
+    const items = [...el.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const marks = items.map((i) => i.querySelector<HTMLElement>('.bx-menu-mark'));
+    expect(marks.map((m) => m?.style.getPropertyValue('--bx-menu-mark') ?? null)).toEqual([
+      'rgb(1, 2, 3)',
+      'rgb(4, 5, 6)',
+      null,
+    ]);
+    expect(marks[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect(items.map((i) => i.textContent!.trim())).toEqual(['Alpha', 'Beta', 'Gamma']);
+    el.remove();
+  });
+});
