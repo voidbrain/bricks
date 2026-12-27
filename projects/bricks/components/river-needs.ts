@@ -27,6 +27,8 @@ const CLEAR = 4;
 const CLEAR_HEAD = 12;
 /** How far from an end a line looks for room across the columns. */
 const REACH = 200;
+/** How many orders of the lines are tried while one finds no room. */
+const TRIES = 4;
 /** What a batch not reached costs a way, more than any length. */
 const UNREACHED = 1e5;
 
@@ -259,46 +261,62 @@ export function routeNeeds(
   const sources = [...new Set(needs.map((n) => n.from))]
     .filter((id) => boxes.has(id) && columnOf.has(id))
     .sort((a, b) => boxes.get(a)!.top - boxes.get(b)!.top);
-  for (const from of sources) {
-    const box = boxes.get(from)!;
-    const column = columnOf.get(from)!;
-    const targets = needs
-      .map((n, i) => ({ i, to: boxes.get(n.to), column: columnOf.get(n.to) }))
-      .filter((t) => needs[t.i]!.from === from && t.to && t.column !== undefined)
-      .sort((a, b) => a.to!.top - b.to!.top);
-    known.clear();
-    let best: { ways: { i: number; way: LinePoint[] }[]; cost: number } | null = null;
-    for (const gap of sides(column))
-      ways: for (const y of places(box))
-        for (const x of tracks(gap, gap > column ? 'left' : 'right')) {
-          const start: LinePoint = [gap > column ? box.right : box.left, y];
-          if (!free(from, start, [x, y])) continue;
-          const lanes: number[] = [];
-          const ways: { i: number; way: LinePoint[] }[] = [];
-          let cost = 0;
-          for (const t of targets) {
-            const way = branch(from, start, x, gap, t.to!, t.column!, lanes);
-            cost += way ? length(way) : UNREACHED;
-            // Worse than the best so far already.
-            if (best && cost >= best.cost) break;
-            if (!way) continue;
-            if (way.length === 6) lanes.push(way[2]![1]);
-            ways.push({ i: t.i, way });
+  const before = [drawn.length, marks.length] as const;
+  const draw = (order: readonly string[]) => {
+    out.fill(null);
+    [drawn.length, marks.length] = before;
+    for (const from of order) {
+      const box = boxes.get(from)!;
+      const column = columnOf.get(from)!;
+      const targets = needs
+        .map((n, i) => ({ i, to: boxes.get(n.to), column: columnOf.get(n.to) }))
+        .filter((t) => needs[t.i]!.from === from && t.to && t.column !== undefined)
+        .sort((a, b) => a.to!.top - b.to!.top);
+      known.clear();
+      let best: { ways: { i: number; way: LinePoint[] }[]; cost: number } | null = null;
+      for (const gap of sides(column))
+        ways: for (const y of places(box))
+          for (const x of tracks(gap, gap > column ? 'left' : 'right')) {
+            const start: LinePoint = [gap > column ? box.right : box.left, y];
+            if (!free(from, start, [x, y])) continue;
+            const lanes: number[] = [];
+            const ways: { i: number; way: LinePoint[] }[] = [];
+            let cost = 0;
+            for (const t of targets) {
+              const way = branch(from, start, x, gap, t.to!, t.column!, lanes);
+              cost += way ? length(way) : UNREACHED;
+              // Worse than the best so far already.
+              if (best && cost >= best.cost) break;
+              if (!way) continue;
+              if (way.length === 6) lanes.push(way[2]![1]);
+              ways.push({ i: t.i, way });
+            }
+            if (ways.length && (!best || cost < best.cost)) best = { ways, cost };
+            // Every batch reached: another place on this side is no better.
+            if (ways.length === targets.length) break ways;
           }
-          if (ways.length && (!best || cost < best.cost)) best = { ways, cost };
-          // Every batch reached: another place on this side is no better.
-          if (ways.length === targets.length) break ways;
-        }
-    for (const { i, way } of best?.ways ?? []) {
-      out[i] = way.filter((p, k) => !k || p[0] !== way[k - 1]![0] || p[1] !== way[k - 1]![1]);
-      drawn.push(...runsOf(out[i]!).map((run) => takenOf(from, run)));
-      const [ring, tip] = [way[0]!, way.at(-1)!];
-      const back = Math.sign(way.at(-2)![0] - tip[0]) * 12;
-      marks.push(
-        { key: from, box: boxOf([ring, ring], 6) },
-        { key: from, box: boxOf([tip, [tip[0] + back, tip[1]]], 6) },
-      );
+      for (const { i, way } of best?.ways ?? []) {
+        out[i] = way.filter((p, k) => !k || p[0] !== way[k - 1]![0] || p[1] !== way[k - 1]![1]);
+        drawn.push(...runsOf(out[i]!).map((run) => takenOf(from, run)));
+        const [ring, tip] = [way[0]!, way.at(-1)!];
+        const back = Math.sign(way.at(-2)![0] - tip[0]) * 12;
+        marks.push(
+          { key: from, box: boxOf([ring, ring], 6) },
+          { key: from, box: boxOf([tip, [tip[0] + back, tip[1]]], 6) },
+        );
+      }
     }
+    return out.filter((way, i) => !way && order.includes(needs[i]!.from)).length;
+  };
+  // A line drawn early can take the one place a later one needs: those with no room go first then, while that helps.
+  let order = sources;
+  let best = { missing: Infinity, ways: out };
+  for (let tries = 0; tries < TRIES; tries++) {
+    const missing = draw(order);
+    if (missing < best.missing) best = { missing, ways: [...out] };
+    if (!missing) break;
+    const late = new Set(needs.flatMap((n, i) => (out[i] ? [] : [n.from])));
+    order = [...order.filter((id) => late.has(id)), ...order.filter((id) => !late.has(id))];
   }
-  return out;
+  return best.ways;
 }
