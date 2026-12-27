@@ -1234,6 +1234,227 @@ test.describe('catalogue', () => {
     await expect(deleted.locator('.line-insert, .char-insert, .gutter-insert')).toHaveCount(0);
   });
 
+  test.describe('B-118-T01: on Linux the empty last line keeps the colour of the other line numbers', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    });
+
+    test('a file and a diff ending with a newline have no dimmed last line number and pass axe in every theme @one-theme', async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', 'dark');
+      const preview = page.locator('[data-testid="variant-preview"]');
+      const views = [
+        demo.locator('bx-code-view').first(),
+        demo.locator('bx-code-view').nth(2),
+        demo.getByTestId('code-view-inline'),
+      ];
+      for (const theme of VARIANT_THEMES)
+        for (const mode of MODES) {
+          const at = `${theme}·${mode}`;
+          await page.selectOption('#variant-theme', theme);
+          await page.selectOption('#variant-mode', mode);
+          await expect(preview).toHaveAttribute('data-bx-theme', theme);
+          await expect(preview).toHaveAttribute('data-bx-mode', mode);
+          for (const view of views) {
+            await expect(view.locator('.line-numbers').first()).toBeAttached();
+            await expect(view.locator('.line-numbers.dimmed-line-number'), at).toHaveCount(0);
+            const lastColour = await view.evaluate((el) => {
+              const probe = document.createElement('span');
+              probe.style.color = 'var(--bx-code-muted)';
+              el.append(probe);
+              const want = getComputedStyle(probe).color;
+              probe.remove();
+              const numbers = [...el.querySelectorAll('.line-numbers')];
+              const last = numbers.at(-1)!;
+              return { want, got: getComputedStyle(last).color };
+            });
+            expect(lastColour.got, at).toBe(lastColour.want);
+          }
+          const results = await new AxeBuilder({ page })
+            .include('[data-testid="variant-preview"] [data-testid="code-view"]')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' '))}`),
+            at,
+          ).toEqual([]);
+        }
+    });
+  });
+
+  test('F-006-T30: bx-code-view opens at a line in a file and a diff, side by side and inline, marks it with --bx-code-cursor without taking focus, moves on a new line and keeps the reader scroll on the same one @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const markedCentered = async (scope: Locator, what: string) => {
+      await expect(scope.locator('.bx-code-view-marked-line'), what).toHaveCount(1);
+      await expect
+        .poll(
+          () =>
+            scope.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const mark = el.querySelector('.bx-code-view-marked-line')?.getBoundingClientRect();
+              return mark
+                ? Math.abs(mark.top + mark.height / 2 - (box.top + box.height / 2))
+                : Number.POSITIVE_INFINITY;
+            }),
+          { message: what },
+        )
+        .toBeLessThan(40);
+    };
+    const markedInView = async (scope: Locator, what: string) => {
+      await expect(scope.locator('.bx-code-view-marked-line'), what).toHaveCount(1);
+      await expect
+        .poll(
+          () =>
+            scope.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const mark = el.querySelector('.bx-code-view-marked-line')?.getBoundingClientRect();
+              return !!mark && mark.top >= box.top - 1 && mark.bottom <= box.bottom + 1;
+            }),
+          { message: what },
+        )
+        .toBe(true);
+    };
+
+    // File: opened at line 24, centered, marked with --bx-code-cursor, announced, focus not taken.
+    const file = demo.getByTestId('code-view-marked');
+    await file.scrollIntoViewIfNeeded();
+    await markedCentered(file.locator('.monaco-editor').first(), 'file initial');
+    await expect(file.locator('.bx-code-view-marked-number')).toHaveText('24');
+    await expect(file.getByRole('status')).toHaveText('Marked line 24');
+    expect(await file.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+    const colour = await file.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--bx-code-cursor)';
+      el.append(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      const got = getComputedStyle(el.querySelector('.bx-code-view-marked-line')!).borderLeftColor;
+      return { want, got };
+    });
+    expect(colour.got).toBe(colour.want);
+
+    // Reader scrolls away; giving the same line again does not move the scroll back.
+    await file.locator('.view-lines').hover();
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -120);
+    await expect(file.locator('.line-numbers', { hasText: /^1$/ })).toBeVisible();
+    const sameBtn = demo.getByRole('button', { name: 'Line 24', exact: true });
+    await sameBtn.click();
+    await expect(sameBtn).toBeFocused();
+    await page.waitForTimeout(150);
+    await expect(file.locator('.line-numbers', { hasText: /^1$/ })).toBeVisible();
+
+    // New value moves there without taking keyboard focus.
+    const nextBtn = demo.getByRole('button', { name: 'Line 36', exact: true });
+    await nextBtn.click();
+    await expect(nextBtn).toBeFocused();
+    await expect(file.locator('.bx-code-view-marked-number')).toHaveText('36');
+    await markedInView(file.locator('.monaco-editor').first(), 'file line 36');
+    await expect(file.getByRole('status')).toHaveText('Marked line 36');
+
+    // Column mark and announcement.
+    const colBtn = demo.getByRole('button', { name: 'Line 24, col 48', exact: true });
+    await colBtn.click();
+    await expect(colBtn).toBeFocused();
+    await expect(file.locator('.bx-code-view-marked-number')).toHaveText('24');
+    await expect(file.locator('.bx-code-view-marked-column')).toHaveCount(1);
+    await expect(file.getByRole('status')).toHaveText('Marked line 24, column 48');
+
+    // Past the end shows the last line.
+    const endBtn = demo.getByRole('button', { name: 'Line 99', exact: true });
+    await endBtn.click();
+    await expect(endBtn).toBeFocused();
+    await expect(file.locator('.bx-code-view-marked-number')).toHaveText('40');
+    await markedInView(file.locator('.monaco-editor').first(), 'file clamped');
+    await expect(file.getByRole('status')).toHaveText('Marked line 40');
+
+    // Side-by-side diff: new side centered and marked; original side unmarked.
+    const diffSide = demo.getByTestId('code-view-marked-diff');
+    await diffSide.scrollIntoViewIfNeeded();
+    await diffSide.evaluate((el) => ((el as HTMLElement).style.inlineSize = '950px'));
+    await expect(diffSide.locator('.monaco-diff-editor.side-by-side')).toHaveCount(1);
+    await expect(diffSide.locator('.editor.original .bx-code-view-marked-line')).toHaveCount(0);
+    await markedCentered(diffSide.locator('.editor.modified'), 'side-by-side diff');
+    await expect(diffSide.locator('.editor.modified .bx-code-view-marked-number')).toHaveText('24');
+    await expect(diffSide.getByRole('status')).toHaveText('Marked line 24');
+    expect(await diffSide.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+
+    // Inline diff: new side centered and marked even with deleted lines above it.
+    const diffInline = demo.getByTestId('code-view-marked-diff-inline');
+    await diffInline.scrollIntoViewIfNeeded();
+    await expect(diffInline.locator('.monaco-diff-editor.side-by-side')).toHaveCount(0);
+    await expect(diffInline.locator('.editor.original .bx-code-view-marked-line')).toHaveCount(0);
+    await markedCentered(diffInline.locator('.editor.modified'), 'inline diff');
+    await expect(diffInline.locator('.editor.modified .bx-code-view-marked-number')).toHaveText(
+      '24',
+    );
+    await expect(diffInline.getByRole('status')).toHaveText('Marked line 24');
+  });
+
+  test('F-006-T30: at 390 px a marked file and inline diff keep the marked line in view with no horizontal page overflow and pass axe in every theme @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const preview = page.locator('[data-testid="variant-preview"]');
+    const file = demo.getByTestId('code-view-marked');
+    const diffInline = demo.getByTestId('code-view-marked-diff-inline');
+    for (const [view, scope, name] of [
+      [file, file.locator('.monaco-editor').first(), 'file 390'],
+      [diffInline, diffInline.locator('.editor.modified'), 'inline diff 390'],
+    ] as const) {
+      await view.scrollIntoViewIfNeeded();
+      await expect(scope.locator('.bx-code-view-marked-line'), name).toHaveCount(1);
+      await expect(scope.locator('.bx-code-view-marked-number'), name).toHaveText('24');
+      await expect
+        .poll(
+          () =>
+            scope.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const mark = el.querySelector('.bx-code-view-marked-line')?.getBoundingClientRect();
+              return !!mark && mark.top >= box.top - 1 && mark.bottom <= box.bottom + 1;
+            }),
+          { message: name },
+        )
+        .toBe(true);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const theme of VARIANT_THEMES)
+      for (const mode of MODES) {
+        const at = `${theme}·${mode}`;
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        const colour = await file.evaluate((el) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-code-cursor)';
+          el.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          const got = getComputedStyle(
+            el.querySelector('.bx-code-view-marked-line')!,
+          ).borderLeftColor;
+          return { want, got };
+        });
+        expect(colour.got, at).toBe(colour.want);
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="variant-preview"] [data-testid="code-view"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' '))}`),
+          at,
+        ).toEqual([]);
+      }
+  });
+
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
