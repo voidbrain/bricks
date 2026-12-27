@@ -4,10 +4,11 @@
   "parent": "B-097",
   "title": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
   "goal": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes.",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: e2e/menu-open.spec.ts:7 per theme: all items disabled, menu focused, Escape and Tab close, focus back, aria-haspopup and aria-expanded; menu.spec.ts:212-317 pass."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

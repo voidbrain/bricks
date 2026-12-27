@@ -9,7 +9,8 @@
     "Phone drawing the owner approved 2026-12-22 (for 𖣂 NERV:F-238-T04): under 480 px the landing board stands in place of the Landing zone and shows one repository at a time through tabs, a ✗ on a tab whose train failed; its trains above its lander, the queues that feed it in words under the card, the now line, then the queue tabs and that queue's batches, all as wide as the screen; without a board the phone is as before. Spec failing first; browser test at 390 px in every theme: order from the top, widths, no sideways scroll, axe; a screenshot compared with the drawing",
     "2026-12-22: implemented; specs committed failing first (f63b8964).",
     "2026-12-22: reviewed (CHANGES on #603); fixed on #603, specs failing first (e2320c33): both rows of tabs name their panel; a failed train is said in words; the river is not rebuilt as the last lander leaves, so focus stays (the queue tabs then keep their place under the now line); \"fed by\" wraps; the PRs of a second train are folded",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, read on main: the step stays open. Left: The screenshot compared with the phone drawing, which the step asks for, is not named or kept."
   ],
   "dependsOn": [
     "F-033-T50"

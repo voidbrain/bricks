@@ -4,10 +4,11 @@
   "parent": "F-080",
   "title": "Image item on the board, in the version-2 board contract",
   "goal": "Image item on the board, in the version-2 board contract",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: contract/surface.ts:286,1571; board-card.spec.ts:654-760 (validate, add, move, remove, version 1 refuses, schema); e2e/board-image.spec.ts (alt text, keyboard, axe in every theme). Released in 0.41.0."
   ],
   "dependsOn": [
     "F-043-T03"
@@ -38,10 +39,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

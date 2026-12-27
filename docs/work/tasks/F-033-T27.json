@@ -10,7 +10,8 @@
     "The zone head carries the landing train's number and merged count at its right; the train box is two rows (head with started and the host's optional expected time, then the chips), no separate meter line unless the host keeps it (an input, on by default: the owner kept the meters on 2026-12-11, NERV:F-181-T16); English by default, every word an input; spec committed failing first; axe clean; picture beside the mock",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock; UI against an approved mock/visual: no accepted screenshot comparison recorded; not in a Bricks release tag yet",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
-    "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands"
+    "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands",
+    "2026-12-26, read on main: the step stays open. Left: Nobody recorded it as superseded by F-033-T49, and the picture beside the mock is not named."
   ],
   "dependsOn": [],
   "resources": [

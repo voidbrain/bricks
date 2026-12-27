@@ -14,7 +14,8 @@
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the wider gap this step added shrinks to 12 px with open #603 (F-033-T52); check the rails again on the release that carries it",
-    "2026-12-23, changed on purpose by F-033-T60 (the owner of 𖣂 NERV: \"wouldnt be better all lines btwn dates and items\"): a line to or from a step in no batch leaves and enters its row only at the left, through a lane beside the time axis, and the lines of one card share their way there."
+    "2026-12-23, changed on purpose by F-033-T60 (the owner of 𖣂 NERV: \"wouldnt be better all lines btwn dates and items\"): a line to or from a step in no batch leaves and enters its row only at the left, through a lane beside the time axis, and the lines of one card share their way there.",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture is named, and the check of the rails after the gap shrank to 12 px (F-033-T52) is not recorded."
   ],
   "dependsOn": [],
   "resources": [
