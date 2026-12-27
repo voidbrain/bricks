@@ -53,6 +53,10 @@
     {
       "pr": 606,
       "note": "rewritten for the landing board"
+    },
+    {
+      "pr": 702,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
