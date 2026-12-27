@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-045-T03",
+  "parent": "F-045",
+  "title": "bx-group-panel: a step's own content, always shown on its row (a tick strip)",
+  "goal": "bx-group-panel: a step's own content, always shown on its row (a tick strip)",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV:F-216-T05 needs the compact bx-timeline-ticks on the row of a running step in the River's batch panel. Read in the code 2026-12-27: bx-group-panel gives bx-step-card only the item, no bodyTemplate or handleTemplate, and they would not help: both are drawn in the full size alone, never in a row. details (F-045-T02) is closed until pressed",
+    "An optional input rowContent (step id to ng-template, the step as context), drawn between the step and its buttons, outside the row's own button, so the host may put a button in it; without it nothing changes",
+    "Failing tests first; catalogue sample with the compact ticks; axe in every theme; 390 and 1440 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
