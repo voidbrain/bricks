@@ -14,6 +14,12 @@ import { CatalogueState } from '../catalogue-state';
       <bx-edit-table caption="Bill of materials" [columns]="s.bomColumns" [(rows)]="s.bomRows" />
       <p class="hint" aria-live="polite">Rows: {{ s.bomRows().length }}</p>
     </div>
+    <div class="edit-table-demo" data-testid="edit-table-choice">
+      <bx-edit-table caption="Kit list" [columns]="s.kitColumns" [(rows)]="s.kitRows" />
+      <p class="hint" aria-live="polite" data-testid="edit-table-choice-values">
+        Shelves: {{ s.shelves() }}
+      </p>
+    </div>
   `,
 })
 export class CatEditableTableSection {

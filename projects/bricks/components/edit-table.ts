@@ -11,17 +11,29 @@ import {
 } from '@angular/core';
 import { BxButton } from './button';
 
-/** What one `bx-edit-table` column holds: free text, a number, an http(s) link or a yes/no box. */
-export type EditColumnType = 'text' | 'number' | 'link' | 'yes-no';
+/** What one `bx-edit-table` column holds: free text, a number, an http(s) link, a yes/no box or a fixed list. */
+export type EditColumnType = 'text' | 'number' | 'link' | 'yes-no' | 'choice';
+
+/** One option of a `choice` column: `value` goes into `rows`, `label` is shown. */
+export interface EditChoiceOption {
+  readonly value: string;
+  readonly label: string;
+}
 
 /** One column of a `bx-edit-table`: the row field it edits (`key`), its header and its type. */
 export interface EditColumn {
   key: string;
   label: string;
   type: EditColumnType;
+  /** Options for a `choice` column; empty is also allowed unless an option has `value: ''`. */
+  options?: readonly EditChoiceOption[];
+  /** For a `choice` column: return false for rows where this cell does not apply. */
+  editable?: (row: EditRow) => boolean;
+  /** Short text shown in a non-editable `choice` cell; hidden from screen readers, which hear `notApplicable`. */
+  notEditableText?: string;
 }
 
-/** A cell value: text and links are strings, numbers a number or null when empty, yes/no a boolean. */
+/** A cell value: text, links and choices are strings, numbers a number or null when empty, yes/no a boolean. */
 export type EditCell = string | number | boolean | null;
 /** One row of a `bx-edit-table`, keyed by column `key`. */
 export type EditRow = Readonly<Record<string, EditCell>>;
@@ -44,6 +56,10 @@ export interface EditTableLabels {
   ambiguousNumber: string;
   notLink: string;
   notYesNo: string;
+  /** A pasted choice that matches no option's value or label. */
+  notChoice: string;
+  /** Said to screen readers and in paste alerts when a choice cell does not apply to a row. */
+  notApplicable: string;
   /** A pasted row with more cells than the table has columns ("Row 2: too many cells"). */
   tooManyCells: string;
   /** Pasted words read as yes and as no, besides yes, no, true, false, 1 and 0. */
@@ -62,6 +78,8 @@ const LABELS: EditTableLabels = {
   ambiguousNumber: 'ambiguous: a thousands separator or a decimal? Write 1000 or 1.5',
   notLink: 'not an http or https link',
   notYesNo: 'not yes or no',
+  notChoice: 'not one of the choices',
+  notApplicable: 'not applicable',
   tooManyCells: 'too many cells',
   yes: 'yes',
   no: 'no',
@@ -86,6 +104,15 @@ export function isLink(text: string): boolean {
 
 function capital(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/** Matches a pasted choice against `options` by value or label without regard to capitals. */
+function matchChoice(cell: string, options: readonly EditChoiceOption[] = []): string | undefined {
+  const want = cell.toLowerCase();
+  return (
+    options.find((o) => o.value.toLowerCase() === want)?.value ??
+    options.find((o) => o.label.toLowerCase() === want)?.value
+  );
 }
 
 /**
@@ -115,23 +142,45 @@ export function parsePastedRows(
       return;
     }
     const row: Record<string, EditCell> = {};
+    const rowErrors: (string | undefined)[] = Array(columns.length);
+    const bad = (j: number, col: EditColumn, reason: string) => {
+      rowErrors[j] = `${where}, ${col.label}: ${reason}`;
+    };
     columns.forEach((col, j) => {
+      if (col.type === 'choice') return;
       const cell = cells[j] ?? '';
-      const bad = (reason: string) => errors.push(`${where}, ${col.label}: ${reason}`);
       if (col.type === 'number') {
         // Plain decimals only: 0x10, 1e3 and Infinity are not numbers here.
         if (cell === '') row[col.key] = null;
-        else if (/^-?\d{1,3}([.,]\d{3})+$/.test(cell)) bad(words.ambiguousNumber);
+        else if (/^-?\d{1,3}([.,]\d{3})+$/.test(cell)) bad(j, col, words.ambiguousNumber);
         else if (/^-?\d+([.,]\d+)?$/.test(cell)) row[col.key] = Number(cell.replace(',', '.'));
-        else bad(words.notNumber);
+        else bad(j, col, words.notNumber);
       } else if (col.type === 'yes-no') {
         const w = cell.toLowerCase();
         if (yes.has(w)) row[col.key] = true;
         else if (no.has(w)) row[col.key] = false;
-        else bad(words.notYesNo);
-      } else if (col.type === 'link' && cell !== '' && !isLink(cell)) bad(words.notLink);
+        else bad(j, col, words.notYesNo);
+      } else if (col.type === 'link' && cell !== '' && !isLink(cell)) bad(j, col, words.notLink);
       else row[col.key] = cell;
     });
+    // Choice columns run second so `editable(row)` sees every other parsed cell of the pasted row.
+    columns.forEach((col, j) => {
+      if (col.type !== 'choice') return;
+      const cell = cells[j] ?? '';
+      if (col.editable && !col.editable(row)) {
+        if (cell === '') row[col.key] = '';
+        else bad(j, col, `${words.notApplicable}: ${cell}`);
+        return;
+      }
+      if (cell === '') {
+        row[col.key] = '';
+        return;
+      }
+      const matched = matchChoice(cell, col.options);
+      if (matched === undefined) bad(j, col, `${words.notChoice}: ${cell}`);
+      else row[col.key] = matched;
+    });
+    for (const err of rowErrors) if (err) errors.push(err);
     rows.push(row);
   });
   return errors.length ? { rows: [], errors } : { rows, errors };
@@ -139,13 +188,13 @@ export function parsePastedRows(
 
 /**
  * F-067-T01 (for 🏗️ Blueprints:F-004-T01, the BOM page): rows edited in place like a small spreadsheet, bound with
- * `[(rows)]`. Typed columns (`text`, `number`, `link`, `yes-no`), each cell a native control named with its column
- * and row ("Quantity, row 2"); Add row appends an empty row and focuses its first cell; Remove takes a row out and
- * moves focus to the next Remove button, the previous at the end, or Add row. Tab moves through the cells; the up and
- * down arrows (not in a number cell, which steps) and Enter move to the same column in the row above or below. A typed
- * link that is not http or https stays in its cell, marked invalid, and never reaches `rows`. Tab-separated rows pasted
- * into any cell (from a spreadsheet) are added at the end, at most 1,000 per paste; a bad cell is named in an alert
- * and nothing is added.
+ * `[(rows)]`. Typed columns (`text`, `number`, `link`, `yes-no`, `choice`), each cell a native control named with its
+ * column and row ("Quantity, row 2"); Add row appends an empty row and focuses its first editable cell; Remove takes a
+ * row out and moves focus to the next Remove button, the previous at the end, or Add row. Tab moves through editable
+ * cells; the up and down arrows (not in a number cell, which steps, or a choice select, which chooses in its list) and
+ * Enter move to the same column in the row above or below. A typed link that is not http or https stays in its cell,
+ * marked invalid, and never reaches `rows`. Tab-separated rows pasted into any cell (from a spreadsheet) are added at
+ * the end, at most 1,000 per paste; a bad cell is named in an alert and nothing is added.
  */
 @Component({
   selector: 'bx-edit-table',
@@ -191,6 +240,42 @@ export function parsePastedRows(
                         [attr.aria-label]="cellName(col, r)"
                         (input)="setNumber(r, col, $any($event.target))"
                       />
+                    }
+                    @case ('choice') {
+                      @if (isEditable(col, row)) {
+                        <select
+                          [attr.data-row]="r"
+                          [attr.data-col]="c"
+                          [value]="choiceValue(row[col.key])"
+                          [attr.aria-label]="cellName(col, r)"
+                          (change)="setCell(r, col, $any($event.target).value)"
+                        >
+                          @if (!hasEmptyOption(col)) {
+                            <option
+                              value=""
+                              [selected]="choiceValue(row[col.key]) === ''"
+                            ></option>
+                          }
+                          @if (unlisted(col, row); as value) {
+                            <option [value]="value" selected>{{ value }}</option>
+                          }
+                          @for (opt of col.options ?? []; track opt.value) {
+                            <option
+                              [value]="opt.value"
+                              [selected]="choiceValue(row[col.key]) === opt.value"
+                            >
+                              {{ opt.label }}
+                            </option>
+                          }
+                        </select>
+                      } @else {
+                        <span class="bx-edit-table-na">
+                          @if (col.notEditableText) {
+                            <span aria-hidden="true">{{ col.notEditableText }}</span>
+                          }
+                          <span class="bx-sr-only">{{ notApplicable() }}</span>
+                        </span>
+                      }
                     }
                     @default {
                       <input
@@ -280,9 +365,10 @@ export function parsePastedRows(
       padding: var(--bx-space-1);
       border-block-end: var(--bx-line-width) solid var(--bx-data-table-border);
     }
-    /* F-067-T04: as narrow as their words and controls; the text and link columns share the rest. */
+    /* F-067-T04, F-067-T05: as narrow as their words and controls; the text and link columns share the rest. */
     [data-type='number'],
     [data-type='yes-no'],
+    [data-type='choice'],
     th:last-child,
     td:last-child {
       inline-size: 1px;
@@ -290,10 +376,10 @@ export function parsePastedRows(
     td[data-type='yes-no'] {
       text-align: center;
     }
-    input:not([type='checkbox']) {
+    input:not([type='checkbox']),
+    select {
       box-sizing: border-box;
       inline-size: 100%;
-      min-inline-size: 12rem;
       min-block-size: 32px;
       padding: var(--bx-control-padding-sm);
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -302,9 +388,25 @@ export function parsePastedRows(
       color: var(--bx-control-fg);
       font: inherit;
     }
+    input:not([type='checkbox']) {
+      min-inline-size: 12rem;
+    }
     input[type='number'] {
       min-inline-size: 5rem;
       text-align: end;
+    }
+    /* A width in percent counts as nothing in the column's own width: the longest option would be cut. */
+    select {
+      inline-size: auto;
+      min-inline-size: 100%;
+      cursor: pointer;
+    }
+    .bx-edit-table-na {
+      position: relative;
+      display: block;
+      padding: var(--bx-control-padding-sm);
+      color: var(--bx-text-muted);
+      white-space: nowrap;
     }
     input[aria-invalid='true'] {
       border-color: var(--bx-danger);
@@ -331,6 +433,7 @@ export class BxEditTable {
   readonly labels = input<Partial<EditTableLabels>>({});
 
   protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
+  protected readonly notApplicable = computed(() => capital(this.words().notApplicable));
   protected readonly errors = signal<string[]>([]);
   protected readonly pastedNote = signal('');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -338,6 +441,24 @@ export class BxEditTable {
 
   protected cellName(col: EditColumn, r: number): string {
     return `${col.label}, ${this.words().row} ${r + 1}`;
+  }
+
+  protected isEditable(col: EditColumn, row: EditRow): boolean {
+    return col.editable ? col.editable(row) : true;
+  }
+
+  protected hasEmptyOption(col: EditColumn): boolean {
+    return col.options?.some((o) => o.value === '') ?? false;
+  }
+
+  /** A value that is no longer among the options: shown as it is, never as an empty cell. */
+  protected unlisted(col: EditColumn, row: EditRow): string {
+    const value = this.choiceValue(row[col.key]);
+    return col.options?.some((o) => o.value === value) ? '' : value;
+  }
+
+  protected choiceValue(value: EditCell | undefined): string {
+    return typeof value === 'string' ? value : '';
   }
 
   /** Link cells typed with a value that is not an http or https link, by `row key`; never sent to `rows`. */
@@ -383,7 +504,7 @@ export class BxEditTable {
     const row = Object.fromEntries(this.columns().map((c) => [c.key, emptyCell(c.type)]));
     this.rows.update((rows) => [...rows, row]);
     const r = this.rows().length - 1;
-    this.focusAfterRender(`[data-row="${r}"][data-col="0"]`);
+    this.focusAfterRender(`[data-row="${r}"]`);
   }
 
   protected removeRow(r: number): void {
@@ -400,8 +521,12 @@ export class BxEditTable {
     const el = event.target as HTMLElement;
     const r = el.dataset['row'];
     if (r === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
-    // A number cell keeps Up and Down for the browser's own stepping; Enter still moves.
-    if ((el as HTMLInputElement).type === 'number' && event.key.startsWith('Arrow')) return;
+    // A number cell keeps Up and Down for stepping, and a select keeps them for its list; Enter still moves.
+    if (
+      ((el as HTMLInputElement).type === 'number' || el.tagName === 'SELECT') &&
+      event.key.startsWith('Arrow')
+    )
+      return;
     const step =
       event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey)
         ? -1
@@ -410,9 +535,16 @@ export class BxEditTable {
           : 0;
     if (!step) return;
     event.preventDefault();
-    this.host
-      .querySelector<HTMLElement>(`[data-row="${+r + step}"][data-col="${el.dataset['col']}"]`)
-      ?.focus();
+    const count = this.rows().length;
+    for (let next = +r + step; next >= 0 && next < count; next += step) {
+      const target = this.host.querySelector<HTMLElement>(
+        `[data-row="${next}"][data-col="${el.dataset['col']}"]`,
+      );
+      if (target) {
+        target.focus();
+        return;
+      }
+    }
   }
 
   protected onPaste(event: ClipboardEvent): void {

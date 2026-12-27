@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 194.75 h agent + 0.25 h owner across 139 open steps of 36 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 193.25 h agent + 0.25 h owner across 139 open steps of 36 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -6634,6 +6634,59 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-067"></a>[✨ F-067](#top)
+
+**Editable table with paste and Markdown editor for 🏗️ Blueprints' BOM page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-067-T03 — Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01 (Planned).
+
+| | |
+|---|---|
+| **Issue** | 🏗️ Blueprints:F-004-T01 needs an Angular page that edits BOM rows (part, quantity, supplier, link, owned), takes a pasted spreadsheet and writes notes in Markdown. Bricks has a data table (F-003-T06) but no editable table with paste, and no Markdown editor. Bricks first: these parts are built here. |
+| **Reproduce** | The catalogue has no table whose cells are edited in place or that takes pasted rows, and no Markdown editor. |
+| **Check** | `F-067-T01` editable table with paste and `F-067-T02` Markdown editor, each with tests and axe, in a released version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-067-t03"></a>F-067-T03 — Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01 | — | 0 h | 1 h | Planned | library | — |
+| 🟢 Small | <a id="f-067-t05"></a>F-067-T05 — bx-edit-table: a choice column, a cell with a short fixed list | — | 0 h | 0 h | Implemented; verification pending | library | [PR #727](https://github.com/voidbrain/bricks/pull/727) built |
+| 🟢 Small | **Total** | 2 h (2 of 6 steps) | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | |
+
+<details><summary>Done steps (4)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | Completed | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+| — | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | Completed | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+| — | <a id="f-067-t04"></a>F-067-T04 — bx-edit-table gives text and link columns the free width, and number and yes/no columns only what they need | — | 0 h | Completed | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
+| — | <a id="f-067-t06"></a>F-067-T06 — The Markdown preview draws tables | — | 0 h | Completed | [PR #685](https://github.com/voidbrain/bricks/pull/685) implemented |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-067.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-067-T01: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-067-T02: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-067-T04: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-067-T05: [PR #727](https://github.com/voidbrain/bricks/pull/727) built · F-067-T06: [PR #685](https://github.com/voidbrain/bricks/pull/685) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
 ### <a id="f-068"></a>[✨ F-068](#top)
 
 **Reconcile Harness 14.2.0 -> 14.2.1**
@@ -7517,59 +7570,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-067"></a>[✨ F-067](#top)
-
-**Editable table with paste and Markdown editor for 🏗️ Blueprints' BOM page**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-067-T03 — Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01 (Planned).
-
-| | |
-|---|---|
-| **Issue** | 🏗️ Blueprints:F-004-T01 needs an Angular page that edits BOM rows (part, quantity, supplier, link, owned), takes a pasted spreadsheet and writes notes in Markdown. Bricks has a data table (F-003-T06) but no editable table with paste, and no Markdown editor. Bricks first: these parts are built here. |
-| **Reproduce** | The catalogue has no table whose cells are edited in place or that takes pasted rows, and no Markdown editor. |
-| **Check** | `F-067-T01` editable table with paste and `F-067-T02` Markdown editor, each with tests and axe, in a released version. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-067-t03"></a>F-067-T03 — Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01 | — | 0 h | 1 h | Planned | library | — |
-| 🟡 Medium | <a id="f-067-t05"></a>F-067-T05 — bx-edit-table: a choice column, a cell with a short fixed list | — | 0 h | 1.5 h | Planned | library | — |
-| 🟡 Medium | **Total** | 2 h (2 of 6 steps) | 0 h (0 of 6 steps recorded) | 2.5 h | 4 of 6 completed | | |
-
-<details><summary>Done steps (4)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | Completed | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-| — | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | Completed | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-| — | <a id="f-067-t04"></a>F-067-T04 — bx-edit-table gives text and link columns the free width, and number and yes/no columns only what they need | — | 0 h | Completed | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| — | <a id="f-067-t06"></a>F-067-T06 — The Markdown preview draws tables | — | 0 h | Completed | [PR #685](https://github.com/voidbrain/bricks/pull/685) implemented |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-067.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-067-T01: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-067-T02: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-067-T04: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-067-T06: [PR #685](https://github.com/voidbrain/bricks/pull/685) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
 
 </details>
 
