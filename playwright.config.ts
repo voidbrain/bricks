@@ -24,6 +24,7 @@ export default defineConfig({
             name: 'webkit',
             testMatch: [
               'line-selection.spec.ts',
+              'river-end.spec.ts',
               'river-past.spec.ts',
               'river-past-scroll.spec.ts',
             ],

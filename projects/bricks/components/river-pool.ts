@@ -264,7 +264,16 @@ export interface RiverPoolRow {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
+    /* F-033-T69: as wide as the river's view and always in it, clear of its fading sides; over the lines once scrolled. */
     .bx-rv-pool-head {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      box-sizing: border-box;
+      max-inline-size: 100cqi;
+      padding-left: var(--bx-rv-fade-left, 0px);
+      padding-right: var(--bx-rv-fade, 0px);
+      background: var(--bx-rv-pool-head-bg, transparent);
       display: flex;
       flex-wrap: wrap;
       align-items: center;

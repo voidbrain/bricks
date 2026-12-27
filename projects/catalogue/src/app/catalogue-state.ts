@@ -690,6 +690,7 @@ export class CatalogueState {
       status: 'running',
       note: 'waiting for review · S-82 ~18:10',
       noteFull: 'waiting for review by two people · S-82 ~18:10, S-83 ~19:00',
+      noteLead: 'Day shift',
       steps: [
         {
           id: 'S-81',

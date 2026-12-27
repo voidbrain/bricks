@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
+  type DoCheck,
   ElementRef,
   afterEveryRender,
   afterRenderEffect,
@@ -757,6 +758,8 @@ const LATE = 300;
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
+        [attr.data-more-left]="moreLeft() ? '' : null"
+        [attr.data-more-right]="moreRight() ? '' : null"
         (scroll)="scrolled()"
         (click)="acted($event)"
         #scrollArea
@@ -1988,7 +1991,7 @@ const LATE = 300;
     RIVER_LINE_STYLES,
   ],
 })
-export class BxRiver {
+export class BxRiver implements DoCheck {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
   readonly queues = input.required<readonly (string | RiverQueue)[]>();
   /** F-033-T31: the bands drawn stacked (`bx-batch-band`'s stacked look): every band, or the batch ids listed. */
@@ -3032,8 +3035,10 @@ export class BxRiver {
       const observer = new ResizeObserver((entries) => {
         for (const { target, contentRect } of entries)
           if (this.watched.has(target)) this.cardSizes.update((n) => n + 1);
-          else if (content && target === content) this.keepPlace();
-          else if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
+          else if (content && target === content) {
+            this.keepPlace();
+            this.checkSides();
+          } else if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
           else this.width.set(Math.round(contentRect.width));
       });
       observer.observe(this.host);
@@ -3125,6 +3130,7 @@ export class BxRiver {
       this.batches();
       this.width();
       this.checkNow();
+      this.checkSides();
     });
   }
 
@@ -3142,6 +3148,20 @@ export class BxRiver {
   } | null = null;
   private held = 0;
   private rest = 0;
+  /**
+   * B-096-T04: the scroll position as a render begins, until it has ended: a script runs in one go, so what is missing
+   * then is what WebKit cut, never the reader's own scroll.
+   */
+  private before: number | null = null;
+  /**
+   * B-096-T05: the now line came back into view while the river's own drawing still waits for the reader to rest (a
+   * host's landing board goes at once, the room it stood in only then): what that drawing takes away is one step with it.
+   */
+  private back = false;
+
+  ngDoCheck(): void {
+    if (this.waits) this.before = this.scrollArea()?.nativeElement.scrollTop ?? null;
+  }
 
   private lookAt(pressed: Element | null = null): void {
     const area = this.scrollArea()?.nativeElement;
@@ -3180,6 +3200,11 @@ export class BxRiver {
     const area = this.scrollArea()?.nativeElement;
     const river = area?.querySelector('.bx-rv');
     if (!area || !river) return;
+    this.keep(area, river);
+    this.before = null;
+  }
+
+  private keep(area: HTMLElement, river: Element): void {
     const { top: origin, height } = river.getBoundingClientRect();
     if (!height) return;
     const mark = this.place?.marks.find(([el]) => river.contains(el));
@@ -3194,20 +3219,26 @@ export class BxRiver {
     const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
     // Content that got shorter: the browser has already scrolled back by what was missing.
     // B-096-T03: WebKit also does so when it is shorter only while a render swaps its rows; no scroll of the reader's.
+    const from = this.before ?? this.held;
     const cut =
-      area.scrollTop < this.held - 0.5 &&
-      (height < this.place!.height - 0.5 || (this.place!.end && !this.still));
+      area.scrollTop < from - 0.5 &&
+      (height < this.place!.height - 0.5 ||
+        (!this.still && (this.before !== null || this.place!.end)));
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
-      let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
+      let to = (cut ? from : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
       // into view, never an empty river.
-      const lost = to < 0 && mark === this.place!.marks.at(-1);
+      const lost = to < 0 && (this.back || mark === this.place!.marks.at(-1));
+      this.back = this.still && (this.back || lost);
       if (lost)
         to = Math.max(0, mark[0].getBoundingClientRect().top - origin - area.clientHeight / 2);
       this.settle(to, moved || !!blockSize);
       if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
       if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
-    } else this.rest = by;
+    } else {
+      this.rest = by;
+      this.back &&= this.still;
+    }
     this.lookAt();
     // Landers or a past that changed may have brought the now line back, with nothing scrolled.
     this.checkNow();
@@ -3346,7 +3377,8 @@ export class BxRiver {
     area.style.paddingBlockStart = above ? `${above}px` : '';
     if (fit) {
       const frame = area.offsetHeight - area.clientHeight;
-      const rest = Math.floor(height - top) + frame;
+      // B-096-T04: rounded as the browser rounds the height it scrolls, or the area gets lower at each step at the end.
+      const rest = Math.round(height - top) + frame;
       area.style.blockSize = top > 0 && rest > frame ? `${rest}px` : '';
     }
     const below = Math.ceil(top + area.clientHeight - height - 0.5);
@@ -3363,7 +3395,9 @@ export class BxRiver {
 
   protected acted(event: Event): void {
     const pressed = (event.target as Element).closest('button, summary');
-    if (pressed) this.lookAt(pressed);
+    if (!pressed) return;
+    this.back = false;
+    this.lookAt(pressed);
   }
 
   protected scrolled(): void {
@@ -3372,12 +3406,26 @@ export class BxRiver {
     if (area) this.stepAgain(area);
     if (area && Math.abs(area.scrollTop - this.held) >= 1) {
       this.rest = 0;
+      this.back = false;
       if (this.waits) this.reading();
       // Room taken from above is a scroll step: in WebKit it waits too.
       if (!this.waits || !area.style.paddingBlockStart) this.takeRoom();
       this.lookAt();
     }
     this.checkNow();
+    this.checkSides();
+  }
+
+  /** F-033-T69: whether more of the river lies to a side of its view. */
+  protected readonly moreLeft = signal(false);
+  protected readonly moreRight = signal(false);
+  private checkSides(): void {
+    const area = this.scrollArea()?.nativeElement;
+    if (!area) return;
+    const view = area.getBoundingClientRect();
+    const all = area.querySelector('.bx-rv')!.getBoundingClientRect();
+    this.moreLeft.set(all.left < view.left - 1);
+    this.moreRight.set(all.right > view.left + area.clientWidth + 1);
   }
 
   /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */

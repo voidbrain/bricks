@@ -2565,19 +2565,19 @@ test.describe('catalogue', () => {
         `section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`,
       );
       // Each legend swatch: its fill colour and the pattern path drawn over it.
-      const pairs = await chart
-        .locator('.bx-chart-frame-legend svg.bx-chart-frame-swatch')
-        .evaluateAll((swatches) =>
-          swatches.map((sw) => {
-            const fill = getComputedStyle(sw.querySelector('rect')!).fill;
-            const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
-            const mark = ref
-              ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
-              : '';
-            return `${fill}|${mark ?? ''}`;
-          }),
-        );
-      expect(pairs.length).toBe(11);
+      const legend = chart.locator('.bx-chart-frame-legend svg.bx-chart-frame-swatch');
+      // The sample is drawn after its section: reading at once finds none.
+      await expect(legend).toHaveCount(11, { timeout: 30_000 });
+      const pairs = await legend.evaluateAll((swatches) =>
+        swatches.map((sw) => {
+          const fill = getComputedStyle(sw.querySelector('rect')!).fill;
+          const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
+          const mark = ref
+            ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
+            : '';
+          return `${fill}|${mark ?? ''}`;
+        }),
+      );
       expect(new Set(pairs).size).toBe(11);
       // The chart draws the seventh series with a pattern; the first has none.
       expect(await chart.locator('svg defs pattern').count()).toBeGreaterThanOrEqual(10);
@@ -4355,6 +4355,46 @@ test.describe('catalogue', () => {
       ).toBeLessThanOrEqual(0);
     });
 
+  for (const theme of THEMES)
+    test(`group panel row content (F-045-T03): a job's ticks stand on the step's row and open the job at 1440 and 390 px, axe in light and dark, in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme, 'group-panel');
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="group-panel-ticks"]`;
+      const rows = page.locator(`${scope} li`);
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await rows.first().scrollIntoViewIfNeeded();
+        await expect(rows.locator('bx-timeline-ticks')).toHaveCount(2);
+        for (const id of ['S-11', 'S-19']) {
+          const row = rows.filter({ hasText: id });
+          await row.getByRole('button', { name: `Open the job of ${id}` }).click();
+          await expect(section.locator('[data-testid="group-events"]')).toHaveText(`job: ${id}`);
+          const box = (await row.boundingBox())!;
+          const card = (await row.locator('bx-step-card').boundingBox())!;
+          const ticks = (await row.locator('bx-timeline-ticks').boundingBox())!;
+          // On the step's line, after it, with the title on most of the row.
+          expect(ticks.width).toBeGreaterThan(20);
+          expect(ticks.x).toBeGreaterThanOrEqual(card.x + card.width - 1);
+          expect(ticks.x + ticks.width).toBeLessThanOrEqual(box.x + box.width + 1);
+          expect(ticks.y + ticks.height).toBeLessThanOrEqual(card.y + card.height + 1);
+          expect(card.width).toBeGreaterThan(box.width * 0.45);
+        }
+      }
+      for (const mode of ['light', 'dark']) {
+        await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+        const { violations } = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          violations.map((v) => v.id),
+          mode,
+        ).toEqual([]);
+      }
+    });
+
   test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border @one-theme', async ({
     page,
   }) => {
@@ -5991,6 +6031,9 @@ test.describe('catalogue', () => {
     const band = river.locator('bx-batch-band[data-batch-id="sn-1"]');
     const note = band.locator('.bx-bb-note');
     await expect(note).toHaveText('waiting for review · S-82 ~18:10');
+    // F-033-T70: the line of its own stands between the head and the note.
+    const lead = (await band.locator('.bx-bb-note-lead').boundingBox())!;
+    expect(lead.y + lead.height).toBeLessThanOrEqual((await note.boundingBox())!.y + 1);
     await expect(river.locator('bx-batch-band[data-batch-id="sn-2"] .bx-bb-note')).toHaveText(
       'Steps finished · closing sweep next',
     );
@@ -7582,7 +7625,12 @@ test.describe('catalogue', () => {
   }) => {
     await openAll(page);
     await page.setViewportSize({ width: 320, height: 800 });
-    await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
+    // B-084-T19: every theme at once, so the page itself is asked: `toBeVisible` can miss its 5 s on the whole page.
+    await page.waitForFunction(() =>
+      document
+        .querySelector('[data-testid="river"] .bx-rv-pool')
+        ?.checkVisibility({ visibilityProperty: true }),
+    );
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

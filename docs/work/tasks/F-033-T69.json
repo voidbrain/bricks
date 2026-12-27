@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-033-T69",
+  "parent": "F-033",
+  "title": "bx-river: the pool's head stays in view while the river scrolls sideways, and that it does is visible",
+  "goal": "bx-river: the pool's head stays in view while the river scrolls sideways, and that it does is visible",
+  "status": "implemented",
+  "acceptance": [
+    "2026-12-27, from 𖣂 NERV: with more queues than fit, the head of the steps in no batch was as wide as all the queues, so its Group by and its Flow and List switch left the view (with eight queues at 1440 px by up to 1159 px), and nothing showed that the river scrolls: scrollbars are drawn only under the pointer or with focus",
+    "Failing browser test first: at both ends and in the middle of the sideways scroll every part of the head is in view; the side with more fades and the scrollbar stays drawn; a river whose queues fit shows neither",
+    "2026-12-27, implemented: e2e/river-sideways.spec.ts failed first, then passed in every layout theme at 700 and 1000 px, axe clean."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0,
+    "baselineAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 709,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
