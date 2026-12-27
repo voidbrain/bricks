@@ -2565,19 +2565,19 @@ test.describe('catalogue', () => {
         `section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`,
       );
       // Each legend swatch: its fill colour and the pattern path drawn over it.
-      const pairs = await chart
-        .locator('.bx-chart-frame-legend svg.bx-chart-frame-swatch')
-        .evaluateAll((swatches) =>
-          swatches.map((sw) => {
-            const fill = getComputedStyle(sw.querySelector('rect')!).fill;
-            const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
-            const mark = ref
-              ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
-              : '';
-            return `${fill}|${mark ?? ''}`;
-          }),
-        );
-      expect(pairs.length).toBe(11);
+      const legend = chart.locator('.bx-chart-frame-legend svg.bx-chart-frame-swatch');
+      // The sample is drawn after its section: reading at once finds none.
+      await expect(legend).toHaveCount(11, { timeout: 30_000 });
+      const pairs = await legend.evaluateAll((swatches) =>
+        swatches.map((sw) => {
+          const fill = getComputedStyle(sw.querySelector('rect')!).fill;
+          const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
+          const mark = ref
+            ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
+            : '';
+          return `${fill}|${mark ?? ''}`;
+        }),
+      );
       expect(new Set(pairs).size).toBe(11);
       // The chart draws the seventh series with a pattern; the first has none.
       expect(await chart.locator('svg defs pattern').count()).toBeGreaterThanOrEqual(10);
