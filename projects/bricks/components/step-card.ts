@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { projectPrefix } from './project-prefix';
 import { BxIcon } from './icon';
+import { highlightParts, type TextPart } from './highlight-parts';
 import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
 import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
 
@@ -308,9 +309,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" />&ngsp;
             }
             <span class="bx-sc-id"
-              >@if (prefix()) {<span class="bx-sc-prefix">{{ prefix() }}</span>}{{ item().id.slice(prefix().length) }}</span
+              >@if (prefix()) {<span class="bx-sc-prefix">{{ prefix() }}</span>}<ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id.slice(prefix().length) }" /></span
             >
-            &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
+            &ngsp;<span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
           </span>
           &ngsp;<span class="bx-sc-line">
             <span class="bx-sc-row-state" [attr.title]="item().stateWord || null">{{ item().stateWord }}</span>
@@ -338,8 +339,8 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
           }
-          <span class="bx-sc-id">{{ item().id }}</span>
-          &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
+          <span class="bx-sc-id"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id }" /></span>
+          &ngsp;<span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
           @if (item().state) {
             &ngsp;<span class="bx-sc-row-state">
               <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
@@ -372,7 +373,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               @if (item().rank !== undefined) {
                 <span class="bx-sc-rank bx-wg-rank">{{ item().rank }}</span>
               }
-              {{ item().id }}
+              <ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id }" />
               @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
               }
@@ -380,7 +381,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
                 <span class="bx-sc-queue bx-wg-queue"><bx-icon name="runner" />{{ item().queue }}</span>
               }
             </span>
-            <span class="bx-sc-title">{{ item().title }}</span>
+            <span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
           }
         </button>
         <!-- F-017-T27: the host's actions (bx-work-graph's move buttons) sit in the foot beside the meta, never over it. -->
@@ -408,6 +409,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
         </span>
       }
 
+      <!-- One line: whitespace between the parts would show inside the text. -->
+      <ng-template #marked let-text
+        >@for (part of parts(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template
+      >
       <ng-template #glyph let-st>
         <svg
           class="bx-sc-glyph bx-wg-glyph"
@@ -938,6 +943,12 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       line-clamp: 3;
       overflow: hidden;
     }
+    mark {
+      background: none;
+      color: inherit;
+      font-weight: var(--bx-font-weight-bold);
+      text-decoration: underline;
+    }
     .bx-sc-foot {
       display: flex;
       flex-wrap: wrap;
@@ -982,6 +993,8 @@ export class BxStepCard {
   readonly twoLines = input(false);
   /** B-077-T02: in a two-line row the second line wraps instead of being cut with an ellipsis (the meta's end stays visible). */
   readonly wrapMeta = input(false, { transform: booleanAttribute });
+  /** F-017-T36: text to mark in the ID and title of a full card and a row (a search's words); empty marks nothing. */
+  readonly mark = input('');
   readonly selected = input(false);
   readonly selectable = input(false);
   readonly menu = input(false);
@@ -1042,6 +1055,10 @@ export class BxStepCard {
     };
     afterEveryRender(measure);
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
+  }
+
+  protected parts(text: string): readonly TextPart[] {
+    return highlightParts(text, this.mark());
   }
 
   protected readonly areaBg = computed(() => {

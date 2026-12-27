@@ -31,6 +31,12 @@ import { CatalogueState } from '../catalogue-state';
         </div>
       }
     </div>
+    <h4>A search's words marked</h4>
+    <div class="bx-stack bx-gap-2" data-testid="step-card-marked" style="max-inline-size: 300px">
+      <bx-step-card size="row" mark="core" [item]="s.stepCardItem" />
+      <bx-step-card size="row" [twoLines]="true" mark="core" [item]="s.stepCardItem" />
+      <bx-step-card mark="core" [item]="s.stepCardItem" />
+    </div>
     <h4>Boxes: the hours and what runs, each whole or not at all</h4>
     <div class="bx-stack bx-gap-2" data-testid="step-card-boxes">
       @for (b of boxes; track $index) {
