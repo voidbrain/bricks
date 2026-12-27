@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 190.75 h agent + 0.25 h owner across 139 open steps of 36 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 190.75 h agent + 0.25 h owner across 140 open steps of 37 features and 23 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3676,6 +3676,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-100-T01: [PR #717](https://github.com/voidbrain/bricks/pull/717) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### <a id="f-101"></a>[✨ F-101](#top)
+
+**bx-card in plain flow for a page's own content; its head and title type as tokens**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-101-T01 — bx-card in plain flow for a page's own content; its head and title type as tokens (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Demand: 𖣂 NERV:F-178-T08: its 27 panels leave NERV's own frame for `bx-card` and must look as they do today. Five things of that frame `bx-card` cannot do: no line under the title, a title of weight 600, a body that lays its content out as a plain block (the card's body is a flex column with a gap, so margins add up and inline parts each take a row), no clipping (`overflow: hidden` cuts a focus ring at the edge and holds a sticky part inside the card), and a head whose parts sit on one baseline and whose meta may take the space left (the card's meta is a box of its own, centred). Searched Bricks' records, steps and open PRs 2026-12-27: none covers it |
+| **Reproduce** | A `bx-card` with a heading in the Plain theme: a line under the title that has the border's colour and cannot go without the border; two paragraphs with margins in its body stand further apart than in a plain block; a sticky child does not stick to the page |
+| **Check** | `--bx-card-header-line` sets the line under the title (`none` takes it away), `--bx-card-header-align` how the head's parts line up, `--bx-card-header-gap` the space under the head in plain flow (it folds with the first part's margin), `--bx-card-title-weight` and `--bx-card-title-line-height` the title's type; none is declared anywhere, so a card without them is as before in every theme. With `flow` the body is a plain block, the meta's parts stand in the head itself (one may take the space left) and nothing is clipped; with `fill` as well the card takes the height and its `bx-card-grow` part does its own scrolling. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-101-t01"></a>F-101-T01 — bx-card in plain flow for a page's own content; its head and title type as tokens | — | 0 h | 0 h | Implemented; verification pending | library | [PR #729](https://github.com/voidbrain/bricks/pull/729) built |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-101.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-101-T01: [PR #729](https://github.com/voidbrain/bricks/pull/729) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |

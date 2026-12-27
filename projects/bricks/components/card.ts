@@ -20,6 +20,12 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * title's size with `--bx-card-title-size` on the card or an ancestor; it defaults to `--bx-font-size-sm` (F-033-T46).
  * `compact` is the small size: less padding round the head and the body (F-006-T27). With `stretch` the card is as high as
  * its grid or flex row, set by the tallest card there, and a `bx-card-grow` child sits at the bottom (a row of buttons).
+ * With `flow` the body is a plain block, as a page lays out its own content, the meta's parts stand in the head itself,
+ * and the card clips nothing: a focus ring at the edge is whole and a sticky part follows the page. With `fill` too, the
+ * `bx-card-grow` part does its own scrolling, and in a parent without a height the card is as high as its content.
+ * `--bx-card-header-line` (`none` for no line), `--bx-card-header-align`, `--bx-card-title-weight` and
+ * `--bx-card-title-line-height` change the head; without them it is as it was. In plain flow `--bx-card-header-gap` is
+ * the space under the head, which folds with the first part's margin (F-101-T01).
  */
 @Component({
   selector: 'bx-card',
@@ -28,6 +34,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     '[class.bx-card-quiet]': 'quiet()',
     '[class.bx-card-compact]': 'compact()',
     '[class.bx-card-stretch]': 'stretch()',
+    '[class.bx-card-flow]': 'flow()',
   },
   template: `
     <section
@@ -80,11 +87,11 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     .bx-card-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: var(--bx-card-header-align, center);
       justify-content: space-between;
       gap: var(--bx-space-2);
       padding: var(--bx-card-header-padding);
-      border-block-end: var(--bx-line-width) solid var(--bx-card-border);
+      border-block-end: var(--bx-card-header-line, var(--bx-line-width) solid var(--bx-card-border));
       background: var(--bx-card-header-bg);
       color: var(--bx-card-header-fg);
       font-size: var(--bx-font-size-sm);
@@ -94,9 +101,9 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       color: var(--bx-card-title);
       font-family: var(--bx-font-display);
       font-size: var(--bx-card-title-size, var(--bx-font-size-sm));
-      font-weight: var(--bx-font-weight-bold);
+      font-weight: var(--bx-card-title-weight, var(--bx-font-weight-bold));
       letter-spacing: var(--bx-card-title-letter-spacing);
-      line-height: var(--bx-line-height-tight);
+      line-height: var(--bx-card-title-line-height, var(--bx-line-height-tight));
       text-transform: uppercase;
       overflow-wrap: anywhere;
     }
@@ -141,6 +148,23 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       letter-spacing: normal;
       text-transform: none;
     }
+    /* Its own parts only: a card inside it is as it is elsewhere. */
+    :host(.bx-card-flow) > .bx-card {
+      overflow: visible;
+    }
+    :host(.bx-card-flow) > .bx-card > .bx-card-head {
+      border-start-start-radius: calc(var(--bx-card-radius) - var(--bx-line-width));
+      border-start-end-radius: calc(var(--bx-card-radius) - var(--bx-line-width));
+    }
+    :host(.bx-card-flow) > .bx-card > .bx-card-head > .bx-card-meta {
+      display: contents;
+    }
+    :host(.bx-card-flow) > .bx-card > .bx-card-body {
+      display: block;
+    }
+    :host(.bx-card-flow) > .bx-card > .bx-card-head + .bx-card-body {
+      margin-block-start: var(--bx-card-header-gap, 0);
+    }
     :host(.bx-card-stretch) {
       display: flex;
       flex-direction: column;
@@ -184,6 +208,18 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       flex: 1 1 0;
       min-block-size: 0;
     }
+    /* As high as its content where the parent sets no height (a page's phone layout). */
+    :host(.bx-card-flow.bx-card-fill),
+    :host(.bx-card-flow.bx-card-fill) > .bx-card,
+    :host(.bx-card-flow.bx-card-fill) > .bx-card > .bx-card-body,
+    :host(.bx-card-flow.bx-card-fill) > .bx-card > .bx-card-body > .bx-card-grow {
+      flex-basis: auto;
+    }
+    :host(.bx-card-flow.bx-card-fill) > .bx-card > .bx-card-body {
+      display: flex;
+      gap: 0;
+      overflow: visible;
+    }
   `,
 })
 export class BxCard {
@@ -203,6 +239,8 @@ export class BxCard {
   readonly compact = input(false, { transform: booleanAttribute });
   /** As high as its grid or flex row, a `bx-card-grow` child at the bottom (F-006-T27); not together with `fill`. */
   readonly stretch = input(false, { transform: booleanAttribute });
+  /** The body as a plain block and nothing clipped, for a page's own content; with `fill` its `bx-card-grow` part scrolls (F-101-T01). */
+  readonly flow = input(false, { transform: booleanAttribute });
 
   private readonly generatedId = `bx-card-heading-${nextHeadingId++}`;
   protected readonly id = computed(() => this.headingId() || this.generatedId);

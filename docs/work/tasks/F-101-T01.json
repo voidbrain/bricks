@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-101-T01",
+  "parent": "F-101",
+  "title": "bx-card in plain flow for a page's own content; its head and title type as tokens",
+  "goal": "bx-card in plain flow for a page's own content; its head and title type as tokens",
+  "status": "implemented",
+  "acceptance": [
+    "`--bx-card-header-line` sets the line under the title (`none` takes it away), `--bx-card-header-align` how the head's parts line up, `--bx-card-header-gap` the space under the head in plain flow (it folds with the first part's margin), `--bx-card-title-weight` and `--bx-card-title-line-height` the title's type; none is declared anywhere, so a card without them is as before in every theme. With `flow` the body is a plain block, the meta's parts stand in the head itself (one may take the space left) and nothing is clipped; with `fill` as well the card takes the height and its `bx-card-grow` part does its own scrolling. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
+    "2026-12-27, implemented, failing tests first (card-flow.spec.ts, e2e/card-flow.spec.ts: six themes at 1440 and 320 px, axe)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/card.ts",
+    "projects/bricks/components/card-flow.spec.ts",
+    "e2e/card-flow.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 729,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
