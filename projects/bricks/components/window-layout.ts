@@ -630,6 +630,8 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
     .bx-wl-marked .bx-wl-active .bx-wl-title {
       background: color-mix(in srgb, var(--bx-accent) 20%, var(--bx-surface-sunken));
       color: var(--bx-text);
+      /* Outlined badges sit on the sunken ground, not the accent tint, so muted text keeps AA contrast. */
+      --bx-badge-outline-bg: var(--bx-surface-sunken);
     }
     .bx-wl-name {
       min-inline-size: 0;

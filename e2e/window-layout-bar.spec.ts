@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
+import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
 import { openTheme } from './open-theme';
 
 /** F-095: the catalogue's windows with a terminal, state and actions. */
@@ -25,23 +25,42 @@ const axe = async (page: Page, theme: string) => {
   return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
 };
 
-/** The contrast of two computed colours. */
+/** The contrast of two computed colours; `background-color` composites through parents. */
 const contrast = (el: Locator, color: string, ground: string) =>
   el.evaluate(
     (node, [a, b]) => {
-      const light = (css: string) => {
-        const c = document.createElement('canvas').getContext('2d')!;
+      type Colour = [number, number, number, number];
+      const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const read = (css: string): Colour => {
+        c.clearRect(0, 0, 1, 1);
         c.fillStyle = css;
         c.fillRect(0, 0, 1, 1);
-        const [r, g, bl] = [...c.getImageData(0, 0, 1, 1).data].map((v) => {
+        const [r, g, bl, al] = c.getImageData(0, 0, 1, 1).data;
+        return [r!, g!, bl!, al! / 255];
+      };
+      const over = (top: Colour, under: Colour): Colour => [
+        top[0] * top[3] + under[0] * (1 - top[3]),
+        top[1] * top[3] + under[1] * (1 - top[3]),
+        top[2] * top[3] + under[2] * (1 - top[3]),
+        1,
+      ];
+      const groundOf = (e: Element | null): Colour => {
+        if (!e) return [255, 255, 255, 1];
+        const own = read(getComputedStyle(e).backgroundColor);
+        return own[3] === 1 ? own : over(own, groundOf(e.parentElement));
+      };
+      const light = (col: Colour) => {
+        const [r, g, bl] = col.slice(0, 3).map((v) => {
           const s = v / 255;
           return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
         });
         return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
       };
       const style = getComputedStyle(node);
-      const [x, y] = [a!, b!].map((v) => light(style.getPropertyValue(v)));
-      return (Math.max(x!, y!) + 0.05) / (Math.min(x!, y!) + 0.05);
+      const back = b === 'background-color' ? groundOf(node) : read(style.getPropertyValue(b!));
+      const fore = over(read(style.getPropertyValue(a!)), back);
+      const [x, y] = [light(fore), light(back)];
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     },
     [color, ground],
   );
@@ -88,8 +107,64 @@ for (const mode of ['light', 'dark'] as const)
       await winOf(demo, 'notes').locator('.bx-wl-body').click();
       await expect(winOf(demo, 'notes')).toHaveAttribute('aria-current', 'true');
       expect(await boxes(demo), theme).toEqual(atRest);
+      expect(await axe(page, theme), `${theme}, notes active`).toEqual([]);
     }
   });
+
+test('F-095-T08: an outlined neutral badge keeps at least 4.8:1 on active and inactive title bars in every theme, mode and accent @one-theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openTheme(page, 'variant', 'window-layout');
+  const preview = page.locator('[data-testid="variant-preview"]');
+  const demo = preview.locator('[data-testid="window-layout-bar"]');
+  const badge = winOf(demo, 'notes').locator('bx-badge .bx-badge');
+  const activeTitle = winOf(demo, 'notes').locator('.bx-wl-title');
+  const inactiveTitle = winOf(demo, 'agent').locator('.bx-wl-title');
+  await demo.scrollIntoViewIfNeeded();
+  await expect(badge).toBeVisible();
+
+  const check = async (active: boolean) => {
+    const target = winOf(demo, active ? 'notes' : 'agent');
+    await target.locator('.bx-wl-name').click();
+    await expect(target).toHaveAttribute('aria-current', 'true');
+    const failures: string[] = [];
+    for (const { theme, mode, accent } of THEME_COMBINATIONS) {
+      const at = `${theme}·${mode}·${accent}`;
+      await page.selectOption('#variant-theme', theme);
+      await page.selectOption('#variant-mode', mode);
+      await page.selectOption('#variant-accent', accent);
+      await expect(preview).toHaveAttribute('data-bx-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-mode', mode);
+      await expect(preview).toHaveAttribute('data-bx-accent', accent);
+      await preview.evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
+      const ratio = await contrast(badge, 'color', 'background-color');
+      const state = active ? 'active' : 'inactive';
+      if (ratio < 4.8) failures.push(`${at} ${state}: ${ratio.toFixed(2)}`);
+      if (active) {
+        const [on, off] = await Promise.all([
+          activeTitle.evaluate((el) => getComputedStyle(el).backgroundColor),
+          inactiveTitle.evaluate((el) => getComputedStyle(el).backgroundColor),
+        ]);
+        if (on === off) failures.push(`${at}: active and inactive title bars match`);
+      } else {
+        const bg = await badge.evaluate((el) => getComputedStyle(el).backgroundColor);
+        if (bg !== 'rgba(0, 0, 0, 0)') failures.push(`${at} inactive badge bg: ${bg}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  };
+
+  await check(true);
+  await check(false);
+});
 
 test("F-095-T04: the keyboard's ring stands inside the frame, and forced colours keep the frame", async ({
   page,

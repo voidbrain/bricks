@@ -116,7 +116,7 @@ import { CatalogueState } from '../catalogue-state';
             }
           </ng-template>
           <ng-template #state>
-            <bx-badge [tone]="w.tone">{{ w.state }}</bx-badge>
+            <bx-badge [tone]="w.tone" [appearance]="w.appearance">{{ w.state }}</bx-badge>
             <span bxWindowMessage>{{ w.text }}</span>
           </ng-template>
           <ng-template #actions>
@@ -192,6 +192,7 @@ export class CatWindowLayoutSection {
       title: 'Agent · relay-7',
       state: 'waiting for you',
       tone: 'ok',
+      appearance: 'solid',
       text: 'The due day now follows your time zone.',
     },
     {
@@ -199,13 +200,15 @@ export class CatWindowLayoutSection {
       title: 'due.ts',
       state: 'not saved',
       tone: 'warn',
+      appearance: 'solid',
       text: 'src/reminders/due.ts',
     },
     {
       id: 'notes',
       title: 'Relay notes',
-      state: '',
+      state: 'idle',
       tone: 'neutral',
+      appearance: 'outline',
       text: 'Relay north answers again.',
     },
   ] as const;
