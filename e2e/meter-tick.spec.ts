@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 test.use({ deviceScaleFactor: 4 });
 
@@ -71,7 +72,7 @@ async function contrasts(page: Page): Promise<[string, string, number][]> {
 test('B-098-T01: the threshold tick of a ring and of a bar reads at 3:1 on the filled part and on the track, in every tone, theme and mode; axe clean', async ({
   page,
 }) => {
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'meter,ring-meter');
   const rings = page.locator('section[data-bx-theme="base"] [data-testid="ring-meters"]');
   await expect(rings.locator('.bx-ring-meter-mark')).toHaveCount(2);
   await expect(page.locator('[data-testid="meters"] .bx-meter-mark')).toHaveCount(3);
@@ -125,7 +126,7 @@ test('B-098-T01: the threshold tick of a ring and of a bar reads at 3:1 on the f
 test('B-098-T01: a host on another background names it in --bx-meter-gap, so the gap never shows as a frame', async ({
   page,
 }) => {
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'meter,ring-meter');
   const theme = page.locator('section[data-bx-theme="base"]');
   const gaps = () =>
     theme.evaluate((el) => [

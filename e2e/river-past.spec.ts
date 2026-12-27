@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 /**
  * B-096-T02 (owner, 2026-12-22 and 2026-12-23): the past loads late and stands above; it never moves the now line, and
@@ -18,7 +19,7 @@ const rows = (river: Locator) => river.locator(ROW);
 
 async function open(page: Page, width: number, height: number, room?: string): Promise<Locator> {
   await page.setViewportSize({ width, height });
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'river-landing-board');
   const river = lateRiver(page);
   if (room)
     await page.addStyleTag({

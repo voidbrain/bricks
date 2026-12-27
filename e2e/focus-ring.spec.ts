@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 // B-078: every ring that used to fall back through the undefined --bx-focus-ring draws the theme's
 // --bx-focus, never the accent.
@@ -43,7 +44,11 @@ async function expectRingsIn(section: Locator, focus: string): Promise<void> {
 test.describe('focus rings draw the theme --bx-focus (B-078)', () => {
   for (const theme of THEMES)
     test(`in the ${theme} theme`, async ({ page }) => {
-      await page.goto(`/?theme=${theme}`);
+      await openTheme(
+        page,
+        theme,
+        'batch-band,river-queue-status,toolbar,step-card-five-sizes,search-popover,work-graph',
+      );
       const section = page.locator(`section.theme[data-bx-theme="${theme}"]`);
       await expect(section).toHaveCount(1);
       // Folding a matrix head mounts its recap; Enter keeps keyboard modality for :focus-visible.

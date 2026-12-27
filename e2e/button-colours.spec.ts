@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 const colours = (button: Locator) =>
   button.evaluate((el) => {
@@ -24,7 +25,7 @@ test('F-094-T01: a page sets the plain and danger colours of bx-button; unset th
   page,
 }) => {
   for (const theme of THEMES) {
-    await page.goto(`/?theme=${theme}`);
+    await openTheme(page, theme, 'button');
     const section = page.locator(`section[data-bx-theme="${theme}"]`);
     // Unset: the colours of before, and the plain button does not change under the pointer.
     const plain = section.getByRole('button', { name: 'secondary', exact: true }).first();

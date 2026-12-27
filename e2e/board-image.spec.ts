@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 for (const theme of THEMES)
   test(`a picture on the board is drawn beside the cards, moves by keyboard and has no label editor; axe clean (F-080-T01) in ${theme}`, async ({
     page,
   }) => {
-    await page.goto(`/?theme=${theme}`);
+    await openTheme(page, theme, 'surfaces');
     const section = page.locator(`section.theme[data-bx-theme="${theme}"]`);
     const board = section
       .locator('bx-board-card')

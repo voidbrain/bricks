@@ -8,7 +8,7 @@ test('F-095-T05: oneLine keeps the tabs on one line that scrolls to the selected
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const theme of THEMES) {
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'tabs,window-layout');
     const section = page.locator(`section[data-bx-theme="${theme}"]`);
     const tabs = section.getByTestId('tabs-one-line');
     const list = tabs.getByRole('tablist');

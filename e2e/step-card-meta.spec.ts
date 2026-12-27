@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { openTheme } from './open-theme';
 
 test('B-077-T01: a step card row keeps its state word and meta inside the card, the cut words in a tooltip, at 390 and 1440 px', async ({
   page,
 }) => {
-  await page.goto('/?theme=base');
+  await openTheme(page, 'base', 'step-card-five-sizes');
   const cards = page.locator(
     'section[data-bx-theme="base"] [data-testid="step-card-long"] bx-step-card',
   );
@@ -47,7 +48,8 @@ test('B-077-T01: a step card row keeps its state word and meta inside the card, 
 test('B-077-T01: a state word is cut only when it and its meta do not both fit, on the sample and on the river, also in a wider font', async ({
   page,
 }) => {
-  await page.goto('/?theme=base');
+  // Every river of the page: no sample alone.
+  await openTheme(page, 'base');
   const theme = page.locator('section[data-bx-theme="base"]');
   await expect(theme.locator('[data-testid="step-card-fits"] bx-step-card')).toHaveCount(4);
   const river = theme.locator('bx-river .bx-sc-two', { hasText: 'waits on you' });

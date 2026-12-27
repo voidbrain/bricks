@@ -22,7 +22,7 @@ for (const theme of THEMES)
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await openTheme(page, theme);
+    await openTheme(page, theme, 'window-layout');
     const demo = demoOf(page, theme);
     await demo.scrollIntoViewIfNeeded();
     const host = await boxOf(demo.locator('bx-window-layout'));
@@ -76,7 +76,7 @@ test('F-095-T03: at 320 px every window has its tab and there are no buttons to 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await openTheme(page, 'base');
+  await openTheme(page, 'base', 'window-layout');
   const demo = demoOf(page, 'base');
   await expect(demo.getByRole('tab')).toHaveText(['Draft', 'Checks', 'Visits']);
   await expect(demo.getByRole('button', { name: /Maximize|Minimize/ })).toHaveCount(0);

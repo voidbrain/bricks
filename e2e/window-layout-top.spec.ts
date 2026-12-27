@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { openTheme } from './open-theme';
 
 test('B-108: a dragged window covers the windows under it, also their parts with a z-index, in every theme @one-theme', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const theme of THEMES) {
-    await page.goto(`/?theme=${theme}`);
+    await openTheme(page, theme, 'window-layout');
     const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="window-layout"]`);
     await demo.scrollIntoViewIfNeeded();
     const win = (id: string) => demo.locator(`.bx-wl-window[data-window-id="${id}"]`);

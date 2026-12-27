@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "B-084-T30",
+  "parent": "B-084",
+  "title": "The catalogue's own browser tests open one section alone where they check one component",
+  "goal": "The catalogue's own browser tests open one section alone where they check one component",
+  "status": "implemented",
+  "acceptance": [
+    "Follows B-084-T29, which did this for the other spec files: the seven catalogue parts take 11 to 18 min each (#699), and most of catalogue.spec.ts's tests check one component on a whole theme's page",
+    "openTheme's third argument in every test of one component; tests of the page as a whole keep the whole theme; no test, theme or width goes",
+    "The parts' times before and after are recorded; fewer parts than seven when the time allows, as GitHub gives all projects 20 machines at once",
+    "2026-12-27, implemented: each test of a component names its section; which one was read from a recording of every selector each of the 735 tests uses. The list of 735 test names is the same before and after; no assertion, theme or width went. A test now opens its page itself (openTheme, or openAll for every theme at once); one that opens none still fails, and so does an unknown section.",
+    "The whole page stays in: axe on the page around the themes, and ids and landmarks shared with the preview; the page at 320, 390 and 1440 px; a host's rule on a generic class name (every component's template); nothing loaded from another origin; the river's Next band and the river's flow at 320 px (their titles say the whole page).",
+    "The whole theme or the whole variant preview stays in: axe on each theme and on the preview; axe on each Theme, Mode and Accent combination; the preview's width at 1440, 390 and 320 px; a theme left out differs in colours only, and a change of layout in one theme is found (every component's rules); every icon; no light control in a dark theme or a dark host (every control); the blueprint theme's axe on all cards and buttons.",
+    "Waits that the slow page had hidden: axe and the width checks of a whole theme wait until its last section is drawn (axe on hobo failed on headings still empty, before this change too); a word in the code view is scrolled into the window before the double click; the scrollbar's colour is polled over the one frame of a 0.01 ms transition. The nested theme test opens eva and base one after the other.",
+    "Times. CI before (run 52030176260): seven parts of 11m4s to 17m53s, 99 min together, 10,863 s of tests. On the Mac with four workers, the machine loaded by other work: 16.2 min before (3,824 s of tests), 8.9 min after the first pass (2,059 s, 30 failures then fixed, most of them waits of 30 s). Each test's ratio applied to its CI time gives about 3,900 s: about 10 to 11 min in each of four parts, 12 to 13.5 in three. Four parts, for slack under 15; about 40 machine minutes instead of 99. An estimate until CI has run it."
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/ci.yml",
+    "e2e/catalogue.spec.ts",
+    "e2e/open-theme.ts",
+    "tools/browser-plan.mjs",
+    "tools/browser-plan.test.mjs",
+    "tools/deal-tests.test.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 706,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
