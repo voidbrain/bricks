@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { BxGroupPanel, type GroupPanelAction } from './group-panel';
 import type { StepCardItem } from './step-card';
+import { BxTimelineTicks } from './timeline-ticks';
 
 // F-045-T01: one panel for any group of steps (a batch, an owner session, a night run).
 const steps: StepCardItem[] = [
@@ -198,5 +199,46 @@ describe('BxGroupPanel item actions (F-072-T01)', () => {
     expect(events).toEqual([]);
     expect(document.activeElement).toBe(opener);
     el.remove();
+  });
+});
+
+describe('BxGroupPanel row content (F-045-T03)', () => {
+  @Component({
+    imports: [BxGroupPanel, BxTimelineTicks],
+    template: `
+      <ng-template #ticks let-step>
+        <button type="button" class="job" (click)="pressed.push(step.id)">
+          <bx-timeline-ticks compact label="Job" [actions]="[]" />
+        </button>
+      </ng-template>
+      <bx-group-panel
+        heading="Batch"
+        [steps]="steps"
+        [rowContent]="{ 'S-2': ticks }"
+        (stepOpen)="pressed.push('row ' + $event)"
+      />
+    `,
+  })
+  class Host {
+    readonly steps = steps;
+    readonly pressed: string[] = [];
+  }
+
+  it('shows it at once on its own row only, beside the step and never inside its button', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const rows = el.querySelectorAll('ul.bx-gp-steps > li');
+    expect(rows[0]!.querySelector('.bx-gp-row-content')).toBeNull();
+    expect(rows[1]!.querySelector('.bx-gp-row-content bx-timeline-ticks')).not.toBeNull();
+    expect(el.querySelector('bx-step-card .job')).toBeNull();
+    (rows[1]!.querySelector('.job') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.pressed).toEqual(['S-2']);
+  });
+
+  it('draws nothing more without it', () => {
+    const { el } = make();
+    expect(el.querySelector('.bx-gp-row-content')).toBeNull();
+    expect([...el.querySelectorAll('li')].map((li) => li.children.length)).toEqual([1, 1]);
   });
 });
