@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-099-T01",
+  "parent": "F-099",
+  "title": "Fill and marks of the box size",
+  "goal": "Fill and marks of the box size",
+  "status": "implemented",
+  "acceptance": [
+    "The host sets the box's fill with `--bx-sc-fill`; without it the box keeps the fill it has. The box shows meta, queue, runner, working and note in the host's words, each whole or not at all when the box is too small, never over the ID and title; the accessible name says them all, whatever fits. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
+    "2026-12-27, implemented, failing tests first (step-card.spec.ts, e2e/step-card-box.spec.ts: six themes at 1440 and 320 px, six boxes from large to a sliver, axe). For 𖣂 NERV:F-178-T15: its fill goes in --bx-sc-fill, its marks in meta, queue, runner, working and note"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "e2e/step-card-box.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 717,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

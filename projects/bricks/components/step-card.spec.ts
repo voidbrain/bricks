@@ -55,6 +55,64 @@ describe('BxStepCard', () => {
     expect(titles['bar']).toContain(SAMPLE.title);
   });
 
+  it('shows hours, queue, runner, working and note on the box, all in its name (F-099-T01)', () => {
+    const fixture = TestBed.createComponent(BxStepCard);
+    const item = {
+      ...SAMPLE,
+      runner: 'robin',
+      working: 'working 12 min',
+      note: 'has a note',
+    };
+    const marks = () =>
+      [...fixture.nativeElement.querySelectorAll('.bx-sc-marks > *')].map((e) =>
+        (e as HTMLElement).textContent?.trim(),
+      );
+    fixture.componentRef.setInput('item', item);
+    fixture.componentRef.setInput('size', 'box');
+    fixture.detectChanges();
+    expect(marks()).toEqual(['2 h · critical', 'Q1', 'robin', 'working 12 min', '']);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.bx-sc-marks bx-icon[title]')?.getAttribute('title')).toBe(
+      'has a note',
+    );
+    expect(el.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'Alpha · alpha:F-001-T01 · Wire sensor relay · 2 h · critical · Q1 · robin · working 12 min · has a note',
+    );
+    fixture.componentRef.setInput('item', { id: 'S-1', title: 'Bare' });
+    fixture.detectChanges();
+    expect(el.querySelector('.bx-sc-marks')).toBeNull();
+    expect(el.querySelector('button')?.getAttribute('aria-label')).toBe('S-1 · Bare');
+  });
+
+  it('marks the searched words in the ID and title of a full card and a row, not in their name (F-017-T36)', () => {
+    for (const [size, twoLines] of [
+      ['full', false],
+      ['row', false],
+      ['row', true],
+    ] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', { ...SAMPLE, id: 'F-9' });
+      fixture.componentRef.setInput('size', size);
+      fixture.componentRef.setInput('twoLines', twoLines);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const button = el.querySelector('button.bx-sc-btn')!;
+      const name = button.getAttribute('aria-label');
+      const text = button.textContent;
+      expect(el.querySelector('mark'), size).toBeNull();
+      const marked = (what: string) => {
+        fixture.componentRef.setInput('mark', what);
+        fixture.detectChanges();
+        return [...el.querySelectorAll('mark')].map((m) => m.textContent);
+      };
+      expect(marked('SENSOR'), size).toEqual(['sensor']);
+      expect(marked('f-9'), size).toEqual(['F-9']);
+      expect(button.getAttribute('aria-label'), size).toBe(name);
+      expect(button.textContent, size).toBe(text);
+      fixture.destroy();
+    }
+  });
+
   it('marks a waiting step only on its full card (F-017-T25)', () => {
     for (const size of STEP_CARD_SIZES) {
       const fixture = TestBed.createComponent(BxStepCard);
