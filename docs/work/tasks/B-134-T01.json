@@ -4,9 +4,10 @@
   "parent": "B-134",
   "title": "A resized window goes back to its old size, and the active one stays under the others",
   "goal": "A resized window goes back to its old size, and the active one stays under the others",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today"
+    "A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today",
+    "2026-12-26, verified on main by a reader who did not build it, closed: window-layout.ts; window-layout-overlap.spec.ts:69: resize holds, stops at a new window, active window above with its own stacking layer, no layer without overlap. It passes."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-25",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -4,12 +4,13 @@
   "parent": "F-009",
   "title": "bx-button fills its container's width when asked (a block button)",
   "goal": "FPVBuddy's vision panel keeps its full-width Start Camera and Describe buttons on bx-button",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-14 by FPVBuddy:F-008-T03: bx-button's host is inline-block and its inner button sizes to its content, so a host class (flex-1, w-full) widens the host but not the button; FPVBuddy's full-width primary buttons shrank to their text",
     "An optional input (block, boolean) makes the host and its button take the container's width; unset keeps today's look",
     "A spec committed failing first; a catalogue sample; axe clean in every theme; CHANGELOG under Unreleased; released only with the owner's OK",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: button.ts:38,124; button-block.spec.ts; e2e/button-block.spec.ts: block takes the container width, plain its text, axe in every theme. Released in 0.41.0."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed: one input, a host style and a spec. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed: one input, a host style and a spec. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1

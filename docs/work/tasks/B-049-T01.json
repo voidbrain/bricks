@@ -9,7 +9,8 @@
     "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
-    "2026-12-22, kept implemented (closing sweep): the lines' gutters change with open #603 (gaps shrink from 40 to 12 px, the lines test rewritten); check the lines again on the release that carries it"
+    "2026-12-22, kept implemented (closing sweep): the lines' gutters change with open #603 (gaps shrink from 40 to 12 px, the lines test rewritten); check the lines again on the release that carries it",
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved mock is named, which every closing sweep kept it open for."
   ],
   "dependsOn": [],
   "resources": [

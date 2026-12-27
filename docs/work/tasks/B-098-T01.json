@@ -4,10 +4,11 @@
   "parent": "B-098",
   "title": "bx-ring-meter: the threshold tick reads at 3:1 on the filled arc too",
   "goal": "bx-ring-meter: the threshold tick reads at 3:1 on the filled arc too",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A browser test, committed failing first, measures the tick against what is next to it, on the arc and on the track, at 3:1 or more in every tone, theme and mode (for example with a thin outline around the tick in the surface colour); the value and threshold geometry is unchanged; axe clean; the catalogue has an example with the tick on the arc; the tick of bx-meter (.bx-meter-mark) is checked for the same fault, and fixed or recorded",
-    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
+    "2026-12-26, verified on main by a reader who did not build it, closed: ring-meter.ts:94, meter.ts:137; e2e/meter-tick.spec.ts: drawn pixels at 3:1 on arc and track in every tone, theme and mode, bx-meter too, axe. Released in 0.41.0."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

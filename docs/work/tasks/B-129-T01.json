@@ -4,11 +4,12 @@
   "parent": "B-129",
   "title": "bx-code-view: the edge between both texts, the hatching and the scroll thumb take the theme's colours",
   "goal": "A diff in dark mode has no pale edge",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing browser test first, light and dark, side by side and inline",
     "No shadow at the inner edges; a line in `--bx-border` between the texts; the hatching and the dragged thumb mixed from `--bx-code-fg`",
-    "Review of #665: sticky line, menu, find field with its buttons, command list, messages and word marks take the theme's colours; no light ground in dark, text at least 4.5:1, light still right"
+    "Review of #665: sticky line, menu, find field with its buttons, command list, messages and word marks take the theme's colours; no light ground in dark, text at least 4.5:1, light still right",
+    "2026-12-26, verified on main by a reader who did not build it, closed: code-view.ts; catalogue.spec.ts:1157 (shadow, border, hatching, thumb; side by side and inline; light, dark) and :947 (sticky line, menu, find field, command list, message, marks, 4.5:1)."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-24: four colours and a browser test. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24: four colours and a browser test. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "prs": [
     {
