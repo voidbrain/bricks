@@ -4,14 +4,17 @@
   "parent": "B-084",
   "title": "The theme-loop check follows helpers of other files",
   "goal": "The theme-loop check follows helpers of other files",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "tools/theme-loops.mjs (B-084-T23) misses two kinds of whole-page theme loop: in a helper imported from another file, and in a helper that only calls a looping helper",
-    "Both are refused, failing tests first; no test of today is refused wrongly"
+    "Both are refused, failing tests first; no test of today is refused wrongly",
+    "2026-12-27, implemented on coding/b-084-t24-abaa0c58: #647 only recorded the step, the check on main still missed both. Now a helper that calls a looping helper counts, through any number of calls, and so does one imported by a relative path (by name, renamed or as a namespace). The two new tests failed before the fix; the check over every e2e spec finds none refused."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "docs/work/tasks/B-084-T24.json",
+    "tools/theme-loops.mjs",
+    "tools/theme-loops.test.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -25,16 +28,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "reviewed": "2026-12-27",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 647,
       "note": "recorded"
+    },
+    {
+      "pr": 698,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
