@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-084-T28",
+  "parent": "B-084",
+  "title": "A records PR lands in the code train that is ready with it",
+  "goal": "Main does not run every browser job for a records PR that a code train could carry",
+  "status": "implemented",
+  "acceptance": [
+    "Test first: a records-only PR and two code PRs ready together land in one train with one full run",
+    "Records-only PRs ready without a code PR land as before; a project whose plan selects tests by group keeps records first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/merge-when-green.mjs",
+    "tools/lander-records.test.mjs",
+    ".harness.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 705,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
