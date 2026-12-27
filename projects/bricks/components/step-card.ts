@@ -40,6 +40,10 @@ export interface StepCardItem {
   /** Optional hours / slack / critical summary text. */
   readonly meta?: string;
   readonly queue?: string;
+  /** F-099-T01: on the box, the host's words for who runs the step, for the work going on now, and for a note on it. */
+  readonly runner?: string;
+  readonly working?: string;
+  readonly note?: string;
   readonly roleWord?: string;
   readonly tone?: StepCardTone;
   /** Optional inclusive ISO start/end dates (YYYY-MM-DD) for bar and block sizes. */
@@ -245,7 +249,8 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           (keydown)="cardKey.emit($event)"
         >
           <!-- B-043-T01: a space between the parts, so the text read in the name is "category id title". -->
-          <span class="bx-sc-pill">
+          <span class="bx-sc-box-line"
+            ><span class="bx-sc-pill">
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
             }
@@ -259,7 +264,26 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             }
             <span class="bx-sc-id">{{ item().id }}</span>
             &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
-          </span>
+          </span></span>
+          @if (item().meta || item().queue || item().runner || item().working || item().note) {
+            &ngsp;<span class="bx-sc-box-line bx-sc-marks">
+              @if (item().meta) {
+                <span>{{ item().meta }}</span>&ngsp;
+              }
+              @if (item().queue) {
+                <span class="bx-sc-now"><bx-icon name="runner" />{{ item().queue }}</span>&ngsp;
+              }
+              @if (item().runner) {
+                <span>{{ item().runner }}</span>&ngsp;
+              }
+              @if (item().working) {
+                <span class="bx-sc-now"><bx-icon name="play" />{{ item().working }}</span>&ngsp;
+              }
+              @if (item().note) {
+                <span><bx-icon name="edit" [attr.title]="item().note" /></span>
+              }
+            </span>
+          }
         </button>
       } @else if (size() === 'row' && twoLines()) {
         <!-- F-033-T26: two lines, as NERV's mock: mark, ID and title cut on the first; the host's words, then the meta. -->
@@ -537,10 +561,12 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       block-size: 100%;
       min-block-size: min(72px, 100%);
       padding: var(--bx-space-1);
-      align-items: end;
-      justify-items: start;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       border-inline-start: 4px solid var(--bx-sc-tone, var(--bx-border));
-      background: color-mix(in srgb, var(--bx-sc-tone, transparent) 14%, var(--bx-surface-raised));
+      background: var(
+        --bx-sc-fill,
+        color-mix(in srgb, var(--bx-sc-tone, transparent) 14%, var(--bx-surface-raised))
+      );
       overflow: hidden;
     }
     .bx-sc[data-state='available']:not([data-size='bar']) {
@@ -801,9 +827,50 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       color: var(--bx-text-muted);
       overflow-wrap: anywhere;
     }
+    /* F-099-T01: the whole box is the button. What does not fit goes whole: the marks' line into a second column, a
+       mark onto a second line, and both are clipped. */
     .bx-sc-box-btn {
-      inline-size: auto;
-      max-inline-size: 100%;
+      display: flex;
+      flex-flow: column wrap;
+      justify-content: flex-end;
+      align-content: flex-start;
+      gap: 2px 0;
+      min-block-size: 0;
+      overflow: hidden;
+    }
+    .bx-sc-box-line {
+      flex: none;
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+    .bx-sc-marks {
+      --bx-icon-size: 1em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 4px;
+      block-size: calc(1lh + 4px);
+      overflow: hidden;
+      font-size: var(--bx-font-size-xs);
+      line-height: var(--bx-line-height-tight);
+      white-space: nowrap;
+    }
+    /* A strut, so a first mark wider than the box goes onto the second line too. */
+    .bx-sc-marks::before {
+      content: '';
+      block-size: calc(1lh + 4px);
+      margin-inline-end: -4px;
+    }
+    .bx-sc-marks > span {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 2px;
+      padding: 2px var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
+      background: color-mix(in srgb, var(--bx-surface) 90%, transparent);
+    }
+    .bx-sc-marks > .bx-sc-now {
+      color: var(--bx-accent);
     }
     .bx-sc-pill {
       display: inline-flex;
@@ -1011,7 +1078,17 @@ export class BxStepCard {
 
   protected readonly boxAriaLabel = computed(() => {
     const it = this.item();
-    return [it.projectLabel, it.categoryIcon ? it.categoryLabel : null, it.id, it.title, it.meta]
+    return [
+      it.projectLabel,
+      it.categoryIcon ? it.categoryLabel : null,
+      it.id,
+      it.title,
+      it.meta,
+      it.queue,
+      it.runner,
+      it.working,
+      it.note,
+    ]
       .filter(Boolean)
       .join(' · ');
   });

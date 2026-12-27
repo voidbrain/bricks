@@ -4,9 +4,10 @@
   "parent": "F-099",
   "title": "Fill and marks of the box size",
   "goal": "Fill and marks of the box size",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "The host sets the box's fill with `--bx-sc-fill`; without it the box keeps the fill it has. The box shows meta, queue, runner, working and note in the host's words, each whole or not at all when the box is too small, never over the ID and title; the accessible name says them all, whatever fits. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change"
+    "The host sets the box's fill with `--bx-sc-fill`; without it the box keeps the fill it has. The box shows meta, queue, runner, working and note in the host's words, each whole or not at all when the box is too small, never over the ID and title; the accessible name says them all, whatever fits. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
+    "2026-12-27, implemented, failing tests first (step-card.spec.ts, e2e/step-card-box.spec.ts: six themes at 1440 and 320 px, six boxes from large to a sliver, axe). For 𖣂 NERV:F-178-T15: its fill goes in --bx-sc-fill, its marks in meta, queue, runner, working and note"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
