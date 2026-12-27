@@ -90,6 +90,19 @@ function setup() {
 }
 
 describe('BxDialog (F-003-T04)', () => {
+  it('stays open when the close event of the time before comes late', () => {
+    const { fixture, dialog } = setup();
+    const host = fixture.componentInstance;
+    host.open.set(true);
+    fixture.detectChanges();
+    // The browser sends `close` at the next frame: here the host opened it again before that.
+    dialog().dispatchEvent(new Event('close'));
+    fixture.detectChanges();
+    expect(host.open()).toBe(true);
+    expect(dialog().open).toBe(true);
+    expect(host.closedCount()).toBe(0);
+  });
+
   it('renders a native dialog labelled by its heading, with body and actions projected', () => {
     const { fixture, el, dialog } = setup();
     fixture.componentInstance.open.set(true);
