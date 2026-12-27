@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BxFileTree, truncateMiddle, type FileTreeEntry } from './file-tree';
+import { BxFileTree, truncateMiddle, type FileTreeDrag, type FileTreeEntry } from './file-tree';
 import { BxMenu } from './menu';
 
 @Component({
@@ -234,6 +234,83 @@ describe('BxFileTree menu (F-006-T29)', () => {
     expect(fire(row, new Event('touchend', { bubbles: true, cancelable: true }))).toBe(false);
     expect(plain.f.componentInstance.selected()).toBe('');
     plain.el.remove();
+  });
+});
+
+@Component({
+  imports: [BxFileTree],
+  template: `<bx-file-tree [entries]="entries" [maxName]="12" [dragData]="data" />`,
+})
+class DragHost {
+  readonly entries: readonly FileTreeEntry[] = [
+    { path: 'docs', name: 'docs', kind: 'folder' },
+    { path: 'a-very-long-name.md', name: 'a-very-long-name.md', kind: 'file' },
+  ];
+  readonly data = (e: FileTreeEntry): FileTreeDrag | null =>
+    e.kind === 'file' ? { type: 'application/x-app-path', text: `/home/${e.path}` } : null;
+}
+
+/** jsdom has no DataTransfer: this one keeps what the row puts in. */
+function dragEvent(type: string) {
+  const data: Record<string, string> = {};
+  const pictures: string[] = [];
+  const dataTransfer = {
+    effectAllowed: 'uninitialized',
+    setData: (kind: string, text: string) => (data[kind] = text),
+    setDragImage: (el: Element) => pictures.push(el.textContent.trim()),
+  };
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  return { event: Object.assign(event, { dataTransfer }), data, pictures, dataTransfer };
+}
+
+describe('BxFileTree drag (F-006-T33)', () => {
+  it('no row can be dragged while the app gives no data', async () => {
+    const { items, el } = await setup();
+    expect(items().some((r) => r.hasAttribute('draggable'))).toBe(false);
+    expect(el.querySelector('.bx-ft-picture')).toBeNull();
+    el.remove();
+  });
+
+  it("a row the app gives data for carries it, with its name as the picture; the others don't move", async () => {
+    const f = TestBed.createComponent(DragHost);
+    await f.whenStable();
+    const el: HTMLElement = f.nativeElement;
+    const [folder, file] = [...el.querySelectorAll<HTMLElement>('[role="treeitem"]')];
+    expect(folder!.hasAttribute('draggable')).toBe(false);
+    expect(file!.getAttribute('draggable')).toBe('true');
+
+    const start = dragEvent('dragstart');
+    file!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    file!.dispatchEvent(start.event);
+    await f.whenStable();
+    expect(start.event.defaultPrevented).toBe(false);
+    expect(start.data).toEqual({ 'application/x-app-path': '/home/a-very-long-name.md' });
+    expect(start.dataTransfer.effectAllowed).toBe('copy');
+    expect(start.pictures).toEqual(['a-very…me.md']);
+    expect(file!.classList).toContain('bx-ft-dragged');
+    expect(file!.getAttribute('aria-selected')).toBe('false');
+
+    file!.dispatchEvent(dragEvent('dragend').event);
+    await f.whenStable();
+    expect(file!.classList).not.toContain('bx-ft-dragged');
+  });
+
+  it('a finger starts no drag; the mouse after it does', async () => {
+    const f = TestBed.createComponent(DragHost);
+    await f.whenStable();
+    const file = f.nativeElement.querySelectorAll('[role="treeitem"]')[1] as HTMLElement;
+    file.dispatchEvent(new PointerEvent('pointerdown', TOUCH));
+    const touch = dragEvent('dragstart');
+    file.dispatchEvent(touch.event);
+    await f.whenStable();
+    expect(touch.event.defaultPrevented).toBe(true);
+    expect(touch.data).toEqual({});
+    expect(file.classList).not.toContain('bx-ft-dragged');
+
+    file.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    const mouse = dragEvent('dragstart');
+    file.dispatchEvent(mouse.event);
+    expect(mouse.event.defaultPrevented).toBe(false);
   });
 });
 
