@@ -21,6 +21,8 @@ export interface MenuItem {
   readonly busy?: boolean;
   /** Draws the choice in `--bx-danger`; its label still says what it does, never colour alone (F-094-T07). */
   readonly danger?: boolean;
+  /** F-094-T08: the colour the choice stands for (any CSS colour): a decorative round mark before its words. */
+  readonly mark?: string;
 }
 
 /** A group heading between items: starts a named `role="group"` for the choices that follow (F-094-T07). */
