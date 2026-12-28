@@ -23,11 +23,13 @@ import {
   type BoardVersion,
   type BoardLinkColor,
   type BoardLinkStyle,
+  type BoardPoint,
   BOARD_LIMITS,
   BOARD_LINK_COLORS,
   BOARD_LINK_STYLES,
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
+import { inkPaths, strokeShape, touchedStrokes, withPoint } from './board-ink';
 import { linkEnds, nearestSide, type Point } from './board-lines';
 import { boardRoutes, roundedPath } from './board-routes';
 import { itemBox, lassoed } from './board-shapes';
@@ -54,6 +56,11 @@ export interface BoardLabels {
   addLine: string;
   /** The freehand lasso tool's name (F-054-T05). */
   lasso: string;
+  /** A freehand stroke's kind word, the pen and eraser tools' names with their keys, and the undo button (F-082-T01). */
+  stroke: string;
+  pen: string;
+  eraser: string;
+  undo: string;
   descriptionField: string;
   zoomIn: string;
   zoomOut: string;
@@ -112,6 +119,10 @@ const ENGLISH: BoardLabels = {
   addEllipse: 'Add ellipse',
   addLine: 'Add line',
   lasso: 'Lasso',
+  stroke: 'Stroke',
+  pen: 'Pen (P)',
+  eraser: 'Eraser (E)',
+  undo: 'Undo stroke',
   descriptionField: 'Description',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -147,7 +158,7 @@ const ENGLISH: BoardLabels = {
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Delete or Backspace removes an image with its arrows, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style, colour and the sides it meets, and removes images.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Delete or Backspace removes a stroke, or an image with its arrows, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). P picks up the pen, which draws freehand, and E the eraser, which removes the strokes it touches; Control or Command with Z removes your last one, and Escape puts the tool down. The Connections list under the board sets each arrow's style, colour and the sides it meets, and removes images.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -155,8 +166,11 @@ const ENGLISH: BoardLabels = {
 type Props = BoardSurface['props'];
 const STEP = 10;
 const BIG_STEP = 50;
-/** An image item comes from a consumer or a model (it needs a source), so the toolbar adds the other kinds only. */
-const SIZES: Record<Exclude<BoardItemKind, 'group' | 'image'>, { w: number; h: number }> = {
+/** The kinds an Add button makes: an image comes from a consumer or a model (it needs a source), a stroke from the pen. */
+type AddedKind = Exclude<BoardItemKind, 'group' | 'image' | 'stroke'>;
+/** What a press on the board does instead of moving an item or panning: F-054-T05's lasso, F-082-T01's pen and eraser. */
+type BoardTool = 'lasso' | 'pen' | 'eraser';
+const SIZES: Record<AddedKind, { w: number; h: number }> = {
   box: { w: 120, h: 60 },
   note: { w: 160, h: 80 },
   text: { w: 160, h: 40 },
@@ -211,6 +225,12 @@ function longestRun(points: readonly Point[]): readonly [Point, Point] {
   return runs.reduce((a, b) => (length(b) > length(a) ? b : a));
 }
 
+/** A point under the pointer, with its pressure when a pen says it: a mouse and a finger have none to tell. */
+function inkPoint(p: Point, event: PointerEvent): BoardPoint {
+  const pressure = Math.round(event.pressure * 100) / 100;
+  return event.pointerType === 'pen' && pressure > 0 ? { ...p, pressure } : p;
+}
+
 let nextBoardId = 0;
 
 /** A size within the board's limits: from the least size up, or for a line's end either way (F-054-T05). */
@@ -243,7 +263,10 @@ function clampSize(i: BoardItem, v: number): number {
               <bx-button size="sm" (pressed)="add('project')">{{ l.addProject }}</bx-button>
               <bx-button size="sm" (pressed)="add('ellipse')">{{ l.addEllipse }}</bx-button>
               <bx-button size="sm" (pressed)="add('line')">{{ l.addLine }}</bx-button>
-              <bx-icon-button size="sm" kind="toggle" icon="lasso" [label]="l.lasso" [(on)]="lassoOn" />
+              <bx-icon-button size="sm" kind="toggle" icon="lasso" [label]="l.lasso" [on]="tool() === 'lasso'" (onChange)="pick('lasso', $event)" />
+              <bx-icon-button size="sm" kind="toggle" icon="edit" [label]="l.pen" [on]="tool() === 'pen'" (onChange)="pick('pen', $event)" />
+              <bx-icon-button size="sm" kind="toggle" icon="eraser" [label]="l.eraser" [on]="tool() === 'eraser'" (onChange)="pick('eraser', $event)" />
+              <bx-button size="sm" [disabled]="!lastStroke()" (pressed)="undoStroke()">{{ l.undo }}</bx-button>
             }
             <bx-button size="sm" [disabled]="!selected().length" (pressed)="groupSelected()">
               {{ l.group }}
@@ -272,6 +295,7 @@ function clampSize(i: BoardItem, v: number): number {
           <svg
             class="bx-board-card-board"
             [class.bx-board-card-diagram]="diagram()"
+            [attr.data-tool]="tool()"
             [style.aspect-ratio]="diagram() ? extent().w + ' / ' + extent().h : null"
             [style.min-block-size.px]="diagram() ? round(extent().h * readable) : null"
             [attr.preserveAspectRatio]="diagram() ? 'xMidYMid slice' : null"
@@ -427,6 +451,33 @@ function clampSize(i: BoardItem, v: number): number {
                 </foreignObject>
               </g>
             }
+            @for (s of strokes(); track s.item.id) {
+              <g
+                class="bx-board-card-item bx-board-card-ink"
+                [attr.data-board-id]="s.item.id"
+                [attr.role]="b.readOnly ? 'img' : 'button'"
+                [attr.tabindex]="b.readOnly ? null : 0"
+                [attr.aria-label]="name(s.item)"
+                [attr.aria-pressed]="b.readOnly ? null : isSelected(s.item.id)"
+                (keydown)="onItemKey($event, s.item)"
+                (pointerdown)="onItemDown($event, s.item)"
+              >
+                @for (p of s.paths; track $index) {
+                  <path class="bx-board-card-hit" [attr.d]="p.d" />
+                }
+                @for (p of s.paths; track $index) {
+                  <path class="bx-board-card-stroke" [attr.d]="p.d" [style.stroke-width]="p.width" />
+                }
+                @if (s.item.label) {
+                  <text class="bx-board-card-link-label" [attr.x]="s.item.x + s.item.w / 2" [attr.y]="s.item.y - 6" text-anchor="middle" aria-hidden="true">
+                    {{ s.item.label }}
+                  </text>
+                }
+              </g>
+            }
+            @for (p of inkPath(); track $index) {
+              <path class="bx-board-card-stroke bx-board-card-drawing" [attr.d]="p.d" [style.stroke-width]="p.width" aria-hidden="true" />
+            }
             @if (lassoPath(); as path) {
               <polygon class="bx-board-card-lasso" [attr.points]="path" aria-hidden="true" />
             }
@@ -452,7 +503,7 @@ function clampSize(i: BoardItem, v: number): number {
                 />
               }
               @for (i of b.items; track i.id) {
-                @if (isSelected(i.id)) {
+                @if (isSelected(i.id) && i.kind !== 'stroke') {
                   <rect
                     class="bx-board-card-handle"
                     [attr.data-handle-for]="i.id"
@@ -639,6 +690,28 @@ function clampSize(i: BoardItem, v: number): number {
     .bx-board-card-shape-line[aria-pressed='true'] .bx-board-card-stroke {
       stroke: var(--bx-accent);
       stroke-width: 3;
+    }
+    .bx-board-card-ink path,
+    .bx-board-card-drawing {
+      fill: none;
+      stroke: var(--bx-text);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bx-board-card-drawing {
+      pointer-events: none;
+    }
+    .bx-board-card-ink .bx-board-card-hit {
+      stroke: transparent;
+      stroke-width: 14;
+      pointer-events: stroke;
+    }
+    .bx-board-card-ink[aria-pressed='true'] .bx-board-card-hit {
+      stroke: color-mix(in srgb, var(--bx-accent) 35%, var(--bx-surface));
+    }
+    .bx-board-card-board[data-tool],
+    .bx-board-card-board[data-tool] .bx-board-card-item {
+      cursor: crosshair;
     }
     .bx-board-card-lasso {
       fill: color-mix(in srgb, var(--bx-accent) 10%, transparent);
@@ -957,7 +1030,7 @@ export class BxBoardCard {
     () => this.board()?.items.filter((i) => i.kind === 'group') ?? [],
   );
   protected readonly cards = computed(
-    () => this.board()?.items.filter((i) => i.kind !== 'group' && i.kind !== 'line') ?? [],
+    () => this.board()?.items.filter((i) => !['group', 'line', 'stroke'].includes(i.kind)) ?? [],
   );
   /** F-080-T02: the pictures, each with its remove button in the Connections list. */
   protected readonly images = computed(
@@ -967,8 +1040,23 @@ export class BxBoardCard {
   protected readonly shapeLines = computed(
     () => this.board()?.items.filter((i) => i.kind === 'line') ?? [],
   );
-  /** F-054-T05: the lasso tool is on: a press on the board draws a freehand selection instead of panning. */
-  protected readonly lassoOn = signal(false);
+  /** F-082-T01: the freehand strokes, drawn over everything else. */
+  protected readonly strokes = computed(() =>
+    (this.board()?.items ?? [])
+      .filter((i) => i.kind === 'stroke')
+      .map((item) => ({ item, paths: inkPaths(item.points!, item) })),
+  );
+  /** The last stroke this author drew that is still on the board: what undo takes off. */
+  protected readonly lastStroke = computed(() =>
+    this.strokes()
+      .filter((s) => s.item.by === this.author())
+      .at(-1),
+  );
+  /** The tool in hand, if any. */
+  protected readonly tool = signal<BoardTool | null>(null);
+  /** The stroke being drawn, in board units. */
+  private readonly ink = signal<readonly BoardPoint[]>([]);
+  protected readonly inkPath = computed(() => (this.ink().length ? inkPaths(this.ink()) : []));
   /** The lasso being drawn, in board units. */
   private readonly lassoPoints = signal<Point[] | null>(null);
   protected readonly lassoPath = computed(
@@ -1097,8 +1185,8 @@ export class BxBoardCard {
     resize?: boolean;
     /** Dragging an arrow end: the link and which end. */
     end?: { link: string; which: 'from' | 'to' };
-    /** Drawing a lasso (F-054-T05). */
-    lasso?: boolean;
+    /** Drawing a lasso (F-054-T05) or a stroke, or erasing (F-082-T01). */
+    tool?: BoardTool;
     x: number;
     y: number;
     ox: number;
@@ -1134,6 +1222,7 @@ export class BxBoardCard {
       ellipse: l.ellipse,
       line: l.line,
       image: l.image,
+      stroke: l.stroke,
     }[i.kind];
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
     const where = group ? `, in ${group.label}` : '';
@@ -1141,6 +1230,9 @@ export class BxBoardCard {
     if (i.kind === 'line')
       return `${kind}${i.label ? `: ${i.label}` : ''}, ${l[i.style ?? 'solid']}${where}`;
     if (i.kind === 'image') return `${kind}: ${i.alt}${where}`;
+    // The pen gives no label: a stroke without one is told by its place among the strokes.
+    if (i.kind === 'stroke' && !i.label)
+      return `${kind} ${this.strokes().findIndex((s) => s.item.id === i.id) + 1}${where}`;
     return `${kind}: ${i.label}${where}`;
   }
 
@@ -1159,7 +1251,62 @@ export class BxBoardCard {
     return true;
   }
 
-  protected add(kind: Exclude<BoardItemKind, 'group' | 'image'>): void {
+  /** F-082-T01: takes a tool in hand in place of the one before, or puts it down. */
+  protected pick(tool: BoardTool, on: boolean): void {
+    this.tool.set(on ? tool : null);
+  }
+
+  protected undoStroke(): void {
+    const last = this.lastStroke();
+    if (last) this.removeStroke(last.item.id);
+  }
+
+  private removeStroke(id: string): void {
+    if (this.edit({ op: 'remove', by: this.author(), id }))
+      this.selected.update((s) => s.filter((x) => x !== id));
+  }
+
+  /** The tools' keys, on the board and on its items. */
+  private onToolKey(event: KeyboardEvent): void {
+    if (this.version() !== 2 || this.board()?.readOnly || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (event.ctrlKey || event.metaKey) {
+      if (key !== 'z' || event.shiftKey || !this.lastStroke()) return;
+      event.preventDefault();
+      // An item in focus may be the stroke that goes.
+      this.focusBoard();
+      this.undoStroke();
+    } else if (key === 'p' || key === 'e') {
+      event.preventDefault();
+      const tool = key === 'p' ? 'pen' : 'eraser';
+      this.pick(tool, this.tool() !== tool);
+    } else if (key === 'escape') this.tool.set(null);
+  }
+
+  private focusBoard(): void {
+    this.host.querySelector<SVGSVGElement>('svg.bx-board-card-board')?.focus();
+  }
+
+  /** The stroke just drawn becomes an item, as one validated edit. */
+  private endStroke(): void {
+    const drawn = this.ink();
+    const b = this.board();
+    this.ink.set([]);
+    if (!b || !drawn.length) return;
+    const item = {
+      id: freeId(b, 'stroke'),
+      kind: 'stroke' as const,
+      label: '',
+      ...strokeShape(drawn),
+    };
+    this.edit({ op: 'add', by: this.author(), item });
+  }
+
+  private erase(from: Point, to: Point): void {
+    for (const id of touchedStrokes(this.board()?.items ?? [], from, to)) this.removeStroke(id);
+  }
+
+  protected add(kind: AddedKind): void {
     const b = this.board();
     if (!b) return;
     const [vx, vy, vw, vh] = this.viewBox().split(' ').map(Number) as [
@@ -1215,6 +1362,7 @@ export class BxBoardCard {
   }
 
   protected onBoardKey(event: KeyboardEvent): void {
+    this.onToolKey(event);
     if (event.target !== event.currentTarget) return;
     const d = (event.shiftKey ? BIG_STEP : STEP * 4) / ZOOMS[this.zoomAt()]!;
     const move = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[
@@ -1266,6 +1414,10 @@ export class BxBoardCard {
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && i.kind === 'image') {
       event.preventDefault();
       this.removeImage(i.id);
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && i.kind === 'stroke') {
+      event.preventDefault();
+      this.focusBoard();
+      this.removeStroke(i.id);
     } else if (event.key === 'Escape') {
       this.selected.set([]);
     }
@@ -1318,8 +1470,8 @@ export class BxBoardCard {
   }
 
   protected onItemDown(event: PointerEvent, i: BoardItem): void {
-    // With the lasso on, a press on an item starts the lasso on the board instead.
-    if (this.board()?.readOnly || event.button !== 0 || this.lassoOn()) return;
+    // With a tool in hand, a press on an item starts the tool on the board instead.
+    if (this.board()?.readOnly || event.button !== 0 || this.tool()) return;
     const p = this.point(event);
     if (!p) return;
     event.stopPropagation();
@@ -1327,8 +1479,13 @@ export class BxBoardCard {
     this.drag = { pointer: event.pointerId, id: i.id, x: p.x, y: p.y, ox: i.x, oy: i.y };
   }
 
+  /** The pen and the eraser work over the handles and arrow ends too. */
+  private inking(): boolean {
+    return this.tool() === 'pen' || this.tool() === 'eraser';
+  }
+
   protected onHandleDown(event: PointerEvent, i: BoardItem): void {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.inking()) return;
     const p = this.point(event);
     if (!p) return;
     event.stopPropagation();
@@ -1364,7 +1521,7 @@ export class BxBoardCard {
   }
 
   protected onEndDown(event: PointerEvent, link: string, which: 'from' | 'to'): void {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.inking()) return;
     const p = this.point(event);
     if (!p) return;
     event.stopPropagation();
@@ -1385,9 +1542,12 @@ export class BxBoardCard {
     const p = this.point(event);
     if (!p) return;
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-    if (this.lassoOn() && this.version() === 2 && !this.board()?.readOnly) {
-      this.drag = { pointer: event.pointerId, id: null, lasso: true, x: p.x, y: p.y, ox: 0, oy: 0 };
-      this.lassoPoints.set([p]);
+    const tool = this.tool();
+    if (tool && this.version() === 2 && !this.board()?.readOnly) {
+      this.drag = { pointer: event.pointerId, id: null, tool, x: p.x, y: p.y, ox: 0, oy: 0 };
+      if (tool === 'lasso') this.lassoPoints.set([p]);
+      else if (tool === 'pen') this.ink.set(withPoint([], inkPoint(p, event)));
+      else this.erase(p, p);
       return;
     }
     const pan = this.pan();
@@ -1404,9 +1564,15 @@ export class BxBoardCard {
   protected onPointerMove(event: PointerEvent): void {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer || d.end) return;
-    if (d.lasso) {
+    if (d.tool) {
       const p = this.point(event);
-      if (p) this.lassoPoints.update((ps) => [...(ps ?? []), p]);
+      if (!p) return;
+      if (d.tool === 'lasso') this.lassoPoints.update((ps) => [...(ps ?? []), p]);
+      else if (d.tool === 'pen') this.ink.update((ps) => withPoint(ps, inkPoint(p, event)));
+      else {
+        this.erase(d, p);
+        Object.assign(d, p);
+      }
       return;
     }
     if (d.id === null) {
@@ -1440,7 +1606,9 @@ export class BxBoardCard {
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
     this.moving.set(false);
-    if (d.lasso) {
+    if (d.tool === 'pen') return this.endStroke();
+    if (d.tool === 'eraser') return;
+    if (d.tool) {
       // The items the closed path encloses become the selection; Shift adds them to it.
       const ids = lassoed(this.board()?.items ?? [], this.lassoPoints() ?? []);
       this.lassoPoints.set(null);
