@@ -7921,9 +7921,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it (Planned).
+💻 **→** Next: F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -7935,7 +7935,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | — |
+| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Implemented; verification pending | adoption | [PR #757](https://github.com/voidbrain/bricks/pull/757) opened by NERV from coding/f-009-t02-5da16213 |
 | 🟢 Small | <a id="f-009-t06"></a>F-009-T06 — Style guide: hiding a block button | — | 0 h | 0.25 h | Implemented; verification pending | adoption | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #690](https://github.com/voidbrain/bricks/pull/690) opened by NERV |
 | 🟡 Medium | **Total** | 5 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 2.25 h | 4 of 6 completed | | |
 
@@ -7957,7 +7957,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented · F-009-T03: [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded; [PR #526](https://github.com/voidbrain/bricks/pull/526) queue coding job; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-009-T04: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-009-T05: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-009-T06: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #690](https://github.com/voidbrain/bricks/pull/690) opened by NERV. — |
+| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented · F-009-T02: [PR #757](https://github.com/voidbrain/bricks/pull/757) opened by NERV from coding/f-009-t02-5da16213 · F-009-T03: [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded; [PR #526](https://github.com/voidbrain/bricks/pull/526) queue coding job; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-009-T04: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-009-T05: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-009-T06: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded; [PR #690](https://github.com/voidbrain/bricks/pull/690) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
