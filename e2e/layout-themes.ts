@@ -9,7 +9,7 @@ import { THEMES } from '../projects/bricks/themes/themes';
 export const SAME_LAYOUT: ReadonlySet<string> = new Set(['plain', 'hobo']);
 
 /**
- * One theme per distinct layout: base, eva, simple and blueprint today. A component test that loops over themes uses
+ * One theme per distinct layout: base, eva, simple, blueprint and grover (its own font and corners) today. A component test that loops over themes uses
  * these; a test that reads a colour itself uses THEMES.
  */
 export const LAYOUT_THEMES = THEMES.filter((theme) => !SAME_LAYOUT.has(theme));

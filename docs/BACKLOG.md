@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 163.5 h agent + 0.5 h owner across 154 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 162 h agent + 0.5 h owner across 154 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -7870,9 +7870,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-008-T04 — Theme grover: Grover's green look in light and dark (Planned).
+💻 **→** Next: F-008-T04 — Theme grover: Grover's green look in light and dark (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -7884,9 +7884,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Theme grover: Grover's green look in light and dark | — | 0 h | 1.5 h | Planned | — | [F-008-T02](#f-008-t02) | adoption | [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded |
+| 🟢 Small | <a id="f-008-t04"></a>F-008-T04 — Theme grover: Grover's green look in light and dark | — | 0 h | 0 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02) | adoption | [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded; [PR #758](https://github.com/voidbrain/bricks/pull/758) implemented |
 | 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-008-T04](#f-008-t04) | — | adoption | [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e |
-| 🟡 Medium | **Total** | 5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 3.5 h | 2 of 4 completed | | | | |
+| 🟡 Medium | **Total** | 5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 2 h | 2 of 4 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -7904,7 +7904,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T02: [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03 · F-008-T04: [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded. — |
+| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T02: [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03 · F-008-T04: [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded; [PR #758](https://github.com/voidbrain/bricks/pull/758) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
