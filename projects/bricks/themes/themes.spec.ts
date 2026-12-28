@@ -22,8 +22,16 @@ describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
   // F-007-T03: hobo (🗺️ Hobo's look) is the sixth theme, with its own teal accent.
   it('ships base, plain, eva, simple, blueprint and hobo; every theme takes a mode and an accent', () => {
-    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo']);
-    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'blueprint', 'hobo']);
+    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover']);
+    expect([...VARIANT_THEMES]).toEqual([
+      'base',
+      'plain',
+      'simple',
+      'eva',
+      'blueprint',
+      'hobo',
+      'grover',
+    ]);
     expect([...MODES]).toEqual(['dark', 'light']);
     expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono', 'teal']);
   });
@@ -62,10 +70,33 @@ describe('themes', () => {
     stopAutoTheme(el);
   });
 
-  it('lists all 48 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in blue and hobo in teal, 2 modes each)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(48);
+  // F-008-T04: grover (🌱 Grover's green look) takes its one green, dark as in hobo (data-bx-mode, auto follows the device).
+  it('gives grover its green only, light by default, following the device under auto', () => {
+    expect([...THEME_ACCENTS.grover]).toEqual(['green']);
+    expect(themeChoice({ theme: 'grover', accent: 'blue' })).toEqual({
+      theme: 'grover',
+      mode: 'auto',
+      accent: 'green',
+    });
+    const el = document.createElement('div');
+    const dark = ((query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as (query: string) => MediaQueryList;
+    applyThemeChoice(el, { theme: 'grover' }, dark);
+    expect(el.getAttribute(THEME_ATTRIBUTE)).toBe('grover');
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('dark');
+    expect(el.getAttribute(ACCENT_ATTRIBUTE)).toBe('green');
+    stopAutoTheme(el);
+  });
+
+  it('lists all 50 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in blue, hobo in teal and grover in green, 2 modes each)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(50);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(48);
+    expect(new Set(keys).size).toBe(50);
+    expect(keys).toContain('grover·light·green');
+    expect(keys).toContain('grover·dark·green');
     expect(keys).toContain('hobo·light·teal');
     expect(keys).toContain('hobo·dark·teal');
     expect(keys).not.toContain('base·light·teal');
