@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-006-T35",
+  "parent": "F-006",
+  "title": "bx-button: its key and its description, said on the inner button",
+  "goal": "An approval button in NERV can be a bx-button without losing what a screen reader hears",
+  "status": "implemented",
+  "acceptance": [
+    "For NERV:F-178-T09: the approval buttons say their key (aria-keyshortcuts) and why one is off (aria-describedby); on the bx-button host these say nothing, because the host has no role",
+    "Inputs keyshortcuts and ariaDescribedBy (named as on bx-input) set the attributes on the inner button; unset, neither is rendered",
+    "Failing unit test first; catalogue with axe; style guide; changelog"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/button.ts",
+    "projects/bricks/components/button-aria.spec.ts",
+    "projects/catalogue/src/app/sections/button.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/F-006-T35-button-aria.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 731,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
