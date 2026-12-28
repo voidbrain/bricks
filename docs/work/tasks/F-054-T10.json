@@ -33,7 +33,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 741,
+      "note": "opened by NERV from coding/f-054-t10-262db197"
+    }
+  ],
   "areas": [
     "library"
   ]
