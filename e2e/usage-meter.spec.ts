@@ -18,7 +18,7 @@ test.describe('bx-usage-meter (F-057-T02)', () => {
   test('says each state in a word and its tone, as a bar and as a ring; an unknown value is an empty meter', async ({
     page,
   }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'usage-meter');
     const demo = page.locator(DEMO);
     for (const suffix of ['', ', ring'])
       for (const [label, value, state, token] of [
@@ -58,7 +58,7 @@ test.describe('bx-usage-meter (F-057-T02)', () => {
   });
 
   test('draws the trend under the bar and beside the ring', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'usage-meter');
     const demo = page.locator(DEMO);
     const boxes = async (name: string) => {
       const tile = demo.getByRole('group', { name, exact: true });
@@ -78,7 +78,7 @@ test.describe('bx-usage-meter (F-057-T02)', () => {
 
   for (const theme of THEMES)
     test(`axe passes in ${theme}, light and dark`, async ({ page }) => {
-      await openTheme(page, 'variant');
+      await openTheme(page, 'variant', 'usage-meter');
       await page.selectOption('#variant-theme', theme);
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-mode', mode);
@@ -88,7 +88,7 @@ test.describe('bx-usage-meter (F-057-T02)', () => {
     });
 
   test('fits a 320 px phone', async ({ page }) => {
-    await openTheme(page, 'base');
+    await openTheme(page, 'base', 'usage-meter');
     await page.setViewportSize({ width: 320, height: 800 });
     const demo = page.locator(DEMO);
     await expect(demo).toBeVisible();
