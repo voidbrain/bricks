@@ -220,37 +220,47 @@ export function routeNeeds(
       const enter = side > column ? to.right : to.left;
       const fits = (at: number) => Math.abs(at - enter) >= room.head;
       const near = side > column ? 'left' : 'right';
-      for (const y of places(to)) {
-        const found = ((): LinePoint[] | null => {
-          const head: LinePoint[] = [start, [x, start[1]]];
-          if (side === gap)
-            return fits(x) && free(key, head[1]!, [x, y]) && free(key, [x, y], [enter, y])
-              ? [...head, [x, y], [enter, y]]
-              : null;
-          // B-106-T06: in a gap for three lines (46 px), as near the card as its arrowhead lets it, so that three fit.
-          const wide = columns[side]!.left - columns[side - 1]!.right;
-          const three = wide >= room.start + 2 * room.apart + room.head;
-          const downs = tracks(side, near, three ? room.head : room.start).filter(
-            (down) => fits(down) && free(key, [down, y], [enter, y]),
+      const wayTo = (y: number): LinePoint[] | null => {
+        const head: LinePoint[] = [start, [x, start[1]]];
+        if (side === gap)
+          return fits(x) && free(key, head[1]!, [x, y]) && free(key, [x, y], [enter, y])
+            ? [...head, [x, y], [enter, y]]
+            : null;
+        // B-106-T06: in a gap for three lines (46 px), as near the card as its arrowhead lets it, so that three fit.
+        const wide = columns[side]!.left - columns[side - 1]!.right;
+        const three = wide >= room.start + 2 * room.apart + room.head;
+        const downs = tracks(side, near, three ? room.head : room.start).filter(
+          (down) => fits(down) && free(key, [down, y], [enter, y]),
+        );
+        if (!downs.length) return null;
+        // A lane this line has already, then the nearest: one on the way there first.
+        const cost = (l: number) =>
+          Math.abs(l - start[1]) + Math.abs(l - y) + (lanes.includes(l) ? 0 : NEED_APART);
+        const at = across(gap, side)
+          .filter((l) => Math.abs(l - start[1]) < REACH || Math.abs(l - y) < REACH)
+          .sort((p, q) => cost(p) - cost(q) || Math.abs(p - start[1]) - Math.abs(q - start[1]));
+        for (const lane of at) {
+          if (!free(key, head[1]!, [x, lane])) continue;
+          const down = downs.find(
+            (d) => free(key, [x, lane], [d, lane]) && free(key, [d, lane], [d, y]),
           );
-          if (!downs.length) return null;
-          // A lane this line has already, then the nearest: one on the way there first.
-          const cost = (l: number) =>
-            Math.abs(l - start[1]) + Math.abs(l - y) + (lanes.includes(l) ? 0 : NEED_APART);
-          const at = across(gap, side)
-            .filter((l) => Math.abs(l - start[1]) < REACH || Math.abs(l - y) < REACH)
-            .sort((p, q) => cost(p) - cost(q) || Math.abs(p - start[1]) - Math.abs(q - start[1]));
-          for (const lane of at) {
-            if (!free(key, head[1]!, [x, lane])) continue;
-            const down = downs.find(
-              (d) => free(key, [x, lane], [d, lane]) && free(key, [d, lane], [d, y]),
-            );
-            if (down !== undefined)
-              return [...head, [x, lane], [down, lane], [down, y], [enter, y]];
-          }
-          return null;
-        })();
+          if (down !== undefined) return [...head, [x, lane], [down, lane], [down, y], [enter, y]];
+        }
+        return null;
+      };
+      for (const y of places(to)) {
+        let found = wayTo(y);
         if (!found) continue;
+        // B-106-T02: the arrowhead of a line that goes back, across the gap, can send this one round a card. It enters
+        // just above that arrowhead then, when the way is shorter even with the piece down to `y`.
+        const high = Math.floor(to.top + 20 - NEED_APART);
+        const facing = side > column ? columns[side]!.left : columns[side - 1]!.right;
+        const beside = taken.some((p) => {
+          const [tipX, tipY] = p.at(-1)!;
+          return tipX === facing && tipY > high && tipY <= y;
+        });
+        const above = beside ? wayTo(high) : null;
+        if (above && length(above) + y - high < length(found)) found = above;
         if (!best || length(found) < length(best)) best = found;
         break;
       }
