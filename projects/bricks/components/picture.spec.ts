@@ -10,22 +10,22 @@ import { BxToolPalette, type PaletteTool } from './tool-palette';
   imports: [BxIconButton, BxToolPalette, BxListbox],
   template: `
     <ng-template #pic><svg class="mine" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" /></svg></ng-template>
-    <bx-icon-button class="button" label="Draw" kind="toggle" [picture]="pic()" [(on)]="on" />
+    <bx-icon-button class="button" label="Draw" kind="toggle" [picture]="pic" [(on)]="on" />
     <bx-icon-button class="named" label="Save" icon="check" />
     <bx-tool-palette label="Tools" [tools]="tools()" [(value)]="tool" />
     <bx-listbox label="Shapes" [options]="options()" />
   `,
 })
 class Host {
-  readonly pic = viewChild.required<TemplateRef<unknown>>('pic');
+  readonly drawing = viewChild.required<TemplateRef<unknown>>('pic');
   readonly on = signal(false);
   readonly tool = signal('box');
   readonly tools = computed<readonly PaletteTool[]>(() => [
-    { id: 'box', picture: this.pic(), label: 'Box', shortcut: 'b' },
+    { id: 'box', picture: this.drawing(), label: 'Box', shortcut: 'b' },
     { id: 'pan', icon: 'pan', label: 'Pan' },
   ]);
   readonly options = computed<readonly ListboxOption[]>(() => [
-    { value: 'box', label: 'Box', picture: this.pic() },
+    { value: 'box', label: 'Box', picture: this.drawing() },
     { value: 'plain', label: 'Plain' },
   ]);
 }
