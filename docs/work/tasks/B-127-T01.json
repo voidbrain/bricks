@@ -4,7 +4,7 @@
   "parent": "B-127",
   "title": "bx-window-layout: a window below the minimum size stays in the area while its edge is dragged (failing test first)",
   "goal": "bx-window-layout: a window below the minimum size stays in the area while its edge is dragged (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: four windows of 250 px side by side in an area of 1000 px, minimum 320 px; the left edge of the first dragged either way never puts it below 0, and at the drop no window overlaps another.",
     "The same for the right, top and bottom edges, and for a neighbour below the minimum that shares the edge.",
@@ -21,6 +21,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-28",
+      "text": "Landed in a merge train",
+      "pr": 734,
+      "train": 744,
+      "commit": "f6e6ea1ffdfb08b41042427a70b68f7aae5d8c5a"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -35,7 +44,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 734,
+      "note": "opened by NERV from coding/b-127-t01-191e8ab5"
+    }
+  ],
   "areas": [
     "library"
   ]

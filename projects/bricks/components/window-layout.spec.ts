@@ -60,6 +60,76 @@ describe('window layout math (F-037-T02)', () => {
     expect(far.get('b')).toEqual({ x: 680, y: 0, width: 320, height: 600 });
   });
 
+  describe('windows below the minimum size (B-127-T01)', () => {
+    const MIN = { width: 320, height: 200 };
+    const row = new Map<string, PxRect>(
+      [0, 1, 2, 3].map((i) => [`w${i}`, { x: i * 250, y: 0, width: 250, height: 600 }]),
+    );
+    const column = new Map<string, PxRect>(
+      [0, 1, 2, 3].map((i) => [`w${i}`, { x: 0, y: i * 150, width: 1000, height: 150 }]),
+    );
+    const inside = (r: PxRect) =>
+      r.x >= 0 &&
+      r.y >= 0 &&
+      r.x + r.width <= AREA.width + 0.01 &&
+      r.y + r.height <= AREA.height + 0.01;
+    const clean = (out: Map<string, PxRect>) => {
+      const all = [...out.values()];
+      for (const r of all) expect(inside(r)).toBe(true);
+      all.forEach((a, i) =>
+        all.slice(i + 1).forEach((b) => {
+          const apart =
+            a.x + a.width <= b.x + 0.5 ||
+            b.x + b.width <= a.x + 0.5 ||
+            a.y + a.height <= b.y + 0.5 ||
+            b.y + b.height <= a.y + 0.5;
+          expect(apart).toBe(true);
+        }),
+      );
+    };
+
+    it('keeps the left edge of the first window in the area, dragged either way', () => {
+      for (const delta of [-100, -1, 1, 100, 400])
+        clean(resizeShared(row, 'w0', 'left', delta, AREA, MIN));
+    });
+
+    it('does the same for the right edge of the last window', () => {
+      for (const delta of [-400, -100, -1, 1, 100])
+        clean(resizeShared(row, 'w3', 'right', delta, AREA, MIN));
+    });
+
+    it('does the same for the top and bottom edges', () => {
+      for (const delta of [-300, -1, 1, 300]) {
+        clean(resizeShared(column, 'w0', 'top', delta, AREA, MIN));
+        clean(resizeShared(column, 'w3', 'bottom', delta, AREA, MIN));
+      }
+    });
+
+    it('keeps a neighbour below the minimum that shares the edge from overlapping or leaving', () => {
+      const pair = new Map<string, PxRect>([
+        ['a', { x: 0, y: 0, width: 750, height: 600 }],
+        ['b', { x: 750, y: 0, width: 250, height: 600 }],
+      ]);
+      for (const delta of [-600, -100, 100, 600])
+        clean(resizeShared(pair, 'a', 'right', delta, AREA, MIN));
+      for (const delta of [-600, -100, 100, 600])
+        clean(resizeShared(pair, 'b', 'left', delta, AREA, MIN));
+    });
+
+    it('resizes windows at or above the minimum as before', () => {
+      const two = new Map<string, PxRect>([
+        ['a', { x: 0, y: 0, width: 500, height: 600 }],
+        ['b', { x: 500, y: 0, width: 500, height: 600 }],
+      ]);
+      expect(resizeShared(two, 'a', 'right', 100, AREA, MIN).get('b')).toEqual({
+        x: 600,
+        y: 0,
+        width: 400,
+        height: 600,
+      });
+    });
+  });
+
   it('a drop that would overlap moves to the nearest free place', () => {
     const other: PxRect = { x: 0, y: 0, width: 500, height: 600 };
     expect(freePlace({ x: 450, y: 0, width: 400, height: 600 }, [other], AREA)).toEqual({

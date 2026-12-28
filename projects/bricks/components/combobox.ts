@@ -366,6 +366,16 @@ export class BxCombobox {
       event.preventDefault();
       return;
     }
+    // Enter reads the combobox's own list, not the rendered listbox's: typing then Enter before a render
+    // would otherwise pick from the list as it was before the words typed (B-132-T01).
+    if (event.key === 'Enter' && this.open()) {
+      const index = this.active();
+      const option = this.listboxOptions()[index];
+      if (index < 0) return;
+      if (option && !option.disabled) this.pickOption(option);
+      event.preventDefault();
+      return;
+    }
     if (this.open() && this.listbox()?.handleKey(event.key)) {
       event.preventDefault();
     }
