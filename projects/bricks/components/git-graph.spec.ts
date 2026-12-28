@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
-import { BxGitGraph, type GitCommit, type GitGraphLabels, layoutGitGraph } from './git-graph';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  BxGitGraph,
+  type GitCommit,
+  type GitGraphLabels,
+  type GitGraphMenuRequest,
+  layoutGitGraph,
+} from './git-graph';
 
 const c = (hash: string, parents: string[], extra: Partial<GitCommit> = {}): GitCommit => ({
   hash,
@@ -63,11 +69,17 @@ describe('layoutGitGraph (F-006-T12)', () => {
         [(selected)]="selected"
         [rowHeight]="28"
         [labels]="labels()"
+        [menu]="menu()"
+        [(marked)]="marked"
+        (menuRequest)="requests.push($event)"
       />
     </div>
   `,
 })
 class Host {
+  readonly menu = signal(true);
+  readonly marked = signal<string | null>(null);
+  readonly requests: GitGraphMenuRequest[] = [];
   readonly commits = signal<readonly GitCommit[]>(HISTORY);
   readonly selected = signal<string | null>(null);
   readonly labels = signal<Partial<GitGraphLabels>>({});
@@ -144,5 +156,148 @@ describe('BxGitGraph (F-006-T12)', () => {
     expect(shown).toBeGreaterThan(5);
     expect(shown).toBeLessThan(40);
     expect(el.querySelector<HTMLElement>('.bx-gg-spacer')!.style.height).toBe(`${5000 * 28}px`);
+  });
+});
+
+describe('BxGitGraph menu and mark (F-006-T31)', () => {
+  function setup() {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const graph = f.debugElement.children[0]!.children[0]!.componentInstance as BxGitGraph;
+    graph.measure(280);
+    f.detectChanges();
+    const list = el.querySelector<HTMLElement>('[role="listbox"]')!;
+    const rows = () => el.querySelectorAll<HTMLElement>('[role="option"]');
+    return { f, el, graph, list, rows };
+  }
+  const ctx = (target: HTMLElement) => {
+    const ev = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 40,
+      clientY: 50,
+    });
+    target.dispatchEvent(ev);
+    return ev;
+  };
+
+  it('asks for a menu on a right click, selects the commit and takes the browser menu away', () => {
+    const { f, rows } = setup();
+    const ev = ctx(rows()[2]!);
+    f.detectChanges();
+    expect(ev.defaultPrevented).toBe(true);
+    expect(f.componentInstance.requests).toEqual([{ hash: 'c', ref: null, x: 40, y: 50 }]);
+    expect(f.componentInstance.selected()).toBe('c');
+  });
+
+  it('names the chip a right click was on', () => {
+    const { f, rows } = setup();
+    ctx(rows()[0]!.querySelectorAll<HTMLElement>('.bx-gg-chip')[1]!);
+    expect(f.componentInstance.requests[0]).toMatchObject({
+      hash: 'm',
+      ref: { name: 'v1.0', kind: 'tag' },
+    });
+  });
+
+  it('leaves the browser menu alone when the menu is off', () => {
+    const { f, rows } = setup();
+    f.componentInstance.menu.set(false);
+    f.detectChanges();
+    const ev = ctx(rows()[2]!);
+    expect(ev.defaultPrevented).toBe(false);
+    expect(f.componentInstance.requests).toEqual([]);
+  });
+
+  it('asks for a menu on the active commit with Shift+F10 and the menu key', () => {
+    const { f, list } = setup();
+    const key = (init: KeyboardEventInit) => {
+      const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+      list.dispatchEvent(ev);
+      f.detectChanges();
+      return ev;
+    };
+    key({ key: 'ArrowDown' });
+    const a = key({ key: 'F10', shiftKey: true });
+    const b = key({ key: 'ContextMenu' });
+    const plain = key({ key: 'F10' });
+    expect(a.defaultPrevented && b.defaultPrevented).toBe(true);
+    expect(plain.defaultPrevented).toBe(false);
+    expect(f.componentInstance.requests.map((r) => r.hash)).toEqual(['f2', 'f2']);
+    expect(f.componentInstance.requests[0]!.ref).toBeNull();
+    expect(f.componentInstance.selected()).toBe('f2');
+  });
+
+  it('asks for a menu on a long touch press, once, and not on a short one', () => {
+    vi.useFakeTimers();
+    try {
+      const { f, rows } = setup();
+      const touch = (type: string, target: HTMLElement) =>
+        target.dispatchEvent(
+          Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+            pointerType: 'touch',
+            pointerId: 1,
+            clientX: 5,
+            clientY: 6,
+          }),
+        );
+      touch('pointerdown', rows()[1]!);
+      touch('pointerup', rows()[1]!);
+      vi.advanceTimersByTime(600);
+      expect(f.componentInstance.requests).toEqual([]);
+      touch('pointerdown', rows()[1]!);
+      vi.advanceTimersByTime(600);
+      ctx(rows()[1]!);
+      expect(f.componentInstance.requests).toEqual([{ hash: 'f2', ref: null, x: 5, y: 6 }]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives the focus back to the graph with focus()', () => {
+    const { graph, list } = setup();
+    graph.focus();
+    expect(document.activeElement).toBe(list);
+  });
+
+  it('marks one commit with a word, not only a colour, and keeps it while the selection moves', () => {
+    const { f, el, rows } = setup();
+    f.componentInstance.marked.set('f2');
+    f.detectChanges();
+    const mark = rows()[1]!.querySelector('.bx-gg-mark')!;
+    expect(mark.textContent).toContain('compare from');
+    expect(el.querySelectorAll('.bx-gg-mark').length).toBe(1);
+    rows()[3]!.click();
+    f.detectChanges();
+    expect(rows()[1]!.querySelector('.bx-gg-mark')).not.toBeNull();
+    f.componentInstance.marked.set('c');
+    f.detectChanges();
+    expect(el.querySelectorAll('.bx-gg-mark').length).toBe(1);
+    expect(rows()[2]!.querySelector('.bx-gg-mark')).not.toBeNull();
+  });
+
+  it('keeps the mark while its row is scrolled away and back', () => {
+    const long: GitCommit[] = Array.from({ length: 500 }, (_, i) =>
+      c(`h${i}`, i < 499 ? [`h${i + 1}`] : []),
+    );
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.commits.set(long);
+    f.componentInstance.marked.set('h2');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const graph = f.debugElement.children[0]!.children[0]!.componentInstance as BxGitGraph;
+    graph.measure(280);
+    f.detectChanges();
+    const box = el.querySelector<HTMLElement>('.bx-gg-scroll')!;
+    const scrollTo = (top: number) => {
+      box.scrollTop = top;
+      box.dispatchEvent(new Event('scroll'));
+      f.detectChanges();
+    };
+    scrollTo(28 * 300);
+    expect(el.querySelector('.bx-gg-mark')).toBeNull();
+    expect(f.componentInstance.marked()).toBe('h2');
+    scrollTo(0);
+    expect(el.querySelector('.bx-gg-mark')).not.toBeNull();
   });
 });
