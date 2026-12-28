@@ -8,6 +8,7 @@ import {
   type ProposalAnswer,
   type ProposalLabels,
 } from './public-api';
+import type { ProposalDecision } from '@voidbrain/bricks/contract';
 
 // An invented proposal.
 const proposal = (props: Record<string, unknown> = {}) => ({
@@ -85,11 +86,21 @@ describe('proposalAnswer (F-021-T04)', () => {
 
 @Component({
   imports: [BxProposalCard],
-  template: `<bx-proposal-card [surface]="surface()" [labels]="labels()" (answered)="answers.push($event)" />`,
+  template: `<bx-proposal-card
+    [surface]="surface()"
+    [labels]="labels()"
+    [before]="before()"
+    [after]="after()"
+    [unavailable]="unavailable()"
+    (answered)="answers.push($event)"
+  />`,
 })
 class CardHost {
   readonly surface = signal<unknown>(proposal());
   readonly labels = signal<Partial<ProposalLabels>>({});
+  readonly before = signal<string | null>(null);
+  readonly after = signal<string | null>(null);
+  readonly unavailable = signal<Partial<Record<ProposalDecision, string>>>({});
   readonly answers: ProposalAnswer[] = [];
 }
 
@@ -129,6 +140,9 @@ describe('proposal card (F-021-T04)', () => {
     expect(send().disabled).toBe(true);
     await decide('accept');
     send().click();
+    // one answer per surface (F-089-T01): the next one is for a new payload
+    host.surface.set(proposal());
+    await fixture.whenStable();
     await decide('postpone');
     const date = el.querySelector<HTMLInputElement>('input[type=date]')!;
     expect(date.disabled).toBe(false);
@@ -165,6 +179,127 @@ describe('proposal card (F-021-T04)', () => {
     await fixture.whenStable();
     expect(el.querySelector('fieldset')).toBeNull();
     expect(el.textContent).toContain('Invalid surface');
+  });
+});
+
+const rows = (el: HTMLElement) =>
+  [...el.querySelectorAll('.bx-proposal-card-diff li')].map((l) =>
+    l.textContent?.replace(/\s+/g, ' ').trim(),
+  );
+const numbered = (n: number, edit?: [number, string]) =>
+  Array.from({ length: n }, (_, i) => (edit && edit[0] === i + 1 ? edit[1] : `line ${i + 1}`)).join(
+    '\n',
+  );
+
+describe('proposal card line diff from two texts (F-089-T01)', () => {
+  it('shows the changed lines with three around them and counts the lines left out in words', async () => {
+    const { fixture, el, host } = await card();
+    host.before.set(numbered(20));
+    host.after.set(numbered(20, [10, 'line ten']));
+    await fixture.whenStable();
+    expect(rows(el)).toEqual([
+      '6 lines left out',
+      'line 7',
+      'line 8',
+      'line 9',
+      'Removed: line 10',
+      'Added: line ten',
+      'line 11',
+      'line 12',
+      'line 13',
+      '7 lines left out',
+    ]);
+  });
+
+  it('says one line left out in the singular and shows what is not left out in Italian words', async () => {
+    const { fixture, el, host } = await card();
+    host.labels.set({ omitted: '{n} righe omesse', omittedOne: '1 riga omessa' });
+    host.before.set(numbered(5));
+    host.after.set(numbered(5, [5, 'x']));
+    await fixture.whenStable();
+    expect(rows(el)![0]).toBe('1 riga omessa');
+    host.before.set(numbered(20));
+    host.after.set(numbered(20, [20, 'x']));
+    await fixture.whenStable();
+    expect(rows(el)![0]).toBe('16 righe omesse');
+  });
+
+  it('shows a line over 500 characters in pieces, each marked as going on but the last', async () => {
+    const { fixture, el, host } = await card();
+    host.before.set('a'.repeat(1200));
+    host.after.set('b'.repeat(1200));
+    await fixture.whenStable();
+    const removed = el.querySelector('.bx-proposal-card-diff li.bx-proposal-card-remove')!;
+    expect([...removed.querySelectorAll('code')].map((c) => c.textContent!.length)).toEqual([
+      500, 500, 200,
+    ]);
+    expect(removed.querySelectorAll('.bx-proposal-card-more').length).toBe(2);
+    expect(removed.querySelector('.bx-proposal-card-more')?.textContent?.trim()).toBe('continues');
+  });
+
+  it('counts a final line break as a change', async () => {
+    const { fixture, el, host } = await card();
+    host.before.set('one\ntwo');
+    host.after.set('one\ntwo\n');
+    await fixture.whenStable();
+    expect(rows(el)).toEqual(['one', 'two', 'Added: empty line']);
+  });
+
+  it('shows nothing changed when the two texts are the same, and ignores the surface lines when it has two texts', async () => {
+    const { fixture, el, host } = await card();
+    expect(rows(el)).toHaveLength(3);
+    host.before.set('same');
+    host.after.set('same');
+    await fixture.whenStable();
+    expect(rows(el)).toEqual(['No changes']);
+  });
+});
+
+describe('proposal card with one answer not possible (F-089-T01)', () => {
+  it('disables that answer and reads the reason with it', async () => {
+    const { fixture, el, host } = await card();
+    host.unavailable.set({ accept: 'The review is not done' });
+    await fixture.whenStable();
+    const accept = el.querySelector<HTMLInputElement>('input[type=radio][value="accept"]')!;
+    expect(accept.disabled).toBe(true);
+    expect(el.querySelector<HTMLInputElement>('input[type=radio][value="decline"]')!.disabled).toBe(
+      false,
+    );
+    const described = accept.getAttribute('aria-describedby')!;
+    expect(el.querySelector(`#${described}`)?.textContent?.trim()).toBe('The review is not done');
+  });
+
+  it('takes back a choice already made when it becomes not possible', async () => {
+    const { fixture, el, host, send, decide } = await card();
+    await decide('accept');
+    expect(send().disabled).toBe(false);
+    host.unavailable.set({ accept: 'The review is not done' });
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLInputElement>('input[type=radio][value="accept"]')!.checked).toBe(
+      false,
+    );
+    expect(send().disabled).toBe(true);
+    host.unavailable.set({});
+    await fixture.whenStable();
+    expect(send().disabled).toBe(true);
+  });
+});
+
+describe('proposal card answers once per surface (F-089-T01)', () => {
+  it('emits one answer on a double click, and again for a new surface', async () => {
+    const { fixture, host, send, decide } = await card();
+    await decide('accept');
+    const button = send();
+    button.click();
+    button.click();
+    await fixture.whenStable();
+    expect(host.answers).toHaveLength(1);
+    expect(send().disabled).toBe(true);
+    host.surface.set(proposal());
+    await fixture.whenStable();
+    await decide('decline');
+    send().click();
+    expect(host.answers.map((a) => a.decision)).toEqual(['accept', 'decline']);
   });
 });
 

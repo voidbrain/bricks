@@ -4,9 +4,10 @@
   "parent": "B-140",
   "title": "Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex",
   "goal": "Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A pattern with the g or y flag gives the same answer every time"
+    "A pattern with the g or y flag gives the same answer every time",
+    "2026-12-28, implemented, failing test first (surface.spec.ts, B-140), on branch coding/job-b-140-t01-45327605"
   ],
   "dependsOn": [],
   "resources": [
@@ -16,6 +17,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-28",
+      "text": "Landed in a merge train",
+      "pr": 739,
+      "train": 752,
+      "commit": "a232b5fc07cf4395b8a0fe9121f4475443ff3ef8"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -24,16 +34,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 732,
       "note": "recorded"
+    },
+    {
+      "pr": 739,
+      "note": "opened by NERV from coding/b-140-t01-45327605"
     }
   ],
   "areas": [
