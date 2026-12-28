@@ -67,7 +67,7 @@ export interface SurfaceLabels {
           <bx-checklist-card [surface]="r.surface" (itemToggle)="checklistToggle.emit($event)" />
         }
         @case ('nerv-recipe-card') {
-          <bx-recipe-card [surface]="r.surface" />
+          <bx-recipe-card [surface]="r.surface" [photoSources]="photoSources()" />
         }
         @case ('nerv-image-choice-card') {
           <bx-image-choice-card
@@ -156,6 +156,8 @@ export class BxSurface {
   readonly rejectedText = input('Invalid or unauthorized surface payload rejected.');
   /** The consumer's imageUrl pattern for the image-choice surface; default relative paths only. */
   readonly imageUrlPattern = input<RegExp | undefined>(undefined);
+  /** The recipe card's images the page fetched itself, by photo address; never read from the payload. */
+  readonly photoSources = input<Readonly<Record<string, string>>>({});
   /** The image-choice "none of these" label; English default, the consumer passes its own. */
   readonly noneLabel = input('None of these');
   /** The words of the cards that take them (status, runway and on), per card. */

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 164.5 h agent + 0.5 h owner across 153 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 162 h agent + 0.5 h owner across 153 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -6771,6 +6771,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-057"></a>[✨ F-057](#top)
+
+**bx-usage-meter: a value against its limit, with a sparkline of the last minutes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~23:45 (via the coordinator): 'can we show cpu, gpu, memory and disk usage in nerv?'. Bricks first: 𖣂 NERV's host usage panel (NERV:F-215) needs one compact usage meter per metric. Bricks already has bx-meter (bar, threshold mark, tones ok, warn, danger, info, accent), bx-ring-meter (ring, threshold tick) and bx-stat, and bx-line-chart for full charts; there is no sparkline and no part that puts a meter, its limit, a state word and a recent trend together. |
+| **Reproduce** | Search on main 7b73b4b: projects/bricks/components has meter.ts, ring-meter.ts, stat.ts, line-chart.ts and no sparkline; no record or step mentions a sparkline or usage meter. |
+| **Check** | bx-sparkline and bx-usage-meter are in a release: a usage meter shows a value against its limit as a bar (bx-meter) or a ring (bx-ring-meter), the state in words (ok, high, full) and in colour tokens, and a sparkline of the recent samples; axe clean in every theme; catalogue demos; NERV:F-215-T03 can use it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-057-t02"></a>F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-057-t01"></a>F-057-T01 — bx-sparkline: a small trend line of recent samples, no axes | — | 0 h | Completed | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-057.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-057-T01: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-057-T02: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
 ### <a id="f-063"></a>[✨ F-063](#top)
 
 **Photo strip part: thumbnails with alt text and a Remove button each (Hobo gap H5)**
@@ -7621,9 +7670,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-091-T01 — bx-surface and bx-recipe-card take an optional image supplied by the page for a photo (Planned).
+💻 **→** Next: F-091-T01 — bx-surface and bx-recipe-card take an optional image supplied by the page for a photo (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -7635,8 +7684,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-091-t01"></a>F-091-T01 — bx-surface and bx-recipe-card take an optional image supplied by the page for a photo | — | 0 h | 1 h | Planned | library | [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="f-091-t01"></a>F-091-T01 — bx-surface and bx-recipe-card take an optional image supplied by the page for a photo | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -7645,7 +7694,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-091-T01: [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded. — |
+| PR / evidence | Steps: F-091-T01: [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -8093,55 +8142,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-053-T01: [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded; [PR #331](https://github.com/voidbrain/bricks/pull/331) Bricks queue batch 5; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-053-T02: [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded; [PR #624](https://github.com/voidbrain/bricks/pull/624) opened by NERV; [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-057"></a>[✨ F-057](#top)
-
-**bx-usage-meter: a value against its limit, with a sparkline of the last minutes**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-13 ~23:45 (via the coordinator): 'can we show cpu, gpu, memory and disk usage in nerv?'. Bricks first: 𖣂 NERV's host usage panel (NERV:F-215) needs one compact usage meter per metric. Bricks already has bx-meter (bar, threshold mark, tones ok, warn, danger, info, accent), bx-ring-meter (ring, threshold tick) and bx-stat, and bx-line-chart for full charts; there is no sparkline and no part that puts a meter, its limit, a state word and a recent trend together. |
-| **Reproduce** | Search on main 7b73b4b: projects/bricks/components has meter.ts, ring-meter.ts, stat.ts, line-chart.ts and no sparkline; no record or step mentions a sparkline or usage meter. |
-| **Check** | bx-sparkline and bx-usage-meter are in a release: a usage meter shows a value against its limit as a bar (bx-meter) or a ring (bx-ring-meter), the state in words (ok, high, full) and in colour tokens, and a sparkline of the recent samples; axe clean in every theme; catalogue demos; NERV:F-215-T03 can use it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-057-t02"></a>F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline | — | 0 h | 2 h | Planned | library | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-057-t01"></a>F-057-T01 — bx-sparkline: a small trend line of recent samples, no axes | — | 0 h | Completed | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-057.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-057-T01: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-057-T02: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |

@@ -159,6 +159,79 @@ describe('bx-surface', () => {
   });
 });
 
+function recipe(url: string): unknown {
+  return {
+    version: 1,
+    component: 'nerv-recipe-card',
+    props: {
+      title: 'Soup',
+      category: 'Dinner',
+      body: '1. Boil',
+      photos: [
+        { id: 'p1', url, caption: 'Pot', stepIndex: 0 },
+        { id: 'p2', url: '/api/photos/p2' },
+      ],
+    },
+  };
+}
+
+// F-091-T01: the page fetches a photo that needs its token and supplies the image; the payload's address stays checked.
+describe('bx-surface recipe photos supplied by the page', () => {
+  async function setup(surface: unknown, photoSources?: Record<string, string>) {
+    const fixture = TestBed.createComponent(BxSurface);
+    const reasons: string[] = [];
+    fixture.componentInstance.rejected.subscribe((reason) => reasons.push(reason));
+    fixture.componentRef.setInput('surface', surface);
+    if (photoSources) fixture.componentRef.setInput('photoSources', photoSources);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const sources = () => [...el.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    return { fixture, el, reasons, sources };
+  }
+
+  it('shows the supplied image for its photo and the photo address for the others', async () => {
+    const { el, reasons, sources } = await setup(recipe('/api/photos/p1'), {
+      '/api/photos/p1': 'blob:https://page.test/1',
+    });
+    expect(reasons).toEqual([]);
+    expect(sources()).toEqual(['blob:https://page.test/1', '/api/photos/p2']);
+    expect(el.querySelector('img')?.getAttribute('alt')).toBe('Pot');
+  });
+
+  it('shows the photo addresses when the page supplies nothing', async () => {
+    const { sources } = await setup(recipe('/api/photos/p1'));
+    expect(sources()).toEqual(['/api/photos/p1', '/api/photos/p2']);
+  });
+
+  it('replaces the image when one is supplied later or changed, and keeps the rest of the card', async () => {
+    const { fixture, el, sources } = await setup(recipe('/api/photos/p1'));
+    const parts = () => [...el.querySelectorAll('h3, pre, figure, img, figcaption')];
+    const before = parts();
+    const text = el.querySelector('pre')!.firstChild;
+    for (const source of ['blob:https://page.test/1', 'blob:https://page.test/2']) {
+      fixture.componentRef.setInput('photoSources', { '/api/photos/p1': source });
+      await fixture.whenStable();
+      expect(sources()).toEqual([source, '/api/photos/p2']);
+      const after = parts();
+      expect(after.length).toBe(before.length);
+      after.forEach((node, i) => expect(node).toBe(before[i]));
+      expect(el.querySelector('pre')!.firstChild).toBe(text);
+    }
+  });
+
+  for (const url of [
+    'blob:https://page.test/1',
+    'data:image/png;base64,AAAA',
+    'https://evil.test/p.png',
+  ])
+    it(`still refuses a payload whose photo address is ${url}`, async () => {
+      const { el, reasons } = await setup(recipe(url), { [url]: 'blob:https://page.test/1' });
+      expect(el.querySelector('bx-recipe-card')).toBeNull();
+      expect(el.querySelector('[role=alert]')).not.toBeNull();
+      expect(reasons.length).toBe(1);
+    });
+});
+
 function imageChoice(
   candidates: Record<string, unknown>[],
   allowNone = false,

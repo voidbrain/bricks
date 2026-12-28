@@ -7,7 +7,7 @@ import {
 } from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
-import { placeholder } from '../samples';
+import { placeholder, RECIPE_PHOTO_SOURCES } from '../samples';
 
 /** The catalogue's "Surfaces" section, loaded lazily with the page (B-020). */
 @Component({
@@ -23,6 +23,7 @@ import { placeholder } from '../samples';
           <bx-surface
             [surface]="sample.surface"
             [imageUrlPattern]="s.imagePattern"
+            [photoSources]="photoSources"
             (chosen)="s.imageChoice.set(key() + ': ' + ($event.candidateId ?? 'none'))"
           />
         </div>
@@ -61,6 +62,7 @@ import { placeholder } from '../samples';
 export class CatSurfacesSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  protected readonly photoSources = RECIPE_PHOTO_SOURCES;
   // Invented texts for the proposal card's diff.
   protected readonly proposal = computed(() => ({
     version: 1,
