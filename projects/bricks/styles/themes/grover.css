@@ -2,7 +2,8 @@
  * Theme "grover": 🌱 Grover's green look (F-008-T04, owner's choice of 2026-12-09: a Bricks theme for Grover's look):
  * pale green-grey paper, one green accent, Inter, 10 px corners, light by default and dark under data-bx-mode="dark";
  * applyThemeChoice's auto mode follows the device (as hobo, F-025-T02). Values are Grover's own
- * (apps/client/src/grover-theme.css on 2026-12-28, grover:F-020-T10), chart series included.
+ * (apps/client/src/grover-theme.css on 2026-12-28, grover:F-020-T10), chart series included,
+ * except the light --bx-warn: Grover's #a86400 is 4.31:1 on --bx-surface, under AA; #a36100 is the nearest that passes.
  */
 [data-bx-theme='grover'] {
   color-scheme: light;
@@ -16,7 +17,7 @@
   --bx-on-accent: #ffffff;
   --bx-focus: #2f7d4f;
   --bx-ok: var(--bx-accent);
-  --bx-warn: #a86400;
+  --bx-warn: #a36100;
   --bx-danger: #b3261e;
   --bx-info: #1f6391;
   --bx-on-status: #ffffff;
