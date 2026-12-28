@@ -44,6 +44,8 @@ export interface BoardLabels {
   line: string;
   /** An image item's kind word; its alt text follows it as the accessible name (F-080-T01). */
   image: string;
+  /** The button that takes a picture off the board; the picture's alt text follows it (F-080-T02). */
+  removeImage: string;
   addBox: string;
   addNote: string;
   addText: string;
@@ -102,6 +104,7 @@ const ENGLISH: BoardLabels = {
   ellipse: 'Ellipse',
   line: 'Line',
   image: 'Image',
+  removeImage: 'Remove image',
   addBox: 'Add box',
   addNote: 'Add note',
   addText: 'Add text',
@@ -144,7 +147,7 @@ const ENGLISH: BoardLabels = {
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style, colour and the sides it meets.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Delete or Backspace removes an image with its arrows, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style, colour and the sides it meets, and removes images.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -544,6 +547,19 @@ function clampSize(i: BoardItem, v: number): number {
                   }
                 </li>
               }
+              @if (!b.readOnly) {
+                @for (i of images(); track i.id) {
+                  <li class="bx-board-card-image-row">
+                    <span>{{ i.alt }}</span>
+                    <bx-icon-button
+                      size="sm"
+                      icon="close"
+                      [label]="l.removeImage + ': ' + i.alt"
+                      (pressed)="removeImage(i.id)"
+                    />
+                  </li>
+                }
+              }
             </ul>
           </details>
         } @else {
@@ -686,6 +702,14 @@ function clampSize(i: BoardItem, v: number): number {
       float: inline-start;
       padding: 0;
       flex: 1 1 12rem;
+      overflow-wrap: anywhere;
+    }
+    .bx-board-card-image-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bx-space-3);
+      min-inline-size: 0;
       overflow-wrap: anywhere;
     }
     .bx-board-card-legend {
@@ -934,6 +958,10 @@ export class BxBoardCard {
   );
   protected readonly cards = computed(
     () => this.board()?.items.filter((i) => i.kind !== 'group' && i.kind !== 'line') ?? [],
+  );
+  /** F-080-T02: the pictures, each with its remove button in the Connections list. */
+  protected readonly images = computed(
+    () => this.board()?.items.filter((i) => i.kind === 'image') ?? [],
   );
   /** F-054-T05: line items, drawn over the arrows and under the cards. */
   protected readonly shapeLines = computed(
@@ -1235,9 +1263,19 @@ export class BxBoardCard {
       const at = BOARD_LINK_STYLES.indexOf(i.style ?? 'solid');
       const style = BOARD_LINK_STYLES[(at + 1) % BOARD_LINK_STYLES.length]!;
       this.edit({ op: 'arrow', by: this.author(), id: i.id, style });
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && i.kind === 'image') {
+      event.preventDefault();
+      this.removeImage(i.id);
     } else if (event.key === 'Escape') {
       this.selected.set([]);
     }
+  }
+
+  /** F-080-T02: takes a picture and its arrows off; what had the focus goes with it, so the board takes it. */
+  protected removeImage(id: string): void {
+    if (!this.edit({ op: 'remove', by: this.author(), id })) return;
+    this.selected.update((s) => s.filter((x) => x !== id));
+    this.host.querySelector<SVGSVGElement>('svg.bx-board-card-board')?.focus();
   }
 
   /** Routing takes too long to do at each key: the arrows of a diagram follow when the keys rest. */

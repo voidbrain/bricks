@@ -1,12 +1,18 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { BxProposalCard, BxSurface } from '@voidbrain/bricks/surfaces';
+import {
+  BxBoardCard,
+  BxProposalCard,
+  BxSurface,
+  type BoardLabels,
+} from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
+import { placeholder } from '../samples';
 
 /** The catalogue's "Surfaces" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-surfaces-section',
-  imports: [BxSurface, BxProposalCard],
+  imports: [BxSurface, BxProposalCard, BxBoardCard],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Surfaces</h3>
@@ -38,6 +44,14 @@ import { CatalogueState } from '../catalogue-state';
           [before]="before"
           [after]="after"
           [unavailable]="{ accept: 'La revisione non è ancora finita.' }"
+        />
+      </div>
+      <div>
+        <h4>Board with a picture, Italian</h4>
+        <bx-board-card
+          [surface]="orto()"
+          [labels]="boardItalian"
+          [imageUrlPattern]="s.imagePattern"
         />
       </div>
     </div>
@@ -93,5 +107,85 @@ export class CatSurfacesSection {
     omitted: '{n} righe omesse',
     omittedOne: '1 riga omessa',
     send: 'Invia',
+  };
+  /** F-080-T02: an invented board whose picture the owner can take off, in Italian. */
+  protected readonly orto = computed(() => ({
+    version: 2,
+    component: 'nerv-board-card',
+    props: {
+      title: `Orto in primavera (${this.key()})`,
+      readOnly: false,
+      items: [
+        { id: 'aiuola', kind: 'box', x: 0, y: 0, w: 140, h: 60, label: 'Aiuola nord' },
+        {
+          id: 'foto',
+          kind: 'image',
+          x: 220,
+          y: 0,
+          w: 120,
+          h: 90,
+          label: '',
+          imageUrl: placeholder('#3a7d44'),
+          alt: "Foto dell'aiuola",
+        },
+      ],
+      links: [{ id: 'mostra', from: 'aiuola', to: 'foto' }],
+    },
+  }));
+  protected readonly boardItalian: BoardLabels = {
+    box: 'Riquadro',
+    note: 'Nota',
+    group: 'Gruppo',
+    text: 'Testo',
+    project: 'Progetto',
+    ellipse: 'Ellisse',
+    line: 'Linea',
+    image: 'Immagine',
+    removeImage: 'Togli immagine',
+    addBox: 'Aggiungi riquadro',
+    addNote: 'Aggiungi nota',
+    addText: 'Aggiungi testo',
+    addProject: 'Aggiungi progetto',
+    addEllipse: 'Aggiungi ellisse',
+    addLine: 'Aggiungi linea',
+    lasso: 'Lazo',
+    descriptionField: 'Descrizione',
+    zoomIn: 'Ingrandisci',
+    zoomOut: 'Riduci',
+    resetView: 'Ripristina vista',
+    labelField: 'Etichetta',
+    connections: 'Collegamenti',
+    solid: 'continua',
+    dashed: 'tratteggiata',
+    dotted: 'punteggiata',
+    styleField: 'Stile',
+    green: 'verde',
+    orange: 'arancione',
+    blue: 'blu',
+    violet: 'viola',
+    neutral: 'neutro',
+    red: 'rosso',
+    teal: 'verde acqua',
+    pink: 'rosa',
+    yellow: 'giallo',
+    lime: 'lime',
+    strong: 'forte',
+    colorField: 'Colore',
+    noColor: 'Nessuno',
+    legend: 'Legenda',
+    means: 'significa',
+    fromSideField: 'Lato iniziale',
+    toSideField: 'Lato finale',
+    centre: 'Centro',
+    n: 'Nord',
+    s: 'Sud',
+    e: 'Est',
+    w: 'Ovest',
+    instructions:
+      "Le frecce spostano un elemento (Maiusc: di più), Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista.",
+    instructionsV2:
+      "Le frecce spostano un elemento (Maiusc: di più), Alt con le frecce lo ridimensiona o sposta la fine di una linea, Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, D la descrizione di un progetto, S lo stile di una linea, Canc o Backspace toglie un'immagine con le sue frecce, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista; con il Lazo attivo, un tratto attorno agli elementi li seleziona (Maiusc aggiunge). L'elenco Collegamenti sotto la lavagna imposta stile, colore e lati di ogni freccia, e toglie le immagini.",
+    readOnlyInstructions: 'Sulla lavagna, le frecce spostano la vista.',
+    invalid: 'Contenuto non valido',
   };
 }

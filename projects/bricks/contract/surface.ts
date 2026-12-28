@@ -294,7 +294,7 @@ export interface BoardItem {
   style?: BoardLinkStyle;
   /** An image item's address: a path the image-URL pattern accepts (version 2, F-080-T01). */
   imageUrl?: string;
-  /** An image item's alt text, drawn as its accessible name (version 2, F-080-T01). */
+  /** An image item's alt text, drawn as its accessible name; its `label` is empty (version 2, F-080-T01, T02). */
   alt?: string;
   /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
   pads?: BoardPad[];
@@ -914,7 +914,7 @@ const boardSchemaLink = boardSchemaProps.properties.links.items;
 /**
  * F-054: board version 2 adds the text, project, ellipse and line kinds, a project card's icon and description and a
  * line's style, and an arrow's colour with the legend of colours (F-054-T06). Also checked in code: a line is at least
- * 20 long and no link joins it, and a colour is in the legend once.
+ * 20 long and no link joins it, a colour is in the legend once, and an image item's label is empty (F-080-T02).
  */
 export const boardSurfaceSchemaV2 = {
   ...boardSurfaceSchema,
@@ -1450,6 +1450,8 @@ function boardItem(
     throw new PropsError(
       'Invalid surface props: an image item has an imageUrl and an alt, and no other item does.',
     );
+  if (kind === 'image' && f['label'] !== '')
+    throw new PropsError('Invalid surface props: an image item has an alt text, not a label.');
   const imageUrl =
     'imageUrl' in f ? text(f['imageUrl'], 'item imageUrl', 1, BOARD_LIMITS.imageUrl) : undefined;
   if (imageUrl !== undefined && !imageUrlAllowed(imageUrl, imageUrlPattern))

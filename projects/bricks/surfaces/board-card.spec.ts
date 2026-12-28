@@ -803,4 +803,91 @@ describe('board image item (F-080-T01)', () => {
     await key(node('b'), 'Enter');
     expect(el.querySelectorAll('input').length).toBe(fields + 1);
   });
+
+  // F-080-T02
+  it('refuses a picture with a label of its own, on a surface and in an added item', () => {
+    const labelled = { ...photo, label: 'Bed 2' };
+    const reason = 'Invalid surface props: an image item has an alt text, not a label.';
+    expect(validateSurfaceResult(v2([labelled]))).toMatchObject({ ok: false, reason });
+    expect(
+      applyBoardOps(
+        { ...v2Props(), items: [] },
+        [{ op: 'add', by: 'agent', item: labelled as never }],
+        2,
+      ),
+    ).toEqual({ ok: false, reason });
+  });
+
+  describe('removed by the owner (F-080-T02)', () => {
+    const surface = (readOnly = false) => {
+      const box = { id: 'b', kind: 'box', x: 200, y: 20, w: 40, h: 40, label: 'Bed' };
+      const s = v2([photo, box]);
+      const links = [{ id: 'k', from: 'p', to: 'b', color: 'green' }];
+      return { ...s, props: { ...s.props, readOnly, links } };
+    };
+    const open = async (readOnly = false) => {
+      const r = await render();
+      r.host.surface.set(surface(readOnly));
+      await r.fixture.whenStable();
+      document.body.append(r.el);
+      const removers = () => [
+        ...r.el.querySelectorAll<HTMLButtonElement>('.bx-board-card-connections button'),
+      ];
+      return { ...r, removers };
+    };
+    type Opened = Awaited<ReturnType<typeof open>>;
+    const expectRemoved = ({ el, node, host }: Opened) => {
+      expect(host.ops).toEqual([{ op: 'remove', by: 'owner', id: 'p' }]);
+      expect(node('p')).toBeNull();
+      expect(node('b')).not.toBeNull();
+      expect(el.querySelectorAll('.bx-board-card-link')).toHaveLength(0);
+      expect(document.activeElement).toBe(el.querySelector('svg.bx-board-card-board'));
+    };
+
+    it.each(['Delete', 'Backspace'])(
+      '%s on the focused picture takes it and its arrows off',
+      async (k) => {
+        const r = await open();
+        r.node('p').focus();
+        await r.key(r.node('p'), k);
+        expectRemoved(r);
+      },
+    );
+
+    it('a button named after its alt text in the Connections list does the same', async () => {
+      const r = await open();
+      expect(r.removers().map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Remove image: Photo of the garden bed',
+      ]);
+      r.removers()[0]!.focus();
+      r.removers()[0]!.click();
+      await r.fixture.whenStable();
+      expectRemoved(r);
+      expect(r.removers()).toEqual([]);
+    });
+
+    it('a removed picture is no longer selected', async () => {
+      const r = await open();
+      await r.key(r.node('p'), ' ');
+      await r.key(r.node('p'), 'Delete');
+      expect(r.button('Group').disabled).toBe(true);
+    });
+
+    it('takes no other item off', async () => {
+      const r = await open();
+      await r.key(r.node('b'), 'Delete');
+      await r.key(r.node('b'), 'Backspace');
+      expect(r.host.ops).toEqual([]);
+      expect(r.node('b')).not.toBeNull();
+    });
+
+    it('neither shows nor works on a read-only board', async () => {
+      const r = await open(true);
+      expect(r.el.querySelector('.bx-board-card-connections-panel')).not.toBeNull();
+      expect(r.removers()).toEqual([]);
+      await r.key(r.node('p'), 'Delete');
+      expect(r.host.ops).toEqual([]);
+      expect(r.node('p')).not.toBeNull();
+    });
+  });
 });
