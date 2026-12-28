@@ -93,6 +93,8 @@
   --bx-heartbeat-trace-block-size: 24px;
   --bx-disclosure-fg: var(--bx-text);
   --bx-disclosure-indent: var(--bx-space-5);
+  --bx-disclosure-open-bg: transparent;
+  --bx-disclosure-open-padding: 0;
   --bx-alert-fg: var(--bx-text);
   --bx-alert-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-alert-radius: var(--bx-radius);

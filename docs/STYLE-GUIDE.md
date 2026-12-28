@@ -62,6 +62,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-ring-meter-size`, `--bx-ring-meter-size-sm`, `--bx-ring-meter-font-size`, `--bx-ring-meter-track` | ring meter (`bx-ring-meter`) size (32 px, `sm` 24 px), its inside text and its track (the border colour, so an empty ring shows in every theme); the tick is the meter's mark |
 | `--bx-heartbeat-trace-inline-size`, `--bx-heartbeat-trace-block-size` | heartbeat trace (`bx-heartbeat-trace`) line width it starts from (120 px; it shrinks in a narrow row) and height (24 px) |
 | `--bx-disclosure-fg`, `--bx-disclosure-indent` | disclosure (`bx-disclosure`) summary text and content indent |
+| `--bx-disclosure-open-bg`, `--bx-disclosure-open-padding` | disclosure summary line's ground and padding while open (default: none, as before; F-006-T32) |
 | `--bx-alert-fg`, `--bx-alert-padding`, `--bx-alert-radius`, `--bx-alert-tint` | inline alert (`bx-alert`) text, padding, radius, and how much of the tone tints its ground (10 %) |
 | `--bx-timeline-line`, `--bx-timeline-marker-size`, `--bx-timeline-marker-radius`, `--bx-timeline-gap`, `--bx-timeline-indent` | timeline (`bx-timeline`) line colour, marker size (8 px) and radius, gap between rows, indent that holds the line and markers |
 | `--bx-avatar-size-sm`, `--bx-avatar-size-md`, `--bx-avatar-bg`, `--bx-avatar-fg`, `--bx-avatar-border`, `--bx-avatar-radius`, `--bx-avatar-stack-gap` | avatar (`bx-avatar`) sizes (20 and 32 px), the well and initials text behind it, border, radius; the gap in a `bx-avatar-stack` |
