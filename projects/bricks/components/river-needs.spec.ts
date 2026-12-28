@@ -241,4 +241,32 @@ describe('routeNeeds (B-106)', () => {
     const ways = routeNeeds(needs, boxes, columnOf, cols, heads, [], undefined, followed);
     expect(needs.filter((_, i) => !ways[i])).toEqual([]);
   });
+
+  it("goes above a card, not round it, when only a carried step's arrowhead stands in the gap behind it", () => {
+    // B-106-T02: 28 px apart, the one track left in the second gap is 10 px beside the carried step's line, 9 px from
+    // the tip of its arrowhead at b2; the need went under b2 and up to c2 from below.
+    const cols = [56, 292, 528].map((left) => ({ left, right: left + 208 }));
+    const cards: readonly (readonly [string, number, number, number])[] = [
+      ['a1', 0, 100.6, 186.6],
+      ['b1', 1, 100.6, 186.6],
+      ['c1', 2, 100.6, 186.6],
+      ['b2', 1, 226.6, 340.6],
+      ['c2', 2, 226.6, 340.6],
+    ];
+    const boxes = new Map(
+      cards.map(([id, c, top, bottom]): [string, LineBox] => [id, { ...cols[c]!, top, bottom }]),
+    );
+    const columnOf = new Map(cards.map(([id, c]) => [id, c]));
+    const tip: LinePoint = [500, 246.6];
+    const carried: LinePoint[] = [[528, 120.6], [519, 120.6], [519, 246.6], tip];
+    const route = (taken: readonly (readonly LinePoint[])[]) =>
+      routeNeeds([{ from: 'a1', to: 'c2' }], boxes, columnOf, cols, [], taken)[0]!;
+    // Without the carried step it enters at the usual place, 20 px down.
+    expect(route([]).at(-1)).toEqual([528, 247]);
+    const way = route([carried]);
+    expect(Math.max(...way.map(([, y]) => y))).toBeLessThan(tip[1]);
+    expect(way.at(-1)![0]).toBe(528);
+    expect(way.at(-1)![1]).toBeGreaterThan(boxes.get('c2')!.top + 8);
+    expect(tip[1] - way.at(-1)![1]).toBeGreaterThanOrEqual(NEED_APART);
+  });
 });
