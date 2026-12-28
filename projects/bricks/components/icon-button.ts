@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { BxIcon } from './icon';
+import { BxPicture, type BxPictureTemplate } from './picture';
 import { clipBounds } from './clip-bounds';
 import type { ButtonSize } from './button';
 import { BxSpinnerRing } from './spinner';
@@ -32,7 +33,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'bx-icon-button',
-  imports: [BxIcon, BxSpinnerRing],
+  imports: [BxIcon, BxPicture, BxSpinnerRing],
   host: {
     '(pointerenter)': 'enter($event)',
     '(mouseenter)': 'hover()',
@@ -59,7 +60,11 @@ let nextId = 0;
       (click)="onClick($event)"
       (keydown.escape)="hide()"
     >
-      <bx-icon class="bx-icon-button-icon" [name]="icon()" />
+      @if (picture(); as picture) {
+        <bx-picture class="bx-icon-button-icon" [picture]="picture" />
+      } @else {
+        <bx-icon class="bx-icon-button-icon" [name]="icon()" />
+      }
       @if (busy()) {
         <bx-spinner-ring class="bx-icon-button-ring" />
       }
@@ -176,8 +181,10 @@ let nextId = 0;
   `,
 })
 export class BxIconButton {
-  /** The icon's name in the set (`ICON_NAMES`). */
-  readonly icon = input.required<string>();
+  /** The icon's name in the set (`ICON_NAMES`); give this or `picture`. */
+  readonly icon = input<string>('');
+  /** F-094-T02: a picture of the page's own (a template with an inline SVG) in place of `icon`; the label still names the button. */
+  readonly picture = input<BxPictureTemplate | undefined>(undefined);
   /** The button's name: its accessible name and its tooltip. */
   readonly label = input.required<string>();
   readonly kind = input<IconButtonKind>('button');
