@@ -21,17 +21,32 @@ type Monaco = typeof MonacoApi;
 /** How a diff shows its two texts. */
 export type DiffLayout = 'side-by-side' | 'inline';
 
-/** Words `bx-code-view` speaks for a marked line, in the host's language; English by default. */
+/** Every word of `bx-code-view`'s own, in the host's language; English by default. */
 export interface CodeViewLabels {
   /** Spoken before the marked line number ("Marked line 12"). */
   readonly markedLine: string;
   /** Spoken before the column number when `column` is set (", column 4"). */
   readonly column: string;
+  /** After `label`, the name of a diff's first side ("Relay change, before"). */
+  readonly before: string;
+  /** After `label`, the name of a diff's second side ("Relay change, after"). */
+  readonly after: string;
+  /** After `label`, the name of a file that is all new. */
+  readonly newFile: string;
+  /** After `label`, the name of a file that is all gone. */
+  readonly deletedFile: string;
+  /** The error line when Monaco does not load; the reason follows in brackets. */
+  readonly loadFailed: string;
 }
 
 const CODE_VIEW_LABELS: CodeViewLabels = {
   markedLine: 'Marked line',
   column: 'column',
+  before: 'before',
+  after: 'after',
+  newFile: 'new file',
+  deletedFile: 'deleted file',
+  loadFailed: 'The code view could not load',
 };
 
 /** A language Monaco knows: its id, extensions (with the dot) and exact file names. */
@@ -251,8 +266,8 @@ const NARROW_PX = 480;
   selector: 'bx-code-view',
   host: { role: 'group', '[attr.aria-label]': 'label()' },
   template: `
-    @if (error()) {
-      <p class="bx-code-view-error" role="alert">{{ error() }}</p>
+    @if (error() !== null) {
+      <p class="bx-code-view-error" role="alert">{{ words().loadFailed }} ({{ error() }}).</p>
     }
     <span class="bx-sr-only bx-code-view-status" role="status" aria-live="polite">{{
       markedText()
@@ -485,14 +500,15 @@ export class BxCodeView {
   readonly line = input<number | null>(null);
   /** Optional 1-based column on `line` to reveal and mark. */
   readonly column = input<number | null>(null);
-  /** Words spoken for a marked line, in the host's language; English by default. */
+  /** The view's own words, in the host's language; English by default. */
   readonly labels = input<Partial<CodeViewLabels>>({});
   /** The whole text after each edit in an editable view (never for a change of `code`). */
   readonly codeChange = output<string>();
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly loaded = signal<Loaded | null>(null);
-  protected readonly error = signal('');
+  /** Why Monaco did not load, in its own words; null while nothing went wrong. */
+  protected readonly error = signal<string | null>(null);
   protected readonly marked = signal<{
     readonly line: number;
     readonly column: number | null;
@@ -526,7 +542,7 @@ export class BxCodeView {
         this.loaded.set(loaded);
       } catch (e) {
         // The next view to render loads again (loadOnce forgets a failure).
-        if (!destroyed) this.error.set(`The code view could not load (${(e as Error).message}).`);
+        if (!destroyed) this.error.set((e as Error).message);
       }
     });
     effect(() => {
@@ -615,7 +631,7 @@ export class BxCodeView {
       const diff = view.createViewModel({ original: original!, modified: model });
       view.setModel(diff);
       for (const side of [view.getOriginalEditor(), view.getModifiedEditor()])
-        side.onDidChangeConfiguration(() => this.nameSides(view, untracked(this.label)));
+        side.onDidChangeConfiguration(() => untracked(() => this.nameSides(view)));
       const lineMarks = view.getModifiedEditor().createDecorationsCollection();
       loaded = { monaco, model, original, shape, view, diff, lineMarks };
     } else {
@@ -666,10 +682,12 @@ export class BxCodeView {
    * Monaco clears the names of a diff's two sides with every change of its options, its own too, such as from two
    * columns to one in a box under 900 px.
    */
-  private nameSides(diff: MonacoApi.editor.IStandaloneDiffEditor, label: string): void {
+  private nameSides(diff: MonacoApi.editor.IStandaloneDiffEditor): void {
+    const label = this.label();
+    const words = this.words();
     for (const [side, ariaLabel] of [
-      [diff.getOriginalEditor(), `${label}, before`],
-      [diff.getModifiedEditor(), `${label}, after`],
+      [diff.getOriginalEditor(), `${label}, ${words.before}`],
+      [diff.getModifiedEditor(), `${label}, ${words.after}`],
     ] as const)
       if (side.getRawOptions().ariaLabel !== ariaLabel) side.updateOptions({ ariaLabel });
   }
@@ -681,15 +699,16 @@ export class BxCodeView {
 
   private applyOptions(l: Loaded): void {
     const readOnly = !this.editable();
-    const label = this.label();
     if ('getModifiedEditor' in l.view) {
       l.view.updateOptions({ readOnly, renderSideBySide: this.diffLayout() !== 'inline' });
       l.view.getModifiedEditor().updateOptions({ tabFocusMode: readOnly });
-      this.nameSides(l.view, label);
+      this.nameSides(l.view);
       return;
     }
-    const side = { file: '', diff: '', added: ', new file', deleted: ', deleted file' }[l.shape];
-    l.view.updateOptions({ readOnly, ariaLabel: label + side, tabFocusMode: readOnly });
+    const words = this.words();
+    const side = { file: '', diff: '', added: words.newFile, deleted: words.deletedFile }[l.shape];
+    const ariaLabel = side ? `${this.label()}, ${side}` : this.label();
+    l.view.updateOptions({ readOnly, ariaLabel, tabFocusMode: readOnly });
   }
 
   private applyLine(l: Loaded, rawLine: number | null, rawColumn: number | null): void {
