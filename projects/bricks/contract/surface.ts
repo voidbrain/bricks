@@ -225,7 +225,10 @@ export interface FormSurface {
 }
 
 export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
-/** F-054: a version 2 board adds a free text label, a project card, an ellipse and a line (F-054-T05). */
+/**
+ * F-054: a version 2 board adds a free text label, a project card, an ellipse and a line (F-054-T05), an image
+ * (F-080-T01) and a freehand stroke (F-082-T01).
+ */
 export const BOARD_ITEM_KINDS_V2 = [
   ...BOARD_ITEM_KINDS,
   'text',
@@ -233,6 +236,7 @@ export const BOARD_ITEM_KINDS_V2 = [
   'ellipse',
   'line',
   'image',
+  'stroke',
 ] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
 /** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
@@ -259,11 +263,19 @@ export interface BoardPad {
   side: BoardSide;
 }
 
+/** F-082-T01: a point of a stroke, from its item's top left corner; `pressure` (0 to 1) is a pen's. */
+export interface BoardPoint {
+  x: number;
+  y: number;
+  pressure?: number;
+}
+
 /**
  * A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. Version 2 (F-054) adds a free
  * text label (`text`) and a project card (`project`: `label` is its title, with an `icon` and a `description`), and
  * (F-054-T05) an `ellipse` in its box and a `line` from (`x`, `y`) to (`x + w`, `y + h`): a line's `w` and `h` may be
  * negative or zero, its length is at least `BOARD_LIMITS.minSize`, and it has an arrow's `style`, without a head.
+ * F-082-T01 adds a freehand `stroke`: its `points` lie inside its box, whose `w` and `h` may be 0.
  */
 export interface BoardItem {
   id: string;
@@ -287,6 +299,8 @@ export interface BoardItem {
   imageUrl?: string;
   /** An image item's alt text, drawn as its accessible name (version 2, F-080-T01). */
   alt?: string;
+  /** A stroke's points in the order they were drawn (version 2, F-082-T01). */
+  points?: BoardPoint[];
   /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
   pads?: BoardPad[];
   by?: string;
@@ -378,6 +392,8 @@ export const BOARD_LIMITS = {
   /** An image item's address and alt text (version 2, F-080-T01). */
   imageUrl: 500,
   alt: 200,
+  /** A stroke's points (version 2, F-082-T01). */
+  strokePoints: 1000,
   /** A wiring board part's pads and a pad's label (F-043-T03). */
   pads: 32,
   padLabel: 40,
@@ -897,8 +913,9 @@ const boardSchemaLink = boardSchemaProps.properties.links.items;
 
 /**
  * F-054: board version 2 adds the text, project, ellipse and line kinds, a project card's icon and description and a
- * line's style, and an arrow's colour with the legend of colours (F-054-T06). Also checked in code: a line is at least
- * 20 long and no link joins it, and a colour is in the legend once.
+ * line's style, an arrow's colour with the legend of colours (F-054-T06), and a stroke with its points (F-082-T01).
+ * Also checked in code: a line is at least 20 long, a stroke's points are inside its box, no link joins either, and a
+ * colour is in the legend once.
  */
 export const boardSurfaceSchemaV2 = {
   ...boardSurfaceSchema,
@@ -930,6 +947,21 @@ export const boardSurfaceSchemaV2 = {
                 pattern: DEFAULT_IMAGE_URL_PATTERN.source,
               },
               alt: { type: 'string', minLength: 1, maxLength: 200 },
+              points: {
+                type: 'array',
+                minItems: 1,
+                maxItems: 1000,
+                items: {
+                  type: 'object',
+                  required: ['x', 'y'],
+                  additionalProperties: false,
+                  properties: {
+                    x: { type: 'number', minimum: 0, maximum: 4000 },
+                    y: { type: 'number', minimum: 0, maximum: 4000 },
+                    pressure: { type: 'number', minimum: 0, maximum: 1 },
+                  },
+                },
+              },
             },
           },
         },
@@ -1387,6 +1419,16 @@ function boardPad(raw: unknown): BoardPad {
   };
 }
 
+/** A stroke's point, inside its item's box of `w` by `h`. */
+function boardPoint(raw: unknown, w: number, h: number): BoardPoint {
+  const f = fields(raw, 'stroke point', ['x', 'y'], ['pressure']);
+  return {
+    x: boardNumber(f['x'], 'point x', 0, w),
+    y: boardNumber(f['y'], 'point y', 0, h),
+    ...('pressure' in f ? { pressure: boardNumber(f['pressure'], 'point pressure', 0, 1) } : {}),
+  };
+}
+
 function boardItem(
   raw: unknown,
   version: BoardRules,
@@ -1399,7 +1441,7 @@ function boardItem(
     version === 1
       ? ['group', 'by']
       : version === 2
-        ? ['group', 'icon', 'description', 'color', 'style', 'imageUrl', 'alt', 'by']
+        ? ['group', 'icon', 'description', 'color', 'style', 'imageUrl', 'alt', 'points', 'by']
         : ['pads', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
@@ -1433,8 +1475,10 @@ function boardItem(
     throw new PropsError(
       'Invalid surface props: item imageUrl does not match the allowed pattern.',
     );
-  // F-054-T05: a line's w and h run from its start to its end, either way.
-  const least = kind === 'line' ? -maxSize : minSize;
+  if ((kind === 'stroke') !== 'points' in f)
+    throw new PropsError('Invalid surface props: a stroke has points, and no other item does.');
+  // F-054-T05: a line's w and h run from its start to its end, either way. F-082-T01: a stroke may be flat, or a dot.
+  const least = kind === 'line' ? -maxSize : kind === 'stroke' ? 0 : minSize;
   const w = boardNumber(f['w'], 'w', least, maxSize);
   const h = boardNumber(f['h'], 'h', least, maxSize);
   if (kind === 'line' && Math.hypot(w, h) < minSize)
@@ -1456,6 +1500,13 @@ function boardItem(
     ...('style' in f ? { style: oneOf(f['style'], 'item style', BOARD_LINK_STYLES) } : {}),
     ...(imageUrl !== undefined
       ? { imageUrl, alt: text(f['alt'], 'item alt', 1, BOARD_LIMITS.alt) }
+      : {}),
+    ...('points' in f
+      ? {
+          points: list(f['points'], 'points', 1, BOARD_LIMITS.strokePoints).map((p) =>
+            boardPoint(p, w, h),
+          ),
+        }
       : {}),
     ...(pads ? { pads } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
@@ -1529,8 +1580,8 @@ export function boardProps(
   for (const l of links)
     if (!kinds.has(l.from) || !kinds.has(l.to) || l.from === l.to)
       throw new PropsError('Invalid surface props: a link joins two different items of the board.');
-    else if (kinds.get(l.from) === 'line' || kinds.get(l.to) === 'line')
-      throw new PropsError('Invalid surface props: a link never joins a line.');
+    else if ([l.from, l.to].some((id) => ['line', 'stroke'].includes(kinds.get(id)!)))
+      throw new PropsError('Invalid surface props: a link never joins a line or a stroke.');
     else
       for (const [pad, end] of [
         [l.fromPad, l.from],
@@ -1568,7 +1619,7 @@ export type BoardOp =
   | { op: 'label'; by: string; id: string; label: string }
   | { op: 'resize'; by: string; id: string; w: number; h: number }
   | { op: 'describe'; by: string; id: string; description: string }
-  /** F-080-T01: removes an image item (version 2); the other kinds have no remove yet. */
+  /** Removes an image (F-080-T01) or a stroke (F-082-T01), version 2; the other kinds have no remove yet. */
   | { op: 'remove'; by: string; id: string }
   /**
    * F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. F-054-T05: on a
@@ -1591,8 +1642,8 @@ export type BoardOp =
   | { op: 'disconnect'; by: string; id: string };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
 /**
- * F-054: a version 2 board also takes resize (any item), describe (a project card), arrow (a link) and legend;
- * F-080-T01: remove (an image item).
+ * F-054: a version 2 board also takes resize (any item but a stroke), describe (a project card), arrow (a link) and
+ * legend; remove takes an image (F-080-T01) or a stroke (F-082-T01).
  */
 export const BOARD_OP_KINDS_V2 = [
   ...BOARD_OP_KINDS,
@@ -1770,8 +1821,12 @@ export function applyBoardOps(
       if (o.op === 'add') items.push(o.item);
       else if (o.op === 'connect') links.push(o.link);
       else if (o.op === 'move') Object.assign(find(items, o.id), { x: o.x, y: o.y });
-      else if (o.op === 'resize') Object.assign(find(items, o.id), { w: o.w, h: o.h });
-      else if (o.op === 'pad') {
+      else if (o.op === 'resize') {
+        const item = find(items, o.id);
+        if (item.kind === 'stroke')
+          throw new PropsError('Invalid operation: a stroke keeps the size it was drawn in.');
+        Object.assign(item, { w: o.w, h: o.h });
+      } else if (o.op === 'pad') {
         const item = find(items, o.id);
         item.pads = [...(item.pads ?? []), o.pad];
       } else if (o.op === 'unpad') {
@@ -1781,10 +1836,10 @@ export function applyBoardOps(
         item.pads = item.pads.filter((p) => p.id !== o.pad);
       } else if (o.op === 'disconnect') links.splice(links.indexOf(find(links, o.id)), 1);
       else if (o.op === 'remove') {
-        const image = find(items, o.id);
-        if (image.kind !== 'image')
-          throw new PropsError('Invalid operation: only an image item can be removed.');
-        items.splice(items.indexOf(image), 1);
+        const item = find(items, o.id);
+        if (item.kind !== 'image' && item.kind !== 'stroke')
+          throw new PropsError('Invalid operation: only an image or a stroke can be removed.');
+        items.splice(items.indexOf(item), 1);
         for (let n = links.length - 1; n >= 0; n--)
           if (links[n]!.from === o.id || links[n]!.to === o.id) links.splice(n, 1);
       } else if (o.op === 'describe') {

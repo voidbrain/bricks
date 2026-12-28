@@ -54,7 +54,7 @@ function facing(a: BoardItem, b: BoardItem): BoardSide {
 /**
  * F-054-T07: a right-angle route for each link, from its card's edge to the other card's. Every end has its own place
  * along its side, in the order of where its arrow goes; no two routes run on top of each other and none runs through a
- * card. Routes may cross. Groups and lines are no obstacles. An arrow without a route is drawn straight: those of a side
+ * card. Routes may cross. Groups, lines and strokes are no obstacles. An arrow without a route is drawn straight: those of a side
  * with no room for them all, and every one on a map that takes too long to route.
  */
 export function boardRoutes(
@@ -296,7 +296,7 @@ export class Grid {
     private readonly most = STEPS,
   ) {
     this.track = track;
-    const cards = items.filter((i) => i.kind !== 'group' && i.kind !== 'line');
+    const cards = items.filter((i) => !['group', 'line', 'stroke'].includes(i.kind));
     // A frame is no obstacle, but one an arrow meets is on the grid.
     const met = new Set(links.flatMap((l) => [l.from, l.to]));
     const all = [...cards, ...items.filter((i) => i.kind === 'group' && met.has(i.id))];

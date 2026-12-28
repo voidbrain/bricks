@@ -53,7 +53,7 @@ export function openingShift(
   const middle = e.x + e.w / 2;
   const off = (i: BoardItem) => i.x + i.w / 2 - middle;
   const [top] = items
-    .filter((i) => i.kind !== 'group' && i.kind !== 'line')
+    .filter((i) => !['group', 'line', 'stroke'].includes(i.kind))
     .sort((a, b) => a.y - b.y || Math.abs(off(a)) - Math.abs(off(b)));
   const hidden = (e.w - frame / scale) / 2;
   if (!top || !frame || hidden <= 0) return 0;
