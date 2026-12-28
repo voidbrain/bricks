@@ -8,6 +8,7 @@ export * from './select';
 export * from './combobox';
 export * from './tag';
 export * from './toggle';
+export * from './segmented';
 export * from './language-switch';
 export * from './nav-bar';
 export * from './icon';
