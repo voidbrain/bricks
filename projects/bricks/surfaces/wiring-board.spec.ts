@@ -119,6 +119,45 @@ describe('bx-wiring-board (F-043-T03)', () => {
     expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('B-138-T01: a part and a pad with spaces in their ids are wired by key as the others', async () => {
+    const board = wiring({
+      items: [
+        {
+          id: 'motor 1',
+          kind: 'box',
+          x: 0,
+          y: 0,
+          w: 160,
+          h: 120,
+          label: 'Motor',
+          pads: [{ id: 'p 1', label: 'P1', side: 'e' }],
+        },
+        {
+          id: 'esc 2',
+          kind: 'box',
+          x: 300,
+          y: 0,
+          w: 140,
+          h: 120,
+          label: 'ESC',
+          pads: [{ id: 's 1', label: 'S1', side: 'w' }],
+        },
+      ],
+      links: [],
+    });
+    const { pad, key, host } = await render(board);
+    await key(pad('motor 1', 'p 1'), 'Enter');
+    expect(pad('motor 1', 'p 1').getAttribute('aria-pressed')).toBe('true');
+    await key(pad('esc 2', 's 1'), 'Enter');
+    expect(host.ops).toEqual([
+      {
+        op: 'connect',
+        by: 'owner',
+        link: { id: 'wire-1', from: 'motor 1', to: 'esc 2', fromPad: 'p 1', toPad: 's 1' },
+      },
+    ]);
+  });
+
   it('Escape drops a picked pad; a second press on the same pad drops it too', async () => {
     const { pad, key, host } = await render();
     await key(pad('fc', 'gnd'), ' ');
