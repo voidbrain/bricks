@@ -1,5 +1,5 @@
 import { Component, ElementRef, afterNextRender, input, signal, viewChild } from '@angular/core';
-import { BxCodeView } from '@voidbrain/bricks/code-view';
+import { BxCodeView, type CodeViewLabels } from '@voidbrain/bricks/code-view';
 import { BxButton } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -91,6 +91,18 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
         [code]="longAfter"
         [line]="24"
       />
+      <!-- F-043-T06: the view's own words in Italian, from the host. -->
+      <bx-code-view
+        data-testid="code-view-italian"
+        lang="it"
+        [label]="'Modifica al relè (' + key() + ')'"
+        fileName="relay.ts"
+        diffLayout="inline"
+        [original]="codeBefore"
+        [code]="codeAfter"
+        [line]="2"
+        [labels]="italian"
+      />
     </div>
   `,
 })
@@ -128,6 +140,16 @@ export class CatCodeViewSection {
         : `export const beaconChannel${n} = ${n}; // sample channel entry ${n}`;
     }),
   ].join('\n');
+
+  protected readonly italian: CodeViewLabels = {
+    markedLine: 'Riga segnata',
+    column: 'colonna',
+    before: 'prima',
+    after: 'dopo',
+    newFile: 'file nuovo',
+    deletedFile: 'file eliminato',
+    loadFailed: 'Impossibile caricare la vista del codice',
+  };
 
   protected jumpTo(line: number | null, column: number | null): void {
     this.markedLine.set(line);

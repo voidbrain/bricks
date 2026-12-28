@@ -214,6 +214,24 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
               label: 'Phase 2 below',
               style: 'dashed',
             },
+            {
+              // F-082-T01: a tick drawn by a pen, with its pressure.
+              id: 'tick',
+              kind: 'stroke',
+              x: 540,
+              y: 200,
+              w: 50,
+              h: 40,
+              label: 'Checked',
+              points: [
+                { x: 0, y: 20, pressure: 0.3 },
+                { x: 8, y: 30, pressure: 0.5 },
+                { x: 16, y: 40, pressure: 0.8 },
+                { x: 28, y: 24, pressure: 0.6 },
+                { x: 40, y: 10, pressure: 0.4 },
+                { x: 50, y: 0, pressure: 0.2 },
+              ],
+            },
           ],
           links: [
             {

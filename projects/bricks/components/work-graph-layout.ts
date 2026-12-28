@@ -30,6 +30,8 @@ export interface WorkGraphNode {
   project?: string;
   projectIcon?: string;
   queue?: string;
+  /** F-017-T35: the group (a queue, an area) the Tree draws the step under, in the host's words; none has no group row. */
+  group?: string;
   /** F-017-T16: who runs the step (agent, night, owner), in the host's words; the matrix can group rows by it. */
   lane?: string;
   kanban?: WorkGraphKanbanColumn;
@@ -1013,6 +1015,47 @@ export function layoutTreeRows(
   };
   for (const r of roots) walk(r, 0, null);
   return out;
+}
+
+export interface WorkGraphTreeGroup {
+  /** The nodes' `group`; null for the steps with none. */
+  group: string | null;
+  rows: WorkGraphTreeRow[];
+}
+
+/**
+ * F-017-T35: tree rows under their node's `group`, the groups in the order of their first step (steps with no group
+ * first). A row is indented under its parent only inside the same group; the others start their own branch, by rank.
+ */
+export function groupTreeRows(rows: readonly WorkGraphTreeRow[]): WorkGraphTreeGroup[] {
+  const branches = new Map<string | null, WorkGraphTreeRow[][]>();
+  const placed = new Map<string, { row: WorkGraphTreeRow; branch: WorkGraphTreeRow[] }>();
+  for (const { node, parentId } of rows) {
+    const group = node.group ?? null;
+    const above = parentId === null ? undefined : placed.get(parentId);
+    const parent = above && (above.row.node.group ?? null) === group ? above : null;
+    const row = {
+      node,
+      depth: parent ? parent.row.depth + 1 : 0,
+      parentId: parent ? parentId : null,
+      hasChildren: false,
+    };
+    const branch = parent?.branch ?? [];
+    branch.push(row);
+    placed.set(node.id, { row, branch });
+    if (parent) parent.row.hasChildren = true;
+    else branches.set(group, [...(branches.get(group) ?? []), branch]);
+  }
+  const first = (g: WorkGraphTreeGroup) =>
+    g.group === null ? -Infinity : Math.min(...g.rows.map((r) => r.node.rank));
+  return [...branches]
+    .map(([group, list]) => ({
+      group,
+      rows: list
+        .sort(([a], [b]) => a!.node.rank - b!.node.rank || a!.node.id.localeCompare(b!.node.id))
+        .flat(),
+    }))
+    .sort((a, b) => first(a) - first(b) || (a.group ?? '').localeCompare(b.group ?? ''));
 }
 
 export interface WorkGraphListRow {

@@ -119,6 +119,45 @@ describe('bx-wiring-board (F-043-T03)', () => {
     expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('B-138-T01: a part and a pad with spaces in their ids are wired by key as the others', async () => {
+    const board = wiring({
+      items: [
+        {
+          id: 'motor 1',
+          kind: 'box',
+          x: 0,
+          y: 0,
+          w: 160,
+          h: 120,
+          label: 'Motor',
+          pads: [{ id: 'p 1', label: 'P1', side: 'e' }],
+        },
+        {
+          id: 'esc 2',
+          kind: 'box',
+          x: 300,
+          y: 0,
+          w: 140,
+          h: 120,
+          label: 'ESC',
+          pads: [{ id: 's 1', label: 'S1', side: 'w' }],
+        },
+      ],
+      links: [],
+    });
+    const { pad, key, host } = await render(board);
+    await key(pad('motor 1', 'p 1'), 'Enter');
+    expect(pad('motor 1', 'p 1').getAttribute('aria-pressed')).toBe('true');
+    await key(pad('esc 2', 's 1'), 'Enter');
+    expect(host.ops).toEqual([
+      {
+        op: 'connect',
+        by: 'owner',
+        link: { id: 'wire-1', from: 'motor 1', to: 'esc 2', fromPad: 'p 1', toPad: 's 1' },
+      },
+    ]);
+  });
+
   it('Escape drops a picked pad; a second press on the same pad drops it too', async () => {
     const { pad, key, host } = await render();
     await key(pad('fc', 'gnd'), ' ');
@@ -270,6 +309,82 @@ describe('bx-wiring-board (F-043-T03)', () => {
       'Flight controller M1 to ESC GND',
     );
     expect(el.querySelector('.bx-wiring-board-wiring-list')!.textContent).toContain(warning);
+  });
+
+  it('F-043-T04: a tone shows as a mark with its own sign, is named in a legend and said in words', async () => {
+    const plain = await render();
+    expect(plain.el.querySelector('.bx-wiring-board-tones, .bx-wiring-board-tone-mark')).toBeNull();
+    TestBed.resetTestingModule();
+    const [fc, esc] = wiring().items;
+    const { el, part, pad } = await render(
+      wiring({
+        items: [
+          { ...fc!, tone: 'danger' },
+          { ...esc!, pads: [{ ...esc!.pads![0]!, tone: 'warn' }, esc!.pads![1]!] },
+        ],
+        links: [{ ...wiring().links[0]!, kind: 'signal', warning: 'Check it', tone: 'ok' }],
+      }),
+    );
+    const legend = [...el.querySelectorAll('.bx-wiring-board-tones li')];
+    expect(legend.map((li) => li.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      '✓ Good',
+      '? To check',
+      '× Damaged',
+    ]);
+    expect(part('fc').getAttribute('data-tone')).toBe('danger');
+    expect(part('fc').textContent).toContain('×');
+    expect(part('fc').getAttribute('aria-label')).toBe('Part: Flight controller, 2 pads, damaged');
+    expect(part('esc').getAttribute('data-tone')).toBeNull();
+    expect(pad('esc', 's1').getAttribute('data-tone')).toBe('warn');
+    expect(pad('esc', 's1').textContent).toContain('?');
+    expect(pad('esc', 's1').getAttribute('aria-label')).toBe('Pad S1 of ESC, west, to check');
+    // The wire keeps its kind and its warning, and the tone has its own mark beside the warning's.
+    const wire = el.querySelector('path[data-wire-id="w1"]')!;
+    expect(wire.getAttribute('data-kind')).toBe('signal');
+    expect(wire.getAttribute('aria-label')).toBe(
+      'Flight controller M1 to ESC S1: signal and data, good. Warning: Check it',
+    );
+    const under = el.querySelector('path.bx-wiring-board-wire-tone')!;
+    expect(under.getAttribute('data-tone')).toBe('ok');
+    expect(under.getAttribute('d')).toBe(wire.getAttribute('d'));
+    const marks = el.querySelectorAll('.bx-wiring-board-warning-mark, .bx-wiring-board-wire-mark');
+    expect(new Set([...marks].map((m) => m.getAttribute('transform'))).size).toBe(2);
+    const list = el
+      .querySelector('.bx-wiring-board-wiring-list')!
+      .textContent!.replace(/\s+/g, ' ');
+    expect(list).toContain('Flight controller: damaged');
+    expect(list).toContain('S1 (west): to check');
+  });
+
+  it('F-043-T04: the wiring list sets and takes off a tone; a read-only board has no such form', async () => {
+    const { el, part, pad, button, select, fixture, host } = await render();
+    const mark = async (what: string, tone: string) => {
+      await select('tone-of', what);
+      await select('tone', tone);
+      button('Set mark').click();
+      await fixture.whenStable();
+    };
+    await mark('part fc', 'danger');
+    expect(host.ops.at(-1)).toEqual({ op: 'tone', by: 'owner', id: 'fc', tone: 'danger' });
+    expect(part('fc').getAttribute('data-tone')).toBe('danger');
+    await mark('pad esc gnd', 'info');
+    expect(host.ops.at(-1)).toEqual({
+      op: 'tone',
+      by: 'owner',
+      id: 'esc',
+      pad: 'gnd',
+      tone: 'info',
+    });
+    expect(pad('esc', 'gnd').getAttribute('data-tone')).toBe('info');
+    await mark('wire w1', 'warn');
+    expect(host.ops.at(-1)).toEqual({ op: 'tone', by: 'owner', id: 'w1', tone: 'warn' });
+    await mark('part fc', '');
+    expect(host.ops.at(-1)).toEqual({ op: 'tone', by: 'owner', id: 'fc', tone: null });
+    expect(part('fc').getAttribute('data-tone')).toBeNull();
+    TestBed.resetTestingModule();
+    const ro = await render(wiring({ readOnly: true }));
+    expect(ro.el.querySelector('select[name="tone-of"]')).toBeNull();
+    expect(el).not.toBe(ro.el);
   });
 
   it('F-090-T03: a wire is picked by key on a read-only board, said in words, and let go again', async () => {

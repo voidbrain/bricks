@@ -155,6 +155,62 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
       }
   });
 
+  test('F-043-T04: each tone draws in its token with its own sign, clear of labels and warnings, in every theme and mode', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTheme(page, 'variant', 'wiring-board');
+    const preview = page.locator('[data-testid="variant-preview"]');
+    const demo = preview.locator('[data-testid="wiring-tones"]');
+    await expect(demo.locator('.bx-wiring-board-tones li')).toHaveCount(4);
+    for (const theme of THEMES)
+      for (const mode of MODES) {
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        const seen = await demo.evaluate((el) => {
+          const probe = el.appendChild(document.createElement('i'));
+          const token = (name: string) => {
+            probe.style.color = `var(--bx-${name})`;
+            return getComputedStyle(probe).color;
+          };
+          const marks = [
+            ...el.querySelectorAll('.bx-wiring-board-tone-mark, .bx-wiring-board-pad[data-tone]'),
+          ];
+          const wrong = marks
+            .filter(
+              (m) =>
+                getComputedStyle(m.querySelector('circle')!).fill !==
+                token(m.getAttribute('data-tone')!),
+            )
+            .map((m) => m.outerHTML);
+          const signs = [...el.querySelectorAll('.bx-wiring-board-tone-sign')].map((s) =>
+            s.textContent!.trim(),
+          );
+          probe.remove();
+          const boxes = marks.map((m) => m.querySelector('circle')!.getBoundingClientRect());
+          const others = [
+            ...el.querySelectorAll(
+              '.bx-wiring-board-pad-label, .bx-wiring-board-part-label, .bx-wiring-board-warning-mark',
+            ),
+          ].map((n) => n.getBoundingClientRect());
+          const covered = boxes.filter((a) =>
+            others.some(
+              (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+            ),
+          ).length;
+          return { marks: marks.length, wrong, signs, covered };
+        });
+        expect.soft(seen, `${theme} ${mode}`).toEqual({
+          marks: 12,
+          wrong: [],
+          signs: ['✓', '?', '×', 'i'],
+          covered: 0,
+        });
+      }
+  });
+
   for (const width of [1440, 390])
     test(`F-090-T03: every wire keeps its own lane, clear of parts and labels, at ${width} px`, async ({
       page,
@@ -377,7 +433,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
   });
 
   for (const theme of LAYOUT_THEMES)
-    test(`axe passes on the drawing, wide and phone, in ${theme}, light and dark`, async ({
+    test(`axe passes on the drawing, wide and phone, and its marks (F-043-T04), in ${theme}, light and dark`, async ({
       page,
     }) => {
       await openTheme(page, 'variant', 'wiring-board');
@@ -392,6 +448,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
           .include('[data-testid="variant-preview"] [data-testid="wiring-drawing-wide"]')
           .include('[data-testid="variant-preview"] [data-testid="wiring-drawing-phone"]')
           .include('[data-testid="variant-preview"] [data-testid="wiring-warning"]')
+          .include('[data-testid="variant-preview"] [data-testid="wiring-tones"]')
           .analyze();
         expect(
           results.violations.map((v) => `${v.id}: ${v.nodes[0]!.target.join(' ')}`),
