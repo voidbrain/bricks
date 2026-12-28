@@ -21,6 +21,7 @@ import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxBadge } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
+import { BxLevelBars, type BxLevel } from './level-bars';
 import { BxMeter, type MeterSegment } from './meter';
 import { BxPopover } from './popover';
 import { projectPrefix } from './project-prefix';
@@ -275,6 +276,8 @@ export interface RiverPoolStep {
   readonly areaStyle?: WorkGraphAreaStyle | null;
   /** The hours, in the host's words ("2 h"). */
   readonly meta?: string;
+  /** F-102-T01: a level as small bars after the hours. */
+  readonly level?: BxLevel;
   /** The owner's step: drawn 🧑, and said in words. F-074-T01: a kind draws 🧑‍🔧 to do or 🤔 to decide. */
   readonly owner?: boolean | OwnerKind;
   /** Batches or pool steps it needs: a line to it ends at its chip. */
@@ -641,6 +644,7 @@ const LATE = 300;
     BxBatchBand,
     BxDisclosure,
     BxIcon,
+    BxLevelBars,
     BxMeter,
     BxPopover,
     BxStepCard,
@@ -1263,6 +1267,9 @@ const LATE = 300;
         <span class="bx-rv-chip-title" [class.bx-sr-only]="flow">{{ s.title }}</span>
         @if (s.meta) {
           &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
+        }
+        @if (s.level) {
+          &ngsp;<bx-level-bars class="bx-rv-chip-meta" [level]="s.level" />
         }
         @if (ownerMark(s); as mark) {
           &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">{{ mark.face }}</span>
@@ -2432,7 +2439,9 @@ export class BxRiver implements DoCheck {
   private readonly poolSteps = computed(() => this.pool().flatMap((g) => g.steps ?? []));
   protected readonly prefixOf = projectPrefix;
   protected chipTitle(s: RiverPoolStep): string {
-    return [s.projectLabel, s.area, `${s.id} ${s.title}`, s.meta].filter(Boolean).join(' · ');
+    return [s.projectLabel, s.area, `${s.id} ${s.title}`, s.meta, s.level?.label]
+      .filter(Boolean)
+      .join(' · ');
   }
   protected areaToken(style: WorkGraphAreaStyle): string {
     return AREA_COLOR_TOKEN[style.colorSlot];
