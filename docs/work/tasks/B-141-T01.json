@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-141-T01",
+  "parent": "B-141",
+  "title": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
+  "goal": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
+  "status": "planned",
+  "acceptance": [
+    "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs"
+  ],
+  "dependsOn": [
+    "B-141-T02"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "contract:agents-md",
+    "docs/agents/areas.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 732,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
