@@ -60,9 +60,9 @@ function make(inputs: Record<string, unknown> = {}) {
 
 /**
  * B-106: the queues side by side with a 40 px gap and every batch in a row of its own, for what is drawn between them.
- * `height` is each card's, read anew at each measure.
+ * `height` is each card's, read anew at each measure; `gap` is between the queues.
  */
-function laidOut(work: () => void, height: () => number = () => 90): void {
+function laidOut(work: () => void, height: () => number = () => 90, gap = 40): void {
   const box = (left: number, top: number, width: number, tall: number) =>
     ({ left, top, width, height: tall, right: left + width, bottom: top + tall }) as DOMRect;
   const mock = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
@@ -71,10 +71,10 @@ function laidOut(work: () => void, height: () => number = () => 90): void {
     if (this.matches('.bx-rv')) return box(0, 0, 1100, 4000);
     const col = this.closest('.bx-rv-col');
     const at = col ? [...col.parentElement!.children].indexOf(col) : -1;
-    if (this === col) return box(56 + at * 240, 0, 200, 4000);
+    if (this === col) return box(56 + at * (200 + gap), 0, 200, 4000);
     if (this.matches('[data-batch-id]')) {
       const row = [...this.closest('.bx-rv')!.querySelectorAll('[data-batch-id]')].indexOf(this);
-      return box(56 + at * 240, 100 + row * (height() + 30), 200, height());
+      return box(56 + at * (200 + gap), 100 + row * (height() + 30), 200, height());
     }
     if (this.matches('[data-pool-step]')) return box(56, 3000, 100, 20);
     return box(0, 0, 0, 0);
@@ -1240,6 +1240,10 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
     [...el.querySelectorAll('.bx-rv-head-mark')].map((m) =>
       ['data-colour', 'data-long', 'data-shown'].map((a) => m.getAttribute(a)).join('|'),
     );
+  const described = (el: HTMLElement, selector: string) => {
+    const id = el.querySelector(selector)!.getAttribute('aria-describedby');
+    return id && el.querySelector(`[id="${id}"]`)!.textContent!.trim();
+  };
   const classes = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll(`.bx-wg-line.bx-dependency-lines-${name}`)]
       .map((l) => l.getAttribute('data-line'))
@@ -1282,8 +1286,10 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(name('b1->a2')).toMatch(/: A2 waits: S-2 needs S-1$/);
       expect(name('a1->a2')).toMatch(/: starts when A1 ends$/);
       expect(name('a1->b2')).toBe('Line from a1 to b2');
-      const card = [...el.querySelectorAll('.bx-rv-card-why')].map((p) => p.textContent);
-      expect(card).toEqual(['starts when A1 ends', 'A2 waits: S-2 needs S-1']);
+      // B-105-T02 (deliberate change): the card says each of its lines, where it goes too.
+      expect(described(el, '[data-batch-id="a2"] button')).toBe(
+        'Line from A2 to A1: starts when A1 ends. Line from B1 to A2: A2 waits: S-2 needs S-1. Line from A2 to B3',
+      );
       // New words from the host on the same lines.
       fixture.componentRef.setInput('batches', [
         a1!,
@@ -1293,6 +1299,51 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       ]);
       settle(fixture);
       expect(name('a1->a2')).toMatch(/: waits for the queue$/);
+    }));
+
+  // B-105-T02: with a plan of a live size the lines were 16 more stops.
+  it('has no keyboard stop on a line: the card is the stop, and says where its lines go and why, drawn yet or not', () =>
+    laidOut(() => {
+      const { fixture, el } = make({
+        queues: ['A', 'B'],
+        batches: waiting.map((b) =>
+          b.id === 'b2' ? { ...b, needReasons: { a1: 'S-4 needs S-1' } } : b,
+        ),
+        pool: [
+          {
+            id: 'g',
+            label: 'later',
+            steps: [{ id: 'S-9', title: 'Later', dependsOn: ['b3'], needReasons: { b3: 'last' } }],
+          },
+        ],
+        returns: [
+          {
+            kind: 'fix',
+            what: '#507',
+            from: { id: 'lb-1', label: '#507' },
+            to: { id: 'a2', label: 'A2' },
+            reason: 'browser 3 failed',
+          },
+        ],
+      });
+      settle(fixture);
+      const b2 = '[data-batch-id="b2"] button';
+      const said = 'Line from B2 to B1. Line from B3 to B2. Line from A1 to B2: S-4 needs S-1';
+      // Said before the focus draws the line.
+      expect(el.querySelector('[data-line="a1->b2"]')).toBeNull();
+      expect(described(el, b2)).toBe(said);
+      expect(described(el, '[data-pool-step="S-9"]')).toBe('Line from B3 to S-9: last');
+      expect(described(el, '[data-batch-id="a2"] button')).toContain(
+        'Line from #507 to A2, #507: browser 3 failed',
+      );
+      document.body.append(el);
+      el.querySelector<HTMLElement>(b2)!.focus();
+      settle(fixture);
+      expect(classes(el, 'lit')).toEqual(['a1->b2', 'b1->b2', 'b2->b3']);
+      expect(described(el, b2)).toBe(said);
+      const stops = [...el.querySelectorAll('[data-line]')].map((l) => l.getAttribute('tabindex'));
+      expect(new Set(stops)).toEqual(new Set(['-1']));
+      el.remove();
     }));
 
   it('shows the marks only while a coloured line is drawn, and has none where no batch waits', () =>
@@ -1519,7 +1570,8 @@ describe('BxRiver dependency lines (B-040)', () => {
         const marker = el.querySelector(`marker[id="${id}"]`);
         expect(marker?.querySelector('path')?.getAttribute('d')).toBe('M 0 1 L 10 5 L 0 9 z');
         expect(line.getAttribute('role')).toBe('button');
-        expect(line.getAttribute('tabindex')).toBe('0');
+        // B-105-T02 (deliberate change): its cards are the keyboard stops.
+        expect(line.getAttribute('tabindex')).toBe('-1');
       }
       expect(el.querySelector('.bx-rv-lines')?.hasAttribute('aria-hidden')).toBe(false);
       const ab = el.querySelector('.bx-wg-line[data-line="a2->b1"]')!;
@@ -2952,6 +3004,54 @@ describe('BxRiver landing slot (F-033-T49)', () => {
     const slot = (f.nativeElement as HTMLElement).querySelector('.bx-rv-landing-slot')!;
     expect(slot.matches(':empty')).toBe(true);
     expect(getComputedStyle(slot).display).toBe('none');
+  });
+});
+
+// B-106-T05: with the lines off, a picked card whose line has no room even at the closer distance says what it waits on.
+describe('BxRiver words on a picked card with no room for its line (B-106-T05)', () => {
+  const said = (el: HTMLElement) =>
+    [...el.querySelectorAll('bx-batch-band')].flatMap((b) =>
+      /waits on [AB]\d/.test(b.textContent!.replace(/\s+/g, ' '))
+        ? [`${b.getAttribute('data-batch-id')} ${/waits on\s+([AB]\d)/.exec(b.textContent!)![1]}`]
+        : [],
+    );
+  const lines = (el: HTMLElement) => el.querySelectorAll('[data-line="a2->b1"]').length;
+
+  it('names the batch it waits on in a full gap, and the words go with the pick', () => {
+    laidOut(
+      () => {
+        const { fixture, el } = make({ allLines: false });
+        const pick = (id: string | null) => {
+          fixture.componentRef.setInput('selected', id);
+          fixture.detectChanges();
+        };
+        expect(said(el)).toEqual([]);
+        pick('b1');
+        expect(lines(el)).toBe(0);
+        expect(said(el)).toEqual(['b1 A2']);
+        // The batch waited for is not the one that waits: nothing is said on either card.
+        pick('a2');
+        expect(said(el)).toEqual([]);
+        pick('b1');
+        pick(null);
+        expect(said(el)).toEqual([]);
+      },
+      undefined,
+      8,
+    );
+  });
+
+  it('says nothing where the line has room, nor for a host that says it itself', () => {
+    laidOut(() => {
+      const { el } = make({ allLines: false, selected: 'b1' });
+      expect(lines(el)).toBeGreaterThan(0);
+      expect(said(el)).toEqual([]);
+    });
+    laidOut(
+      () => expect(said(make({ selected: 'b1', waitsWords: false }).el)).toEqual([]),
+      undefined,
+      8,
+    );
   });
 });
 

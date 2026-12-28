@@ -4,11 +4,12 @@
   "parent": "F-054",
   "title": "Board: a tight second row still gets its arrows around the cards",
   "goal": "The diagram look keeps every arrow off the cards when the map grows by 8 to 12 projects in a second row",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Measured 2026-12-22 at 7b0a6a31 on a 12-card, 57-arrow map with new cards (190 by 62, five arrows each) 78 units under the last row, six to a row and 28 units between rows: with 3 and 5 more every arrow is routed and none crosses a card; with 8 more (97 arrows) two arrows cross two cards and six runs lie on another; with 12 more (117 arrows) the steps run out before each arrow has a route and all go straight. To the right of the row instead, 8 more are clean and 12 more leave one overfull side straight. No open step covers it (searched F-054, F-080, F-082)",
     "Specs committed failing first for 8 and 12 more in the second row: no arrow through a card or on another, or the arrows with no room drawn straight while the rest stay routed",
-    "Routing the map takes no longer than the present limit of STEPS allows; the present specs pass unchanged"
+    "Routing the map takes no longer than the present limit of STEPS allows; the present specs pass unchanged",
+    "2026-12-28: implemented on branch coding/f-054-t10-262db197 (hours left: 0). A card is no way through and a point another route turns at or runs along is not used; an arrow with no way stays straight. A finer grid takes half the steps and the coarse grid the rest. 8 more: 85 of 97 routed, 12 more: 50 of 117, none through a card or on another. The router specs ran with vitest alone, not through ng (its config file is out of the job's reach), so the browser and component specs wait for CI."
   ],
   "dependsOn": [],
   "resources": [
@@ -18,6 +19,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-28",
+      "text": "Landed in a merge train",
+      "pr": 741,
+      "train": 751,
+      "commit": "c12a8e2ca0e1a22d997da9cb2dbb8fbd07839680"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -32,7 +42,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 741,
+      "note": "opened by NERV from coding/f-054-t10-262db197"
+    }
+  ],
   "areas": [
     "library"
   ]
