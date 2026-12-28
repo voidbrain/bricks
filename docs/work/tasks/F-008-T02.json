@@ -12,7 +12,8 @@
   ],
   "dependsOn": [
     "F-008-T01",
-    "F-004-T06"
+    "F-004-T06",
+    "F-008-T04"
   ],
   "resources": [
     "docs/adoption/**",
