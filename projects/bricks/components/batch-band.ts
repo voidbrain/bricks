@@ -3,6 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
+import { BxLevelBars, type BxLevel } from './level-bars';
 import { BxMeter, type MeterTone } from './meter';
 import { BxPopover } from './popover';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
@@ -150,6 +151,8 @@ export interface BatchBandItem {
   readonly note?: string;
   /** F-033-T70: a line of its own before the note, in the host's words ("Steps finished"). */
   readonly noteLead?: string;
+  /** F-102-T01: the batch's level, bars and words on a line of its own before the note; zoomed out, in the name. */
+  readonly level?: BxLevel;
   /** B-106-T07: the whole text of a `note` the host has shortened: shown on hover and in the popover a press opens. */
   readonly noteFull?: string;
 }
@@ -169,7 +172,16 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
  */
 @Component({
   selector: 'bx-batch-band',
-  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxPopover, BxStepCard],
+  imports: [
+    NgTemplateOutlet,
+    BxBadge,
+    BxDisclosure,
+    BxIcon,
+    BxLevelBars,
+    BxMeter,
+    BxPopover,
+    BxStepCard,
+  ],
   host: {
     '[attr.data-status]': 'batch().status',
     '[attr.data-genes]': 'genes() || null',
@@ -277,6 +289,12 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           </li>
         }
       </ul>
+    }
+    @if (!genes() && batch().level; as level) {
+      <p class="bx-bb-level" [attr.title]="level.label">
+        <bx-level-bars silent [level]="level" />
+        <span>{{ level.label }}</span>
+      </p>
     }
     @if (batch().noteLead && !genes() && (!stacked() || stackedNote())) {
       <p class="bx-bb-note-lead" [attr.title]="batch().noteLead">{{ batch().noteLead }}</p>
@@ -602,6 +620,21 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         display: none;
       }
     }
+    .bx-bb-level {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0 var(--bx-space-2);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
+    .bx-bb-level > span {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .bx-bb-note-lead {
       margin: 0;
       padding: 0 var(--bx-space-2);
@@ -916,9 +949,12 @@ export class BxBatchBand {
   // B-013: the name starts with the words the band shows, in their order (zoomed out, or with `showQueue` off, the
   // queue is not shown, so it comes last or follows the status), so it contains the visible text.
   protected readonly name = computed(() => {
-    const { label, queue, time } = this.batch();
+    const { label, queue, time, level } = this.batch();
     const counts = [this.doneText(), this.hoursText()].filter(Boolean);
-    if (this.genes()) return [label, this.statusWord(), queue, ...counts].join(', ');
+    if (this.genes())
+      return [label, this.statusWord(), queue, ...counts, ...(level ? [level.label] : [])].join(
+        ', ',
+      );
     const words = [this.statusWord(), ...(time ? [time] : []), ...counts];
     return (this.showQueue() ? [label, queue, ...words] : [label, ...words, queue]).join(', ');
   });

@@ -190,11 +190,13 @@ export function resizeShared(
       key !== id && touches(o) && Math.abs((far ? o[axis] : o[axis] + o[size]) - line) <= EPSILON,
   );
   // How far the line may go: this window and each partner keep `min`, and the line stays in the area.
-  let lo = far ? self[axis] + min[size] : 0;
-  let hi = far ? area[size] : self[axis] + self[size] - min[size];
+  // A window already below `min` may not shrink further, but is never pushed out of the area for it (B-127-T01).
+  const keep = (o: PxRect) => Math.min(min[size], o[size]);
+  let lo = far ? self[axis] + keep(self) : 0;
+  let hi = far ? area[size] : self[axis] + self[size] - keep(self);
   for (const [, o] of partners) {
-    if (far) hi = Math.min(hi, o[axis] + o[size] - min[size]);
-    else lo = Math.max(lo, o[axis] + min[size]);
+    if (far) hi = Math.min(hi, o[axis] + o[size] - keep(o));
+    else lo = Math.max(lo, o[axis] + keep(o));
   }
   const next = Math.min(Math.max(line + delta, lo), hi);
   const moved = next - line;
