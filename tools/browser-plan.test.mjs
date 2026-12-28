@@ -130,6 +130,55 @@ const job = (name) => {
   return lines.slice(start, end === -1 ? undefined : end).join('\n');
 };
 
+test("a pull request is planned by main's copy of the planner, and runs everything without its answer (B-139)", () => {
+  const step = job('plan').split('- name: ').find((s) => s.startsWith('Which browser jobs'));
+  const script = step.slice(step.indexOf(' run: ') + 6).replace(/^\|\n/, '').replaceAll(/^ {10}/gm, '');
+  const dir = mkdtempSync(join(tmpdir(), 'browser-plan-step-'));
+  const [repo, output] = [join(dir, 'repo'), join(dir, 'output')];
+  // Without the caller's GIT_DIR and the like, which would point these commands at the real repository.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a], { cwd: repo, encoding: 'utf8', env });
+  const says = (answer) =>
+    `import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.GITHUB_OUTPUT, 'browser=${answer}\\n');\n`;
+  // The last `browser` the step sets counts, as on GitHub.
+  const choice = (event) => {
+    writeFileSync(output, '');
+    const ran = spawnSync('bash', ['-e', '-c', script], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: {
+        PATH: `${dirname(process.execPath)}:${process.env.PATH}`,
+        RUNNER_TEMP: dir,
+        GITHUB_OUTPUT: output,
+        GITHUB_EVENT_NAME: event,
+      },
+    });
+    assert.equal(ran.status, 0, ran.stderr);
+    return readFileSync(output, 'utf8').trim().split('\n').at(-1);
+  };
+  const mainHas = (planner) => {
+    writeFileSync(join(repo, 'tools/browser-plan.mjs'), planner);
+    git('add', '-A');
+    git('commit', '-qm', 'main');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    writeFileSync(join(repo, 'tools/browser-plan.mjs'), says('none'));
+  };
+  try {
+    mkdirSync(join(repo, 'tools'), { recursive: true });
+    git('init', '-q', '-b', 'work');
+    mainHas(says('of-main'));
+    assert.equal(choice('pull_request'), 'browser=of-main');
+    assert.equal(choice('push'), 'browser=none', 'a push runs the copy it checked out');
+    mainHas(`${says('none')}throw new Error('broken');\n`);
+    assert.equal(choice('pull_request'), 'browser=full', "main's copy fails");
+    git('update-ref', '-d', 'refs/remotes/origin/main');
+    assert.equal(choice('pull_request'), 'browser=full', "main's copy is not there");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the browser jobs run unless the plan says none, and are the ones a full run is known by', () => {
   assert.match(job('browser'), /^ {4}needs: plan$/m);
   assert.match(job('browser'), /^ {4}if: needs\.plan\.outputs\.browser != 'none'$/m);
