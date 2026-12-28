@@ -4,9 +4,10 @@
   "parent": "B-084",
   "title": "Deal the catalogue's browser tests in turn over the seven shards",
   "goal": "Part 4 of B-084-T06",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Every test runs in exactly one shard, checked by a test; the longest and shortest shard of the first run are recorded against 16.4 and 5.5 min"
+    "Every test runs in exactly one shard, checked by a test; the longest and shortest shard of the first run are recorded against 16.4 and 5.5 min",
+    "2026-12-28, audit: built in #610 (tools/deal-tests.mjs, with its test); the run of the PR as merged (51028231356): longest shard 13.4 min, shortest 7.5 min, against 16.4 and 5.5; the step had stayed planned"
   ],
   "dependsOn": [
     "B-084-T07"
@@ -35,6 +36,14 @@
   "prs": [
     {
       "pr": 608,
+      "note": "recorded"
+    },
+    {
+      "pr": 610,
+      "note": "built it, merged 2026-12-22"
+    },
+    {
+      "pr": 732,
       "note": "recorded"
     }
   ],
