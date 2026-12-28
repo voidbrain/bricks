@@ -293,6 +293,17 @@ describe('surface contract', () => {
     expect(validateSurfaceResult(data, { imageUrlPattern: /^data:image\// }).ok).toBe(true);
   });
 
+  // B-140: RegExp.test keeps its place between calls with the g or y flag, so one board was accepted, refused, accepted.
+  it.each([/^\/api\/photos\/[a-z0-9]+$/g, /^\/api\/photos\/[a-z0-9]+$/y])(
+    'gives the same answer every time with a pattern with the g or y flag, %s (B-140)',
+    (imageUrlPattern) => {
+      const answers = [1, 2, 3, 4].map(
+        () => validateSurfaceResult(withImage('/api/photos/c1'), { imageUrlPattern }).ok,
+      );
+      expect(answers).toEqual([true, true, true, true]);
+    },
+  );
+
   it('accepts a relative image url by default and honours a consumer pattern', () => {
     const relative = {
       ...imageChoice,

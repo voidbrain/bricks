@@ -180,6 +180,24 @@ describe('bx-alert', () => {
   });
 });
 
+// F-006-T32 (NERV F-178-T03): a host gives the open summary line its own ground and padding by token.
+describe('BxDisclosure open summary tokens (F-006-T32)', () => {
+  it('styles the open summary line with --bx-disclosure-open-bg and --bx-disclosure-open-padding', () => {
+    const f = TestBed.createComponent(BxDisclosure);
+    f.componentRef.setInput('summary', 'a.ts');
+    f.detectChanges();
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((s) => s.textContent ?? '')
+      .join('\n');
+    // Angular puts its scope attribute after each part of the selector.
+    const rule =
+      /details\[open\]\S*\s*>\s*\.bx-disclosure-summary[^\s{]*\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toContain('var(--bx-disclosure-open-bg)');
+    expect(rule).toContain('var(--bx-disclosure-open-padding)');
+    f.destroy();
+  });
+});
+
 // F-033-T30 (owner 2026-12-14, NERV's mock mock2-1440.png: "✓ 6 done ▸"): the marker may follow the summary text.
 describe('BxDisclosure marker at the end (F-033-T30)', () => {
   it('puts the chevron after the text with markerEnd', () => {

@@ -53,6 +53,11 @@ import { BxIcon } from './icon';
     details[open] > .bx-disclosure-summary .bx-disclosure-chevron {
       transform: rotate(90deg);
     }
+    /* F-006-T32: a host may give the open summary line (chevron included) its own ground and padding. */
+    details[open] > .bx-disclosure-summary {
+      background: var(--bx-disclosure-open-bg);
+      padding: var(--bx-disclosure-open-padding);
+    }
     .bx-disclosure-content {
       padding-block-start: var(--bx-space-2);
       padding-inline-start: var(--bx-disclosure-indent);
