@@ -8,6 +8,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
 } from '@angular/core';
 import { DEFAULT_SERIES_TONES, chartToneColor } from './chart-base';
@@ -29,10 +30,29 @@ export interface GitCommit {
   readonly refs?: readonly GitRef[];
 }
 
-/** The hidden words read before each chip's name, one per ref kind. */
-export type GitGraphLabels = Readonly<Record<GitRef['kind'], string>>;
+/** The hidden words read before each chip's name, one per ref kind, and the word read on the marked commit. */
+export type GitGraphLabels = Readonly<Record<GitRef['kind'] | 'marked', string>>;
 
-const GIT_GRAPH_LABELS: GitGraphLabels = { branch: 'branch', tag: 'tag', head: 'head' };
+const GIT_GRAPH_LABELS: GitGraphLabels = {
+  branch: 'branch',
+  tag: 'tag',
+  head: 'head',
+  marked: 'compare from',
+};
+
+/**
+ * F-006-T31: a menu asked for on a commit: its hash, the chip it was asked on (null on the row), and the place for a
+ * `bx-menu`, in viewport pixels.
+ */
+export interface GitGraphMenuRequest {
+  readonly hash: string;
+  readonly ref: GitRef | null;
+  readonly x: number;
+  readonly y: number;
+}
+
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 8;
 
 /**
  * One line of a row's lane graph: `up` from lane `from` at the row's top into the commit's dot (lane `to`), `down`
@@ -137,6 +157,11 @@ let nextGraphId = 0;
             [style.top.px]="r.index * rowHeight()"
             [style.height.px]="rowHeight()"
             (click)="choose(r.index)"
+            (contextmenu)="contextMenu($event, r.index)"
+            (pointerdown)="pressStart($event, r.index)"
+            (pointermove)="pressMove($event)"
+            (pointerup)="pressEnd()"
+            (pointercancel)="pressEnd()"
           >
             <svg
               class="bx-gg-lanes"
@@ -155,9 +180,20 @@ let nextGraphId = 0;
                 [attr.stroke]="laneColor(r.row.lane)"
               />
             </svg>
+            @if (r.row.commit.hash === marked()) {
+              <span class="bx-gg-mark">
+                <span aria-hidden="true">⇄</span>
+                <span class="bx-sr-only">{{ words().marked }}</span>
+              </span>
+            }
             <span class="bx-gg-subject">{{ r.row.commit.subject }}</span>
             @for (ref of r.row.commit.refs ?? []; track ref.name) {
-              <span class="bx-gg-chip" [attr.data-kind]="ref.kind" [style.--bx-gg-lane]="laneColor(r.row.lane)">
+              <span
+                class="bx-gg-chip"
+                [attr.data-kind]="ref.kind"
+                [attr.data-ref]="ref.name"
+                [style.--bx-gg-lane]="laneColor(r.row.lane)"
+              >
                 <span class="bx-sr-only">{{ words()[ref.kind] }}</span>
                 {{ ref.name }}
               </span>
@@ -227,6 +263,14 @@ let nextGraphId = 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .bx-gg-row:has(.bx-gg-mark) {
+      box-shadow: inset 0 -2px 0 var(--bx-accent);
+    }
+    .bx-gg-mark {
+      flex: none;
+      color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
     .bx-gg-chip {
       flex: none;
       padding: 0 var(--bx-space-1);
@@ -259,6 +303,15 @@ export class BxGitGraph {
   readonly selected = model<string | null>(null);
   readonly rowHeight = input(28);
   readonly labels = input<Partial<GitGraphLabels>>({});
+  /** The commit marked as the first side of a comparison (the hash); the host sets it, for example from the menu. */
+  readonly marked = model<string | null>(null);
+  /**
+   * The page draws a menu: on, a right click, Shift+F10, the menu key and a long touch press ask for it with
+   * `menuRequest`; off, the browser's own menu shows as before.
+   */
+  readonly menu = input(false);
+  /** A menu was asked for on a commit; the commit is selected. The page draws a `bx-menu` at x, y and calls `focus()` when it closes. */
+  readonly menuRequest = output<GitGraphMenuRequest>();
 
   protected readonly words = computed(() => ({ ...GIT_GRAPH_LABELS, ...this.labels() }));
 
@@ -305,12 +358,69 @@ export class BxGitGraph {
       observer = new ResizeObserver(() => this.measure(box.clientHeight));
       observer.observe(box);
     });
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      this.pressEnd();
+    });
   }
 
   /** Sets the height in view, in px (the graph measures its own box; a host or a test may set it). */
   measure(height: number): void {
     this.viewport.set(height);
+  }
+
+  /** Puts the focus on the graph again, for the page to call when its menu closes. */
+  focus(): void {
+    this.host.querySelector<HTMLElement>('.bx-gg-scroll')?.focus();
+  }
+
+  private press: { id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null =
+    null;
+  /** A long press asked for the menu: the browser's own contextmenu that may follow does not ask again. */
+  private pressed = false;
+
+  private ask(index: number, x: number, y: number, ref: GitRef | null = null): void {
+    const hash = this.rows()[index]?.commit.hash;
+    if (!hash) return;
+    this.choose(index);
+    this.menuRequest.emit({ hash, ref, x, y });
+  }
+
+  protected contextMenu(ev: MouseEvent, index: number): void {
+    if (!this.menu()) return;
+    ev.preventDefault();
+    this.pressEnd();
+    if (this.pressed) {
+      this.pressed = false;
+      return;
+    }
+    const name = (ev.target as HTMLElement).closest<HTMLElement>('.bx-gg-chip')?.dataset['ref'];
+    const ref = this.rows()[index]?.commit.refs?.find((r) => r.name === name) ?? null;
+    this.ask(index, ev.clientX, ev.clientY, ref);
+  }
+
+  protected pressStart(ev: PointerEvent, index: number): void {
+    this.pressEnd();
+    this.pressed = false;
+    if (!this.menu() || ev.pointerType !== 'touch') return;
+    const { clientX: x, clientY: y } = ev;
+    const timer = setTimeout(() => {
+      this.press = null;
+      this.pressed = true;
+      this.ask(index, x, y);
+    }, LONG_PRESS_MS);
+    this.press = { id: ev.pointerId, x, y, timer };
+  }
+
+  protected pressMove(ev: PointerEvent): void {
+    const p = this.press;
+    if (p?.id === ev.pointerId && Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > LONG_PRESS_SLOP)
+      this.pressEnd();
+  }
+
+  protected pressEnd(): void {
+    if (this.press) clearTimeout(this.press.timer);
+    this.press = null;
   }
 
   protected optionId(index: number): string {
@@ -357,6 +467,13 @@ export class BxGitGraph {
       Home: 0,
       End: n - 1,
     };
+    if (this.menu() && (ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey))) {
+      ev.preventDefault();
+      const row = this.host.querySelector<HTMLElement>(`#${this.optionId(this.active())}`);
+      const box = (row ?? this.host).getBoundingClientRect();
+      this.ask(this.active(), box.left, box.bottom);
+      return;
+    }
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
       this.choose(this.active());
