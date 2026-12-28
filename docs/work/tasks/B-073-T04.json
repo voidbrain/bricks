@@ -6,7 +6,8 @@
   "goal": "120 s is headroom, not the target: tests that need it hide slowness",
   "status": "planned",
   "acceptance": [
-    "A table of the ten slowest every-theme tests on CI after #331 lands (duration per shard run); each one over 60 s split into one test per theme, as #498 did for the search popover; no assertion changed"
+    "A table of the ten slowest every-theme tests on CI after #331 lands (duration per shard run); each one over 60 s split into one test per theme, as #498 did for the search popover; no assertion changed",
+    "2026-12-28, not done, still planned (branch coding/b-073-t04-7e5484ad): the table needs the files test-times-1 to test-times-4 and test-times-other of a CI run after #706, and a NERV job cannot download them (gh cannot read its sign-in there). Since this step was written, B-084-T22, B-084-T25, B-084-T29 and B-084-T30 split the slow tests known then or opened them on one theme or one section; no time after #706 is recorded, so whether a test still takes over 60 s is not known. Left: with a signed-in gh, `gh run download <run> -R voidbrain/bricks -p 'test-times-*'` on a full run after #706, write the ten slowest every-theme tests here, and split each one over 60 s, if any"
   ],
   "dependsOn": [
     "B-073-T03"
