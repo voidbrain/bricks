@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-141-T02",
+  "parent": "B-141",
+  "title": "Owner decision: which additions to a contract schema keep its version",
+  "goal": "Owner decision: which additions to a contract schema keep its version",
+  "status": "planned",
+  "acceptance": [
+    "The question for the owner: \"May an optional field be added to an existing schema of the surface contract without a new version, always, or only to board version 2 while it is new? And may a check of an existing schema become stricter without a new version when it closes a gap?\" The answer is written here and in B-141."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-28: one owner answer. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ],
+  "ownerLink": "docs/work/records/B-141.md"
+}

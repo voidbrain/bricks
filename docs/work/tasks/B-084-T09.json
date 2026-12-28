@@ -4,9 +4,10 @@
   "parent": "B-084",
   "title": "Drop the repeated theme checks listed in B-084-T06, nothing more",
   "goal": "Part 3 of B-084-T06",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "plain leaves the component tests; axe runs once per theme and mode, plus mono, with the token pairs of every combination still read; the five tests of a theme on its own go; the number of tests before and after is recorded"
+    "plain leaves the component tests; axe runs once per theme and mode, plus mono, with the token pairs of every combination still read; the five tests of a theme on its own go; the number of tests before and after is recorded",
+    "2026-12-28, audit: built in #609, merged on green CI, 695 to 590 browser tests (docs/work/records/B-084.md); the step had stayed planned"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 608,
       "note": "recorded"
+    },
+    {
+      "pr": 609,
+      "note": "built it, merged 2026-12-22"
     }
   ],
   "areas": [
