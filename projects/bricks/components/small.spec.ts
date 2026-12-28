@@ -189,7 +189,9 @@ describe('BxDisclosure open summary tokens (F-006-T32)', () => {
     const css = Array.from(document.querySelectorAll('style'))
       .map((s) => s.textContent ?? '')
       .join('\n');
-    const rule = /details\[open\]\s*>\s*\.bx-disclosure-summary\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // Angular puts its scope attribute after each part of the selector.
+    const rule =
+      /details\[open\]\S*\s*>\s*\.bx-disclosure-summary[^\s{]*\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(rule).toContain('var(--bx-disclosure-open-bg)');
     expect(rule).toContain('var(--bx-disclosure-open-padding)');
     f.destroy();
