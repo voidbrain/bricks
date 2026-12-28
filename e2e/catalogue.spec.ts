@@ -9663,7 +9663,8 @@ test.describe('catalogue', () => {
     // Axe once read the eva Send button mid-fade from its disabled 0.5 opacity on a loaded machine.
     for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme, 'surfaces');
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
+      // The sample of the surface; the two with their own texts stand beside it (F-089-T01).
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-surface bx-proposal-card`);
       const send = card.locator('bx-button.bx-proposal-card-send button');
       await card.locator('input[type=radio][value="postpone"]').check();
       await card.locator('input[type=date]').fill('');
@@ -9685,7 +9686,8 @@ test.describe('catalogue', () => {
   }) => {
     for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme, 'surfaces');
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
+      // The sample of the surface; the two with their own texts stand beside it (F-089-T01).
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-surface bx-proposal-card`);
       await card.locator('input[type=radio][value="postpone"]').check();
       await expect(card.locator('input[type=date]')).toBeEnabled();
       await expect(card.locator('bx-button.bx-proposal-card-send button')).toBeDisabled();

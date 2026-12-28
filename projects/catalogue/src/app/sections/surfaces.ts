@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { BxProposalCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
@@ -24,7 +24,7 @@ import { CatalogueState } from '../catalogue-state';
       <div>
         <h4>Proposal card, two texts, Approve not possible</h4>
         <bx-proposal-card
-          [surface]="proposal"
+          [surface]="proposal()"
           [before]="before"
           [after]="after"
           [unavailable]="{ accept: 'The review is not done yet.' }"
@@ -33,7 +33,7 @@ import { CatalogueState } from '../catalogue-state';
       <div>
         <h4>Proposal card, Italian</h4>
         <bx-proposal-card
-          [surface]="proposal"
+          [surface]="proposta()"
           [labels]="italian"
           [before]="before"
           [after]="after"
@@ -48,11 +48,22 @@ export class CatSurfacesSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
   // Invented texts for the proposal card's diff.
-  protected readonly proposal = {
+  protected readonly proposal = computed(() => ({
     version: 1,
     component: 'nerv-proposal-card',
-    props: { title: 'Move Garden sensors first', summary: 'The sensors step can run tonight.' },
-  };
+    props: {
+      title: `Move Garden sensors first, two texts (${this.key()})`,
+      summary: 'The sensors step can run tonight.',
+    },
+  }));
+  protected readonly proposta = computed(() => ({
+    version: 1,
+    component: 'nerv-proposal-card',
+    props: {
+      title: `Prima i sensori del giardino (${this.key()})`,
+      summary: 'Il passo dei sensori può partire stanotte.',
+    },
+  }));
   protected readonly before = [
     ...Array.from({ length: 8 }, (_, i) => `step ${i + 1}`),
     'Relay pairing',

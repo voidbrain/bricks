@@ -231,6 +231,8 @@ let nextProposalId = 0;
     .bx-proposal-card-preview {
       font-family: var(--bx-font-mono);
       white-space: pre-wrap;
+      /* A long word breaks: a box that scrolls sideways has no keyboard way in. */
+      overflow-wrap: anywhere;
     }
     .bx-proposal-card-preview {
       margin: 0;
