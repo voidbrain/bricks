@@ -55,6 +55,18 @@ import { CatalogueState } from '../catalogue-state';
       <!-- F-033-T47: each tick's detail, in the host's words, ends its name and title. -->
       <bx-batch-band [batch]="s.detailBand" (stepOpen)="s.batchEvent.set('step: ' + $event)" />
     </div>
+    <!-- F-086-T01: a second line that wraps, with a link to an address, then one the host opens (Italian). -->
+    <div class="bx-stack bx-gap-2" data-testid="batch-bands-more">
+      <bx-batch-band [batch]="s.moreBands[0]" />
+      <bx-batch-band
+        [batch]="s.moreBands[1]"
+        [statusLabels]="{ running: 'in corso' }"
+        doneLabel="fatti"
+        hoursLeftLabel="h rimaste"
+        [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', skipped: 'saltato', from: 'portato da', newTab: 'si apre in una nuova scheda' }"
+        (noteLinkOpen)="s.batchEvent.set('treno: ' + $event.id)"
+      />
+    </div>
     <p class="hint" data-testid="batch-events">{{ s.batchEvent() || 'no event yet' }}</p>
   `,
 })

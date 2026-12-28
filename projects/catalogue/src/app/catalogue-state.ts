@@ -699,6 +699,25 @@ export class CatalogueState {
       { id: 'S-64', state: 'todo' },
     ],
   };
+  // F-086-T01: a second line in the host's words that wraps, with a link to an address or one the host opens.
+  readonly moreBands: readonly BatchBandItem[] = [
+    {
+      ...this.detailBand,
+      note: 'Steps finished',
+      noteMore:
+        '1 waiting for review · 1 with checks 9/14 · 2 in the train that lands next, at about 18:40',
+      noteLink: { label: 'Train #78', href: 'https://example.com/trains/78' },
+    },
+    {
+      ...this.detailBand,
+      id: 'q2-7',
+      label: 'Q2·7',
+      note: 'Passi finiti',
+      noteMore:
+        '1 in attesa di revisione · 1 con controlli 9/14 · 2 nel prossimo treno, verso le 18:40',
+      noteLink: { label: 'Apri il treno' },
+    },
+  ];
   readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',

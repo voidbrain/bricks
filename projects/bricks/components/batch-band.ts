@@ -105,6 +105,8 @@ export interface BatchBandLabels {
   /** F-033-T31: the band's Stack toggle (`stackable`), named with the band's label: "Stack B·7". */
   readonly stack: string;
   readonly hours: string;
+  /** F-086-T01: said to a screen reader after the second line's link, which opens in a new tab. */
+  readonly newTab: string;
 }
 
 const DEFAULT_LABELS: BatchBandLabels = {
@@ -125,6 +127,7 @@ const DEFAULT_LABELS: BatchBandLabels = {
   stepCount: 'steps',
   stack: 'Stack',
   hours: 'h',
+  newTab: 'opens in a new tab',
 };
 
 // F-033-T24: as NERV's approved mock: ✓ done, a filled dot for the step now, an empty circle to do.
@@ -155,6 +158,16 @@ export interface BatchBandItem {
   readonly level?: BxLevel;
   /** B-106-T07: the whole text of a `note` the host has shortened: shown on hover and in the popover a press opens. */
   readonly noteFull?: string;
+  /** F-086-T01: a second line under the note, in the host's words: it wraps and is never cut. */
+  readonly noteMore?: string;
+  /** F-086-T01: a link at the end of the second line. */
+  readonly noteLink?: BatchBandNoteLink;
+}
+
+/** F-086-T01: with an `href` it opens a new tab; without one a press emits `noteLinkOpen`. */
+export interface BatchBandNoteLink {
+  readonly label: string;
+  readonly href?: string;
 }
 
 const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
@@ -316,6 +329,22 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             {{ batch().noteFull ?? batch().note }}
           }
         </bx-popover>
+      </p>
+    }
+    @if ((batch().noteMore || batch().noteLink) && !genes() && (!stacked() || stackedNote())) {
+      <p class="bx-bb-more">
+        @if (batch().noteMore; as more) {
+          <span>{{ more }}</span>&ngsp;
+        }
+        @if (batch().noteLink; as link) {
+          @if (link.href) {
+            <a class="bx-bb-more-link" [href]="link.href" target="_blank" rel="noopener"
+              >{{ link.label }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
+            >
+          } @else {
+            <button type="button" class="bx-bb-more-link" (click)="noteLinkOpen.emit(batch())">{{ link.label }}</button>
+          }
+        }
       </p>
     }
     <!-- F-033-T55: what came back to this batch, or went on from it. -->
@@ -672,6 +701,32 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       max-inline-size: 100%;
       white-space: normal;
     }
+    /* F-086-T01: the second line wraps, a long word too. */
+    .bx-bb-more {
+      margin: 0;
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
+      overflow-wrap: anywhere;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    /* A 24 px target, as a landing board's links. */
+    .bx-bb-more-link {
+      display: inline-block;
+      min-inline-size: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      line-height: 24px;
+      text-align: start;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-bb-more-link:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
+      outline-offset: 2px;
+    }
     .bx-bb-steps {
       display: flex;
       /* B-075-T01: more ticks than fit go to a second row rather than overlap (bx-river's column fits ten). */
@@ -844,6 +899,8 @@ export class BxBatchBand {
   readonly stepOpen = output<string>();
   /** F-033-T31: the Stack toggle, with the batch's id. */
   readonly stackToggle = output<string>();
+  /** F-086-T01: the second line's link, when it has no `href`, with the batch. */
+  readonly noteLinkOpen = output<BatchBandItem>();
   /** F-033-T55: a line each under the head: what came back to this batch, or went on from it. */
   readonly returns = input<readonly BatchBandReturn[]>([]);
 
