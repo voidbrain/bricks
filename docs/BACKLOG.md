@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 162 h agent + 0.5 h owner across 155 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 160.5 h agent + 0.5 h owner across 155 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -8200,9 +8200,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-096-T01 — The code view tells which lines are selected, and holds a small bar beside them (Planned).
+💻 **→** Next: F-096-T01 — The code view tells which lines are selected, and holds a small bar beside them (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -8214,9 +8214,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-096-t01"></a>F-096-T01 — The code view tells which lines are selected, and holds a small bar beside them | — | 0 h | 1.5 h | Planned | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
+| 🟢 Small | <a id="f-096-t01"></a>F-096-T01 — The code view tells which lines are selected, and holds a small bar beside them | — | 0 h | 0 h | Implemented; verification pending | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #764](https://github.com/voidbrain/bricks/pull/764) built |
 | 🟡 Medium | <a id="f-096-t02"></a>F-096-T02 — Drop marks: what a dragged file would do on a folder, over an area, or not at all | — | 0 h | 1.5 h | Planned | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -8225,7 +8225,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-096-T01: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-096-T02: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
+| PR / evidence | Steps: F-096-T01: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #764](https://github.com/voidbrain/bricks/pull/764) built · F-096-T02: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
