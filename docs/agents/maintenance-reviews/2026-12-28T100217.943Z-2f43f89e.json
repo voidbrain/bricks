@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-28T10:02:17.943Z",
+  "inputs": {
+    "AGENTS.md": "40ff3fdb22ee5b5663b6360c1a799857d979781f0aa6ff3f18d24cce5299ab2b"
+  },
+  "measurements": {
+    "samples": 5,
+    "latestAt": "2026-12-21T12:20:30.259Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 2700000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 4,
+        "durationMs": {
+          "observed": 4,
+          "missing": 0,
+          "median": 253361
+        },
+        "conflicts": {
+          "observed": 4,
+          "missing": 0,
+          "median": 0.5
+        },
+        "unnecessaryPrompts": {
+          "observed": 2,
+          "missing": 2,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 2,
+          "missing": 2,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "#758 (F-008-T04, 2026-12-28): two facts in AGENTS.md: grover as the seventh theme in the entry points and in the Area notes row. tools/docs-index.test.mjs compares both lists with THEMES. No rule added, changed or removed (diff read line by line)"
+    }
+  ]
+}
