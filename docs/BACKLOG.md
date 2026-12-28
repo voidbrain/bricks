@@ -2727,9 +2727,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-137-T01 — Failing test first: a drag listens to its own pointer only, and a cancel puts the window back (Planned).
+💻 **→** Next: B-137-T01 — Failing test first: a drag listens to its own pointer only, and a cancel puts the window back (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2741,7 +2741,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Failing test first: a drag listens to its own pointer only, and a cancel puts the window back | — | 0 h | 1 h | Planned | library | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded |
+| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Failing test first: a drag listens to its own pointer only, and a cancel puts the window back | — | 0 h | 1 h | Implemented; verification pending | library | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #738](https://github.com/voidbrain/bricks/pull/738) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -2751,7 +2751,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-137-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded. — |
+| PR / evidence | Steps: B-137-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #738](https://github.com/voidbrain/bricks/pull/738) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
