@@ -254,7 +254,13 @@ function around(
       around: null,
     })),
   );
-  return found && new Map(wires.map((w) => [w.id, straightEnds(found.get(w.id)!, w)]));
+  // A wire the grid found no way for is left out: it is drawn as a curve.
+  return (
+    found &&
+    new Map(
+      wires.filter((w) => found.has(w.id)).map((w) => [w.id, straightEnds(found.get(w.id)!, w)]),
+    )
+  );
 }
 
 /** The grid's nearest line may pass a little beside a pad: the first and the last run move onto it. */

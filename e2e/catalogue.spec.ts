@@ -5569,6 +5569,57 @@ test.describe('catalogue', () => {
         expect(covered).toEqual([]);
       });
 
+      // B-105-T02: 16 lines of a plan of a live size were 16 more stops.
+      test('with the keyboard a card is one stop and no line is: its lines light up, and where each goes and why is read and heard there; axe @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]')).toHaveCount(16);
+        const stops = await river
+          .locator('[data-line]')
+          .evaluateAll((all) => all.filter((l) => (l as SVGElement).tabIndex >= 0).length);
+        expect(stops).toBe(0);
+        // The lines come after every card: Tab from the last control does not reach one.
+        await river.locator('button:visible').last().focus();
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement?.closest('[data-line]'))).toBe(
+          false,
+        );
+
+        const card = river.locator('[data-batch-id="live-b2"]');
+        const button = card.locator('button').first();
+        await button.focus();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(button).toBeFocused();
+        const lit = river.locator('.bx-dependency-lines-lit');
+        const rows = river.locator('.bx-rv-tip > span');
+        await expect(lit.first()).toBeAttached();
+        for (const line of await lit.all())
+          expect((await line.getAttribute('data-line'))!.split('->')).toContain('live-b2');
+        await expect(rows).toHaveCount(await lit.count());
+        await expect(rows.first()).toHaveText(/^Line from B·12 to B·11: starts when B·11 ends/);
+        const heard = await button.evaluate(
+          (b) => document.getElementById(b.getAttribute('aria-describedby')!)!.textContent!,
+        );
+        for (const row of await rows.allTextContents()) expect(heard).toContain(row.trim());
+        await expect(button).toHaveAccessibleDescription(/Line from B·12 to B·11: starts when/);
+        // The words stand beside the card, not over it.
+        const [tip, box] = [
+          (await river.locator('.bx-rv-tip').boundingBox())!,
+          (await card.boundingBox())!,
+        ];
+        expect(tip.y >= box.y + box.height || tip.y + tip.height <= box.y).toBe(true);
+        const results = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="river-live-size"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(rows).toHaveCount(0);
+        await expect(button).toBeFocused();
+      });
+
       // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
       for (const width of [1440, 390])
         test(`a line's reason goes with a tap beside it, a press outside and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 195.75 h agent + 0.5 h owner across 153 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 190 h agent + 0.5 h owner across 153 open steps of 39 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -271,7 +271,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-073-t04"></a>B-073-T04 — Measure the slowest every-theme browser tests after #331 and split them per theme | — | 0 h | 1 h | Planned | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded |
+| 🟢 Small | <a id="b-073-t04"></a>B-073-T04 — Measure the slowest every-theme browser tests after #331 and split them per theme | — | 0 h | 1 h | Planned | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #743](https://github.com/voidbrain/bricks/pull/743) opened by NERV from coding/b-073-t04-7e5484ad |
 | 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
 
 <details><summary>Done steps (3)</summary>
@@ -291,7 +291,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded; [PR #555](https://github.com/voidbrain/bricks/pull/555) opened by NERV; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-073-T03: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90&#95;000 override fixed in batch 30 (queue/q3-b30); [PR #560](https://github.com/voidbrain/bricks/pull/560) opened by NERV; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-073-T04: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded. — |
+| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded; [PR #555](https://github.com/voidbrain/bricks/pull/555) opened by NERV; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-073-T03: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90&#95;000 override fixed in batch 30 (queue/q3-b30); [PR #560](https://github.com/voidbrain/bricks/pull/560) opened by NERV; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-073-T04: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #743](https://github.com/voidbrain/bricks/pull/743) opened by NERV from coding/b-073-t04-7e5484ad. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -405,7 +405,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-105-T01 — Always draw the line between a queue's batches (Implemented; verification pending).
 
@@ -420,8 +420,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-105-t01"></a>B-105-T01 — Always draw the line between a queue's batches | — | 0 h | 0 h | Implemented; verification pending | library | [PR #630](https://github.com/voidbrain/bricks/pull/630) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟡 Medium | <a id="b-105-t02"></a>B-105-T02 — One keyboard stop for a card, its lines read from there | — | 0 h | 3 h | Planned | library | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+| 🟢 Small | <a id="b-105-t02"></a>B-105-T02 — One keyboard stop for a card, its lines read from there | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #746](https://github.com/voidbrain/bricks/pull/746) opened by NERV from coding/b-105-t02-64bdfc10 |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -430,7 +430,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-105-T01: [PR #630](https://github.com/voidbrain/bricks/pull/630) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
+| PR / evidence | Steps: B-105-T01: [PR #630](https://github.com/voidbrain/bricks/pull/630) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · B-105-T02: [PR #746](https://github.com/voidbrain/bricks/pull/746) opened by NERV from coding/b-105-t02-64bdfc10. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -511,9 +511,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-106-T02 — A metro line takes the free row above a card when only an arrowhead stands in the gap behind it (Planned).
+💻 **→** Next: B-106-T02 — A metro line takes the free row above a card when only an arrowhead stands in the gap behind it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -525,13 +525,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-106-t02"></a>B-106-T02 — A metro line takes the free row above a card when only an arrowhead stands in the gap behind it | — | 0 h | 2 h | Planned | — | — | library | — |
+| 🟢 Small | <a id="b-106-t02"></a>B-106-T02 — A metro line takes the free row above a card when only an arrowhead stands in the gap behind it | — | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #747](https://github.com/voidbrain/bricks/pull/747) opened by NERV from coding/b-106-t02-e3fcd4dc |
 | 🟢 Small | <a id="b-106-t03"></a>B-106-T03 — A line pointed at says why it is there | — | 0 h | 0 h | Implemented; verification pending | — | [B-106-T04](#b-106-t04) | library | [PR #633](https://github.com/voidbrain/bricks/pull/633) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #720](https://github.com/voidbrain/bricks/pull/720) recorded |
-| 🟢 Small | <a id="b-106-t05"></a>B-106-T05 — A picked card says what it waits on when its line has no room | — | 0 h | 1 h | Planned | — | — | library | — |
+| 🟢 Small | <a id="b-106-t05"></a>B-106-T05 — A picked card says what it waits on when its line has no room | — | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #748](https://github.com/voidbrain/bricks/pull/748) opened by NERV from coding/b-106-t05-6f28d5a2 |
 | 🟢 Small | <a id="b-106-t06"></a>B-106-T06 — The River keeps room for its dependency lines where it scrolls sideways | — | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #719](https://github.com/voidbrain/bricks/pull/719) opened by NERV |
 | 🟢 Small | <a id="b-106-t08"></a>B-106-T08 — A dependency's line does not lose its place in a gap to an earlier line | — | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #725](https://github.com/voidbrain/bricks/pull/725) recorded |
 | 🔴 Large | <a id="b-106-t04"></a>B-106-T04 — The lines are drawn after the cards, in small portions, and fade in | — | 0 h | 6 h | Planned | [B-106-T03](#b-106-t03) | — | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 8 steps recorded) | 9 h | 2 of 8 completed | | | | |
+| 🔴 Large | **Total** | — | 0 h (0 of 8 steps recorded) | 6 h | 2 of 8 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -549,7 +549,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-106-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #720](https://github.com/voidbrain/bricks/pull/720) Verified on main and closed · B-106-T03: [PR #633](https://github.com/voidbrain/bricks/pull/633) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #720](https://github.com/voidbrain/bricks/pull/720) recorded · B-106-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · B-106-T06: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #719](https://github.com/voidbrain/bricks/pull/719) opened by NERV · B-106-T07: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #656](https://github.com/voidbrain/bricks/pull/656) recorded; [PR #663](https://github.com/voidbrain/bricks/pull/663) derived closing 2026-12-24 · B-106-T08: [PR #725](https://github.com/voidbrain/bricks/pull/725) recorded. — |
+| PR / evidence | Steps: B-106-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #720](https://github.com/voidbrain/bricks/pull/720) Verified on main and closed · B-106-T02: [PR #747](https://github.com/voidbrain/bricks/pull/747) opened by NERV from coding/b-106-t02-e3fcd4dc · B-106-T03: [PR #633](https://github.com/voidbrain/bricks/pull/633) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #720](https://github.com/voidbrain/bricks/pull/720) recorded · B-106-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · B-106-T05: [PR #748](https://github.com/voidbrain/bricks/pull/748) opened by NERV from coding/b-106-t05-6f28d5a2 · B-106-T06: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #719](https://github.com/voidbrain/bricks/pull/719) opened by NERV · B-106-T07: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #656](https://github.com/voidbrain/bricks/pull/656) recorded; [PR #663](https://github.com/voidbrain/bricks/pull/663) derived closing 2026-12-24 · B-106-T08: [PR #725](https://github.com/voidbrain/bricks/pull/725) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -8313,7 +8313,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-054-t07"></a>F-054-T07 — Board: the diagram look, right-angle arrows, each alone from one card to another | — | 0 h | 4 h | Implemented; verification pending | — | [F-054-T08](#f-054-t08) | library | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
 | 🟡 Medium | <a id="f-054-t08"></a>F-054-T08 — Board, diagram look: small cards say what they are in the middle, in their own colour, readable when the board is fitted | — | 0 h | 2 h | Implemented; verification pending | [F-054-T07](#f-054-t07) | — | library | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
 | 🟡 Medium | <a id="f-054-t09"></a>F-054-T09 — bx-board-card takes an edit from its host and keeps the reader's view | — | 0 h | 2 h | Planned | — | — | library | — |
-| 🟡 Medium | <a id="f-054-t10"></a>F-054-T10 — Board: a tight second row still gets its arrows around the cards | — | 0 h | 2 h | Planned | — | — | library | — |
+| 🟡 Medium | <a id="f-054-t10"></a>F-054-T10 — Board: a tight second row still gets its arrows around the cards | — | 0 h | 2 h | Implemented; verification pending | — | — | library | [PR #741](https://github.com/voidbrain/bricks/pull/741) opened by NERV from coding/f-054-t10-262db197 |
 | 🟣 Very large | **Total** | — | 0 h (0 of 10 steps recorded) | 10 h | 6 of 10 completed | | | | |
 
 <details><summary>Done steps (6)</summary>
@@ -8336,7 +8336,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T06: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-054-T07: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-054-T08: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
+| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-054-T06: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-054-T07: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-054-T08: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-054-T10: [PR #741](https://github.com/voidbrain/bricks/pull/741) opened by NERV from coding/f-054-t10-262db197. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
