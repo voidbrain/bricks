@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-137-T01",
+  "parent": "B-137",
+  "title": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
+  "goal": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
+  "status": "planned",
+  "acceptance": [
+    "Another pointer changes nothing during a drag; a cancelled drag puts the window back where it was; a lifted one still commits"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 732,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

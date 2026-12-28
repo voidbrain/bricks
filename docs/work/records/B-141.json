@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-141",
+  "kind": "bug",
+  "title": "The contract rule and the area notes say less than what is done",
+  "priority": "P3",
+  "opened": "2026-12-28",
+  "reviewed": "2026-12-28"
+}
