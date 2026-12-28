@@ -17,6 +17,7 @@ export * from './copy-block';
 export * from './stat';
 export * from './meter';
 export * from './ring-meter';
+export * from './level-bars';
 export * from './heartbeat-trace';
 export * from './disclosure';
 export * from './alert';

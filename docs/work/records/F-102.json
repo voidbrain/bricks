@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-102",
+  "kind": "feature",
+  "title": "Level bars: a step's level as small bars on the step card, the batch band and the river's pool chips",
+  "priority": "P2",
+  "opened": "2026-12-28",
+  "reviewed": "2026-12-28"
+}
