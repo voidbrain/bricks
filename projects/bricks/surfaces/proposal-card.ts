@@ -7,6 +7,7 @@ import {
   type ProposalSurface,
   type ProposalAnswer,
 } from '@voidbrain/bricks/contract';
+import { linePieces, proposalDiffRows, type ProposalDiffRow } from './proposal-diff';
 
 /** The proposal card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface ProposalLabels {
@@ -19,6 +20,16 @@ export interface ProposalLabels {
   reason: string;
   added: string;
   removed: string;
+  /** Marks a line cut in pieces: it goes on in the next one. */
+  continues: string;
+  /** What shows for an empty line. */
+  empty: string;
+  /** What shows when the two texts are the same. */
+  unchanged: string;
+  /** Lines left out of the diff, with `{n}` for their count. */
+  omitted: string;
+  /** One line left out. */
+  omittedOne: string;
   send: string;
   invalid: string;
 }
@@ -33,6 +44,11 @@ const ENGLISH: ProposalLabels = {
   reason: 'Reason (optional)',
   added: 'Added',
   removed: 'Removed',
+  continues: 'continues',
+  empty: 'empty line',
+  unchanged: 'No changes',
+  omitted: '{n} lines left out',
+  omittedOne: '1 line left out',
   send: 'Send',
   invalid: 'Invalid surface',
 };
@@ -83,15 +99,30 @@ let nextProposalId = 0;
       <h3 class="bx-proposal-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
         <p class="bx-proposal-card-summary">{{ p.summary }}</p>
-        @if (p.diff) {
+        @if (diffRows(); as rows) {
           <ul class="bx-proposal-card-diff">
-            @for (line of p.diff; track $index) {
-              <li class="bx-proposal-card-line" [class]="'bx-proposal-card-' + line.kind">
-                @if (line.kind !== 'same') {
-                  <span class="bx-proposal-card-mark">{{ (line.kind === 'add' ? l.added : l.removed) + ': ' }}</span>
-                }
-                <code>{{ line.text }}</code>
-              </li>
+            @for (row of rows; track $index) {
+              @if (row.kind === 'omitted') {
+                <li class="bx-proposal-card-omitted">{{ omittedText(row.count) }}</li>
+              } @else {
+                <li class="bx-proposal-card-line" [class]="'bx-proposal-card-' + row.kind">
+                  @if (row.kind !== 'same') {
+                    <span class="bx-proposal-card-mark">{{ (row.kind === 'add' ? l.added : l.removed) + ': ' }}</span>
+                  }
+                  @if (row.text === '') {
+                    <span class="bx-proposal-card-mark">{{ l.empty }}</span>
+                  } @else {
+                    @for (piece of pieces(row.text); track $index; let last = $last) {
+                      <code>{{ piece }}</code>
+                      @if (!last) {
+                        <span class="bx-proposal-card-more">{{ l.continues }}</span>
+                      }
+                    }
+                  }
+                </li>
+              }
+            } @empty {
+              <li class="bx-proposal-card-omitted">{{ l.unchanged }}</li>
             }
           </ul>
         }
@@ -108,9 +139,14 @@ let nextProposalId = 0;
                 [name]="uid"
                 [value]="d"
                 [checked]="decision() === d"
+                [disabled]="!!unavailable()[d]"
+                [attr.aria-describedby]="unavailable()[d] ? uid + '-' + d + '-why' : null"
                 (change)="decision.set(d)"
               />
               <label [for]="uid + '-' + d">{{ l[d] }}</label>
+              @if (unavailable()[d]; as why) {
+                <p class="bx-proposal-card-why" [id]="uid + '-' + d + '-why'">{{ why }}</p>
+              }
             </div>
           }
         </fieldset>
@@ -134,7 +170,7 @@ let nextProposalId = 0;
             (input)="reason.set($any($event.target).value)"
           ></textarea>
         </div>
-        <bx-button class="bx-proposal-card-send" variant="primary" [disabled]="!answer()" (pressed)="send()">
+        <bx-button class="bx-proposal-card-send" variant="primary" [disabled]="!answer() || sent()" (pressed)="send()">
           {{ l.send }}
         </bx-button>
       } @else {
@@ -172,8 +208,24 @@ let nextProposalId = 0;
     .bx-proposal-card-line.bx-proposal-card-remove {
       border-inline-start-color: var(--bx-danger);
     }
-    .bx-proposal-card-mark {
+    .bx-proposal-card-mark,
+    .bx-proposal-card-more,
+    .bx-proposal-card-omitted,
+    .bx-proposal-card-why {
       color: var(--bx-text-muted);
+    }
+    .bx-proposal-card-more {
+      display: block;
+      font-style: italic;
+    }
+    .bx-proposal-card-omitted {
+      padding-inline: var(--bx-space-1);
+      font-style: italic;
+    }
+    .bx-proposal-card-why {
+      flex-basis: 100%;
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
     }
     code,
     .bx-proposal-card-preview {
@@ -204,6 +256,7 @@ let nextProposalId = 0;
     }
     .bx-proposal-card-option {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
       font-size: var(--bx-font-size-md);
@@ -244,6 +297,14 @@ let nextProposalId = 0;
 export class BxProposalCard {
   readonly surface = input<unknown>();
   readonly labels = input<Partial<ProposalLabels>>({});
+  /**
+   * The text before and after (F-089-T01): when the host gives both, the card works out the changed lines itself and
+   * shows them in place of the surface's `diff` lines.
+   */
+  readonly before = input<string | null>(null);
+  readonly after = input<string | null>(null);
+  /** An answer the host cannot take, with the reason shown and read with it; a choice already made is taken back. */
+  readonly unavailable = input<Partial<Record<ProposalDecision, string>>>({});
   /** The validated decision, on Send. */
   readonly answered = output<ProposalAnswer>();
 
@@ -260,10 +321,34 @@ export class BxProposalCard {
     },
   );
 
-  /** A new payload starts with no decision, no day and no reason. */
-  protected readonly decision = linkedSignal<unknown, ProposalDecision | null>({
+  /** The diff rows: from `before` and `after` when the host gives both, else the surface's own lines, else none. */
+  protected readonly diffRows = computed((): ProposalDiffRow[] | null => {
+    const before = this.before();
+    const after = this.after();
+    if (before != null && after != null) return proposalDiffRows(before, after);
+    return this.view().props?.diff ?? null;
+  });
+
+  protected pieces = linePieces;
+
+  protected omittedText(count: number): string {
+    const l = this.words();
+    return count === 1 ? l.omittedOne : l.omitted.replace('{n}', String(count));
+  }
+
+  /** A new payload starts with no decision, no day and no reason; a choice that becomes not possible is taken back. */
+  protected readonly decision = linkedSignal<
+    { view: unknown; off: Partial<Record<ProposalDecision, string>> },
+    ProposalDecision | null
+  >({
+    source: computed(() => ({ view: this.view(), off: this.unavailable() })),
+    computation: (s, prev) =>
+      prev && prev.source.view === s.view && prev.value && !s.off[prev.value] ? prev.value : null,
+  });
+  /** An answer was sent for this payload; there is one per payload. */
+  protected readonly sent = linkedSignal<unknown, boolean>({
     source: this.view,
-    computation: () => null,
+    computation: () => false,
   });
   protected readonly until = linkedSignal<unknown, string>({
     source: this.view,
@@ -280,6 +365,8 @@ export class BxProposalCard {
 
   protected send(): void {
     const a = this.answer();
-    if (a) this.answered.emit(a);
+    if (!a || this.sent()) return;
+    this.sent.set(true);
+    this.answered.emit(a);
   }
 }

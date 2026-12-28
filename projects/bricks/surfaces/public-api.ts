@@ -7,6 +7,7 @@ export * from './image-choice-card';
 export * from './runway-card';
 export * from './owner-check-card';
 export * from './proposal-card';
+export * from './proposal-diff';
 export * from './order-card';
 export * from './choice-card';
 export * from './form-card';
