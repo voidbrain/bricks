@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   DestroyRef,
   ElementRef,
@@ -266,6 +267,12 @@ let nextGraphId = 0;
     .bx-gg-row:has(.bx-gg-mark) {
       box-shadow: inset 0 -2px 0 var(--bx-accent);
     }
+    /* Both: the marked commit that is also selected keeps the selection's bar. */
+    .bx-gg-row[aria-selected='true']:has(.bx-gg-mark) {
+      box-shadow:
+        inset 3px 0 0 var(--bx-accent),
+        inset 0 -2px 0 var(--bx-accent);
+    }
     .bx-gg-mark {
       flex: none;
       color: var(--bx-accent);
@@ -309,7 +316,7 @@ export class BxGitGraph {
    * The page draws a menu: on, a right click, Shift+F10, the menu key and a long touch press ask for it with
    * `menuRequest`; off, the browser's own menu shows as before.
    */
-  readonly menu = input(false);
+  readonly menu = input(false, { transform: booleanAttribute });
   /** A menu was asked for on a commit; the commit is selected. The page draws a `bx-menu` at x, y and calls `focus()` when it closes. */
   readonly menuRequest = output<GitGraphMenuRequest>();
 
