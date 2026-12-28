@@ -42,7 +42,8 @@ The app's own styles use the semantic tokens only, never a literal colour: `--bx
 | `bx-safe-area` | class, `foundations.css` | the page root: padding clear of a phone's notch; needs `viewport-fit=cover` |
 | `bx-stack` | class | the page column: header, main, one gap apart |
 | `bx-cluster`, `bx-grid`, `bx-columns` | classes | rows of controls, card grids, two columns from 768 px |
-| `bx-toolbar`, `bx-toolbar-group` | `@voidbrain/bricks/components` | the header's controls, one tab stop, arrow keys between them |
+| `bx-app-header` | `@voidbrain/bricks/components` | the page's header: the brand link and the navigation links, the current one marked; they wrap on a phone |
+| `bx-toolbar`, `bx-toolbar-group` | `@voidbrain/bricks/components` | the page's controls beside its title, one tab stop, arrow keys between them |
 | `bx-card` | `@voidbrain/bricks/components` | a panel on the page |
 | `bx-sr-only` | class | a heading or label for screen readers only |
 
@@ -82,25 +83,40 @@ body {
 `src/app/app.ts`:
 
 ```ts
-import { Component, ElementRef, inject } from '@angular/core';
-import { BxButton, BxCard, BxToolbar, BxToolbarGroup } from '@voidbrain/bricks/components';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import {
+  BxAppHeader,
+  BxButton,
+  BxCard,
+  BxToolbar,
+  BxToolbarGroup,
+  type AppHeaderLink,
+} from '@voidbrain/bricks/components';
 import { applyThemeChoice } from '@voidbrain/bricks/themes';
 
 @Component({
   selector: 'app-root',
-  imports: [BxButton, BxCard, BxToolbar, BxToolbarGroup],
+  imports: [BxAppHeader, BxButton, BxCard, BxToolbar, BxToolbarGroup],
   template: `
     <div class="shell bx-safe-area bx-stack bx-gap-4">
-      <header class="bx-cluster">
-        <h1 class="title">My project</h1>
-        <bx-toolbar label="Actions">
-          <bx-toolbar-group label="Page">
-            <bx-button variant="primary">New</bx-button>
-          </bx-toolbar-group>
-        </bx-toolbar>
-      </header>
-      <main class="bx-grid">
-        <bx-card heading="Start">The app's first panel.</bx-card>
+      <bx-app-header
+        [brand]="brand"
+        [links]="links"
+        [current]="current().id"
+        (linkSelect)="current.set($event)"
+      />
+      <main class="bx-stack bx-gap-4">
+        <div class="page-head bx-cluster">
+          <h1 class="title">{{ title() }}</h1>
+          <bx-toolbar label="Actions">
+            <bx-toolbar-group label="Page">
+              <bx-button variant="primary">New</bx-button>
+            </bx-toolbar-group>
+          </bx-toolbar>
+        </div>
+        <div class="bx-grid">
+          <bx-card heading="Start">The app's first panel.</bx-card>
+        </div>
       </main>
     </div>
   `,
@@ -113,7 +129,7 @@ import { applyThemeChoice } from '@voidbrain/bricks/themes';
       min-block-size: 100dvh;
       box-sizing: border-box;
     }
-    header {
+    .page-head {
       justify-content: space-between;
     }
     .title {
@@ -123,11 +139,23 @@ import { applyThemeChoice } from '@voidbrain/bricks/themes';
   `,
 })
 export class App {
+  protected readonly brand: AppHeaderLink = { id: 'home', label: 'My project', href: '/' };
+  protected readonly links: readonly AppHeaderLink[] = [
+    { id: 'items', label: 'Items', href: '/items' },
+    { id: 'settings', label: 'Settings', href: '/settings' },
+  ];
+  protected readonly current = signal(this.brand);
+  protected readonly title = computed(() =>
+    this.current().id === 'home' ? 'Home' : this.current().label,
+  );
+
   constructor() {
     applyThemeChoice(inject(ElementRef).nativeElement, { theme: 'simple', mode: 'auto', accent: 'blue' });
   }
 }
 ```
+
+The header does no routing: a plain click on the brand or a link emits `linkSelect` and stays on the page, and the example only marks the link as current. An app with Angular's router calls `router.navigateByUrl($event.href)` there and sets `current` to the id of the page the router shows. Pass `label` to name the navigation in the page's language ("Main navigation" by default).
 
 The theme root is the app element, a block so that it draws the theme's page ground (without it a dark page stays white), so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
 
