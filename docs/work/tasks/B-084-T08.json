@@ -4,17 +4,26 @@
   "parent": "B-084",
   "title": "Component PRs run the browser tests of what they change and of what uses it, through the shared planner",
   "goal": "Part 2 of B-084-T06: tools/verification.mjs with a small Bricks adapter",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Shared files, an unmapped file, spec lines outside a known test and any error run everything; the run's summary says what was chosen and why",
     "Replayed on the last 20 merged PRs, and proved by a PR that must run everything; an independent review before landing",
-    "Settled before it lands: the lander merges a single ready PR directly (merge-when-green.mjs, a train of one), so that PR would reach main on its selected tests only and get its full run afterwards, on main"
+    "Settled before it lands: the lander merges a single ready PR directly (merge-when-green.mjs, a train of one), so that PR would reach main on its selected tests only and get its full run afterwards, on main",
+    "2026-12-28, implemented on branch coding/b-084-t08-e0b0b500. tools/browser-select.mjs gives the shared planner (tools/verification.mjs, now at its groups level) its groups, read from the code: per catalogue section, its file and all it imports; a test belongs to the sections its openTheme names, and one that opens a whole page always runs. The page's own frame, styles, public APIs, tools, CI, an unmapped file, a changed spec line outside a test, a full run older than 7 days or 10 merges, and any error run everything; the plan job's line and the run's summary give the choice and the reason",
+    "2026-12-28, the third point settled by the harness's own rule (B-206): the new job full-suite passes only after a full run, and the lander puts a lone PR without it on a train of its own, which runs everything; so no code PR reaches main on selected tests only. main skips its browser jobs only after a run with full-suite. Records PRs still ride in the code train (B-084-T28), now at the groups level too: the lander's fork and one of its tests changed for that",
+    "2026-12-28, replayed on the last 20 merged PRs (a recent full run assumed; tests counted by their line in the source, before themes and widths): 3 none (#757 #756 #743), 8 a selection (#742 55 of 501, #739 69, #741 68, #738 58 of 503, #734 58, #736 38, #747 and #748 441), 9 everything (#759 #758 #755 #754 #753 #745 #740 #746 #749). With Playwright's own list and an invented full run, #738 runs 101 of 1319 tests in 2 browser jobs instead of 6. #759 and #746 run everything only because a new or changed spec file has lines outside a test (its imports), as this step asks",
+    "2026-12-28, still open: the independent review before landing; the proof on GitHub that this PR runs everything (it changes ci.yml, .harness.json and tools/) and passes full-suite; the first component PR after it that runs a selection. Not run: any browser test (CI only)"
   ],
   "dependsOn": [
     "B-084-T07"
   ],
   "resources": [
-    "AGENTS.md"
+    ".github/workflows/ci.yml",
+    ".harness.json",
+    "tools/browser-plan.mjs",
+    "tools/browser-select.mjs",
+    "tools/deal-tests.mjs",
+    "tools/merge-when-green.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -28,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 3
+    "estimate": "0.5 h agent",
+    "basis": "What remains, estimated 2026-12-28 at agent speed: the independent review and reading the first CI runs. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.5
   },
   "category": "code",
   "prs": [

@@ -826,7 +826,7 @@ const tidy = async (pr, head) => {
 // paths there; the template's own CI has no such rule, so this is the template's only copy.
 const RECORDS_ONLY = /^(docs\/.+|[^/]+\.md|LICENSE)$/;
 /** The ready PRs as trains: the records-only ones first, then the code ones; each keeps the queue order.
- *  Bricks B-084-T28 (this project only): where no plan selects tests by group, both kinds land in one train. A records
+ *  Bricks B-084-T28 (this project only): both kinds land in one train, which always runs everything (B-084-T08). A records
  *  PR landed first leaves main with a tree no full run passed, so main runs every browser job, and then the code train
  *  runs them all again. A train that fails is still split, so a records PR never stays behind a failing code PR. */
 const byKind = async (ready) => {
@@ -845,7 +845,7 @@ const byKind = async (ready) => {
     }
   };
   const records = ready.filter(recordsOnly);
-  if (records.length && records.length < ready.length && selectsNothing(base)) return [ready];
+  if (records.length && records.length < ready.length) return [ready];
   return [records, ready.filter((m) => !records.includes(m))].filter((t) => t.length);
 };
 /** B-206: the exit of a watch whose PR needs a full run before it may merge. */
@@ -864,14 +864,6 @@ const selection = (base) => {
   }
   const { verification: v } = JSON.parse(Buffer.from(JSON.parse(answer).content, 'base64').toString('utf8'));
   return v?.enabled === true && v.level !== 'records' ? v : null;
-};
-/** Bricks B-084-T28: whether the base branch surely has no plan that selects tests by group; any doubt is no. */
-const selectsNothing = (base) => {
-  try {
-    return selection(base) === null;
-  } catch {
-    return false;
-  }
 };
 /** B-206: whether GitHub lists only records-only paths for the PR, both names of a rename; throws on doubt. */
 const changesOnlyRecords = (pr) => {

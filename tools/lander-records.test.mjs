@@ -139,7 +139,12 @@ test('records-only PRs alone still land without a code PR', { skip }, async () =
   assert.deepEqual(log, ['create train/21-22', 'merge 101'], said);
 });
 
-test('where the plan selects tests by group, records still land first (F-159-T01)', { skip }, async () => {
+test('the same where the plan selects tests by group: a train runs everything (B-084-T08)', { skip }, async () => {
   const { said, log } = await land({ 21: 'src/a.ts', 22: 'src/b.ts', 23: 'docs/work/a.md' }, 'groups');
-  assert.deepEqual(log, ['merge 23', 'create train/21-22', 'merge 101'], said);
+  assert.deepEqual(log, ['create train/21-22-23', 'merge 101'], said);
+});
+
+test('a PR alone that ran only a selection lands on the full run of its own train (B-084-T08)', { skip }, async () => {
+  const { said, log } = await land({ 21: 'src/a.ts' }, 'groups');
+  assert.deepEqual(log, ['create train/21', 'merge 101'], said);
 });
