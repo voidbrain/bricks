@@ -10,6 +10,7 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { BxPicture, type BxPictureTemplate } from './picture';
 import { highlightParts, type TextPart } from './highlight-parts';
 
 export interface ListboxOption {
@@ -20,6 +21,8 @@ export interface ListboxOption {
   readonly disabled?: boolean;
   /** F-100-T01: drawn in place of the label; nothing in it may take the focus or be a button. */
   readonly template?: TemplateRef<{ $implicit: ListboxOption }>;
+  /** F-094-T02: a picture of the page's own (a template with an inline SVG) before the words, hidden from screen readers. */
+  readonly picture?: BxPictureTemplate;
 }
 
 interface ListboxEntry {
@@ -44,13 +47,16 @@ let nextListboxId = 0;
 @Component({
   selector: 'bx-listbox',
   host: { role: 'listbox', '[attr.id]': 'id', '[attr.aria-label]': 'label()' },
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BxPicture],
   template: `
     <!-- One line: whitespace between the parts would show inside the option text. -->
     <ng-template #marked let-text
       >@for (part of parts(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template
     >
     <ng-template #body let-option>
+      @if (option.picture) {
+        <bx-picture [picture]="option.picture" />
+      }
       @if (option.template) {
         <ng-container *ngTemplateOutlet="option.template; context: { $implicit: option }" />
       } @else {
@@ -139,6 +145,20 @@ let nextListboxId = 0;
       border: var(--bx-line-width) solid transparent;
       border-radius: var(--bx-radius);
       cursor: pointer;
+    }
+    /* F-094-T02: a picture takes the first column beside the words, which keep the second. */
+    .bx-listbox-option:has(> bx-picture) {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: var(--bx-space-2);
+      align-items: center;
+    }
+    .bx-listbox-option > bx-picture {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .bx-listbox-option:has(> bx-picture) > :not(bx-picture) {
+      grid-column: 2;
     }
     .bx-listbox-option:hover,
     .bx-listbox-option[aria-selected='true'] {
