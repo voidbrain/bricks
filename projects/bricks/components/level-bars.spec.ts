@@ -6,7 +6,12 @@ import { BxRiver } from './river';
 import { BxStepCard, STEP_CARD_SIZES, type StepCardItem } from './step-card';
 
 const LEVEL: BxLevel = { value: 2, label: 'Model tier: middle' };
-const ITEM: StepCardItem = { id: 'S-1', title: 'Write the guide', categoryIcon: 'code', categoryLabel: 'Code' };
+const ITEM: StepCardItem = {
+  id: 'S-1',
+  title: 'Write the guide',
+  categoryIcon: 'code',
+  categoryLabel: 'Code',
+};
 const BATCH: BatchBandItem = {
   id: 'q1-7',
   label: 'Q1·7',
@@ -43,7 +48,9 @@ describe('BxLevelBars (F-102-T01)', () => {
     expect(drawn(make(BxLevelBars, { level: { value: 4, max: 5, label: 'x' } }))).toEqual([5, 4]);
     expect(drawn(make(BxLevelBars, { level: { value: 9, label: 'x' } }))).toEqual([3, 3]);
     expect(drawn(make(BxLevelBars, { level: { value: -1, label: 'x' } }))).toEqual([3, 0]);
-    expect(drawn(make(BxLevelBars, { level: { value: NaN, max: NaN, label: 'x' } }))).toEqual([3, 0]);
+    expect(drawn(make(BxLevelBars, { level: { value: NaN, max: NaN, label: 'x' } }))).toEqual([
+      3, 0,
+    ]);
     expect(drawn(make(BxLevelBars, { level: { value: 1, max: 900, label: 'x' } }))[0]).toBe(5);
   });
 
@@ -104,7 +111,9 @@ describe('a level on the batch band (F-102-T01)', () => {
   it('zoomed out has no line and says it in its name', () => {
     const el = make(BxBatchBand, { batch: { ...BATCH, level }, genes: true });
     expect(el.querySelector('.bx-bb-level')).toBeNull();
-    expect(el.querySelector('.bx-bb')!.getAttribute('aria-label')).toContain('strong tier · model-x');
+    expect(el.querySelector('.bx-bb')!.getAttribute('aria-label')).toContain(
+      'strong tier · model-x',
+    );
   });
 });
 
@@ -113,6 +122,7 @@ describe('a level on a pool chip (F-102-T01)', () => {
     const el = make(BxRiver, {
       queues: ['Queue 1'],
       batches: [],
+      nowLabel: '09:15',
       pool: [
         {
           id: 'g1',

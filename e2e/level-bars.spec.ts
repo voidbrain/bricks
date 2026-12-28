@@ -27,7 +27,9 @@ for (const theme of THEMES)
     await expect(alone).toHaveCount(3);
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(await alone.evaluateAll((all, f) => all.map(eval(`(${f})`)), look.toString())).toEqual([
+      const seen = [];
+      for (const bars of await alone.all()) seen.push(await bars.evaluate(look));
+      expect(seen).toEqual([
         { filled: [true, false, false], oneColour: true, small: true },
         { filled: [true, true, false], oneColour: true, small: true },
         { filled: [true, true, true], oneColour: true, small: true },
@@ -35,10 +37,15 @@ for (const theme of THEMES)
       // Whole on each card, chip and band: inside what holds it, never over the words beside it.
       const placed = await room.locator('[data-place]').evaluateAll((all) =>
         all.map((place) => {
-          const bars = place.querySelector('bx-level-bars')!.getBoundingClientRect();
+          const host = place.querySelector('bx-level-bars')!;
+          const bars = host.getBoundingClientRect();
           const box = place.getBoundingClientRect();
-          const over = [...place.querySelectorAll('.bx-sc-id, .bx-sc-title, .bx-rv-chip-title, .bx-sc-cat')]
+          const over = [
+            ...place.querySelectorAll('.bx-sc-id, .bx-sc-title, .bx-rv-chip-title, .bx-sc-cat'),
+          ]
+            // The full card's ID holds the marks, the bars among them.
             .filter((e) => {
+              if (e.contains(host)) return false;
               const r = e.getBoundingClientRect();
               return (
                 Math.min(r.right, bars.right) - Math.max(r.left, bars.left) > 0.5 &&

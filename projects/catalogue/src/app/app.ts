@@ -38,6 +38,7 @@ import { CatBadgeSection } from './sections/badge';
 import { CatMeterSection } from './sections/meter';
 import { CatSparklineSection } from './sections/sparkline';
 import { CatRingMeterSection } from './sections/ring-meter';
+import { CatLevelBarsSection } from './sections/level-bars';
 import { CatHeartbeatTraceSection } from './sections/heartbeat-trace';
 import { CatDisclosureSection } from './sections/disclosure';
 import { CatInlineAlertSection } from './sections/inline-alert';
@@ -136,6 +137,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatMeterSection,
     CatSparklineSection,
     CatRingMeterSection,
+    CatLevelBarsSection,
     CatHeartbeatTraceSection,
     CatDisclosureSection,
     CatInlineAlertSection,
@@ -334,6 +336,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('ring-meter')) {
         <cat-ring-meter-section />
+      }
+      @defer (when drawn('level-bars')) {
+        <cat-level-bars-section />
       }
       @defer (when drawn('heartbeat-trace')) {
         <cat-heartbeat-trace-section />

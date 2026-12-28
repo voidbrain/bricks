@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { projectPrefix } from './project-prefix';
 import { BxIcon } from './icon';
+import { BxLevelBars, type BxLevel } from './level-bars';
 import { highlightParts, type TextPart } from './highlight-parts';
 import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
 import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
@@ -55,6 +56,8 @@ export interface StepCardItem {
   /** F-006-T18: the step's category icon (a bricks icon name, such as `code`) and its label, its accessible name. */
   readonly categoryIcon?: string;
   readonly categoryLabel?: string;
+  /** F-102-T01: a level as small bars after the category icon, its words in the card's name; the bar size has no room. */
+  readonly level?: BxLevel;
   /**
    * F-017-T25: the host's words for a step done but not finished (in an open PR, or merged and waiting to be
    * verified); the full card draws diagonal stripes and a muted id and title, and shows these words.
@@ -111,7 +114,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
  */
 @Component({
   selector: 'bx-step-card',
-  imports: [NgTemplateOutlet, BxIcon],
+  imports: [NgTemplateOutlet, BxIcon, BxLevelBars],
   template: `
     <div
       class="bx-sc"
@@ -229,6 +232,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
             }
+            @if (item().level; as level) {
+              <bx-level-bars [level]="level" />&ngsp;
+            }
             <span class="bx-sc-id">{{ item().title }}</span>
           </span>
           <!-- B-010-T01: a space between the parts, so the text read in the name is "title subtitle meta". -->
@@ -262,6 +268,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
                 [label]="item().categoryLabel ?? ''"
                 [attr.title]="item().categoryLabel || null"
               />&ngsp;
+            }
+            @if (item().level; as level) {
+              <bx-level-bars [level]="level" />&ngsp;
             }
             <span class="bx-sc-id">{{ item().id }}</span>
             &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
@@ -307,6 +316,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             }
             @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" />&ngsp;
+            }
+            @if (item().level; as level) {
+              <bx-level-bars [level]="level" />&ngsp;
             }
             <span class="bx-sc-id"
               >@if (prefix()) {<span class="bx-sc-prefix">{{ prefix() }}</span>}<ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id.slice(prefix().length) }" /></span
@@ -364,6 +376,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
               }
+            @if (item().level; as level) {
+              <bx-level-bars [level]="level" />&ngsp;
+            }
               @if (item().queue) {
                 <span class="bx-sc-queue bx-wg-queue"><bx-icon name="runner" />{{ item().queue }}</span>
               }
@@ -405,6 +420,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
           }
+            @if (item().level; as level) {
+              <bx-level-bars [level]="level" />&ngsp;
+            }
           <span class="bx-sc-id"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().id }" /></span>
           &ngsp;<span class="bx-sc-title"><ng-container *ngTemplateOutlet="marked; context: { $implicit: item().title }" /></span>
           @if (item().state) {
@@ -931,6 +949,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       color: var(--bx-text-muted);
       margin-inline: 2px;
     }
+    bx-level-bars {
+      color: var(--bx-text-muted);
+      margin-inline: 2px;
+    }
     .bx-sc-queue {
       display: inline-flex;
       align-items: center;
@@ -1106,7 +1128,7 @@ export class BxStepCard {
   protected readonly blockAriaLabel = computed(() => {
     const it = this.item();
     // B-010-T01: the words the block shows, in their order, then its date, so the name holds the visible text.
-    return [it.draft, it.title, it.categoryLabel, it.subtitle, it.meta, it.start]
+    return [it.draft, it.level?.label, it.title, it.categoryLabel, it.subtitle, it.meta, it.start]
       .filter(Boolean)
       .join(', ');
   });
@@ -1116,6 +1138,7 @@ export class BxStepCard {
     return [
       it.projectLabel,
       it.categoryIcon ? it.categoryLabel : null,
+      it.level?.label,
       it.id,
       it.title,
       it.meta,
@@ -1143,6 +1166,7 @@ export class BxStepCard {
       it.projectLabel,
       mark,
       it.categoryLabel,
+      it.level?.label,
       it.id,
       it.title,
       it.stateWord,
