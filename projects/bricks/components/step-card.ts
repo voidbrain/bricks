@@ -549,6 +549,14 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     :host([data-edge-pattern='band']) .bx-sc[data-size='row']::before {
       background: repeating-linear-gradient(0deg, transparent 0 8px, var(--bx-sc-edge-pale) 8px 12px);
     }
+    /* B-124-T01: forced colours drop the pale mix of the area's colour, so all six patterns looked alike: the pattern is
+       drawn in the text colour, which the user's palette keeps. */
+    @media (forced-colors: active) {
+      :host([data-edge-pattern]) .bx-sc[data-size='row']::before {
+        --bx-sc-edge-pale: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
     /* F-033-T30: a host's edge colour (bx-batch-band's step category) wins over the card's own tone. */
     .bx-sc[data-size='row'] {
       padding: var(--bx-space-1) var(--bx-space-2);
