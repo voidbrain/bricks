@@ -3,11 +3,19 @@
  * Every theme takes a mode and an accent (NERV's Theme · Mode · Accent selector, F-006-T02; F-025-T01). `hobo` is
  * 🗺️ Hobo's look (F-007-T03).
  */
-export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo'] as const;
+export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 /** The themes that take a mode and an accent (F-025-T01: every theme supports light and dark). */
-export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva', 'blueprint', 'hobo'] as const;
+export const VARIANT_THEMES = [
+  'base',
+  'plain',
+  'simple',
+  'eva',
+  'blueprint',
+  'hobo',
+  'grover',
+] as const;
 export type VariantTheme = (typeof VARIANT_THEMES)[number];
 
 export const MODES = ['dark', 'light'] as const;
@@ -31,6 +39,8 @@ export const THEME_ACCENTS: Readonly<Record<VariantTheme, readonly Accent[]>> = 
   blueprint: ['blue'],
   /** F-007-T03: Hobo's look keeps its one teal. */
   hobo: ['teal'],
+  /** F-008-T04: Grover's look keeps its one green. */
+  grover: ['green'],
 };
 
 /** The attribute a theme's CSS is scoped to: `<body data-bx-theme="eva">`. */
@@ -54,11 +64,12 @@ export const VARIANT_DEFAULTS: Readonly<Record<VariantTheme, { mode: Mode; accen
   eva: { mode: 'dark', accent: 'orange' },
   blueprint: { mode: 'light', accent: 'blue' },
   hobo: { mode: 'light', accent: 'teal' },
+  grover: { mode: 'light', accent: 'green' },
 };
 
 /**
  * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus the 2 modes of
- * blueprint and of hobo with their one accent = 48 (the catalogue and the browser suite check each).
+ * blueprint, of hobo and of grover with their one accent = 50 (the catalogue and the browser suite check each).
  */
 export const THEME_COMBINATIONS: readonly { theme: VariantTheme; mode: Mode; accent: Accent }[] =
   VARIANT_THEMES.flatMap((theme) =>

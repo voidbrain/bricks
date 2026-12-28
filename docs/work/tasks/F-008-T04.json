@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Theme grover: Grover's green look in light and dark",
   "goal": "Theme grover: Grover's green look in light and dark",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "styles/themes/grover.css holds Grover's own values (its apps/client/src/grover-theme.css) in light and dark; grover is in THEMES and VARIANT_THEMES with its accent, and bricks.css imports it",
     "Dark works as in hobo: data-bx-mode, and with mode auto it follows the device (F-025-T02)",
@@ -31,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28.",
     "reviewed": "2026-12-28",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
