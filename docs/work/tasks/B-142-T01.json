@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-142-T01",
+  "parent": "B-142",
+  "title": "bx-card fill: the rules reach the card's own parts only",
+  "goal": "A card inside a filled card is as it is anywhere else",
+  "status": "implemented",
+  "acceptance": [
+    "Failing browser test first, in every theme: a card inside a filled card, in its body and in its growing part, has the layout and height it has outside, with and without flow on the outer card; the outer body still scrolls",
+    "The fill rules use child selectors, as the flow rules do since F-101-T01",
+    "For NERV: its undo in web/src/styles.css (the rule under \"Bricks' `fill` reaches the cards inside a filled card too\") goes in the change that moves the pin to a build with this fix"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/card.ts",
+    "e2e/card-fill-nested.spec.ts",
+    "changelog/unreleased/B-142-T01-card-fill-nested.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 737,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
