@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-137",
+  "kind": "bug",
+  "title": "bx-window-layout: another pointer moves or ends a drag, and a cancelled drag is kept",
+  "priority": "P2",
+  "opened": "2026-12-28",
+  "reviewed": "2026-12-28"
+}
