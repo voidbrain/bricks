@@ -2814,7 +2814,7 @@ export class BxRiver implements DoCheck {
   protected readonly paths = signal<readonly DependencyLine[]>([]);
   protected readonly needPaths = signal<readonly NeedPath[]>([]);
   protected readonly signs = signal<readonly RiverSign[]>([]);
-  /** B-106: the needs with no room for a line (`allLines`), a row each: words on the card that waits. */
+  /** B-106: the needs with no room for a line (`allLines`, or the picked card's), a row each: words on the card that waits. */
   private readonly needWords = signal('');
   /** B-106: the words where a line has no room; off for a host whose cards say what they wait on themselves. */
   readonly waitsWords = input(true);
@@ -3718,7 +3718,8 @@ export class BxRiver implements DoCheck {
 
   /**
    * B-106: the ways of the needs. With every line on, one with no room is said in words on its card, which grows: it
-   * then keeps its words until the needs or the columns change, so the card does not go back and forth.
+   * then keeps its words until the needs or the columns change, so the card does not go back and forth. With the lines
+   * off only the picked card says so (B-106-T05): one pointed at would grow under the pointer.
    */
   private routeNeeds(
     needs: readonly RiverLink[],
@@ -3734,10 +3735,12 @@ export class BxRiver implements DoCheck {
         .filter((b) => b.zone !== 'past' && columns.includes(b.queue))
         .map((b) => [b.id, columns.indexOf(b.queue)] as const),
     );
+    const [every, picked, words] = [this.allLines(), this.selected(), this.waitsWords()];
+    const says = (l: RiverLink) => words && columnOf.has(l.to) && (every || l.to === picked);
     const of = JSON.stringify([
-      needs.map((l) => [l.from, l.to]),
+      needs.filter(says).map((l) => [l.from, l.to]),
       cols.map((c) => [c.left, c.right]),
-      this.allLines() && this.waitsWords(),
+      every,
     ]);
     if (this.worded.of !== of) this.worded = { of, needs: new Set() };
     const said = this.worded.needs;
@@ -3762,10 +3765,9 @@ export class BxRiver implements DoCheck {
       this.needsRouted = { key, ways };
     }
     const ways = this.needsRouted.ways;
-    if (this.allLines() && this.waitsWords())
-      needs.forEach((l, i) => {
-        if (!ways[i] && columnOf.has(l.to)) said.add(`${l.from}\t${l.to}`);
-      });
+    needs.forEach((l, i) => {
+      if (!ways[i] && says(l)) said.add(`${l.from}\t${l.to}`);
+    });
     return { ways, words: [...said].join('\n') };
   }
   private worded: { readonly of: string; readonly needs: Set<string> } = {
