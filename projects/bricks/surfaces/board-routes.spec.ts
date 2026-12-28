@@ -133,6 +133,37 @@ describe('boardRoutes (F-054-T07)', { timeout: 30_000 }, () => {
     expect(onTop(lines)).toEqual([]);
   });
 
+  // F-054-T10: new cards in a second row 78 units under the last one, six to a row and 28 units between rows.
+  it.each([
+    [8, 80],
+    [12, 40],
+  ])(
+    'routes the arrows of %i more projects in a tight second row, through no card',
+    (more, least) => {
+      const added = Array.from({ length: more }, (_, n) =>
+        card(`new${n}`, 95 + (n % 6) * 300, 620 + Math.floor(n / 6) * 90),
+      );
+      const map = [...items, ...added];
+      const some = [
+        ...links,
+        ...added.flatMap(({ id }) => [
+          link('rules', id),
+          link('hub', id),
+          link('screens', id),
+          link('tests', id),
+          link(id, 'list', 's', 'n'),
+        ]),
+      ];
+      const routes = boardRoutes(map, some);
+      // An arrow with no room may be drawn straight, but the rest stay routed.
+      expect(routes.size).toBeGreaterThanOrEqual(least);
+      const lines = runs(routes);
+      expect(lines.filter((r) => !r.straight)).toEqual([]);
+      expect(through(lines, map)).toEqual([]);
+      expect(onTop(lines)).toEqual([]);
+    },
+  );
+
   it.each([
     ['12 arrows on a 62-high side', 12, { w: 190, h: 62 }, 'e', 'w'],
     ['30 arrows on a 120-wide side', 30, { w: 120, h: 50 }, 's', 'n'],
