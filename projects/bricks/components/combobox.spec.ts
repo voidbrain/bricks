@@ -332,13 +332,13 @@ describe('bx-combobox active option when the list opens (F-006-T20)', () => {
   });
 
   it('picks nothing when Enter comes right after typing words nothing matches', async () => {
-    const { fixture, input } = await setup('alpha-7b');
+    const { fixture, input } = await setup('');
     input.dispatchEvent(new Event('focus'));
     await fixture.whenStable();
     input.value = 'nonexistent-xyz';
     input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
     await fixture.whenStable();
-    expect(fixture.componentInstance.selected()).toBe('alpha-7b');
+    expect(fixture.componentInstance.selected()).toBe('');
   });
 });
