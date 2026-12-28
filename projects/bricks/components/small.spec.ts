@@ -159,6 +159,40 @@ describe('bx-disclosure', () => {
     expect(fixture.componentInstance.open()).toBe(false);
     expect(details.querySelector('.bx-disclosure-content p')?.textContent).toBe('Inside');
   });
+
+  // B-143-T01: the drawing after a press never puts the fold back over a later press.
+  it('keeps a second press that comes before the drawing of the first', async () => {
+    const { fixture, el } = await render();
+    const details = el.querySelector('#disc details') as HTMLDetailsElement;
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    details.open = false;
+    details.dispatchEvent(new Event('toggle'));
+    details.open = true;
+    fixture.detectChanges();
+    expect(details.open).toBe(true);
+    details.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    expect(details.open).toBe(true);
+    expect(fixture.componentInstance.open()).toBe(true);
+  });
+
+  it('follows the host after a press, and a drawing of the content leaves the fold alone', async () => {
+    const { fixture, el } = await render();
+    const details = el.querySelector('#disc details') as HTMLDetailsElement;
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    fixture.componentInstance.value.set(60);
+    await fixture.whenStable();
+    expect(details.open).toBe(true);
+    fixture.componentInstance.open.set(false);
+    await fixture.whenStable();
+    expect(details.open).toBe(false);
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    expect(details.open).toBe(true);
+  });
 });
 
 describe('bx-alert', () => {
