@@ -27,6 +27,8 @@ import {
   type BoardSurface,
   BOARD_SIDES,
   WIRE_KINDS,
+  WIRING_TONES,
+  type WiringTone,
 } from '@voidbrain/bricks/contract';
 import { padPoint, type Point } from './board-lines';
 import { distanceTo, halfway, partName, wiringLanes } from './wiring-lanes';
@@ -75,6 +77,16 @@ export interface WiringBoardLabels {
   /** F-090-T03: the line above the board before a wire is picked, on a read-only board and on one the owner edits. */
   pickWireOrPad: string;
   pickWire: string;
+  /** F-043-T04: the marks' legend, each tone in words, and the form that sets one. */
+  tones: string;
+  toneOk: string;
+  toneWarn: string;
+  toneDanger: string;
+  toneInfo: string;
+  setTone: string;
+  toneOf: string;
+  tone: string;
+  noTone: string;
 }
 
 const ENGLISH: WiringBoardLabels = {
@@ -119,7 +131,25 @@ const ENGLISH: WiringBoardLabels = {
   warning: 'Warning',
   pickWireOrPad: 'Pick a wire or a pad to see both ends.',
   pickWire: 'Pick a wire to see both ends.',
+  tones: 'Marks',
+  toneOk: 'Good',
+  toneWarn: 'To check',
+  toneDanger: 'Damaged',
+  toneInfo: 'Good to know',
+  setTone: 'Set mark',
+  toneOf: 'Part, pad or wire',
+  tone: 'Mark',
+  noTone: 'None',
 };
+
+/** F-043-T04: each tone's sign, so its colour is never the only cue, and its word. */
+const TONE_SIGN: Record<WiringTone, string> = { ok: '✓', warn: '?', danger: '×', info: 'i' };
+const TONE_WORD = {
+  ok: 'toneOk',
+  warn: 'toneWarn',
+  danger: 'toneDanger',
+  info: 'toneInfo',
+} as const satisfies Record<WiringTone, keyof WiringBoardLabels>;
 
 type Props = BoardSurface['props'];
 const STEP = 10;
@@ -152,6 +182,20 @@ function drawingExtent(items: readonly BoardItem[], wires: readonly Point[]): Ex
   return { x, y, w: right - x, h: bottom - y };
 }
 
+/** A label's words inside a sentence. */
+function small(words: string): string {
+  return words.charAt(0).toLowerCase() + words.slice(1);
+}
+
+/** F-043-T04: where a wire's tone mark stands when a warning's mark has its middle: halfway along its first half. */
+function markBeside(points: readonly Point[]): { tx: number; ty: number } {
+  const middle = halfway(points);
+  let n = 1;
+  while (n < points.length - 1 && distanceTo(points.slice(n - 1, n + 1), middle) > 0.01) n++;
+  const { x, y } = halfway([...points.slice(0, n), middle]);
+  return { tx: x, ty: y };
+}
+
 /** The first `<prefix>-<n>` not in `used`. */
 function freeId(used: Iterable<string>, prefix: string): string {
   const taken = new Set(used);
@@ -173,6 +217,8 @@ let nextWiringId = 0;
  * carry a `kind` (each drawn with its own colour and line, named in a legend) and a `warning`, drawn in the danger tone
  * with a mark and written under the board. F-090-T03: each wire has its own lane; a press near one, or on its pad when
  * the board is read-only, or Enter on it picks it: the others fade and its two ends are said above the board.
+ * F-043-T04: a part, a pad or a wire may carry a `tone`, a state such as damaged: a round mark with its own sign in the
+ * tone's token, named in a legend, in the Wiring list and in the accessible name.
  */
 @Component({
   selector: 'bx-wiring-board',
@@ -200,6 +246,16 @@ let nextWiringId = 0;
                   <path class="bx-wiring-board-wire" [attr.data-kind]="kind" d="M0 4H34" />
                 </svg>
                 {{ l[kind] }}
+              </li>
+            }
+          </ul>
+        }
+        @if (toned().length) {
+          <ul class="bx-wiring-board-legend bx-wiring-board-tones" [attr.aria-label]="l.tones">
+            @for (t of toned(); track t) {
+              <li>
+                <span class="bx-wiring-board-tone-sign" aria-hidden="true" [attr.data-tone]="t">{{ sign[t] }}</span>
+                {{ l[toneWord[t]] }}
               </li>
             }
           </ul>
@@ -240,6 +296,18 @@ let nextWiringId = 0;
           (pointerup)="onPointerUp($event)"
           (pointercancel)="onPointerUp($event)"
         >
+          <!-- F-043-T04: under every wire, so a tone never hides the lane beside it. -->
+          @for (k of drawnWires(); track k.id) {
+            @if (k.tone) {
+              <path
+                class="bx-wiring-board-wire-tone"
+                aria-hidden="true"
+                [attr.data-tone]="k.tone"
+                [attr.data-followed]="k.id === followed()?.id ? '' : null"
+                [attr.d]="k.d"
+              />
+            }
+          }
           @for (k of drawnWires(); track k.id) {
             <path class="bx-wiring-board-halo" aria-hidden="true" [attr.d]="k.d" />
             <path
@@ -262,8 +330,19 @@ let nextWiringId = 0;
                 <text y="5" text-anchor="middle">!</text>
               </g>
             }
+            @if (k.tone; as t) {
+              <g
+                class="bx-wiring-board-tone-mark bx-wiring-board-wire-mark"
+                aria-hidden="true"
+                [attr.data-tone]="t"
+                [attr.transform]="'translate(' + k.tx + ' ' + k.ty + ')'"
+              >
+                <circle r="7" />
+                <text y="4" text-anchor="middle">{{ sign[t] }}</text>
+              </g>
+            }
             @if (k.label) {
-              <text class="bx-wiring-board-wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
+              <text class="bx-wiring-board-wire-label" [attr.x]="k.mx" [attr.y]="k.my - (k.tone ? 12 : 6)" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
               </text>
             }
@@ -273,6 +352,7 @@ let nextWiringId = 0;
               class="bx-wiring-board-item"
               [class.bx-wiring-board-note]="i.kind === 'note'"
               [attr.data-board-id]="i.id"
+              [attr.data-tone]="i.tone"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
               [attr.aria-label]="name(i)"
@@ -290,6 +370,18 @@ let nextWiringId = 0;
                   {{ i.label }}
                 </text>
               }
+              @if (i.tone; as t) {
+                <!-- On the corner, where no pad stands, and under a long name. -->
+                <g
+                  class="bx-wiring-board-tone-mark"
+                  aria-hidden="true"
+                  [attr.data-tone]="t"
+                  [attr.transform]="'translate(' + (i.x + i.w) + ' ' + (i.y + 4) + ')'"
+                >
+                  <circle r="8" />
+                  <text y="4" text-anchor="middle">{{ sign[t] }}</text>
+                </g>
+              }
             </g>
           }
           @for (p of pads(); track p.key) {
@@ -298,6 +390,7 @@ let nextWiringId = 0;
               [class.bx-wiring-board-end]="followed()?.pads.includes(p.key)"
               [attr.data-kind]="followed()?.pads.includes(p.key) ? followed()?.kind : null"
               [attr.data-pad]="p.key"
+              [attr.data-tone]="p.pad.tone"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
               [attr.aria-label]="p.name"
@@ -305,7 +398,12 @@ let nextWiringId = 0;
               (keydown)="onPadKey($event, p.part, p.pad)"
               (pointerdown)="onPadDown($event, p.part, p.pad)"
             >
-              <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" />
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.pad.tone ? 7 : 5" />
+              @if (p.pad.tone; as t) {
+                <text class="bx-wiring-board-pad-sign" [attr.x]="p.x" [attr.y]="p.y + 4" text-anchor="middle" aria-hidden="true">
+                  {{ sign[t] }}
+                </text>
+              }
               <text class="bx-wiring-board-pad-label" [attr.x]="p.tx" [attr.y]="p.ty" [attr.text-anchor]="p.anchor" aria-hidden="true">
                 {{ p.pad.label }}
               </text>
@@ -327,11 +425,12 @@ let nextWiringId = 0;
           <ul class="bx-wiring-board-wiring-list">
             @for (i of parts(); track i.id) {
               <li>
-                <strong>{{ i.label || i.id }}</strong>
+                <strong>{{ i.label || i.id }}</strong
+                >{{ i.tone ? ': ' + inWords(i.tone) : '' }}
                 <ul>
                   @for (p of i.pads ?? []; track p.id) {
                     <li>
-                      {{ p.label }} ({{ l[p.side] }})
+                      {{ p.label }} ({{ l[p.side] }}){{ p.tone ? ': ' + inWords(p.tone) : '' }}
                       @if (!b.readOnly) {
                         <bx-icon-button
                           size="sm"
@@ -406,6 +505,27 @@ let nextWiringId = 0;
                 </label>
               }
               <bx-button size="sm" [disabled]="pads().length < 2" (pressed)="addWire()">{{ l.addWire }}</bx-button>
+            </fieldset>
+            <fieldset class="bx-wiring-board-wiring-form">
+              <legend>{{ l.setTone }}</legend>
+              <label>
+                {{ l.toneOf }}
+                <select name="tone-of" (change)="toneOf.set(value($event))">
+                  @for (t of toneTargets(); track t.key) {
+                    <option [value]="t.key" [selected]="toneTarget()?.key === t.key">{{ t.text }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                {{ l.tone }}
+                <select name="tone" (change)="tone.set($any(value($event)))">
+                  <option value="" [selected]="tone() === ''">{{ l.noTone }}</option>
+                  @for (t of tones; track t) {
+                    <option [value]="t" [selected]="tone() === t">{{ l[toneWord[t]] }}</option>
+                  }
+                </select>
+              </label>
+              <bx-button size="sm" [disabled]="!toneTarget()" (pressed)="setTone()">{{ l.setTone }}</bx-button>
             </fieldset>
           }
         </bx-disclosure>
@@ -576,6 +696,58 @@ let nextWiringId = 0;
       font-size: var(--bx-font-size-xs);
       font-weight: var(--bx-font-weight-medium);
     }
+    /* F-043-T04: each tone's token; the sign on it says the same without colour. */
+    [data-tone='ok'] {
+      --bx-wiring-tone: var(--bx-ok);
+    }
+    [data-tone='warn'] {
+      --bx-wiring-tone: var(--bx-warn);
+    }
+    [data-tone='danger'] {
+      --bx-wiring-tone: var(--bx-danger);
+    }
+    [data-tone='info'] {
+      --bx-wiring-tone: var(--bx-info);
+    }
+    .bx-wiring-board-item[data-tone] rect {
+      stroke: var(--bx-wiring-tone);
+      stroke-width: 3;
+    }
+    .bx-wiring-board-wire-tone {
+      fill: none;
+      stroke: var(--bx-wiring-tone);
+      stroke-width: 11;
+      stroke-linecap: round;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .bx-wiring-board-following .bx-wiring-board-wire-tone:not([data-followed]) {
+      opacity: 0.12;
+    }
+    .bx-wiring-board-tone-mark {
+      pointer-events: none;
+    }
+    .bx-wiring-board-tone-mark circle {
+      fill: var(--bx-wiring-tone);
+      stroke: var(--bx-surface);
+      stroke-width: 1.5;
+    }
+    .bx-wiring-board-tone-mark text,
+    .bx-wiring-board-pad-sign {
+      fill: var(--bx-on-status);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      pointer-events: none;
+    }
+    .bx-wiring-board-tone-sign {
+      inline-size: 1.4em;
+      border-radius: 50%;
+      background: var(--bx-wiring-tone);
+      color: var(--bx-on-status);
+      font-weight: var(--bx-font-weight-bold);
+      line-height: 1.4;
+      text-align: center;
+    }
     .bx-wiring-board-legend,
     .bx-wiring-board-warnings {
       display: flex;
@@ -619,6 +791,15 @@ let nextWiringId = 0;
     .bx-wiring-board-end circle {
       r: 7px;
       fill: var(--bx-wiring-kind, var(--bx-text));
+    }
+    /* A pad keeps its tone's fill, under its sign, when it is picked or its wire is: the ring says so. */
+    .bx-wiring-board-pad[data-tone] circle {
+      r: 7px;
+      fill: var(--bx-wiring-tone);
+    }
+    .bx-wiring-board-end[data-tone] circle {
+      stroke: var(--bx-wiring-kind, var(--bx-text));
+      stroke-width: 3;
     }
     .bx-wiring-board-end .bx-wiring-board-pad-label {
       fill: var(--bx-text);
@@ -735,12 +916,17 @@ export class BxWiringBoard {
     return { ratio: `${w / zoom} / ${h}`, height: h * zoom * LARGEST };
   });
   protected readonly nameBase = NAME_BASE;
+  protected readonly tones = WIRING_TONES;
+  protected readonly sign = TONE_SIGN;
+  protected readonly toneWord = TONE_WORD;
 
   protected readonly padPart = signal('');
   protected readonly padSide = signal<BoardSide>('n');
   protected readonly padLabel = signal('');
   protected readonly wireFrom = signal('');
   protected readonly wireTo = signal('');
+  protected readonly toneOf = signal('');
+  protected readonly tone = signal<WiringTone | ''>('');
 
   protected readonly parts = computed(
     () => this.state()?.items.filter((i) => i.kind === 'box') ?? [],
@@ -763,7 +949,7 @@ export class BxWiringBoard {
           tx: at.x - o.x * inset,
           ty: at.y - o.y * inset + 4,
           anchor: pad.side === 'e' ? 'end' : pad.side === 'w' ? 'start' : 'middle',
-          name: `${l.pad} ${pad.label} ${l.of} ${i.label || i.id}, ${l[pad.side]}`,
+          name: `${l.pad} ${pad.label} ${l.of} ${i.label || i.id}, ${l[pad.side]}${this.after(pad.tone)}`,
           short: `${i.label || i.id} ${pad.label}`,
         };
       }),
@@ -786,7 +972,7 @@ export class BxWiringBoard {
       const [first, last] = [end(from, k.fromPad!), end(to, k.toPad!)];
       const kind = k.kind ?? null;
       // The words after a wire's two ends: its label, what it carries, what is wrong with it.
-      const carries = [k.label, kind && l[kind].charAt(0).toLowerCase() + l[kind].slice(1)]
+      const carries = [k.label, kind && small(l[kind]), k.tone && this.inWords(k.tone)]
         .filter(Boolean)
         .map((word, n) => `${n ? ', ' : ': '}${word}`)
         .join('');
@@ -804,6 +990,9 @@ export class BxWiringBoard {
         d,
         mx: middle.x,
         my: middle.y,
+        tone: k.tone ?? null,
+        // A warning's mark has the middle.
+        ...(k.warning ? markBeside(points) : { tx: middle.x, ty: middle.y }),
         text: `${first} → ${last}${about}`,
       };
     });
@@ -830,6 +1019,31 @@ export class BxWiringBoard {
   protected readonly legend = computed(() => {
     const kinds = new Set(this.wires().map((k) => k.kind));
     return WIRE_KINDS.filter((kind) => kinds.has(kind));
+  });
+
+  /** F-043-T04: the tones the board has, in the contract's order. */
+  protected readonly toned = computed(() => {
+    const has = new Set([
+      ...this.parts().flatMap((i) => [i.tone, ...(i.pads ?? []).map((p) => p.tone)]),
+      ...this.wires().map((k) => k.tone),
+    ]);
+    return WIRING_TONES.filter((t) => has.has(t));
+  });
+  /** What the form can mark: every part, pad and wire. */
+  protected readonly toneTargets = computed<
+    { key: string; text: string; at: { id: string; pad?: string } }[]
+  >(() => [
+    ...this.parts().map((i) => ({ key: `part ${i.id}`, text: i.label || i.id, at: { id: i.id } })),
+    ...this.pads().map((p) => ({
+      key: `pad ${p.key}`,
+      text: p.short,
+      at: { id: p.part.id, pad: p.pad.id },
+    })),
+    ...this.wires().map((k) => ({ key: `wire ${k.id}`, text: k.ends, at: { id: k.id } })),
+  ]);
+  protected readonly toneTarget = computed(() => {
+    const all = this.toneTargets();
+    return all.find((t) => t.key === this.toneOf()) ?? all[0];
   });
 
   private drag: {
@@ -860,7 +1074,23 @@ export class BxWiringBoard {
   protected name(i: BoardItem): string {
     const l = this.words();
     if (i.kind === 'note') return `${l.note}: ${i.label}`;
-    return `${l.part}: ${i.label}, ${i.pads?.length ?? 0} ${l.pads}`;
+    return `${l.part}: ${i.label}, ${i.pads?.length ?? 0} ${l.pads}${this.after(i.tone)}`;
+  }
+
+  /** A tone's word inside a sentence. */
+  protected inWords(tone: WiringTone): string {
+    return small(this.words()[TONE_WORD[tone]]);
+  }
+
+  /** What a tone adds to a name. */
+  private after(tone: WiringTone | undefined): string {
+    return tone ? `, ${this.inWords(tone)}` : '';
+  }
+
+  protected setTone(): void {
+    const target = this.toneTarget();
+    if (target)
+      this.edit({ op: 'tone', by: this.author(), ...target.at, tone: this.tone() || null });
   }
 
   protected value(event: Event): string {

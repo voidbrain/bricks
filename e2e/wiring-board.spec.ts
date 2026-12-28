@@ -64,6 +64,16 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
       .click();
     await expect(event).toHaveText('Last edit: disconnect');
     await expect(wires).toHaveCount(5);
+
+    // F-043-T04: a part is marked damaged from the list, in words too.
+    await demo.locator('select[name="tone-of"]').selectOption({ label: 'Battery lead' });
+    await demo.locator('select[name="tone"]').selectOption({ label: 'Damaged' });
+    await demo.getByRole('button', { name: 'Set mark', exact: true }).click();
+    await expect(event).toHaveText('Last edit: tone');
+    await expect(
+      demo.getByRole('button', { name: /^Part: Battery lead, .*, damaged$/ }),
+    ).toBeVisible();
+    await expect(demo.locator('.bx-wiring-board-tones')).toContainText('Damaged');
   });
 
   for (const theme of LAYOUT_THEMES)

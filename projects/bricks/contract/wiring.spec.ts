@@ -122,6 +122,7 @@ describe('wiring board rules (F-043-T03)', () => {
       'pad',
       'unpad',
       'disconnect',
+      'tone',
     ]);
     const r = applyBoardOps(
       wiring(),
@@ -198,5 +199,81 @@ describe('wiring board rules (F-043-T03)', () => {
       kind: { enum: ['plus', 'ground', 'signal', 'motor', 'unsure'] },
       warning: { type: 'string', minLength: 1, maxLength: 200 },
     });
+  });
+
+  it('F-043-T04: a part, a pad and a wire may carry a tone of the four, kept as given; the sketch board and a note take none', () => {
+    const [fc, esc] = wiring().items;
+    const wire = wiring().links[0]!;
+    const toned = (tone: unknown) => ({
+      ...wiring(),
+      items: [{ ...fc!, tone, pads: fc!.pads!.map((p) => ({ ...p, tone })) }, esc],
+      links: [{ ...wire, kind: 'plus', tone }],
+    });
+    for (const tone of ['ok', 'warn', 'danger', 'info'])
+      expect(boardProps(toned(tone), 'wiring')).toEqual(toned(tone));
+    for (const patch of [
+      { items: [{ ...fc!, tone: 'red' }, esc] },
+      {
+        items: [{ ...fc!, pads: [{ ...fc!.pads![0]!, tone: '#f00' }, ...fc!.pads!.slice(1)] }, esc],
+      },
+      { links: [{ ...wire, tone: null }] },
+    ])
+      expect(() => boardProps({ ...wiring(), ...patch }, 'wiring')).toThrow(/tone/);
+    const note = { id: 'n', kind: 'note', x: 0, y: 200, w: 160, h: 80, label: 'Check' };
+    expect(() =>
+      boardProps({ ...wiring(), items: [fc, esc, { ...note, tone: 'ok' }] }, 'wiring'),
+    ).toThrow(/only a part/);
+    for (const version of [1, 2] as const)
+      expect(() =>
+        boardProps(
+          { title: 'T', readOnly: false, items: [{ ...note, tone: 'ok' }], links: [] },
+          version,
+        ),
+      ).toThrow(/tone/);
+    const p = wiringBoardSchema.properties;
+    const tone = { enum: ['ok', 'warn', 'danger', 'info'] };
+    expect(p.items.items.properties).toMatchObject({ tone });
+    expect(p.items.items.properties.pads.items.properties).toMatchObject({ tone });
+    expect(p.links.items.properties).toMatchObject({ tone });
+  });
+
+  it('F-043-T04: the tone operation sets and takes off the tone of a part, a pad or a wire', () => {
+    const before = wiring();
+    const op = (rest: object) => ({ op: 'tone', by: 'agent', ...rest });
+    const set = applyBoardOps(
+      before,
+      [
+        op({ id: 'fc', tone: 'danger' }),
+        op({ id: 'esc', pad: 'gnd', tone: 'warn' }),
+        op({ id: 'w1', tone: 'ok' }),
+      ],
+      'wiring',
+    );
+    if (!set.ok) throw new Error(set.reason);
+    expect(set.props.items[0]!.tone).toBe('danger');
+    expect(set.props.items[1]!.pads!.map((p) => p.tone)).toEqual([undefined, 'warn']);
+    expect(set.props.links[0]!.tone).toBe('ok');
+    expect(before).toEqual(wiring());
+    const off = applyBoardOps(
+      set.props,
+      [
+        op({ id: 'fc', tone: null }),
+        op({ id: 'esc', pad: 'gnd', tone: null }),
+        op({ id: 'w1', tone: null }),
+      ],
+      'wiring',
+    );
+    expect(off).toEqual({ ok: true, props: wiring() });
+
+    const fail = (rest: object, version: 2 | 'wiring' = 'wiring') => {
+      const r = applyBoardOps(wiring(), [op(rest)], version);
+      return r.ok ? '' : r.reason;
+    };
+    expect(fail({ id: 'fc', tone: 'red' })).toMatch(/tone/);
+    expect(fail({ id: 'fc' })).toMatch(/tone/);
+    expect(fail({ id: 'nope', tone: 'ok' })).toMatch(/no item or link/);
+    expect(fail({ id: 'fc', pad: 'nope', tone: 'ok' })).toMatch(/no pad 'nope'/);
+    expect(fail({ id: 'w1', pad: 'm1', tone: 'ok' })).toMatch(/no item or link|no pad/);
+    expect(fail({ id: 'fc', tone: 'ok' }, 2)).toMatch(/op/);
   });
 });

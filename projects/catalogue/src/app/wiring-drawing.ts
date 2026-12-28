@@ -216,3 +216,71 @@ export function wiringWarning(title: string) {
     ],
   };
 }
+
+/** F-043-T04: an invented bench check, each tone on a part, a pad and a wire; one wire has a kind and a warning too. */
+export function wiringTones(title: string) {
+  const part = (id: string, x: number, y: number, label: string, pads: BoardPad[]) => ({
+    id,
+    kind: 'box' as const,
+    x,
+    y,
+    w: 110,
+    h: 90,
+    label,
+    pads,
+  });
+  const pads = (side: BoardSide): [BoardPad, BoardPad] => [
+    { id: 'plus', label: '5V', side },
+    { id: 'data', label: 'SIG', side },
+  ];
+  const [hubPlus, hubData] = pads('e');
+  const [lampPlus, lampData] = pads('w');
+  const wire = (id: string, from: string, to: string, pad: string) => ({
+    id,
+    from,
+    to,
+    fromPad: pad,
+    toPad: pad,
+  });
+  return {
+    title,
+    readOnly: true,
+    items: [
+      {
+        ...part('hub', 0, 0, 'Hub', [
+          { ...hubPlus, tone: 'ok' as const },
+          { ...hubData, tone: 'info' as const },
+        ]),
+        tone: 'ok' as const,
+      },
+      {
+        ...part('lamp', 200, 0, 'Lamp', [
+          { ...lampPlus, tone: 'danger' as const },
+          { ...lampData, tone: 'warn' as const },
+        ]),
+        tone: 'danger' as const,
+      },
+      { ...part('spare', 0, 130, 'Spare hub', pads('e')), tone: 'info' as const },
+      { ...part('fan', 200, 130, 'Fan', pads('w')), tone: 'warn' as const },
+    ],
+    links: [
+      {
+        ...wire('hub-plus', 'hub', 'lamp', 'plus'),
+        kind: 'plus' as const,
+        tone: 'danger' as const,
+        warning: 'The insulation is worn: change this wire before use',
+      },
+      {
+        ...wire('hub-data', 'hub', 'lamp', 'data'),
+        kind: 'signal' as const,
+        tone: 'warn' as const,
+      },
+      { ...wire('spare-plus', 'spare', 'fan', 'plus'), kind: 'plus' as const, tone: 'ok' as const },
+      {
+        ...wire('spare-data', 'spare', 'fan', 'data'),
+        kind: 'signal' as const,
+        tone: 'info' as const,
+      },
+    ],
+  };
+}
