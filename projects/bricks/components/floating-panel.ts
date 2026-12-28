@@ -52,11 +52,11 @@ let nextTitleId = 0;
     '[style.left.px]': 'place().x',
     '[style.top.px]': 'place().y',
     '[style.width.px]': 'width()',
-    '[style.height.px]': 'height()',
+    '[style.height.px]': 'minimized() ? null : height()',
     '[class.bx-floating-panel-min]': 'minimized()',
     '[class.bx-floating-panel-resizable]': 'resizable()',
     '(window:resize)': 'keepInside()',
-    '(pointerdown)': 'held = true',
+    '(pointerdown)': 'press($event)',
     '(window:pointerup)': 'endResize()',
     '(window:pointercancel)': 'endResize()',
     '(window:mouseup)': 'endResize()',
@@ -178,8 +178,8 @@ export class BxFloatingPanel implements OnInit {
   /** What the page last had (set by it, or told to it): a change of an input that equals it is not the page's. */
   private seenPlace: { x?: number; y?: number } = {};
   private seenSize: { width?: number; height?: number } = {};
-  /** A pointer is down on the panel, and the panel changed size while it was: the reader is resizing it. */
-  protected held = false;
+  /** A pointer is down on the panel's own corner, and the panel changed size while it was: the reader is resizing it. */
+  private held = false;
   private resizing = false;
 
   constructor() {
@@ -196,7 +196,8 @@ export class BxFloatingPanel implements OnInit {
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
         if (this.held && this.resizable()) this.resizing = true;
-        this.keepInside();
+        // Not shown, it has no size and no area: it keeps its place.
+        if (this.host.offsetWidth) this.keepInside();
       });
       observer.observe(this.host);
       inject(DestroyRef).onDestroy(() => observer.disconnect());
@@ -248,6 +249,11 @@ export class BxFloatingPanel implements OnInit {
     if (next.x === this.place().x && next.y === this.place().y) return;
     this.place.set(next);
     this.publishPlace();
+  }
+
+  /** The browser's resize corner is the panel's own; a press on the title or the content drags or works there. */
+  protected press(event: PointerEvent): void {
+    this.held = event.target === this.host;
   }
 
   /** The reader let go: a resize that went on while the pointer was down is told to the page, once. */
