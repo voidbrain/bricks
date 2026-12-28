@@ -50,8 +50,8 @@ import { CatalogueState } from '../catalogue-state';
     <!-- F-006-T35: the key that does the same, and why a button is off, for a screen reader. -->
     <div class="row" data-testid="described-buttons">
       <bx-button size="sm" keyshortcuts="a">Approve</bx-button>
-      <bx-button size="sm" [disabled]="true" ariaDescribedBy="cat-button-why">Turn on</bx-button>
-      <span id="cat-button-why">Only on the phone</span>
+      <bx-button size="sm" [disabled]="true" [ariaDescribedBy]="'button-why-' + key()">Turn on</bx-button>
+      <span [id]="'button-why-' + key()">Only on the phone</span>
     </div>
     <div class="row" data-testid="pressed-buttons">
       <bx-button size="sm" variant="ghost" [on]="true"
