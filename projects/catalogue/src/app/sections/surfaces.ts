@@ -149,6 +149,10 @@ export class CatSurfacesSection {
     addEllipse: 'Aggiungi ellisse',
     addLine: 'Aggiungi linea',
     lasso: 'Lazo',
+    stroke: 'Tratto',
+    pen: 'Penna (P)',
+    eraser: 'Gomma (E)',
+    undo: 'Annulla tratto',
     descriptionField: 'Descrizione',
     zoomIn: 'Ingrandisci',
     zoomOut: 'Riduci',
@@ -184,7 +188,7 @@ export class CatSurfacesSection {
     instructions:
       "Le frecce spostano un elemento (Maiusc: di più), Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista.",
     instructionsV2:
-      "Le frecce spostano un elemento (Maiusc: di più), Alt con le frecce lo ridimensiona o sposta la fine di una linea, Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, D la descrizione di un progetto, S lo stile di una linea, Canc o Backspace toglie un'immagine con le sue frecce, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista; con il Lazo attivo, un tratto attorno agli elementi li seleziona (Maiusc aggiunge). L'elenco Collegamenti sotto la lavagna imposta stile, colore e lati di ogni freccia, e toglie le immagini.",
+      "Le frecce spostano un elemento (Maiusc: di più), Alt con le frecce lo ridimensiona o sposta la fine di una linea, Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, D la descrizione di un progetto, S lo stile di una linea, Canc o Backspace toglie un tratto, o un'immagine con le sue frecce, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista; con il Lazo attivo, un tratto attorno agli elementi li seleziona (Maiusc aggiunge). P prende la penna, che disegna a mano libera, E la gomma, che toglie i tratti che tocca; Control o Command con Z toglie il tuo ultimo tratto, Esc posa lo strumento. L'elenco Collegamenti sotto la lavagna imposta stile, colore e lati di ogni freccia, e toglie le immagini.",
     readOnlyInstructions: 'Sulla lavagna, le frecce spostano la vista.',
     invalid: 'Contenuto non valido',
   };
