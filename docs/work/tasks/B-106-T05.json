@@ -4,10 +4,11 @@
   "parent": "B-106",
   "title": "A picked card says what it waits on when its line has no room",
   "goal": "A picked card says what it waits on when its line has no room",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Review of B-106-T01: with the lines off, a picked card whose need finds no room even at the closer distance shows neither a line nor words",
-    "Unit test first: a full gap, the switch off, the card picked: its words name the batch it waits on, and go with the pick"
+    "Unit test first: a full gap, the switch off, the card picked: its words name the batch it waits on, and go with the pick",
+    "2026-12-28, built on coding/b-106-t05-6f28d5a2: with the lines off, the picked card says in words each batch it waits on whose line has no room, even at the closer distance, and stops when the pick goes; a card only pointed at or focused says nothing, as it would grow under the pointer; `waitsWords` false still turns the words off. Failing test first, then the fix: river.spec.ts, \"BxRiver words on a picked card with no room for its line\"; all unit tests pass. Nothing is left to check."
   ],
   "dependsOn": [
     "B-106-T01"
@@ -27,13 +28,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 748,
+      "note": "opened by NERV from coding/b-106-t05-6f28d5a2"
+    }
+  ],
   "areas": [
     "library"
   ]

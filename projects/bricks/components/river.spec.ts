@@ -60,9 +60,9 @@ function make(inputs: Record<string, unknown> = {}) {
 
 /**
  * B-106: the queues side by side with a 40 px gap and every batch in a row of its own, for what is drawn between them.
- * `height` is each card's, read anew at each measure.
+ * `height` is each card's, read anew at each measure; `gap` is between the queues.
  */
-function laidOut(work: () => void, height: () => number = () => 90): void {
+function laidOut(work: () => void, height: () => number = () => 90, gap = 40): void {
   const box = (left: number, top: number, width: number, tall: number) =>
     ({ left, top, width, height: tall, right: left + width, bottom: top + tall }) as DOMRect;
   const mock = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
@@ -71,10 +71,10 @@ function laidOut(work: () => void, height: () => number = () => 90): void {
     if (this.matches('.bx-rv')) return box(0, 0, 1100, 4000);
     const col = this.closest('.bx-rv-col');
     const at = col ? [...col.parentElement!.children].indexOf(col) : -1;
-    if (this === col) return box(56 + at * 240, 0, 200, 4000);
+    if (this === col) return box(56 + at * (200 + gap), 0, 200, 4000);
     if (this.matches('[data-batch-id]')) {
       const row = [...this.closest('.bx-rv')!.querySelectorAll('[data-batch-id]')].indexOf(this);
-      return box(56 + at * 240, 100 + row * (height() + 30), 200, height());
+      return box(56 + at * (200 + gap), 100 + row * (height() + 30), 200, height());
     }
     if (this.matches('[data-pool-step]')) return box(56, 3000, 100, 20);
     return box(0, 0, 0, 0);
@@ -3004,6 +3004,54 @@ describe('BxRiver landing slot (F-033-T49)', () => {
     const slot = (f.nativeElement as HTMLElement).querySelector('.bx-rv-landing-slot')!;
     expect(slot.matches(':empty')).toBe(true);
     expect(getComputedStyle(slot).display).toBe('none');
+  });
+});
+
+// B-106-T05: with the lines off, a picked card whose line has no room even at the closer distance says what it waits on.
+describe('BxRiver words on a picked card with no room for its line (B-106-T05)', () => {
+  const said = (el: HTMLElement) =>
+    [...el.querySelectorAll('bx-batch-band')].flatMap((b) =>
+      /waits on [AB]\d/.test(b.textContent!.replace(/\s+/g, ' '))
+        ? [`${b.getAttribute('data-batch-id')} ${/waits on\s+([AB]\d)/.exec(b.textContent!)![1]}`]
+        : [],
+    );
+  const lines = (el: HTMLElement) => el.querySelectorAll('[data-line="a2->b1"]').length;
+
+  it('names the batch it waits on in a full gap, and the words go with the pick', () => {
+    laidOut(
+      () => {
+        const { fixture, el } = make({ allLines: false });
+        const pick = (id: string | null) => {
+          fixture.componentRef.setInput('selected', id);
+          fixture.detectChanges();
+        };
+        expect(said(el)).toEqual([]);
+        pick('b1');
+        expect(lines(el)).toBe(0);
+        expect(said(el)).toEqual(['b1 A2']);
+        // The batch waited for is not the one that waits: nothing is said on either card.
+        pick('a2');
+        expect(said(el)).toEqual([]);
+        pick('b1');
+        pick(null);
+        expect(said(el)).toEqual([]);
+      },
+      undefined,
+      8,
+    );
+  });
+
+  it('says nothing where the line has room, nor for a host that says it itself', () => {
+    laidOut(() => {
+      const { el } = make({ allLines: false, selected: 'b1' });
+      expect(lines(el)).toBeGreaterThan(0);
+      expect(said(el)).toEqual([]);
+    });
+    laidOut(
+      () => expect(said(make({ selected: 'b1', waitsWords: false }).el)).toEqual([]),
+      undefined,
+      8,
+    );
   });
 });
 
