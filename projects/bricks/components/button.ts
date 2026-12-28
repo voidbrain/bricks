@@ -25,6 +25,8 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       [attr.data-variant]="variant()"
       [attr.data-size]="size()"
       [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-describedby]="ariaDescribedBy() || null"
+      [attr.aria-keyshortcuts]="keyshortcuts() || null"
       [attr.aria-expanded]="expanded() ?? null"
       [attr.aria-controls]="controls() || null"
       [attr.aria-pressed]="on() ?? null"
@@ -179,6 +181,10 @@ export class BxButton {
   /** What runs, said once when it gets busy, in the host's words ("Deleting", "Salvataggio"). */
   readonly busyLabel = input('Saving');
   readonly ariaLabel = input<string>('');
+  /** F-006-T35: the id of the text that describes it, such as why it is off, as aria-describedby (unset: not rendered). */
+  readonly ariaDescribedBy = input<string>('');
+  /** F-006-T35: the key that does the same, as aria-keyshortcuts ("a", "Control+Enter"); the page handles the key. */
+  readonly keyshortcuts = input<string>('');
   /** F-006-T13: for a button that shows or hides a panel: its state as aria-expanded (unset: not rendered). */
   readonly expanded = input<boolean | undefined>(undefined);
   /** F-006-T13: the id of the panel the button shows or hides, as aria-controls (unset: not rendered). */
