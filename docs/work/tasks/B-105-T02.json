@@ -4,9 +4,10 @@
   "parent": "B-105",
   "title": "One keyboard stop for a card, its lines read from there",
   "goal": "One keyboard stop for a card, its lines read from there",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "With the keyboard a river's lines are no stops of their own (16 more with a live-size plan): a card is one stop, its lines light up with it, and where each goes and why is read from the card; a screen reader hears the same; browser tests with a live-size plan"
+    "With the keyboard a river's lines are no stops of their own (16 more with a live-size plan): a card is one stop, its lines light up with it, and where each goes and why is read from the card; a screen reader hears the same; browser tests with a live-size plan",
+    "2026-12-28, built on branch coding/b-105-t02-64bdfc10: no line of the river is a keyboard stop, the lines that go back included; the card's button is, its lines light up with it, a tip beside it names each one, where it goes and why, and its description says the same to a screen reader, from the plan, so also before a line is drawn. A line can still be clicked or tapped; the landing board's arrows, which are not the river's lines, stay stops. Test: river.spec.ts, \"has no keyboard stop on a line\"; browser: catalogue.spec.ts, \"with the keyboard a card is one stop and no line is\", on the plan of a live size, with axe (runs in CI only). Left to check: how the tip looks beside a card, in a browser"
   ],
   "dependsOn": [
     "B-106-T01"
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 3
+    "estimate": "0.25 h remaining: a look at the tip beside a card",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [],

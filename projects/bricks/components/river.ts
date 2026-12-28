@@ -1045,6 +1045,7 @@ const LATE = 300;
         <svg class="bx-rv-lines">
           <svg:g
             bxDependencyLines
+            [stops]="false"
             [lines]="shownPaths()"
             [lineFrom]="words().lineFrom"
             [lineTo]="words().lineTo"
@@ -1064,6 +1065,7 @@ const LATE = 300;
               }
               <svg:g
                 bxDependencyLines
+                [stops]="false"
                 [lines]="n.lines"
                 [lineFrom]="words().lineFrom"
                 [lineTo]="words().lineTo"
@@ -1077,10 +1079,10 @@ const LATE = 300;
           }
         </svg>
         @if (returnPaths().length) {
-          <!-- F-098: each line is a button, as a dependency line is. -->
+          <!-- F-098: each line is a button, as a dependency line is; B-105-T02: no keyboard stop, its cards say it. -->
           <svg class="bx-rv-lines bx-rv-returns">
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return" role="button" tabindex="0" [attr.aria-label]="returnName(l)" [attr.aria-pressed]="lineSelected.has(lineId(l))" (keydown.space)="$event.preventDefault()" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
+              <svg:g class="bx-rv-return" role="button" tabindex="-1" [attr.aria-label]="returnName(l)" [attr.aria-pressed]="lineSelected.has(lineId(l))" (keydown.space)="$event.preventDefault()" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
                 <svg:path class="bx-rv-return-edge" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-line" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-hit" [attr.d]="l.d" />
@@ -1100,6 +1102,10 @@ const LATE = 300;
         @if (signs().length) {
           <!-- F-033-T63: over every line, so none runs through a sign. -->
           <svg class="bx-rv-lines" bxRiverSigns [signs]="signs()"></svg>
+        }
+        <!-- B-105-T02: what a card's button is described by. -->
+        @for (c of cardWords(); track c.id) {
+          <p hidden [attr.id]="c.id">{{ c.text }}</p>
         }
         @if (tipRows().length) {
           <!-- B-106-T03: a line's name says its reason to a screen reader. -->
@@ -1211,6 +1217,7 @@ const LATE = 300;
         [attr.data-batch-id]="b.id"
         [attr.data-link]="linkOf(b.id)"
         [batch]="b"
+        [describedBy]="wordsId(b.id)"
         [statusLabels]="words().status"
         [doneLabel]="words().done"
         [hoursLeftLabel]="words().hoursLeft"
@@ -1229,9 +1236,6 @@ const LATE = 300;
         (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
-      @for (why of cardReasons().get(b.id); track $index) {
-        <p class="bx-sr-only bx-rv-card-why">{{ why }}</p>
-      }
     </ng-template>
     <ng-template #chip let-s let-pooled="pooled" let-flow="flow">
       <button
@@ -1240,6 +1244,7 @@ const LATE = 300;
         draggable="true"
         [attr.data-pool-step]="pooled ? s.id : null"
         [attr.data-owner]="s.owner ? '' : null"
+        [attr.aria-describedby]="pooled ? wordsId(s.id) : null"
         [attr.title]="chipTitle(s)"
         (click)="stepOpen.emit(s.id)"
         (dragstart)="dragStart($event, s.id)"
@@ -2519,8 +2524,11 @@ export class BxRiver implements DoCheck {
     const line = target instanceof Element ? target.closest('[data-line]') : null;
     this.lineFocused.set(line?.getAttribute('data-line') ?? '');
     // A press focuses a line too, but there the pointer has the tip.
-    this.keyLine = line?.matches(':focus-visible') ? line : null;
-    if (this.keyLine) {
+    const byKey = target instanceof Element && target.matches(':focus-visible');
+    this.keyLine = byKey ? line : null;
+    this.keyCard = byKey && !line && id && this.isCard(target) ? target : null;
+    this.cardFocused.set(this.keyCard ? id! : '');
+    if (this.keyLine || this.keyCard) {
       // The latest input has the words, the place and the light: the pointer resting elsewhere gives way.
       this.lineAt.set('');
       this.pointed.set(null);
@@ -2529,9 +2537,26 @@ export class BxRiver implements DoCheck {
   }
   /** B-106-T03: the line the keyboard is on, until Escape puts its words away. */
   private keyLine: Element | null = null;
+  /** B-105-T02: the card's own button that the keyboard is on, until Escape puts the words of its lines away. */
+  private keyCard: Element | null = null;
+  private readonly cardFocused = signal('');
+  /** Whether it is a pool step, or the first button of a band, and not another control in it. */
+  private isCard(target: Element): boolean {
+    const band = target.closest('[data-batch-id]');
+    return band ? band.querySelector('button') === target : target.matches('[data-pool-step]');
+  }
+  /** Beside that card: under it, or under what of it is in view. */
+  private cardPlace(button: Element): TipPlace {
+    const card = (button.closest('[data-batch-id]') ?? button).getBoundingClientRect();
+    const view = this.scrollArea()?.nativeElement.getBoundingClientRect();
+    const end = Math.min(innerHeight, view?.bottom || innerHeight);
+    const y = card.top < end ? Math.min(card.bottom, end) : card.bottom;
+    return { x: card.left, y, top: card.top, under: button.getBoundingClientRect().bottom };
+  }
   /** The middle of that line; else, of the line selected, the place in view that is nearest to its middle. */
-  private keyPlace(): { readonly x: number; readonly y: number } | null {
+  private keyPlace(): TipPlace | null {
     const selected = this.lineSelected.at().split('\n')[0];
+    if (this.keyCard && !selected) return this.cardPlace(this.keyCard);
     const line =
       this.keyLine ??
       (selected ? this.host.querySelector(`[data-line="${CSS.escape(selected)}"]`) : null);
@@ -2571,6 +2596,8 @@ export class BxRiver implements DoCheck {
     // F-098: a line a press selected has the focus too, and goes back to its own look.
     if (!this.keyLine) this.lineFocused.set('');
     this.keyLine = null;
+    this.keyCard = null;
+    this.cardFocused.set('');
     this.tipAt.set(null);
   };
   /** B-106: the lines under the pointer, one per row: where they share a way, all of them. */
@@ -2621,8 +2648,10 @@ export class BxRiver implements DoCheck {
   }
   /** F-098: a line that is no dependency line, named as one; the landing board's arrows too. */
   lineName(from: string, to: string, id: string): string {
+    return this.lineWords(from, to, this.lineWhys().get(id)?.reason);
+  }
+  private lineWords(from: string, to: string, reason?: string): string {
     const name = `${this.words().lineFrom} ${from} ${this.words().lineTo} ${to}`;
-    const reason = this.lineWhys().get(id)?.reason;
     return reason ? `${name}: ${reason}` : name;
   }
   /** B-106-T03: set by the `bx-landing-board` in the slot: its arrows, by the id each has as `data-line`. */
@@ -2643,13 +2672,16 @@ export class BxRiver implements DoCheck {
     return out;
   });
   /** B-106-T03: where the tip stands: at the pointer, or on the line that has the keyboard's focus. */
-  protected readonly tipAt = signal<{ readonly x: number; readonly y: number } | null>(null);
+  protected readonly tipAt = signal<TipPlace | null>(null);
   protected readonly tipRows = computed(() => {
     if (!this.tipAt()) return [];
     const whys = this.lineWhys();
-    const at = (this.lineAt() || this.lineFocused() || this.lineSelected.at())
-      .split('\n')
-      .flatMap((id) => whys.get(id) ?? []);
+    const lines = this.lineAt() || this.lineFocused() || this.lineSelected.at();
+    if (!lines) {
+      const its = this.cardLines().get(this.cardFocused()) ?? [];
+      return [...new Set(its.filter((l) => whys.has(l.id)).map((l) => l.words))];
+    }
+    const at = lines.split('\n').flatMap((id) => whys.get(id) ?? []);
     const none = this.words().noReason;
     return [...new Set(at.flatMap((w) => [w.reason?.trim() || none, w.also ?? []].flat()))];
   });
@@ -2657,7 +2689,7 @@ export class BxRiver implements DoCheck {
   private readonly alsoWaits = computed(() => {
     const label = new Map(this.batches().map((b) => [b.id, b.label]));
     const names = new Map<string, string[]>();
-    for (const { from, to, through } of this.drawn().through) {
+    for (const { from, to, through } of this.plan().through) {
       const id = `${through}->${to}`;
       names.set(id, [...(names.get(id) ?? []), label.get(from) ?? from]);
     }
@@ -2686,20 +2718,49 @@ export class BxRiver implements DoCheck {
     tip.style.visibility = out ? 'hidden' : '';
     const [w, h] = [tip.offsetWidth, tip.offsetHeight];
     const below = at.y + 16;
+    const above = (at.top ?? at.y) - h - 8;
+    // A card as high as the window: over its lower part, never over the button that has the focus.
+    const over = above < 4 && at.under !== undefined ? at.under + 8 : Math.max(4, above);
     tip.style.left = `${Math.max(4, Math.min(at.x + 12, innerWidth - w - 4))}px`;
-    tip.style.top = `${below + h > innerHeight - 4 ? Math.max(4, at.y - h - 8) : below}px`;
+    tip.style.top = `${below + h > innerHeight - 4 ? over : below}px`;
   }
-  /** B-106-T03: the reasons of the lines that end at a card, read out after it. */
-  protected readonly cardReasons = computed(() => {
-    const out = new Map<string, string[]>();
-    const add = (to: string, why?: string) => {
-      if (why) out.set(to, [...new Set([...(out.get(to) ?? []), why])]);
+  /**
+   * B-105-T02: by card, each line from or to it: where it goes and why, the same to see and to hear. From the plan,
+   * not from what is drawn: a card's lines may be drawn only once it has the focus, too late to be read out.
+   */
+  private readonly cardLines = computed(() => {
+    const { follows, needs, toPool } = this.plan();
+    const labels = new Map(this.batches().map((b) => [b.id, b.label]));
+    const name = (id: string) => labels.get(id) ?? id;
+    const out = new Map<string, { readonly id: string; readonly words: string }[]>();
+    const add = (l: LineEnds, words: string) => {
+      for (const card of [l.from, l.to])
+        out.set(card, [...(out.get(card) ?? []), { id: this.lineId(l), words }]);
     };
-    for (const l of [...this.paths(), ...this.needPaths().flatMap((n) => n.lines)])
-      add(l.to, l.reason);
-    for (const r of this.returns()) if (r.to) add(r.to.id, r.reason);
+    for (const l of [...follows, ...needs, ...toPool]) {
+      // B-120: an order line goes to the batch before.
+      const [from, to] = l.kind === 'queue' ? [l.to, l.from] : [l.from, l.to];
+      add(l, this.lineWords(name(from), name(to), this.saidAt(l)));
+    }
+    for (const [key, r] of this.returns().entries())
+      if (r.to)
+        add(
+          { key, from: r.from.id, to: r.to.id },
+          this.lineWords(r.from.label, `${r.to.label}, ${r.what}`, r.reason),
+        );
     return out;
   });
+  protected readonly cardWords = computed(() =>
+    [...this.cardLines()].map(([card, lines], i) => ({
+      card,
+      id: `${this.panelId}-lines-${i}`,
+      text: lines.map((l) => l.words).join('. '),
+    })),
+  );
+  private readonly wordsIds = computed(() => new Map(this.cardWords().map((c) => [c.card, c.id])));
+  protected wordsId(card: string): string | null {
+    return this.wordsIds().get(card) ?? null;
+  }
   /**
    * B-106: the lines looked at: those under the pointer, of the card under it, then the same for the focus, then the
    * picked card's. Null with none: no line steps back.
@@ -2781,6 +2842,21 @@ export class BxRiver implements DoCheck {
     return { colour: ((n - 1) % 4) + 1, long: Math.floor((n - 1) / 4) % 2 === 1 };
   }
 
+  /** Every line there may be, whatever is picked or looked at. */
+  private readonly plan = computed(() => {
+    const shown = new Set(this.batches().flatMap((b) => (b.zone === 'past' ? [] : [b.id])));
+    const all = riverAllLinks(this.batches(), this.poolSteps());
+    const follows = all.filter((l) => l.kind === 'queue');
+    const between = all.filter((l) => l.kind === 'needs' && shown.has(l.from) && shown.has(l.to));
+    const needs = impliedNeeds(between, follows) as RiverLink[];
+    const steps = new Set(this.poolSteps().map((s) => s.id));
+    return {
+      follows,
+      needs,
+      toPool: all.filter((l) => steps.has(l.from) || steps.has(l.to)),
+      through: throughNeeds(between, needs, follows),
+    };
+  });
   /**
    * B-105: the lines between a queue's batches; B-106: what each batch waits on, but for what those lines and other
    * needs say already; the lines to the pool's steps, only of the card picked, focused or pointed at. The selection's
@@ -2792,19 +2868,13 @@ export class BxRiver implements DoCheck {
     // F-098: a selected line stays when the pointer leaves the card it was drawn for.
     const at = (l: RiverLink) =>
       looked.has(l.from) || looked.has(l.to) || this.lineSelected.has(this.lineId(l));
-    const shown = new Set(this.batches().flatMap((b) => (b.zone === 'past' ? [] : [b.id])));
-    const all = riverAllLinks(this.batches(), this.poolSteps());
-    const follows = all.filter((l) => l.kind === 'queue');
-    const between = all.filter((l) => l.kind === 'needs' && shown.has(l.from) && shown.has(l.to));
-    const implied = impliedNeeds(between, follows) as RiverLink[];
-    const steps = new Set(this.poolSteps().map((s) => s.id));
-    const toPool = all
-      .filter((l) => (steps.has(l.from) || steps.has(l.to)) && at(l))
+    const plan = this.plan();
+    const toPool = plan.toPool
+      .filter(at)
       .map((l): RiverLink => (l.from === picked ? { ...l, kind: 'waits' } : l));
     return {
-      links: [...follows, ...toPool],
-      needs: implied.filter((l) => this.allLines() || at(l)),
-      through: throughNeeds(between, implied, follows),
+      links: [...plan.follows, ...toPool],
+      needs: plan.needs.filter((l) => this.allLines() || at(l)),
     };
   });
   /** F-033-T60: the steps in no batch that a line shown now starts or ends at. */
@@ -3870,6 +3940,14 @@ export class BxRiver implements DoCheck {
   }
   /** B-056: the last lines routed and what they were routed on. */
   private routed: { readonly key: string; readonly drawn: RiverLines } | null = null;
+}
+
+/** Where the tip stands; beside a card, its top and the end of its button too. */
+interface TipPlace {
+  readonly x: number;
+  readonly y: number;
+  readonly top?: number;
+  readonly under?: number;
 }
 
 /** `key`: only a line that goes back has one. */

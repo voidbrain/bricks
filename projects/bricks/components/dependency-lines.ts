@@ -91,7 +91,7 @@ let nextId = 0;
         part="line"
         [attr.role]="l.plain ? 'img' : 'button'"
         [attr.cursor]="l.plain ? null : 'pointer'"
-        [attr.tabindex]="l.plain ? null : 0"
+        [attr.tabindex]="l.plain ? null : stops() ? 0 : -1"
         [class.bx-dependency-lines-plain]="l.plain"
         [class.bx-dependency-lines-lit]="l.lit || l.selected"
         [class.bx-dependency-lines-quiet]="l.quiet"
@@ -206,6 +206,8 @@ let nextId = 0;
 })
 export class BxDependencyLines {
   readonly lines = input<readonly DependencyLine[]>([]);
+  /** B-105-T02: off, no line is a keyboard stop: for a host whose cards say where their lines go and why. */
+  readonly stops = input(true);
   /** The words of each line's name: "{lineFrom} {from} {lineTo} {to}". */
   readonly lineFrom = input('Line from');
   readonly lineTo = input('to');

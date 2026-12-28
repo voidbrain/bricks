@@ -183,6 +183,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       type="button"
       class="bx-bb"
       [attr.aria-label]="name()"
+      [attr.aria-describedby]="describedBy()"
       [attr.title]="name()"
       (click)="open.emit(batch())"
     >
@@ -781,6 +782,8 @@ export class BxBatchBand {
   readonly hoursLeftLabel = input('h left');
   /** F-033-T09: a queued batch, drawn dashed. */
   readonly queued = input(false);
+  /** B-105-T02: the id of the host's element that says more of this batch, read out after its name. */
+  readonly describedBy = input<string | null>(null);
   /** F-033-T63: the word that says it waits because its queue is quiet ("paused"): the card is then muted. */
   readonly quiet = input('');
   /**
