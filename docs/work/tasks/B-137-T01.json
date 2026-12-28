@@ -4,9 +4,10 @@
   "parent": "B-137",
   "title": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
   "goal": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Another pointer changes nothing during a drag; a cancelled drag puts the window back where it was; a lifted one still commits"
+    "Another pointer changes nothing during a drag; a cancelled drag puts the window back where it was; a lifted one still commits",
+    "2026-12-28, implemented: a drag keeps the id of its pointer; another pointer's move, lift or cancel does nothing, a second finger starts no drag, a cancel puts the windows back. A first press also ends a drag whose end was lost. window-layout-pointers.spec.ts, committed failing first; not tried on a touch screen"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,6 +34,10 @@
   "prs": [
     {
       "pr": 732,
+      "note": "recorded"
+    },
+    {
+      "pr": 738,
       "note": "recorded"
     }
   ],
