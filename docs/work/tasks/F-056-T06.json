@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "bx-floating-panel: the host sets and reads place and size after load",
   "goal": "A page moves and sizes a floating panel at any time, and knows where the reader left it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Needed by 🏚️ OpenBando: request R5 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-059-T01; F-060-T03, T04 and T05 come after it, so this is the first one needed",
     "The page can set the place after load and the panel goes there at once; no value means the default place. Today `x` and `y` are read once, in `ngOnInit`",
@@ -14,7 +14,8 @@
     "A place or size set by the page stays inside the area by the same clamp, and what the page reads is the place shown; setting the same value again causes no loop",
     "Not here: docking (F-056-T07), stacking (the page sets `z-index` from outside), the transparent mode and a second resize corner. OpenBando read the part from source and has not tried it, so these last two may still ask for something",
     "Bricks#604 (F-056-T05, open on 2026-12-22) moves this part's drag, keys and storage to panel-parts.ts: build this after it is merged; then this step is ready",
-    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
+    "2026-12-28, implemented on branch coding/job-f-056-t06-47963d95: x, y, width, height are two-way models set by the page at any time; the Angular test runner could not load its config in the job sandbox, so floating-panel-host.spec.ts and the browser checks (every theme, axe, 320 px, native resize end) are for CI to run"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 632,
       "note": "recorded"
+    },
+    {
+      "pr": 742,
+      "note": "opened by NERV from coding/f-056-t06-47963d95"
     }
   ],
   "areas": [

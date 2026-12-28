@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { BxFloatingPanel } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -17,8 +17,10 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
       <bx-floating-panel
         [heading]="'Layers (' + key() + ')'"
         [storageKey]="'bricks-catalogue-panel-' + key()"
-        [x]="16"
-        [y]="16"
+        [(x)]="x"
+        [(y)]="y"
+        [(width)]="width"
+        [(height)]="height"
         resizable
         data-testid="floating-panel"
       >
@@ -26,8 +28,25 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
         <p class="flush">Sector north, three layers on.</p>
       </bx-floating-panel>
     </div>
+    <p class="hint" data-testid="floating-readout">
+      The page reads the place {{ x() ?? 'default' }}, {{ y() ?? 'default' }} and the size
+      {{ width() ?? 'natural' }} × {{ height() ?? 'natural' }}; <button type="button" class="demo-button" (click)="reset()">Reset</button>
+      sets no value, which is the default place and the natural size.
+    </p>
   `,
 })
 export class CatFloatingPanelSection {
   readonly key = input.required<string>();
+  /** The page's memory of the panel (F-056-T06): no value is the default place and the natural size. */
+  readonly x = signal<number | undefined>(16);
+  readonly y = signal<number | undefined>(16);
+  readonly width = signal<number | undefined>(undefined);
+  readonly height = signal<number | undefined>(undefined);
+
+  protected reset(): void {
+    this.x.set(undefined);
+    this.y.set(undefined);
+    this.width.set(undefined);
+    this.height.set(undefined);
+  }
 }

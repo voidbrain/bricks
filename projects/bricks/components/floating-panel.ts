@@ -1,14 +1,16 @@
 import {
   booleanAttribute,
   Component,
+  DestroyRef,
   ElementRef,
   afterNextRender,
+  effect,
   inject,
   input,
   model,
   type OnInit,
-  numberAttribute,
   signal,
+  untracked,
 } from '@angular/core';
 import { PanelDrag, keyMove, readKept, writeKept } from './panel-parts';
 
@@ -49,9 +51,15 @@ let nextTitleId = 0;
   host: {
     '[style.left.px]': 'place().x',
     '[style.top.px]': 'place().y',
+    '[style.width.px]': 'width()',
+    '[style.height.px]': 'minimized() ? null : height()',
     '[class.bx-floating-panel-min]': 'minimized()',
     '[class.bx-floating-panel-resizable]': 'resizable()',
     '(window:resize)': 'keepInside()',
+    '(pointerdown)': 'press($event)',
+    '(window:pointerup)': 'endResize()',
+    '(window:pointercancel)': 'endResize()',
+    '(window:mouseup)': 'endResize()',
   },
   template: `
     <div class="bx-fp" role="group" [attr.aria-labelledby]="titleId">
@@ -146,9 +154,16 @@ export class BxFloatingPanel implements OnInit {
   readonly heading = input.required<string>();
   /** What a screen reader says of the title button after its name: how the keyboard moves the panel (F-056-T04). */
   readonly moveHint = input('Arrow keys move the panel, with Shift in larger steps.');
-  /** The place on load (px from the area's top left), unless the storage key holds one. */
-  readonly x = input(16, { transform: numberAttribute });
-  readonly y = input(16, { transform: numberAttribute });
+  /**
+   * The place (px from the area's top left): on load, unless the storage key holds one, and whenever the page sets it
+   * later (F-056-T06). No value is the default place (16, 16). The page is told the place after a drag, after an arrow
+   * key and when the panel is moved back inside its area: `[(x)]` and `[(y)]` keep the page's memory.
+   */
+  readonly x = model<number | undefined>(undefined);
+  readonly y = model<number | undefined>(undefined);
+  /** The size (px): no value is the natural size; the page is told a size the reader drew once, when the resize ends. */
+  readonly width = model<number | undefined>(undefined);
+  readonly height = model<number | undefined>(undefined);
   /** The localStorage key the place and minimised state are kept under; empty keeps nothing. */
   readonly storageKey = input('');
   /** Lets the reader resize the open panel by its corner. */
@@ -160,15 +175,41 @@ export class BxFloatingPanel implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly drag = new PanelDrag();
 
+  /** What the page last had (set by it, or told to it): a change of an input that equals it is not the page's. */
+  private seenPlace: { x?: number; y?: number } = {};
+  private seenSize: { width?: number; height?: number } = {};
+  /** A pointer is down on the panel's own corner, and the panel changed size while it was: the reader is resizing it. */
+  private held = false;
+  private resizing = false;
+
   constructor() {
     // After the first render the panel has a size: keep it inside its area.
     afterNextRender(() => this.keepInside());
+    effect(() => {
+      const [x, y] = [this.x(), this.y()];
+      untracked(() => this.pageMoved(x, y));
+    });
+    effect(() => {
+      const [width, height] = [this.width(), this.height()];
+      untracked(() => this.pageSized(width, height));
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => {
+        if (this.held && this.resizable()) this.resizing = true;
+        // Not shown, it has no size and no area: it keeps its place.
+        if (this.host.offsetWidth) this.keepInside();
+      });
+      observer.observe(this.host);
+      inject(DestroyRef).onDestroy(() => observer.disconnect());
+    }
   }
 
   ngOnInit(): void {
     const kept = this.read();
-    this.place.set(kept ? { x: kept.x, y: kept.y } : { x: this.x(), y: this.y() });
+    this.place.set(kept ? { x: kept.x, y: kept.y } : { x: this.x() ?? 16, y: this.y() ?? 16 });
     if (kept) this.minimized.set(kept.minimized);
+    this.seenPlace = { x: this.x(), y: this.y() };
+    this.seenSize = { width: this.width(), height: this.height() };
   }
 
   protected dragStart(event: PointerEvent): void {
@@ -181,11 +222,11 @@ export class BxFloatingPanel implements OnInit {
   }
 
   protected dragEnd(event: PointerEvent): void {
-    if (this.drag.end(event)) this.write();
+    if (this.drag.end(event)) this.moved();
   }
 
   protected dragCancel(event: PointerEvent): void {
-    if (this.drag.cancel(event)) this.write();
+    if (this.drag.cancel(event)) this.moved();
   }
 
   protected toggle(): void {
@@ -199,18 +240,86 @@ export class BxFloatingPanel implements OnInit {
     if (!to) return;
     event.preventDefault();
     this.place.set(this.clamp(to));
-    this.write();
+    this.moved();
   }
 
-  /** Moves the panel back inside its area (after load, or when the window shrinks). */
+  /** Moves the panel back inside its area (after load, when the window shrinks or the size changes). */
   protected keepInside(): void {
     const next = this.clamp(this.place());
-    if (next.x !== this.place().x || next.y !== this.place().y) this.place.set(next);
+    if (next.x === this.place().x && next.y === this.place().y) return;
+    this.place.set(next);
+    this.publishPlace();
+  }
+
+  /** The browser's resize corner is the panel's own; a press on the title or the content drags or works there. */
+  protected press(event: PointerEvent): void {
+    this.held = event.target === this.host;
+  }
+
+  /** The reader let go: a resize that went on while the pointer was down is told to the page, once. */
+  protected endResize(): void {
+    this.held = false;
+    if (!this.resizing) return;
+    this.resizing = false;
+    this.publishSize({ width: this.host.offsetWidth, height: this.host.offsetHeight });
+  }
+
+  /** The reader moved the panel: kept under the storage key and told to the page. */
+  private moved(): void {
+    this.write();
+    this.publishPlace();
+  }
+
+  private publishPlace(): void {
+    const { x, y } = this.place();
+    this.seenPlace = { x, y };
+    this.x.set(x);
+    this.y.set(y);
+  }
+
+  private publishSize(size: { width: number; height: number }): void {
+    this.seenSize = size;
+    this.width.set(size.width);
+    this.height.set(size.height);
+  }
+
+  /** The page set the place after load: the panel goes there at once, inside its area, and the page is told what shows. */
+  private pageMoved(x: number | undefined, y: number | undefined): void {
+    if (x === this.seenPlace.x && y === this.seenPlace.y) return;
+    this.seenPlace = { x, y };
+    this.place.set(this.clamp({ x: x ?? 16, y: y ?? 16 }));
+    this.write();
+    const shown = this.place();
+    if ((x !== undefined && x !== shown.x) || (y !== undefined && y !== shown.y)) {
+      this.seenPlace = {
+        x: x === undefined ? undefined : shown.x,
+        y: y === undefined ? undefined : shown.y,
+      };
+      if (x !== undefined) this.x.set(shown.x);
+      if (y !== undefined) this.y.set(shown.y);
+    }
+  }
+
+  /** The page set the size after load: no value is the natural size; a size larger than the area is cut to it. */
+  private pageSized(width: number | undefined, height: number | undefined): void {
+    if (width === this.seenSize.width && height === this.seenSize.height) return;
+    const area = this.area();
+    const cut = (value: number | undefined, room: number) =>
+      value === undefined || room <= 0 ? value : Math.min(value, room);
+    const shown = { width: cut(width, area.clientWidth), height: cut(height, area.clientHeight) };
+    this.seenSize = shown;
+    if (shown.width !== width) this.width.set(shown.width);
+    if (shown.height !== height) this.height.set(shown.height);
+  }
+
+  private area(): HTMLElement {
+    return (
+      (this.host.offsetParent as HTMLElement | null) ?? this.host.ownerDocument.documentElement
+    );
   }
 
   private clamp(place: FloatingPanelPlace): FloatingPanelPlace {
-    const area =
-      (this.host.offsetParent as HTMLElement | null) ?? this.host.ownerDocument.documentElement;
+    const area = this.area();
     return clampFloatingPanel(
       place,
       { width: this.host.offsetWidth, height: this.host.offsetHeight },
