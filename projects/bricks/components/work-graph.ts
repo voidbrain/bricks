@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -25,6 +26,7 @@ import {
   layoutTreeRows,
   layoutTreemap,
   foldWorkGraphAreas,
+  groupTreeRows,
   workGraphCycle,
   layoutTreemapLevel,
   layoutWorkGraph,
@@ -48,6 +50,13 @@ import {
   type WorkGraphTreemapColorBy,
   type WorkGraphTreemapSizeBy,
 } from './work-graph-layout';
+import {
+  WorkGraphRowDrag,
+  treeGroupKey,
+  treeRowKey,
+  type WorkGraphRowPlace,
+  type WorkGraphRowWord,
+} from './work-graph-row-drag';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { lineSelection } from './line-selection';
 
@@ -109,6 +118,15 @@ export interface WorkGraphLabels {
   toneDecision: string;
   toneDim: string;
   toneFaded: string;
+  /** F-017-T35: a Tree row's handle, followed by the step's name, and how to use it by keyboard. */
+  moveRow: string;
+  moveRowHelp: string;
+  /** F-017-T35: said while a Tree row is carried; `{item}`, `{before}` and `{group}` are filled in. */
+  rowGrabbed: string;
+  rowBefore: string;
+  rowEnd: string;
+  rowDropped: string;
+  rowStays: string;
 }
 
 /** F-017-T24: a drilled treemap group's head height, in the treemap's 320-unit (px) height. */
@@ -155,7 +173,16 @@ const ENGLISH: WorkGraphLabels = {
   toneDecision: 'decision',
   toneDim: 'conditional',
   toneFaded: 'not taken',
+  moveRow: 'Move',
+  moveRowHelp: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
+  rowGrabbed: '{item} picked up. Arrow keys move it, Space drops it, Escape cancels.',
+  rowBefore: '{item}: before {before}, in {group}.',
+  rowEnd: '{item}: at the end of {group}.',
+  rowDropped: '{item} dropped.',
+  rowStays: '{item} stays where it was.',
 };
+
+let nextDragHelp = 0;
 
 /** A card's or line's place in the focused card's chain. */
 export type WorkGraphRole = 'focus' | 'needs' | 'waits';
@@ -589,31 +616,89 @@ const HOVER_GRACE_MS = 150;
           </ng-template>
         } @else if (display() === 'draw' && layoutMode() === 'tree') {
           <ul class="bx-wg-list bx-work-graph-shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
-            @for (row of treeRows(); track row.node.id) {
-              <li
-                class="bx-wg-item"
-                [attr.data-node-id]="row.node.id"
-                [style.margin-inline-start.px]="row.depth * 20"
-              >
-                <bx-step-card
-                  size="row"
-                  [item]="listCard(row.node)"
-                  [ariaLabel]="row.node.ariaLabel ?? null"
-                  (open)="nodeOpen.emit($event)"
-                />
-                <span class="bx-wg-item-meta">
+            @for (item of treeItems(); track item.key) {
+              @if (item.row; as row) {
+                <li
+                  class="bx-wg-item"
+                  [attr.data-node-id]="row.node.id"
+                  [attr.data-tree-key]="item.key"
+                  [attr.data-drop]="drag.mark(item.key)"
+                  [class.bx-wg-dragged]="drag.grabbed() === row.node.id"
+                  [style.margin-inline-start.px]="row.depth * 20"
+                >
+                  @if (rowDrag() && row.node.state !== 'done') {
+                    <button
+                      type="button"
+                      class="bx-wg-row-more bx-wg-row-drag"
+                      [attr.aria-label]="words().moveRow + ' ' + nameOf(row.node)"
+                      [attr.aria-pressed]="drag.grabbed() === row.node.id"
+                      [attr.aria-describedby]="dragHelpId"
+                      (keydown)="drag.key($event, row.node.id)"
+                      (focusout)="drag.cancel(row.node.id)"
+                      (pointerdown)="drag.pointerDown($event, row.node.id)"
+                      (pointermove)="drag.pointerMove($event)"
+                      (pointerup)="drag.pointerUp($event)"
+                      (pointercancel)="drag.cancel(row.node.id)"
+                    >
+                      <bx-icon name="menu" />
+                    </button>
+                  }
+                  <bx-step-card
+                    size="row"
+                    [item]="listCard(row.node)"
+                    [ariaLabel]="row.node.ariaLabel ?? null"
+                    (open)="nodeOpen.emit($event)"
+                  />
+                  <span class="bx-wg-item-meta">
+                    <ng-container
+                      [ngTemplateOutlet]="rowTemplate() ?? rowWords"
+                      [ngTemplateOutletContext]="{ $implicit: row.node }"
+                    />
+                  </span>
                   <ng-container
-                    [ngTemplateOutlet]="rowTemplate() ?? rowWords"
+                    [ngTemplateOutlet]="rowActions"
                     [ngTemplateOutletContext]="{ $implicit: row.node }"
                   />
-                </span>
-                <ng-container
-                  [ngTemplateOutlet]="rowActions"
-                  [ngTemplateOutletContext]="{ $implicit: row.node }"
-                />
-              </li>
+                </li>
+              } @else {
+                <li
+                  class="bx-wg-tree-group"
+                  [attr.data-tree-group]="item.group"
+                  [attr.data-tree-key]="item.key"
+                  [attr.data-drop]="drag.mark(item.key)"
+                >
+                  <span class="bx-wg-group-name">{{ item.group }}</span>
+                  <span class="bx-wg-item-meta">
+                    {{ item.count }} {{ item.count === 1 ? words().step : words().steps }}
+                  </span>
+                  @if (movable()) {
+                    <span class="bx-wg-move">
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-up"
+                        data-testid="bx-wg-group-earlier"
+                        [label]="words().moveEarlier + ' ' + item.group"
+                        [disabled]="item.first"
+                        (pressed)="moveGroup(item.group!, 'earlier')"
+                      />
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-down"
+                        data-testid="bx-wg-group-later"
+                        [label]="words().moveLater + ' ' + item.group"
+                        [disabled]="item.last"
+                        (pressed)="moveGroup(item.group!, 'later')"
+                      />
+                    </span>
+                  }
+                </li>
+              }
             }
           </ul>
+          @if (rowDrag()) {
+            <p class="bx-sr-only" [id]="dragHelpId">{{ words().moveRowHelp }}</p>
+            <div class="bx-sr-only" role="status" data-testid="bx-wg-drag-status">{{ dragStatus() }}</div>
+          }
         }
 
         <ul
@@ -1121,6 +1206,50 @@ const HOVER_GRACE_MS = 150;
       outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 1px;
     }
+    /* F-017-T35: a tree row's handle, a group's row, and the mark where a carried row lands. */
+    .bx-wg-row-drag {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .bx-wg-dragged {
+      outline: var(--bx-line-width) solid var(--bx-accent);
+    }
+    .bx-wg-dragged .bx-wg-row-drag {
+      cursor: grabbing;
+    }
+    .bx-wg-tree-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1) var(--bx-space-2);
+      padding-block: var(--bx-space-1);
+      border-block-end: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-wg-group-name {
+      min-inline-size: 0;
+      font-weight: var(--bx-font-weight-bold);
+      overflow-wrap: anywhere;
+    }
+    [data-drop] {
+      position: relative;
+    }
+    [data-drop='onto'] {
+      outline: 2px dashed var(--bx-accent);
+    }
+    [data-drop='before']::before,
+    [data-drop='after']::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      border-block-start: 2px solid var(--bx-accent);
+    }
+    [data-drop='before']::before {
+      inset-block-start: calc(var(--bx-space-2) / -2 - 1px);
+    }
+    [data-drop='after']::after {
+      inset-block-end: calc(var(--bx-space-2) / -2 - 1px);
+    }
     .bx-wg-rank {
       display: inline-block;
       min-inline-size: 1.5em;
@@ -1202,6 +1331,15 @@ export class BxWorkGraph {
   readonly rowTemplate = input<TemplateRef<{ $implicit: WorkGraphNode }> | null>(null);
   /** A card's move button was pressed; the host decides the new order. */
   readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
+  /** F-017-T35: with `movable`, a Tree group row's move button was pressed; the host decides the groups' new order. */
+  readonly groupMove = output<{ group: string; direction: 'earlier' | 'later' }>();
+  /** F-017-T35: give each open Tree row a handle that carries it, by pointer or keyboard, to another place. */
+  readonly rowDrag = input(false);
+  /**
+   * F-017-T35: a Tree row was dropped in `group` (null: the steps with none), before the step `before` or at the
+   * group's end (null). Nothing moves until the host passes the new nodes.
+   */
+  readonly rowMove = output<WorkGraphRowPlace & { id: string }>();
   /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
   readonly showToVerify = input(true);
   /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
@@ -1439,9 +1577,68 @@ export class BxWorkGraph {
           : 'area',
     ),
   );
-  protected readonly treeRows = computed(() =>
-    layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
+  private readonly treeGroups = computed(() =>
+    groupTreeRows(layoutTreeRows(this.nodes(), this.edges(), this.goalId())),
   );
+  /** F-017-T35: the Tree's group rows and step rows in one list, so a row keeps its element when it changes group. */
+  protected readonly treeItems = computed(() => {
+    const named = this.treeGroups().filter((g) => g.group !== null);
+    return this.treeGroups().flatMap((g) => [
+      ...(g.group === null
+        ? []
+        : [
+            {
+              key: treeGroupKey(g.group),
+              group: g.group,
+              count: g.rows.length,
+              first: g === named[0],
+              last: g === named.at(-1),
+              row: null,
+            },
+          ]),
+      ...g.rows.map((row) => ({
+        key: treeRowKey(row.node.id),
+        group: g.group,
+        count: 0,
+        first: false,
+        last: false,
+        row,
+      })),
+    ]);
+  });
+
+  protected readonly dragHelpId = `bx-wg-drag-${nextDragHelp++}`;
+  protected readonly dragStatus = signal('');
+  protected readonly drag = new WorkGraphRowDrag(
+    this.treeGroups,
+    (word, id, place) => this.dragStatus.set(this.dragWords(word, id, place)),
+    (move) => {
+      this.keepFocus();
+      this.rowMove.emit(move);
+    },
+  );
+
+  private dragWords(word: WorkGraphRowWord, id: string, place: WorkGraphRowPlace): string {
+    const name = (of: string) => this.nodes().find((n) => n.id === of)?.shortName ?? of;
+    const values: Record<string, string> = {
+      item: name(id),
+      before: name(place.before ?? ''),
+      group: place.group ?? this.label(),
+    };
+    return this.words()[word].replace(/\{(item|before|group)\}/g, (_, key: string) => values[key]!);
+  }
+
+  protected moveGroup(group: string, direction: 'earlier' | 'later'): void {
+    this.keepFocus();
+    this.groupMove.emit({ group, direction });
+  }
+
+  /** The focused control of a tree item that is about to move: the browser drops its focus when the element moves. */
+  private refocus: HTMLElement | null = null;
+  private keepFocus(): void {
+    const active = this.host.ownerDocument.activeElement;
+    this.refocus = this.host.contains(active) ? (active as HTMLElement) : null;
+  }
 
   protected toneVar(slot: WorkGraphColorSlot | WorkGraphAreaColor | null): string | null {
     return slot ? `var(--bx-${slot})` : null;
@@ -1521,6 +1718,14 @@ export class BxWorkGraph {
     destroyRef.onDestroy(() => {
       this.pressEnd();
       this.cancelLeave();
+    });
+    // F-017-T35: a moved tree item gets back the focus the browser dropped; a focus the reader took elsewhere stays.
+    afterRenderEffect(() => {
+      if (this.layoutMode() !== 'tree') return;
+      this.treeItems();
+      const { activeElement, body } = host.ownerDocument;
+      if (activeElement === null || activeElement === body) this.refocus?.focus();
+      this.refocus = null;
     });
     // F-098: a line that is gone is no longer selected.
     effect(() => {

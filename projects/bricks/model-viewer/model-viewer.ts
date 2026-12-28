@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -15,6 +16,54 @@ import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /** The part files the viewer reads. */
 export type ModelFormat = 'stl' | '3mf' | 'glb';
+
+/** F-043-T06: every word `bx-model-viewer` shows of its own, in the host's language; English by default. */
+export interface ModelViewerLabels {
+  /** The line under the picture: how to turn, zoom and reset by pointer and keys. */
+  readonly hint: string;
+  /** The button that brings the first view back ("Reset view"). */
+  readonly reset: string;
+  /** After the name of a file of another kind ("not an STL, 3MF or GLB file"). */
+  readonly wrongKind: string;
+  /** After the file's name, before its format and the reason ("cannot read it as"). */
+  readonly unreadable: string;
+  /** After the name of a file it read in a browser without WebGL. */
+  readonly noWebGl: string;
+  /** Reason: the file has no geometry. */
+  readonly noGeometry: string;
+  /** Reason: a 3MF with too many zip entries; their number follows. */
+  readonly tooManyEntries: string;
+  /** Reason: a 3MF too large once unpacked; its size in MB follows. */
+  readonly tooLarge: string;
+  /** Reason: a GLB that names a file outside it; that file's address follows. */
+  readonly outsideFile: string;
+}
+
+const MODEL_VIEWER_LABELS: ModelViewerLabels = {
+  hint: 'Drag or use the arrow keys to turn, the wheel or + and − to zoom, 0 to reset.',
+  reset: 'Reset view',
+  wrongKind: 'not an STL, 3MF or GLB file',
+  unreadable: 'cannot read it as',
+  noWebGl: 'read, but this browser cannot draw 3D (no WebGL)',
+  noGeometry: 'no geometry',
+  tooManyEntries: 'too many entries',
+  tooLarge: 'too large to unpack',
+  outsideFile: 'names an outside file, not read',
+};
+
+/** An error the viewer words itself: its message is the English one, `say` gives it in the host's words. */
+class ModelError extends Error {
+  constructor(
+    readonly say: (words: ModelViewerLabels) => string,
+    options?: ErrorOptions,
+  ) {
+    super(say(MODEL_VIEWER_LABELS), options);
+  }
+}
+
+/** An error in the host's words when the viewer worded it, else (three.js's own) its message as it is. */
+const inWords = (e: unknown, words: ModelViewerLabels) =>
+  e instanceof ModelError ? e.say(words) : (e as Error).message;
 
 /** The camera around the model: turn (radians), elevation from the top (radians) and distance. */
 export interface OrbitView {
@@ -104,8 +153,9 @@ export async function parseModel(data: ArrayBuffer, format: ModelFormat): Promis
         return false;
       },
     });
-    if (entries > ZIP_MAX_ENTRIES) throw new Error(`too many entries (${entries})`);
-    if (bytes > ZIP_MAX_BYTES) throw new Error(`too large to unpack (${bytes} bytes)`);
+    if (entries > ZIP_MAX_ENTRIES) throw new ModelError((w) => `${w.tooManyEntries} (${entries})`);
+    if (bytes > ZIP_MAX_BYTES)
+      throw new ModelError((w) => `${w.tooLarge} (${Math.ceil(bytes / 1024 / 1024)} MB)`);
     object = new ThreeMFLoader().parse(data);
   } else {
     const outside: string[] = [];
@@ -122,7 +172,7 @@ export async function parseModel(data: ArrayBuffer, format: ModelFormat): Promis
     } catch (e) {
       failure = e;
     }
-    if (outside.length) throw new Error(`names an outside file, not read: ${outside[0]}`);
+    if (outside.length) throw new ModelError((w) => `${w.outsideFile}: ${outside[0]}`);
     if (!scene) throw failure;
     object = scene;
   }
@@ -130,7 +180,7 @@ export async function parseModel(data: ArrayBuffer, format: ModelFormat): Promis
   object.traverse(
     (o) => (vertices += (o as Three.Mesh).geometry?.attributes['position']?.count ?? 0),
   );
-  if (!vertices) throw new Error('no geometry');
+  if (!vertices) throw new ModelError((w) => w.noGeometry);
   if (format !== 'glb') {
     object.rotation.x = -Math.PI / 2;
     // Print files often carry zero normals or none: shade each triangle flat from its own corners.
@@ -163,7 +213,8 @@ let viewerId = 0;
  * `data` (the file's bytes, which the host reads) and `fileName` (its extension picks STL, 3MF or GLB). Orbit, zoom
  * and reset by pointer (drag, wheel or pinch, the Reset view button) and by keys on the focused picture (arrows, + and
  * −, 0 or Home). A file that does not parse, or a browser without WebGL, shows an error, never a blank picture.
- * Colours from the `--bx-model-*` tokens; named by `label`; `aria-busy` while a file is read and drawn.
+ * Colours from the `--bx-model-*` tokens; named by `label`; `aria-busy` while a file is read and drawn. Its own words
+ * come from `labels` (English by default); the reason three.js gives for a file it cannot parse stays in English.
  */
 @Component({
   selector: 'bx-model-viewer',
@@ -178,14 +229,12 @@ let viewerId = 0;
       [attr.aria-describedby]="hintId"
       (keydown)="onKey($event)"
     ></canvas>
-    @if (error()) {
-      <p class="bx-model-viewer-error" role="alert">{{ error() }}</p>
+    @if (errorText()) {
+      <p class="bx-model-viewer-error" role="alert">{{ errorText() }}</p>
     }
     <div class="bx-model-viewer-bar">
-      <span class="bx-model-viewer-hint" [id]="hintId">
-        Drag or use the arrow keys to turn, the wheel or + and − to zoom, 0 to reset.
-      </span>
-      <bx-button size="sm" (pressed)="reset()">Reset view</bx-button>
+      <span class="bx-model-viewer-hint" [id]="hintId">{{ words().hint }}</span>
+      <bx-button size="sm" (pressed)="reset()">{{ words().reset }}</bx-button>
     </div>
   `,
   styles: `
@@ -238,9 +287,17 @@ export class BxModelViewer {
   readonly fileName = input('');
   /** The file's bytes; null shows nothing. */
   readonly data = input<ArrayBuffer | null>(null);
+  /** The viewer's own words, in the host's language; English by default. */
+  readonly labels = input<Partial<ModelViewerLabels>>({});
 
   protected readonly hintId = `bx-model-viewer-hint-${++viewerId}`;
-  protected readonly error = signal('');
+  protected readonly words = computed(() => ({ ...MODEL_VIEWER_LABELS, ...this.labels() }));
+  private readonly error = signal<unknown>(null);
+  /** What went wrong, in the words of now: a change of language changes a line already shown. */
+  protected readonly errorText = computed(() => {
+    const e = this.error();
+    return e ? inWords(e, this.words()) : '';
+  });
   /** True while a file is read and drawn. */
   protected readonly busy = signal(false);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -273,8 +330,8 @@ export class BxModelViewer {
       const turn = ++shown;
       this.busy.set(true);
       void this.show(data, fileName)
-        .catch((e: Error) => {
-          if (turn === shown && !this.destroyed) this.error.set(e.message);
+        .catch((e: unknown) => {
+          if (turn === shown && !this.destroyed) this.error.set(e);
         })
         .finally(() => {
           if (turn === shown) this.busy.set(false);
@@ -309,17 +366,17 @@ export class BxModelViewer {
   }
 
   private async show(data: ArrayBuffer | null, fileName: string): Promise<void> {
-    this.error.set('');
+    this.error.set(null);
     this.clearModel();
     if (!data) return;
     const format = modelFormat(fileName);
-    if (!format) throw new Error(`${fileName}: not an STL, 3MF or GLB file`);
+    if (!format) throw new ModelError((w) => `${fileName}: ${w.wrongKind}`);
     let model: Three.Object3D;
     try {
       model = await parseModel(data, format);
     } catch (e) {
-      throw new Error(
-        `${fileName}: cannot read it as ${format.toUpperCase()} (${(e as Error).message})`,
+      throw new ModelError(
+        (w) => `${fileName}: ${w.unreadable} ${format.toUpperCase()} (${inWords(e, w)})`,
         { cause: e },
       );
     }
@@ -327,7 +384,7 @@ export class BxModelViewer {
     if (this.destroyed || data !== this.data()) return;
     const stage = await this.stageOrNull();
     if (this.destroyed) return;
-    if (!stage) throw new Error(`${fileName}: read, but this browser cannot draw 3D (no WebGL)`);
+    if (!stage) throw new ModelError((w) => `${fileName}: ${w.noWebGl}`);
     model.traverse((o) => {
       if (format !== 'glb' && o instanceof stage.three.Mesh) o.material = stage.material;
     });

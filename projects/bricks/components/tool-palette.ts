@@ -11,12 +11,15 @@ import {
 import type { IconName } from '@voidbrain/bricks/foundations';
 import { clipBounds } from './clip-bounds';
 import { BxIcon } from './icon';
+import { BxPicture, type BxPictureTemplate } from './picture';
 
 export interface PaletteTool {
   /** The id the host keeps and reads back (`rectangle`). */
   readonly id: string;
-  /** An icon from the set (`ICON_NAMES`). */
-  readonly icon: IconName;
+  /** An icon from the set (`ICON_NAMES`); give this or `picture`. */
+  readonly icon?: IconName;
+  /** F-094-T02: a picture of the page's own (a template with an inline SVG) in place of `icon`; the label still names the tool. */
+  readonly picture?: BxPictureTemplate;
   /** The tool's name in the host's language: its accessible name and its tooltip. */
   readonly label: string;
   /** One key that picks the tool (`R`), shown in the tooltip; case does not matter. */
@@ -66,7 +69,7 @@ let nextToolPaletteId = 0;
  */
 @Component({
   selector: 'bx-tool-palette',
-  imports: [BxIcon],
+  imports: [BxIcon, BxPicture],
   host: {
     '[attr.data-orientation]': 'orientation()',
     '(document:keydown)': 'onShortcut($event)',
@@ -95,7 +98,11 @@ let nextToolPaletteId = 0;
             (blur)="tip.set(null)"
             (keydown.escape)="tip.set(null)"
           />
-          <bx-icon [name]="tool.icon" />
+          @if (tool.picture) {
+            <bx-picture [picture]="tool.picture" />
+          } @else if (tool.icon) {
+            <bx-icon [name]="tool.icon" />
+          }
           <span
             #tipEl
             class="bx-tool-palette-tip"
@@ -173,7 +180,8 @@ let nextToolPaletteId = 0;
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .bx-tool-palette-tool bx-icon {
+    .bx-tool-palette-tool bx-icon,
+    .bx-tool-palette-tool bx-picture {
       pointer-events: none;
     }
     .bx-tool-palette-tip {

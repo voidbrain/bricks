@@ -1,7 +1,14 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { BxModelViewer, modelFormat, orbitKey, parseModel, type OrbitView } from './model-viewer';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  BxModelViewer,
+  modelFormat,
+  orbitKey,
+  parseModel,
+  type ModelViewerLabels,
+  type OrbitView,
+} from './model-viewer';
 
 /** An invented binary STL of `triangles` copies of one triangle. */
 function stl(triangles: number): ArrayBuffer {
@@ -14,8 +21,15 @@ function stl(triangles: number): ArrayBuffer {
   return view.buffer;
 }
 
-/** An invented GLB tetrahedron with one material; `bufferUri` names an outside file for its buffer instead. */
-function glb(bufferUri?: string): ArrayBuffer {
+/** One grey pixel; `name` keeps two of them apart, as GLTFLoader gives one texture to images of one address. */
+const pixel = (name: string) =>
+  `data:image/png;name=${name};base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==`;
+
+/**
+ * An invented GLB tetrahedron with one material; `bufferUri` names an outside file for its buffer instead, and
+ * `textured` gives the material a colour and a normal texture (F-043-T06).
+ */
+function glb(bufferUri?: string, textured = false): ArrayBuffer {
   const pos = new Float32Array([0, 1, 0, -1, -1, 1, 1, -1, 1, 0, -1, -1]);
   const idx = new Uint16Array([0, 1, 2, 0, 2, 3, 0, 3, 1, 1, 3, 2]);
   const bin = new Uint8Array(pos.byteLength + idx.byteLength);
@@ -27,7 +41,19 @@ function glb(bufferUri?: string): ArrayBuffer {
     scenes: [{ nodes: [0] }],
     nodes: [{ mesh: 0 }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
-    materials: [{ pbrMetallicRoughness: { baseColorFactor: [0.5, 0.5, 0.5, 1] } }],
+    materials: [
+      {
+        pbrMetallicRoughness: {
+          baseColorFactor: [0.5, 0.5, 0.5, 1],
+          ...(textured && { baseColorTexture: { index: 0 } }),
+        },
+        ...(textured && { normalTexture: { index: 1 } }),
+      },
+    ],
+    ...(textured && {
+      images: [{ uri: pixel('colour') }, { uri: pixel('normal') }],
+      textures: [{ source: 0 }, { source: 1 }],
+    }),
     buffers: [bufferUri ? { byteLength: bin.length, uri: bufferUri } : { byteLength: bin.length }],
     bufferViews: [
       { buffer: 0, byteOffset: 0, byteLength: pos.byteLength },
@@ -67,14 +93,32 @@ function glb(bufferUri?: string): ArrayBuffer {
   return out.buffer;
 }
 
+const MB = 1024 * 1024;
+
+/** A tiny 3MF whose zip directory declares these unpacked sizes, one entry each (F-043-T06). */
+async function declaring3mf(...sizes: number[]): Promise<ArrayBuffer> {
+  const { zipSync } = await import('three/addons/libs/fflate.module.js');
+  const zip = zipSync(
+    Object.fromEntries(sizes.map((_, i) => [`3D/part-${i}.model`, new Uint8Array(1)])),
+  );
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  let entry = 0;
+  // A directory entry starts with PK\x01\x02 and holds the unpacked size at byte 24.
+  for (let at = 0; at + 28 <= zip.length; at++)
+    if (view.getUint32(at, true) === 0x02014b50) view.setUint32(at + 24, sizes[entry++]!, true);
+  expect(entry).toBe(sizes.length);
+  return zip.slice().buffer;
+}
+
 @Component({
   imports: [BxModelViewer],
-  template: `<bx-model-viewer label="Bracket" [fileName]="fileName()" [data]="data()" />`,
+  template: `<bx-model-viewer label="Bracket" [fileName]="fileName()" [data]="data()" [labels]="labels()" />`,
 })
 class Host {
   readonly viewer = viewChild.required(BxModelViewer);
   readonly fileName = signal('bracket.stl');
   readonly data = signal<ArrayBuffer | null>(null);
+  readonly labels = signal<Partial<ModelViewerLabels>>({});
 }
 
 async function setup(fileName: string, data: ArrayBuffer) {
@@ -117,6 +161,51 @@ describe('BxModelViewer (F-043-T02)', () => {
   it('a model it read but cannot draw (no WebGL here) says so, not a blank canvas', async () => {
     const { f, alert } = await setup('bracket.stl', stl(2));
     await vi.waitFor(() => expect(alert()).toContain('WebGL'), { timeout: 10_000 });
+    f.destroy();
+  });
+});
+
+describe("BxModelViewer in the host's words (F-043-T06)", () => {
+  const italian: ModelViewerLabels = {
+    hint: 'Trascina per ruotare',
+    reset: 'Vista iniziale',
+    wrongKind: 'non è un file STL, 3MF o GLB',
+    unreadable: 'impossibile leggerlo come',
+    noWebGl: 'letto, ma senza WebGL non si disegna',
+    noGeometry: 'nessuna geometria',
+    tooManyEntries: 'troppi file',
+    tooLarge: 'troppo grande',
+    outsideFile: 'richiama un file esterno',
+  };
+
+  it('says the hint, the button and each error line in them, and changes a line already shown', async () => {
+    const { f, el, alert } = await setup('vuoto.stl', stl(0));
+    const show = async (name: string, data: ArrayBuffer, line: string) => {
+      f.componentInstance.fileName.set(name);
+      f.componentInstance.data.set(data);
+      f.detectChanges();
+      await vi.waitFor(() => expect(alert()).toBe(line), { timeout: 10_000 });
+    };
+    await vi.waitFor(() => expect(alert()).toBe('vuoto.stl: cannot read it as STL (no geometry)'), {
+      timeout: 10_000,
+    });
+    f.componentInstance.labels.set(italian);
+    f.detectChanges();
+    expect(alert()).toBe('vuoto.stl: impossibile leggerlo come STL (nessuna geometria)');
+    expect(el.querySelector('.bx-model-viewer-hint')!.textContent).toBe('Trascina per ruotare');
+    expect(el.querySelector('bx-button')!.textContent.trim()).toBe('Vista iniziale');
+    await show('note.txt', stl(1), 'note.txt: non è un file STL, 3MF o GLB');
+    await show('staffa.stl', stl(1), 'staffa.stl: letto, ma senza WebGL non si disegna');
+    await show(
+      'parte.glb',
+      glb('http://example.invalid/part.bin'),
+      'parte.glb: impossibile leggerlo come GLB (richiama un file esterno: http://example.invalid/part.bin)',
+    );
+    await show(
+      'grande.3mf',
+      await declaring3mf(200 * MB, 100 * MB),
+      'grande.3mf: impossibile leggerlo come 3MF (troppo grande (300 MB))',
+    );
     f.destroy();
   });
 });
@@ -283,6 +372,61 @@ describe('BxModelViewer lifetime (F-043-T02 review, a stand-in WebGL context)', 
     expect(disposed).toEqual(['material']);
     f.destroy();
   });
+
+  describe('a textured GLB (F-043-T06)', () => {
+    // jsdom decodes no image: Chrome's path in GLTFLoader, with a stand-in for the decoder.
+    beforeEach(() => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Chrome/140.0.0.0');
+      vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close: () => {} }));
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    /** Draws it and names each part as it is disposed. */
+    async function textured() {
+      const { f } = await setup('tetra.glb', glb(undefined, true));
+      const view = f.componentInstance.viewer() as unknown as StageView;
+      await vi.waitFor(() => expect(view.stage?.model).toBeTruthy(), { timeout: 10_000 });
+      const disposed: string[] = [];
+      type Part = { addEventListener(type: 'dispose', cb: () => void): void };
+      const watch = (name: string, part: Part) =>
+        part.addEventListener('dispose', () => disposed.push(name));
+      (view.stage!.model as { traverse(cb: (o: object) => void): void }).traverse((o) => {
+        const mesh = o as { geometry?: Part; material?: Part & { map: Part; normalMap: Part } };
+        if (!mesh.geometry || !mesh.material) return;
+        watch('geometry', mesh.geometry);
+        watch('material', mesh.material);
+        watch('colour texture', mesh.material.map);
+        watch('normal texture', mesh.material.normalMap);
+      });
+      return { f, view, disposed };
+    }
+    const ALL = ['colour texture', 'geometry', 'material', 'normal texture'];
+
+    it('replaced by another file, its geometry, material and textures are disposed once each', async () => {
+      const { f, view, disposed } = await textured();
+      const first = view.stage!.model;
+      expect(disposed).toEqual([]);
+      f.componentInstance.fileName.set('bracket.stl');
+      f.componentInstance.data.set(stl(2));
+      f.detectChanges();
+      await vi.waitFor(() =>
+        expect(view.stage!.model !== null && view.stage!.model !== first).toBe(true),
+      );
+      expect(disposed.sort()).toEqual(ALL);
+      f.destroy();
+      expect(disposed.length).toBe(ALL.length);
+    });
+
+    it('destroyed with the viewer, its geometry, material and textures are disposed once each', async () => {
+      const { f, disposed } = await textured();
+      expect(disposed).toEqual([]);
+      f.destroy();
+      expect(disposed.sort()).toEqual(ALL);
+    });
+  });
 });
 
 describe('modelFormat (F-043-T02)', () => {
@@ -353,5 +497,24 @@ describe('parseModel (F-043-T02)', () => {
     await expect(parseModel(zipSync(files).buffer as ArrayBuffer, '3mf')).rejects.toThrow(
       /too many/,
     );
+  });
+
+  it('refuses a 3MF whose entries together unpack to over 256 MB before unpacking it (F-043-T06)', async () => {
+    const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js');
+    const unpack = vi.spyOn(ThreeMFLoader.prototype, 'parse').mockImplementation(() => {
+      throw new Error('unpacked');
+    });
+    await expect(parseModel(await declaring3mf(256 * MB + 1), '3mf')).rejects.toThrow(
+      'too large to unpack (257 MB)',
+    );
+    await expect(parseModel(await declaring3mf(128 * MB, 128 * MB + 1), '3mf')).rejects.toThrow(
+      'too large to unpack (257 MB)',
+    );
+    expect(unpack).not.toHaveBeenCalled();
+    // 256 MB is still taken.
+    await expect(parseModel(await declaring3mf(128 * MB, 128 * MB), '3mf')).rejects.toThrow(
+      'unpacked',
+    );
+    unpack.mockRestore();
   });
 });

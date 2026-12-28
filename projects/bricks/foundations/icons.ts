@@ -159,6 +159,8 @@ export const ICONS = {
     'M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5s-8-2.2-8-5s3.6-5 8-5z',
     'M8 13.5c-1.5 1.5-1 3 .5 4s1 2.5-.5 3.5',
   ],
+  // F-082-T01: the board's eraser (🗿 Clay's freehand drawing); its pen is `edit`.
+  eraser: ['M4 15L14 5l6 6-9 9H8z', 'M9 10l6 6', 'M11 20h9'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;

@@ -196,6 +196,40 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
   });
 
+  it("names a diff's sides and a new or deleted file in the host's words, and again when they change (F-043-T06)", async () => {
+    const { f, host, loaded } = await setup((h) => {
+      h.diff.set(true);
+      h.labels.set({ before: 'prima', after: 'dopo' });
+    });
+    const update = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    const sides = () => {
+      const diff = loaded().view as editor.IStandaloneDiffEditor;
+      return [diff.getOriginalEditor(), diff.getModifiedEditor()].map(
+        (e) => e.getRawOptions().ariaLabel,
+      );
+    };
+    expect(sides()).toEqual(['Relay diff, prima', 'Relay diff, dopo']);
+    host.layout.set('inline');
+    await update();
+    expect(sides()).toEqual(['Relay diff, prima', 'Relay diff, dopo']);
+    host.labels.set({});
+    await update();
+    expect(sides()).toEqual(['Relay diff, before', 'Relay diff, after']);
+    host.labels.set({ newFile: 'file nuovo', deletedFile: 'file eliminato' });
+    host.before.set('');
+    await update();
+    const name = () => (loaded().view as editor.IStandaloneCodeEditor).getRawOptions().ariaLabel;
+    expect(name()).toBe('Relay diff, file nuovo');
+    host.before.set('const answer = 41;\n');
+    host.code.set('');
+    await update();
+    expect(name()).toBe('Relay diff, file eliminato');
+    f.destroy();
+  });
+
   it('draws no box around the line of the cursor (B-112-T04)', async () => {
     const { f } = await setup((h) => h.diff.set(true));
     const css = [...document.querySelectorAll('style.monaco-colors')]
@@ -474,6 +508,11 @@ describe('BxCodeView when Monaco fails (F-006-T11 review)', { timeout: 30_000 },
       () => expect(el.querySelector('[role="alert"]')?.textContent).toContain('chunk failed'),
       { timeout: 25_000 },
     );
+    const line = () => el.querySelector('[role="alert"]')!.textContent;
+    expect(line()).toBe('The code view could not load (chunk failed).');
+    f.componentInstance.labels.set({ loadFailed: 'Impossibile caricare il codice' });
+    f.detectChanges();
+    expect(line()).toBe('Impossibile caricare il codice (chunk failed).');
     create.mockRestore();
     f.destroy();
   });

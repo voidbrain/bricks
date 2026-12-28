@@ -1238,6 +1238,7 @@ const LATE = 300;
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
         (stepOpen)="stepOpen.emit($event)"
+        (noteLinkOpen)="noteLinkOpen.emit(b)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
     </ng-template>
@@ -2063,6 +2064,8 @@ export class BxRiver implements DoCheck {
   readonly selected = model<string | null>(null);
 
   readonly open = output<RiverBatch>();
+  /** F-086-T01: the link of a batch's second line (`noteLink`), when it has no `href`. */
+  readonly noteLinkOpen = output<RiverBatch>();
   /** B-055-T01: a train's head (landing) or past row (landed), with the train, as a band's click emits `open`. */
   readonly trainOpen = output<RiverTrain>();
   /** A Blocked row's id (F-033-T06). */
@@ -2216,9 +2219,10 @@ export class BxRiver implements DoCheck {
       });
     return out;
   });
-  /** F-033-T31: the band words with the Stack toggle's word. */
+  /** F-033-T31, F-086-T01: the band words with the river's words for the Stack toggle and a new tab. */
   protected readonly bandWords = computed(() => ({
     stack: this.words().stack,
+    newTab: this.words().newTab,
     ...this.words().band,
   }));
   protected isStacked(batch: string): boolean {
