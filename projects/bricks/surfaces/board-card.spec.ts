@@ -347,6 +347,7 @@ describe('board surface version 2 (F-054-T01, T02)', () => {
       'ellipse',
       'line',
       'image',
+      'stroke',
     ]);
     expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
   });
