@@ -76,6 +76,7 @@ import { CatSortableListSection } from './sections/sortable-list';
 import { CatListRowSection } from './sections/list-row';
 import { CatTabsSection } from './sections/tabs';
 import { CatTabsOnATitleLineSection } from './sections/tabs-on-a-title-line';
+import { CatSegmentedSection } from './sections/segmented';
 import { CatLanguageSwitchSection } from './sections/language-switch';
 import { CatToolPaletteSection } from './sections/tool-palette';
 import { CatNavBarSection } from './sections/nav-bar';
@@ -175,6 +176,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatListRowSection,
     CatTabsSection,
     CatTabsOnATitleLineSection,
+    CatSegmentedSection,
     CatLanguageSwitchSection,
     CatToolPaletteSection,
     CatNavBarSection,
@@ -452,6 +454,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('tabs-on-a-title-line')) {
         <cat-tabs-on-a-title-line-section [key]="key" />
+      }
+      @defer (when drawn('segmented')) {
+        <cat-segmented-section />
       }
       @defer (when drawn('language-switch')) {
         <cat-language-switch-section />
