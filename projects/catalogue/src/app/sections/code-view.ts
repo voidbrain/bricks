@@ -1,5 +1,5 @@
 import { Component, ElementRef, afterNextRender, input, signal, viewChild } from '@angular/core';
-import { BxCodeView, type CodeViewLabels } from '@voidbrain/bricks/code-view';
+import { BxCodeView, type CodeSelection, type CodeViewLabels } from '@voidbrain/bricks/code-view';
 import { BxButton } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -19,23 +19,42 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
       <code>&#64;voidbrain/bricks/code-view</code>.
     </p>
     <div class="code-demo" data-testid="code-view">
-      <bx-code-view [label]="'Relay source (' + key() + ')'" fileName="relay.ts" [code]="codeAfter" />
+      <!-- F-096-T01: selected lines bring the page's own bar beside them. -->
+      <ng-template #bar let-lines>
+        <bx-button size="sm" (pressed)="quoted.set(lines)">Quote</bx-button>
+      </ng-template>
+      <p class="hint" role="status" data-testid="code-view-quoted">
+        @if (quoted(); as q) {
+          Quoted lines {{ q.firstLine }} to {{ q.lastLine }}{{ q.side ? ', ' + q.side : '' }}
+        } @else {
+          Select lines to quote them.
+        }
+      </p>
+      <bx-code-view
+        [label]="'Relay source (' + key() + ')'"
+        fileName="relay.ts"
+        [code]="codeAfter"
+        [selectionBar]="bar"
+      />
       <bx-code-view
         [label]="'Relay notes, editable (' + key() + ')'"
         fileName="notes.md"
         editable
         [code]="codeNotes()"
+        [selectionBar]="bar"
         (codeChange)="codeNotes.set($event)"
       />
       <bx-code-view
         [label]="'Relay change (' + key() + ')'"
         fileName="relay.ts"
+        [selectionBar]="bar"
         [original]="codeBefore"
         [code]="codeAfter"
       />
       <!-- B-112: brackets, a phone's width, a new and a deleted file. -->
       <bx-code-view
         data-testid="code-view-inline"
+        [selectionBar]="bar"
         [label]="'Relay change, inline (' + key() + ')'"
         fileName="relay.ts"
         diffLayout="inline"
@@ -68,6 +87,7 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
       </div>
       <bx-code-view
         data-testid="code-view-marked"
+        [selectionBar]="bar"
         [label]="'Beacon source, marked (' + key() + ')'"
         fileName="beacon.ts"
         [code]="longAfter"
@@ -116,6 +136,7 @@ export class CatCodeViewSection {
     '// Relay retry policy\nexport function retryDelay(attempt: number): number {\n  return 1000 * attempt;\n}\n';
   protected readonly codeAfter =
     '// Relay retry policy\nexport function retryDelay(attempt: number, cap = 30_000): number {\n  const delay = 500 * 2 ** attempt; // doubles\n  return Math.min(delay, cap);\n}\n';
+  protected readonly quoted = signal<CodeSelection | null>(null);
   protected readonly codeNotes = signal('# Relay notes\n\n- retries double, up to `30 s`\n');
   /** F-006-T30: a 40-line invented file and diff with deletions above line 24 and a changed line 24. */
   protected readonly markedLine = signal<number | null>(24);
@@ -149,6 +170,7 @@ export class CatCodeViewSection {
     newFile: 'file nuovo',
     deletedFile: 'file eliminato',
     loadFailed: 'Impossibile caricare la vista del codice',
+    selectedLines: 'Righe scelte',
   };
 
   protected jumpTo(line: number | null, column: number | null): void {
