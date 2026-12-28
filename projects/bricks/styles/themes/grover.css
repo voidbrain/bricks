@@ -2,8 +2,7 @@
  * Theme "grover": 🌱 Grover's green look (F-008-T04, owner's choice of 2026-12-09: a Bricks theme for Grover's look):
  * pale green-grey paper, one green accent, Inter, 10 px corners, light by default and dark under data-bx-mode="dark";
  * applyThemeChoice's auto mode follows the device (as hobo, F-025-T02). Values are Grover's own
- * (apps/client/src/grover-theme.css, docs/inventories/2026-12-02-grover-ui.md, §1). Grover has no violet, teal, pink,
- * yellow, lime or neutral series colours, so those are hobo's.
+ * (apps/client/src/grover-theme.css on 2026-12-28, grover:F-020-T10), chart series included.
  */
 [data-bx-theme='grover'] {
   color-scheme: light;

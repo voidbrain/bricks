@@ -21,7 +21,7 @@ import {
 describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
   // F-007-T03: hobo (🗺️ Hobo's look) is the sixth theme, with its own teal accent.
-  it('ships base, plain, eva, simple, blueprint and hobo; every theme takes a mode and an accent', () => {
+  it('ships base, plain, eva, simple, blueprint, hobo and grover; every theme takes a mode and an accent', () => {
     expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover']);
     expect([...VARIANT_THEMES]).toEqual([
       'base',

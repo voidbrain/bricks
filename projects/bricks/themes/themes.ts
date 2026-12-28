@@ -1,7 +1,7 @@
 /**
  * The themes bricks ships (styles/themes/<name>.css). Projects restyle by theme, never by overriding a component.
  * Every theme takes a mode and an accent (NERV's Theme · Mode · Accent selector, F-006-T02; F-025-T01). `hobo` is
- * 🗺️ Hobo's look (F-007-T03).
+ * 🗺️ Hobo's look (F-007-T03), `grover` 🌱 Grover's (F-008-T04).
  */
 export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover'] as const;
 export type ThemeName = (typeof THEMES)[number];

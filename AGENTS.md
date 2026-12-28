@@ -110,7 +110,7 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 | Area | Covers |
 |---|---|
-| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva, simple, blueprint and hobo |
+| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva, simple, blueprint, hobo and grover |
 | Components and patterns | `components/`, `patterns/`: primitives, components, patterns, the live-view helper |
 | genUI surfaces | `contract/` (schemas, validation) and `surfaces/` (the cards) |
 | Catalogue and accessibility | `projects/catalogue/`, `e2e/`: every component in every theme, axe |
