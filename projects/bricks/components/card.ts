@@ -191,18 +191,19 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       block-size: 100%;
       min-block-size: 0;
     }
-    :host(.bx-card-fill) .bx-card {
+    /* Its own parts only: a card inside it is as it is elsewhere (B-142). */
+    :host(.bx-card-fill) > .bx-card {
       display: flex;
       flex-direction: column;
       flex: 1 1 0;
       min-block-size: 0;
     }
-    :host(.bx-card-fill) .bx-card-body {
+    :host(.bx-card-fill) > .bx-card > .bx-card-body {
       flex: 1 1 0;
       min-block-size: 0;
       overflow: auto;
     }
-    :host(.bx-card-fill) .bx-card-grow {
+    :host(.bx-card-fill) > .bx-card > .bx-card-body > .bx-card-grow {
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       flex: 1 1 0;
