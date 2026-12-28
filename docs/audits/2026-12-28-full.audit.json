@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-28T01:13:25.904Z",
+  "baseline": "5e5151f95a404530d95e78513a8c61e7ccd538e7",
+  "report": "docs/audits/2026-12-28-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: check:conventions exit 0 (245 files, no unused exports); lint, format, type check and build green in CI run 52183455928 on the baseline; a scan of every listener, observer and timer in the library finds each released on destroy, on cleanup or at the drag's end; no innerHTML, bypassSecurityTrust, eval, ::ng-deep or TODO in library code, no literal colour in its TypeScript; read: the contract's changes, landing-board, dock, window-layout, resize-handle, line-selection, board-routes, board-card, wiring-board, schema-diagram with its layout, range, timeline-ticks, river-needs, river-returns, the river's line and row code, and the diffs of meter, batch-band, step-card, work-graph, river-pool and the smaller parts; FE-A, FE-B; the tone words are still written in more than ten modules (P-1 of 2026-12-21, open)",
+      "limits": "river.ts (3,500 lines), wiring-lanes.ts and step-card.ts read in part; river-lines, timeline, data-table and the catalogue's own code not read line by line; code written twice across repositories not looked at"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Probes on the baseline: validateSurfaceResult refuses a new field on a version 1 board, a repeated legend colour, a wrong wire kind and an empty warning, and image addresses of another site or with a scheme, a space or a control character; applyBoardOps leaves its input as it was and refuses to remove a part that is no image; boardRoutes on 138 invented boards draws every line, none through a card, at most 97 ms; Markdown of 40,000 to 100,000 hostile characters parses in at most 15 ms; the dock repairs a broken arrangement; FE-B, FE-C, FE-D; FD-R stands: a readOnly board still takes a move (B-090-T01)",
+      "limits": "The consumers' callers (other repositories) not read; components probed in jsdom, not in a browser; no end-to-end path in a consumer"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: CI run 52183455928 on the baseline: library 121 files, 1,616 tests, catalogue 3 files, 18 tests, all passed, and the coverage table's check (114 files, 95.4 % lines, 88.1 % branches); no .only or fixme, one test.skip that keeps a WebKit test to WebKit; main since #553 landed: 89 CI runs green, 7 red, 1 cancelled, the last red on 2026-12-25; three of the red ones are the catalogue's unit test of every sample in every theme at its 30 s limit, split per theme since f4490651 (B-083); FE-H",
+      "limits": "The unit and browser suites were not run here in full: CI's results are the evidence. On main's newest commits the browser jobs are skipped, as the same tree passed them on its PR; that PR's run was not opened. No device or visual check"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: README compared (below); every bx- selector is in the style guide; the twelve entry points and six themes agree in README, AGENTS.md and the package; FE-E",
+      "limits": "The style guide's token tables were not derived again from the CSS; guides and catalogue text not read page by page; the consumers' adoption notes not compared with the consumers",
+      "readme": "Compared: the status line, npm and the changelog, the entry point table with the package's exports, the six themes, the peers, the commands, Node 24, port 4200 and the WebKit command: all true. Missing: the components row did not name docks and windows, the tree, table and Markdown editors and the diagrams; added in this PR."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Stamp 14.15.0 against template 14.16.0 (check:freshness); every copied file is byte for byte the 14.15.0 one; merge-when-green.mjs is the one fork, its reason in .harness.json, its diff read; check:rules, rule-load, tooling, maintenance (last review 2026-12-27), integrations and overlap exit 0; branch protection read: pull requests and the check job required, for administrators too, no force-push; FE-F; always-loaded rules 4,253 tokens over a budget of 3,500, 20 warnings",
+      "limits": "The adapted pages were not compared again with the template's text; the fork was read in its diff, not run"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Code scanning 0 open, secret scanning 0 open; Dependabot alerts 6 and 7 (dompurify through monaco-editor 0.58.0) still open, B-092-T01 waits for the owner; npm audit in CI: 1 high, 1 moderate, the same package; every action outside this repository pinned by commit SHA; contents: write only in backlog-views publish and next-build release, id-token only in release publish; the workflow token reads by default; greps for keys, e-mail addresses and private paths clean; the local catalogue server read: loopback only, host and origin checked, files kept inside its folder; FE-G",
+      "limits": "A review of design and contents, not a penetration test; Monaco not exercised; provenance signatures not verified; the dompurify call sites not read again since the check of 2026-12-22 in B-092"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: npm latest 0.41.0 equals projects/bricks/package.json; 0.39.0, 0.40.0 and 0.41.0 released 2026-12-21 to 2026-12-23, their release runs green; 54 changelog fragments wait for the next release; next builds, backlog views and CodeQL green on every push since #553; the build prints two budget warnings, FE-A; Dependabot's own update runs for dompurify failed on 2026-12-21 and 2026-12-22 (B-092)",
+      "limits": "The published packages were not installed and compared with their tags; the consumer check bundles components and terminal only"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: check:backlog exit 0 (165 records); check:work, check:dependencies and check:queue pass with this audit's records; 586 steps at the baseline: 446 closed, 84 implemented, 51 planned, 5 ready; the list of open steps read by title, eight of them against main: FE-I; FE-J; the earlier findings: B-088, B-089 and B-091 closed, B-090 and B-092 open, FD-T done with 14.15.0, P-1 open; #730 and #731 were open",
+      "limits": "The 84 implemented steps were not verified again one by one; estimates not reviewed; B-106-T04, planned although its first part is on main (05257390), was left as it is: its 50 ms measure was not taken here"
+    }
+  },
+  "findings": [
+    {
+      "id": "FE-A",
+      "text": "Confirmed defect (B-020 again): components/public-api.ts; the catalogue's build. A test against named re-exports of values, then the fix; the card's budget apart. B-136 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-B",
+      "text": "Confirmed defect: components/window-layout.ts, dragTo and endDrag. Failing test first, then compare the pointer and put a cancelled drag back. B-137 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-C",
+      "text": "Confirmed defect: surfaces/wiring-board.ts, wire() and pick(). Failing test first. B-138 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-D",
+      "text": "Confirmed defect: contract/surface.ts, imageUrlAllowed. Failing test first. B-140 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-E",
+      "text": "Confirmed defect (documentation), with an owner question: AGENTS.md (Architecture); docs/agents/areas.md. The owner answers, then the text. B-141 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-F",
+      "text": "Incomplete agreed work (harness): .harness.json; docs/reviews/architecture. Reconcile; write the review. F-103 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-G",
+      "text": "Hypothesis (CI): .github/workflows/ci.yml, plan job. Take main's copy, workflow test first. B-139 (new)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-H",
+      "text": "Context: CI run 51848106753, 2026-12-25. Look again if it comes back. B-084 (report only)",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-I",
+      "text": "Context (stale states): F-033-T46, B-084-T09, B-084-T10, F-067-T03, F-087-T02. Set to implemented here, each with its evidence. their records",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "FE-J",
+      "text": "Incomplete agreed work (backlog): docs/work/records. A closing sweep. F-040-T02",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    }
+  ]
+}
