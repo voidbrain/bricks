@@ -417,7 +417,10 @@ const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
  * that: a path keeps the origin of any page it is resolved against, and `//host` or `/\host` keeps none.
  */
 function imageUrlAllowed(url: string, pattern: RegExp): boolean {
+  // B-140: a pattern with the g or y flag keeps its place between calls; start each check at the beginning.
+  pattern.lastIndex = 0;
   if (!IMAGE_URL_CHARACTERS.test(url) || !pattern.test(url)) return false;
+  pattern.lastIndex = 0;
   if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)) return true;
   const page = 'https://page.invalid';
   return URL.canParse(url, page) && new URL(url, page).origin === page;
