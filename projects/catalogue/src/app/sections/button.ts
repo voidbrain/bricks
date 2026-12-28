@@ -47,6 +47,12 @@ import { CatalogueState } from '../catalogue-state';
       <bx-button block variant="primary">Start camera (block)</bx-button>
       <bx-button block>Describe (block)</bx-button>
     </div>
+    <!-- F-006-T35: the key that does the same, and why a button is off, for a screen reader. -->
+    <div class="row" data-testid="described-buttons">
+      <bx-button size="sm" keyshortcuts="a">Approve</bx-button>
+      <bx-button size="sm" [disabled]="true" ariaDescribedBy="cat-button-why">Turn on</bx-button>
+      <span id="cat-button-why">Only on the phone</span>
+    </div>
     <div class="row" data-testid="pressed-buttons">
       <bx-button size="sm" variant="ghost" [on]="true"
         ><span aria-hidden="true">🛰</span> Telemetry</bx-button
