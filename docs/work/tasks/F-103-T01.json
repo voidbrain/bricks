@@ -4,13 +4,19 @@
   "parent": "F-103",
   "title": "Reconcile Harness 14.16.0 from 14.15.0 and move the stamp",
   "goal": "Reconcile Harness 14.16.0 from 14.15.0 and move the stamp",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "check:freshness names neither the template version nor the architecture review"
+    "check-harness --strict matches v14.16.0 and check:freshness no longer names the template version; checks and CI green",
+    "2026-12-28, implemented: 14.15.0 -> 14.16.0; check-harness --strict matches v14.16.0. 2 copied files byte for byte; two lines of AGENTS.md's safety block word for word from the template (the sweep's second exception, agreed by the owner on 2026-12-27; a shorter line on stopping one's own processes), every project line kept.",
+    "The sweep's optional clean-up of temporary leftovers stays off: no worktreeSweep setting is added. Hand-built UI is 4, from 5 at the last reconcile (conventions.uiReconciled). The architecture review of this record's Check is a step of its own, F-103-T02."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "contract:agents-md",
+    ".harness.json",
+    "docs/agents/parallel-work.md",
+    "tools/worktree-sweep.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,7 +35,7 @@
     "reviewed": "2026-12-28",
     "agentHours": 1
   },
-  "category": "docs",
+  "category": "code",
   "prs": [
     {
       "pr": 732,
