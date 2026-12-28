@@ -176,6 +176,66 @@ describe('bx-floating-panel place and size set by the page (F-056-T06)', () => {
     expect([host.width(), host.height()]).toEqual([300, 200]);
   });
 
+  it('a minimised panel keeps only its title bar, and has the height the page set again when it opens', () => {
+    const { f, host, panel, title } = render();
+    host.height.set(180);
+    f.detectChanges();
+    title.click();
+    f.detectChanges();
+    expect(panel.style.height).toBe('');
+    expect(host.height()).toBe(180);
+    title.click();
+    f.detectChanges();
+    expect(panel.style.height).toBe('180px');
+  });
+
+  it('is no resize when the panel narrows while the reader drags it, and the page is told no size', () => {
+    let notify: () => void = () => undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const { f, host, panel, title } = render();
+    const size = measure(panel);
+    title.dispatchEvent(pointer('pointerdown', 100, 20));
+    title.dispatchEvent(pointer('pointermove', 180, 20));
+    size.width = 80;
+    notify();
+    title.dispatchEvent(pointer('pointerup', 180, 20));
+    f.detectChanges();
+    expect(host.x()).toBe(96);
+    expect([host.width(), host.height()]).toEqual([undefined, undefined]);
+  });
+
+  it('keeps its place while it is not shown', () => {
+    let notify: () => void = () => undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const { f, host, panel } = render();
+    host.x.set(900);
+    f.detectChanges();
+    // Hidden it has no size, and no area of its own to be moved into.
+    measure(panel, { width: 0, height: 0 });
+    notify();
+    f.detectChanges();
+    expect(host.x()).toBe(900);
+    expect(panel.style.left).toBe('900px');
+  });
+
   it('tells the page a size the reader drew once, when the resize ends', () => {
     let notify: () => void = () => undefined;
     vi.stubGlobal(
