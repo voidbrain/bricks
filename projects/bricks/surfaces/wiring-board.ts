@@ -921,9 +921,10 @@ export class BxWiringBoard {
   /** Wires two pads given as `<part> <pad>`; false when the rules refuse (the same part, an unknown pad). */
   private wire(fromKey: string, toKey: string): boolean {
     const b = this.state();
-    const [from, fromPad] = fromKey.split(' ');
-    const [to, toPad] = toKey.split(' ');
-    if (!b || !from || !to || !fromPad || !toPad) return false;
+    // B-138-T01: ids may hold spaces, so the ends are looked up by key, never split from it.
+    const [a, z] = [fromKey, toKey].map((key) => this.pads().find((p) => p.key === key));
+    if (!b || !a || !z) return false;
+    const [from, fromPad, to, toPad] = [a.part.id, a.pad.id, z.part.id, z.pad.id];
     const id = freeId([...b.items.map((i) => i.id), ...b.links.map((k) => k.id)], 'wire');
     return this.edit({ op: 'connect', by: this.author(), link: { id, from, to, fromPad, toPad } });
   }
@@ -934,7 +935,11 @@ export class BxWiringBoard {
     const picked = this.picked();
     if (picked === null) this.picked.set(key);
     else if (picked === key) this.picked.set(null);
-    else if (picked.split(' ')[0] !== part.id && this.wire(picked, key)) this.picked.set(null);
+    else if (
+      this.pads().find((p) => p.key === picked)?.part.id !== part.id &&
+      this.wire(picked, key)
+    )
+      this.picked.set(null);
   }
 
   protected zoomBy(step: number): void {
