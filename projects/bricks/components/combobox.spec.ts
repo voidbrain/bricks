@@ -319,4 +319,26 @@ describe('bx-combobox active option when the list opens (F-006-T20)', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.selected()).toBe('dev-14b');
   });
+
+  it('picks from its own filtered list when Enter comes right after typing, with no render between (B-132-T01)', async () => {
+    const { fixture, input } = await setup('alpha-7b');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    input.value = 'code';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.selected()).toBe('code-3b');
+  });
+
+  it('picks nothing when Enter comes right after typing words nothing matches', async () => {
+    const { fixture, input } = await setup('alpha-7b');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    input.value = 'nonexistent-xyz';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.selected()).toBe('alpha-7b');
+  });
 });
