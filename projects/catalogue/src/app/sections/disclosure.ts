@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { BxDisclosure } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -9,9 +9,13 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Disclosure</h3>
-    <bx-disclosure summary="Show the route brief" data-testid="disclosure">
+    <bx-disclosure summary="Show the route brief" [(open)]="brief" data-testid="disclosure">
       <p class="flush">Three relays, two waypoints, one fallback channel.</p>
     </bx-disclosure>
+    <!-- B-143-T01: what the host was told. -->
+    <p class="flush" data-testid="disclosure-told">
+      The brief is {{ brief() ? 'shown' : 'folded' }}.
+    </p>
     <!-- F-006-T32: an open row with its own ground and padding, by token. -->
     <bx-disclosure
       summary="src/app.ts"
@@ -23,4 +27,6 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
     </bx-disclosure>
   `,
 })
-export class CatDisclosureSection {}
+export class CatDisclosureSection {
+  protected readonly brief = signal(false);
+}
