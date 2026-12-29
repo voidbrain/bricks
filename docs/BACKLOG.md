@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 160.5 h agent + 0.5 h owner across 155 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 160.5 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -436,6 +436,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-144"></a>[🐞 B-144](#top)
+
+**bx-terminal types letters twice, or the whole line again, when the system handles the keys**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-144-T01 — Failing tests first: the terminal reads each change of its hidden field itself, once (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The owner of 𖣂 NERV, 2026-12-29, typing in its web terminal in Chrome on a Mac: letters came twice and whole lines were typed again, also into the program. When the system's text input handles a key (keyCode 229: predictions, an input method, a phone's keyboard), xterm.js 6.0.0 compares its hidden field with a copy a moment later. Fast keys are read more than once, and when a letter was corrected it sends the whole field again. The screen-reader mode, which `bx-terminal` has on, keeps the typed line in that field. |
+| **Reproduce** | Send the keys of "nothing" with keyCode 229 and their changes of the field in one turn. Expected: "nothing". Seen: "nothingothingthinghingingngg". |
+| **Check** | Each letter goes out once, however fast; a correction sends only what it changes; keys that the emulator reads itself and composed letters stay as they were. Screen-reader mode stays on. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — Failing tests first: the terminal reads each change of its hidden field itself, once | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #765](https://github.com/voidbrain/bricks/pull/765) built |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-144.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-144-T01: [PR #765](https://github.com/voidbrain/bricks/pull/765) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 
