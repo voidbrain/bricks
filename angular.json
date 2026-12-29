@@ -23,6 +23,11 @@
                 "output": "styles"
               },
               {
+                "glob": "editor-library.mjs",
+                "input": "projects/bricks/tools",
+                "output": "tools"
+              },
+              {
                 "glob": "ui-roles.json",
                 "input": "projects/bricks",
                 "output": "."
