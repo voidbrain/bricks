@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "areas": [
+    "library"
+  ],
+  "id": "B-133-T02",
+  "parent": "B-133",
+  "title": "An open panel stays inside the screen when its opener moves",
+  "goal": "What changes the page around an open panel, such as another language, does not push it off the screen",
+  "status": "implemented",
+  "acceptance": [
+    "Found 2026-12-29 in NERV's page header at 390 px: after a change of language the open Display menu stood 3 px outside the start edge, because the panel was placed again only when the window changed size",
+    "Failing test first in projects/bricks/components/popover.spec.ts: the opener moves, the panel follows; closed, nothing is measured",
+    "2026-12-29, implemented for every bx-popover (projects/bricks/components/popover.ts). Left: CI and a review by someone who did not build it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/popover.ts",
+    "projects/bricks/components/popover.spec.ts"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 768,
+      "note": "built"
+    }
+  ]
+}
