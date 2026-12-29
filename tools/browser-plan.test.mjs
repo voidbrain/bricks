@@ -141,8 +141,8 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a], { cwd: repo, encoding: 'utf8', env });
   const says = (answer) =>
     `import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.GITHUB_OUTPUT, 'browser=${answer}\\n');\n`;
-  // The last `browser` the step sets counts, as on GitHub.
-  const choice = (event) => {
+  // The last value the step sets for a name counts, as on GitHub.
+  const outputs = (event) => {
     writeFileSync(output, '');
     const ran = spawnSync('bash', ['-e', '-c', script], {
       cwd: repo,
@@ -155,8 +155,15 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
       },
     });
     assert.equal(ran.status, 0, ran.stderr);
-    return readFileSync(output, 'utf8').trim().split('\n').at(-1);
+    return Object.fromEntries(
+      readFileSync(output, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+    );
   };
+  const choice = (event) => `browser=${outputs(event).browser}`;
+  const everything = { browser: 'full', ...FULL_RUN, parts: JSON.stringify(FULL_RUN.parts), shards: `${FULL_RUN.shards}` };
   const mainHas = (planner) => {
     writeFileSync(join(repo, 'tools/browser-plan.mjs'), planner);
     git('add', '-A');
@@ -170,6 +177,21 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
     mainHas(says('of-main'));
     assert.equal(choice('pull_request'), 'browser=of-main');
     assert.equal(choice('push'), 'browser=none', 'a push runs the copy it checked out');
+    // B-084-T08: main's copy runs with main's own files beside it, and finds the installed packages.
+    writeFileSync(join(repo, 'tools/beside.mjs'), "export const answer = 'beside';\n");
+    mkdirSync(join(repo, 'node_modules/installed'), { recursive: true });
+    writeFileSync(join(repo, 'node_modules/installed/index.mjs'), 'export {};\n');
+    writeFileSync(join(repo, 'node_modules/installed/package.json'), '{ "exports": "./index.mjs" }');
+    writeFileSync(join(repo, '.gitignore'), 'node_modules\n');
+    mainHas(`import 'installed';\nimport { answer } from './beside.mjs';\n${says('${answer}').replaceAll("'browser=${answer}\\n'", '`browser=${answer}\\n`')}`);
+    writeFileSync(join(repo, 'tools/beside.mjs'), "export const answer = 'none';\n");
+    assert.equal(choice('pull_request'), 'browser=beside');
+    // A planner that names no jobs (main's, before B-084-T08) gets those of a full run.
+    mainHas(says('full'));
+    assert.deepEqual(outputs('pull_request'), everything);
+    // One that fails after it chose some: everything runs, not its choice under the name of a full run.
+    mainHas(`${says('selected\\nparts=[1]\\nshards=1\\ncatalogue=catalogue.spec.ts:9\\nother=x.spec.ts:1')}throw new Error('late');\n`);
+    assert.deepEqual(outputs('pull_request'), everything);
     mainHas(`${says('none')}throw new Error('broken');\n`);
     assert.equal(choice('pull_request'), 'browser=full', "main's copy fails");
     git('update-ref', '-d', 'refs/remotes/origin/main');
