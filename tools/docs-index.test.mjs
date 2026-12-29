@@ -24,7 +24,8 @@ test('every component selector has a row in the style guide', () => {
   );
 });
 
-// B-088: every entry point in the package exports and every theme in THEMES is named in the README and AGENTS.md.
+// B-088: every entry point in the package exports and every theme in THEMES is named in the README and AGENTS.md or its
+// architecture page.
 const exportsMap = JSON.parse(read('projects/bricks/package.json')).exports;
 const entryPoints = Object.keys(exportsMap).map((key) => `@voidbrain/bricks${key.slice(1)}`);
 const themesList = read('projects/bricks/themes/themes.ts').match(/export const THEMES = \[([^\]]*)\]/)[1];
@@ -48,16 +49,16 @@ test('the README and AGENTS.md name every theme in THEMES', () => {
     themes.filter((theme) => !themesRow.includes(`\`${theme}\``)),
     [],
   );
-  const agents = read('AGENTS.md');
+  const agents = read('AGENTS.md') + read('docs/agents/areas/architecture.md');
   assert.deepEqual(
     themes.filter((theme) => !agents.includes(`\`${theme}\``)),
     [],
   );
 });
 
-test("AGENTS.md's Entry points line names every entry point in the package exports", () => {
+test("the architecture page's Entry points line names every entry point in the package exports", () => {
   // The import rule that ends the line names `@voidbrain/bricks/components` as its example: it is not the list.
-  const line = read('AGENTS.md')
+  const line = read('docs/agents/areas/architecture.md')
     .split('\n')
     .find((text) => text.startsWith('- Entry points'))
     .split('An entry point imports another')[0];
