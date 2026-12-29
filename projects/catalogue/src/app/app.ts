@@ -93,6 +93,7 @@ import { CatThemeSwitchSection } from './sections/theme-switch';
 import { CatBlueprintPagesSection } from './sections/blueprint-pages';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-the-pages-words';
+import { CatTraceDraftSection } from './sections/trace-draft';
 
 /**
  * The bricks catalogue: every component and surface in every theme, side by side, and a Theme · Mode · Accent
@@ -194,6 +195,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatBlueprintPagesSection,
     CatSurfacesSection,
     CatStatusCardInThePagesWordsSection,
+    CatTraceDraftSection,
   ],
   template: `
     <header class="page-head">
@@ -441,6 +443,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('gantt-timeline')) {
         <cat-gantt-timeline-section [key]="key" />
+      }
+      @defer (when drawn('trace-draft')) {
+        <cat-trace-draft-section />
       }
       @defer (when drawn('calendar')) {
         <cat-calendar-section [key]="key" />
