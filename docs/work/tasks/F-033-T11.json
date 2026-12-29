@@ -14,7 +14,8 @@
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the column widths and gaps are replaced by open #603 (F-033-T52); check on the release that carries it",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the mock is named, and the sweep's check on 0.41.0 is not recorded."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the mock is named, and the sweep's check on 0.41.0 is not recorded.",
+    "2026-12-29, verify and close (batch 439): read on main, the river has the narrow column token, the later queue's dashed head, the Stack toggle (stackToggle, stacked), the Zoom select on GANTT_ZOOMS and the Now button (river.ts, river.spec.ts). Left, kept implemented: a person's side-by-side look at the river against the mock, and the check of the narrower columns (F-033-T52) on the release that carries them."
   ],
   "dependsOn": [
     "F-033-T09"
