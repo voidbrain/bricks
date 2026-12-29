@@ -65,6 +65,32 @@ for (const mode of ['light', 'dark'])
     expect(long.height).toBe(long.line);
     expect(long.wrap).toBe('nowrap');
 
+    // The ruling lines and the dimension marks keep 3:1 against the sheet.
+    const ratios = await section.evaluate((el) => {
+      const probe = document.createElement('span');
+      el.append(probe);
+      const lum = (token: string) => {
+        probe.style.color = `var(${token})`;
+        const [r, g, b] = getComputedStyle(probe)
+          .color.match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map((v) => {
+            const x = Number(v) / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const ratio = (token: string) => {
+        const [hi, lo] = [lum(token), lum('--bx-surface')].sort((p, q) => q - p);
+        return (hi! + 0.05) / (lo! + 0.05);
+      };
+      const out = { line: ratio('--bx-border'), mark: ratio('--bx-text-muted') };
+      probe.remove();
+      return out;
+    });
+    expect(ratios.line, 'lines').toBeGreaterThanOrEqual(3);
+    expect(ratios.mark, 'marks').toBeGreaterThanOrEqual(3);
+
     const results = await new AxeBuilder({ page })
       .include('section.theme[data-bx-theme="blueprint"] [data-testid="blueprint-report"]')
       .include('section.theme[data-bx-theme="blueprint"] [data-testid="blueprint-drawing"]')
