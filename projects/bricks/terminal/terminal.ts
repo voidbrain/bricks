@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { ITheme, Terminal } from '@xterm/xterm';
+import { sendTypedText } from './typed-text';
 
 /** A terminal's size in character cells. */
 export interface TerminalSize {
@@ -134,6 +135,7 @@ export class BxTerminal {
       term.open(this.host.querySelector<HTMLElement>('.bx-terminal-screen')!);
       const textarea = term.textarea;
       textarea?.setAttribute('aria-label', this.label());
+      if (textarea) sendTypedText(term, textarea);
       textarea?.addEventListener(
         'paste',
         (ev: ClipboardEvent) => {
