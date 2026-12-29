@@ -1,6 +1,6 @@
 # Work graph component: inputs, layout and skin hook (decision)
 
-Fixes the design of `bx-work-graph` (🧱 bricks:[F-017](../BACKLOG.md#f-017)) for 𖣂 nerv:F-160 and any other consumer. Follows the chart decision ([charts.md](charts.md)): **plain SVG, no graph library**, keeping Angular as bricks' only runtime dependency.
+Fixes the design of `bx-work-graph` (🧱 bricks:[F-017](../BACKLOG.md#f-017)) for 𖣂 nerv:F-160 and any other consumer. Follows the chart decision ([charts.md](charts.md)): **plain SVG, no graph library**, keeping Angular as bricks' only runtime dependency (the rule for outside libraries: [outside-libraries.md](outside-libraries.md)).
 
 ## Inputs and generic contract
 

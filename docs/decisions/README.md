@@ -14,5 +14,6 @@ A choice still open is not a page yet: its options are open entries of a ` ```pr
 | --- | --- | --- |
 | [How charts are drawn](charts.md) | 2026-11-27 | Current <!-- project --> |
 | [Work graph component: inputs, layout and skin hook](work-graph.md) | 2026-12-01 | Amended 2026-12-02 <!-- project --> |
+| [When an outside library may enter Bricks](outside-libraries.md) | 2026-12-29 | Current <!-- project --> |
 
 List every page here: its link, its date, and Current, Amended or Superseded by a link.
