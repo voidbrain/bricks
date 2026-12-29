@@ -4,13 +4,14 @@
   "parent": "F-017",
   "title": "Search marks in the title of a row card",
   "goal": "A search in the host shows its match in a row's own title",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Left out of F-017-T22 (its NERV need: nerv:F-164-T48 draws search marks in the title of List and Tree rows): bx-step-card draws its title as plain text, so a host cannot mark the match",
     "bx-step-card takes what to mark and draws it in <mark> in the title, on cards and rows; the accessible name stays the plain title; without it nothing changes",
     "Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
     "2026-12-27, implemented, a failing test first (step-card.spec.ts; e2e/step-card-search.spec.ts for axe in every theme and 320 px): the input is `mark`; it marks the ID too, because a search finds steps by their ID; bx-listbox and the card share one function (highlight-parts.ts)",
-    "2026-12-27, found while F-017-T22 was checked: bx-step-card has `mark`, but bx-work-graph does not pass one to its Tree and List row cards, so a host that draws with bx-work-graph still cannot mark the match there."
+    "2026-12-27, found while F-017-T22 was checked: bx-step-card has `mark`, but bx-work-graph does not pass one to its Tree and List row cards, so a host that draws with bx-work-graph still cannot mark the match there.",
+    "2026-12-28, closed (derived closing, F-034-T02): #647 merged 2026-12-23, #717 merged 2026-12-27, and #720 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -48,6 +49,10 @@
     {
       "pr": 720,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "derived closing 2026-12-28"
     }
   ],
   "areas": [

@@ -4,11 +4,12 @@
   "parent": "B-106",
   "title": "A dependency's line does not lose its place in a gap to an earlier line",
   "goal": "With room for three lines in a gap, bx-river draws every line that can have a place",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found in NERV with four queues, 46 px apart (its test workshop-river-line-reasons, with next-0d7dad3): since B-106-T06 two lines go down 17 and 27 px beside the card on the left, so the batch beside it had no way left to the next column and got words instead of its line",
     "A failing test first with the places measured there; no plan loses a line that it had",
-    "2026-12-27, built: when a line finds no room, the lines are placed again with that one first, in up to four orders, and the order with the fewest missing stays. In 300 invented plans with 46 px gaps the lines with no room went from 70 to 5 of 1975, in no plan more than before; with 36 px gaps from 343 to 204 of 1911. A plan drawn whole at once is placed once, as before; the worst invented one took 55 ms instead of 12 ms at 46 px, and 134 instead of 18 ms at 36 px, on a busy Mac. Tests: river-needs.spec.ts"
+    "2026-12-27, built: when a line finds no room, the lines are placed again with that one first, in up to four orders, and the order with the fewest missing stays. In 300 invented plans with 46 px gaps the lines with no room went from 70 to 5 of 1975, in no plan more than before; with 36 px gaps from 343 to 204 of 1911. A plan drawn whole at once is placed once, as before; the worst invented one took 55 ms instead of 12 ms at 46 px, and 134 instead of 18 ms at 36 px, on a busy Mac. Tests: river-needs.spec.ts",
+    "2026-12-28, closed (derived closing, F-034-T02): #725 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,6 +37,10 @@
     {
       "pr": 725,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "derived closing 2026-12-28"
     }
   ],
   "areas": [

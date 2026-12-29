@@ -4,10 +4,11 @@
   "parent": "B-118",
   "title": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
   "goal": "bx-code-view gives the last line's number the colour of the other numbers (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "On Linux: axe finds nothing on a file and a diff that end with a newline, in every theme",
-    "Either renderFinalNewline is 'on', or the dimmed number takes a --bx-code-* colour; NERV then drops its own rule in web/src/job-changes.ts"
+    "Either renderFinalNewline is 'on', or the dimmed number takes a --bx-code-* colour; NERV then drops its own rule in web/src/job-changes.ts",
+    "2026-12-28, closed (derived closing, F-034-T02): #646 merged 2026-12-23 and #728 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 728,
       "note": "built"
+    },
+    {
+      "pr": 730,
+      "note": "derived closing 2026-12-28"
     }
   ],
   "areas": [
