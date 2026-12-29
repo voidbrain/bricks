@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 156 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 156 h agent + 0.5 h owner across 158 open steps of 40 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -462,7 +462,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — Failing tests first: the terminal reads each change of its hidden field itself, once | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #765](https://github.com/voidbrain/bricks/pull/765) built |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-144-t02"></a>B-144-T02 — Return with Shift starts a new line in the terminal | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #767](https://github.com/voidbrain/bricks/pull/767) built |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -471,7 +472,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-144-T01: [PR #765](https://github.com/voidbrain/bricks/pull/765) built. — |
+| PR / evidence | Steps: B-144-T01: [PR #765](https://github.com/voidbrain/bricks/pull/765) built · B-144-T02: [PR #767](https://github.com/voidbrain/bricks/pull/767) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
@@ -7830,6 +7831,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-104"></a>[✨ F-104](#top)
+
+**Two ring meters in one place, one inside the other**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-104-T01 — Ring stack: a ring meter inside another (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV's header shows two allowance windows for each agent, each a ring with its reset time beside it, all on one line. Its owner, 2026-12-29: "can have session and week in 2 small lines or the 2 rings one inside other and 2 lines for the exp". |
+| **Reproduce** | Open NERV's header with two agents that have a session and a week window: four rings and four times in a row. |
+| **Check** | `bx-ring-stack` draws a second `bx-ring-meter` inside the first. Both keep their name, tooltip, value and tick, and read in every theme, light and dark. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-104-t01"></a>F-104-T01 — Ring stack: a ring meter inside another | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #767](https://github.com/voidbrain/bricks/pull/767) built |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-104.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-104-T01: [PR #767](https://github.com/voidbrain/bricks/pull/767) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 

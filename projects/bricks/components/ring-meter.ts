@@ -58,6 +58,17 @@ const optionalNumber = (v: unknown): number | null =>
       inline-size: var(--bx-ring-meter-size-sm);
       block-size: var(--bx-ring-meter-size-sm);
     }
+    /* Inside another ring, in a bx-ring-stack: its middle, with a thicker line so the small ring reads. */
+    :host([data-size='inner']) {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: var(--bx-ring-meter-size-inner);
+      block-size: var(--bx-ring-meter-size-inner);
+    }
+    :host([data-size='inner']) circle {
+      stroke-width: 6;
+    }
     :host([data-tone='warn']) {
       --tone: var(--bx-warn);
     }
@@ -120,7 +131,8 @@ export class BxRingMeter {
   /** One or two letters inside the ring ("S", "W"). */
   readonly text = input('');
   readonly tone = input<MeterTone>('ok');
-  readonly size = input<'sm' | 'md'>('md');
+  /** `inner` is the second ring of a `bx-ring-stack`; it has no room for a `text`. */
+  readonly size = input<'sm' | 'md' | 'inner'>('md');
   /** The value in the host's words for a screen reader (F-057-T02); empty says `value of max`, or `unknown`. */
   readonly valueText = input('');
 
@@ -146,3 +158,21 @@ export class BxRingMeter {
     return this.valueText() || (v === null ? 'unknown' : `${v} of ${this.max()}`);
   });
 }
+
+/**
+ * Two ring meters in one place, for a header line with little room (nerv:F-170-T06): the first at its own size `md`,
+ * the second with `size="inner"` inside it. Both stay meters with their own name, tooltip, value and tick. Neither has
+ * a `text`; the host writes beside them which is which.
+ */
+@Component({
+  selector: 'bx-ring-stack',
+  template: '<ng-content />',
+  styles: `
+    :host {
+      position: relative;
+      display: inline-grid;
+      flex: none;
+    }
+  `,
+})
+export class BxRingStack {}

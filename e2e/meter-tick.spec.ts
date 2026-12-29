@@ -87,11 +87,19 @@ test('B-098-T01: the threshold tick of a ring and of a bar reads at 3:1 on the f
     );
     for (const meter of all)
       for (const tone of tones)
-        for (const size of meter.matches('bx-ring-meter') ? ['md', 'sm'] : ['']) {
+        for (const size of meter.matches('[data-size="inner"]')
+          ? ['inner']
+          : meter.closest('bx-ring-stack')
+            ? []
+            : meter.matches('bx-ring-meter')
+              ? ['md', 'sm']
+              : ['']) {
           const copy = meter.cloneNode(true) as HTMLElement;
           copy.setAttribute('data-tone', tone);
           if (size) copy.setAttribute('data-size', size);
           else copy.style.inlineSize = '100px';
+          // Beside the others here, not inside a ring.
+          if (size === 'inner') copy.style.cssText = 'position: relative; inset: auto; margin: 0';
           box.append(copy);
         }
     document.body.append(box);
@@ -106,7 +114,7 @@ test('B-098-T01: the threshold tick of a ring and of a bar reads at 3:1 on the f
         [theme, mode],
       );
       const seen = await contrasts(page);
-      expect(seen).toHaveLength(35);
+      expect(seen).toHaveLength(40);
       expect
         .soft(
           seen.filter(([, , c]) => c < 3),

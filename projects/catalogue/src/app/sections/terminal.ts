@@ -20,7 +20,7 @@ import { CatalogueState } from '../catalogue-state';
       <bx-terminal
         #term
         [label]="'Relay shell (' + key() + ')'"
-        (key)="term.write($event === '\r' ? '\r\n' : $event)"
+        (key)="term.write($event === '\\r' ? '\\r\\n' : $event)"
         (pasted)="term.write($event)"
         (resized)="s.terminalSize.set($event.cols + ' × ' + $event.rows)"
       />
