@@ -10,13 +10,10 @@
     "tablist",
     "toolbar"
   ],
-  "total": 3,
+  "total": 2,
   "files": {
     "projects/bricks/components/chat.ts": {
       "dialog": 1
-    },
-    "projects/bricks/components/git-graph.ts": {
-      "listbox": 1
     },
     "projects/bricks/components/search-popover.ts": {
       "combobox": 1
