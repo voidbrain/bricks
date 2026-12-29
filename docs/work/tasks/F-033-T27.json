@@ -11,7 +11,8 @@
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock; UI against an approved mock/visual: no accepted screenshot comparison recorded; not in a Bricks release tag yet",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands",
-    "2026-12-26, read on main: the step stays open. Left: Nobody recorded it as superseded by F-033-T49, and the picture beside the mock is not named."
+    "2026-12-26, read on main: the step stays open. Left: Nobody recorded it as superseded by F-033-T49, and the picture beside the mock is not named.",
+    "2026-12-29, verified on main (branch coding/job-f-033-t27-5811887e): the zone head with the train and its merged count at its right is `bx-rv-landing-head` and `bx-rv-landing-count` (projects/bricks/components/river.ts:793-795); the two-row train box with started and expected time, the meter as an input, English by default and every word an input are covered by the specs at projects/bricks/components/river.spec.ts:826 and :847. F-033-T49 (closed) made a host's `bx-landing-board` stand in place of this zone, which stays the fallback without one, so T27 is not superseded. Left to a look: the picture beside the mock (mock2-1440.png) is not recorded; the step stays implemented for it, 0.5 h agent."
   ],
   "dependsOn": [],
   "resources": [
@@ -55,6 +56,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 804,
+      "note": "opened by NERV from coding/f-033-t27-5811887e"
     }
   ],
   "areas": [
