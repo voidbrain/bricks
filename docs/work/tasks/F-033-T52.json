@@ -10,7 +10,8 @@
     "2026-12-22: implemented; browser test committed failing first (e1b10b58).",
     "2026-12-22: second review of #603 (CHANGES, no blockers): a train's finish time never shrinks and its checks shorten to \"12/14\" on a card up to 272 px; the run link stays in reach when a reason is cut; \"+N more\" says how many hidden PRs need work. The batch head's cut \"3 h left\" goes to the compact step.",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: Only the side-by-side picture with the approved drawing is missing; the step names none."
+    "2026-12-26, read on main: the step stays open. Left: Only the side-by-side picture with the approved drawing is missing; the step names none.",
+    "2026-12-29, verified on main: the shrinking gaps and columns (13rem and 0.75rem minimums, docs/STYLE-GUIDE.md row for --bx-river-column-min) and the browser test e2e/river-gap.spec.ts at 1440 px are in. Left, needs a look: the side-by-side picture of the river beside the 320 px panel against the owner's drawing; the step stays implemented for it."
   ],
   "dependsOn": [
     "F-033-T49"
