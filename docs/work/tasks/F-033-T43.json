@@ -11,7 +11,8 @@
     "2026-12-22: ships in the 0.40.0 release (release PR in prs).",
     "2026-12-22: released in @voidbrain/bricks 0.40.0 (#595; Release run 50953232450 on 970a6fe6, every job green, publish included; npm answers 0.40.0 as latest); kept implemented. The spec and the browser test pass (0, 1 and 2 trains, two repositories, 1440 and 390 px), but two parts of the owner's layout are unproven: the board was built beside bx-river, not as its landing area, and no screenshot was compared with the layout; the lines from queues and landers have no arrowheads. Closes when the owner accepts it, or a follow-up settles those",
     "2026-12-22, kept implemented (closing sweep): open #603 moves the board into the river, adds the arrows and removes its queues input (F-033-T49); superseded or closed when it lands",
-    "2026-12-26, read on main: the step stays open. Left: It should be closed as superseded by F-033-T49; that is not recorded, and no side-by-side exists."
+    "2026-12-26, read on main: the step stays open. Left: It should be closed as superseded by F-033-T49; that is not recorded, and no side-by-side exists.",
+    "2026-12-30, verified on main (branch coding/job-f-033-t43-123b37e4): superseded by F-033-T49, closed. The record F-033 (2026-12-22) says the owner rejected this step's full-width rows and approved the layout T49 built; on main `bx-landing-board` stands in `bx-river` above the now line (projects/bricks/components/river.ts:636), with the board spec (landing-board.spec.ts) and the catalogue section river-landing-board.ts. The queues input and the unproven arrows are settled there. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
