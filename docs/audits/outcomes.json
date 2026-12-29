@@ -1,0 +1,55 @@
+{
+  "2026-12-28-full.audit.json": {
+    "FE-A": {
+      "by": "fixed",
+      "ref": "#753",
+      "date": "2026-12-28"
+    },
+    "FE-B": {
+      "by": "fixed",
+      "ref": "#738",
+      "date": "2026-12-28"
+    },
+    "FE-C": {
+      "by": "fixed",
+      "ref": "#753",
+      "date": "2026-12-28"
+    },
+    "FE-D": {
+      "by": "fixed",
+      "ref": "#739",
+      "date": "2026-12-28"
+    },
+    "FE-E": {
+      "by": "step",
+      "ref": "B-141-T01",
+      "date": "2026-12-29"
+    },
+    "FE-F": {
+      "by": "step",
+      "ref": "F-103-T02",
+      "date": "2026-12-29"
+    },
+    "FE-G": {
+      "by": "fixed",
+      "ref": "#761",
+      "date": "2026-12-29"
+    },
+    "FE-H": {
+      "by": "nothing",
+      "why": "one WebKit failure on main, report only until it recurs",
+      "date": "2026-12-29",
+      "confirmed": "Claude Opus, reading after the Sonnet agent that proposed it"
+    },
+    "FE-I": {
+      "by": "fixed",
+      "ref": "#732",
+      "date": "2026-12-28"
+    },
+    "FE-J": {
+      "by": "step",
+      "ref": "F-040-T03",
+      "date": "2026-12-29"
+    }
+  }
+}
