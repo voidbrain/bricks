@@ -14,7 +14,8 @@
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): its browser test loads all themes on one page and failed on main on 2026-12-21 (run 50784051438); closes when B-084 settles it",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved River mock is named in the step."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved River mock is named in the step.",
+    "2026-12-29, verified on main (PR #234, branch coding/job-f-033-t09-88ad7576): the state, owner and waitsOnOwner flags (batch-band.ts:38), the per-step icons, the dashed queued band with \"waiting\" in words, the stacked step cards with the \"N done\" fold, the kept bx-meter, and the Italian words through the labels input are each covered in projects/bricks/components/batch-band.spec.ts; the CHANGELOG names the band. Left, for the owner: a side-by-side picture of the band against the approved River mock (NERV docs/design/river-v2/mock2.html) is not recorded; the step stays implemented for that look."
   ],
   "dependsOn": [],
   "resources": [
