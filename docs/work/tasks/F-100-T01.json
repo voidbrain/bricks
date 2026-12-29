@@ -4,10 +4,11 @@
   "parent": "F-100",
   "title": "Step results as bx-step-card rows",
   "goal": "Step results as bx-step-card rows",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A result with a step item is drawn as a `bx-step-card` row inside its option, with the typed words marked; a result without one stays as it is. No button stands inside an option: the card there is not interactive, and the keyboard, the click and the ARIA of the combobox do not change. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
-    "2026-12-27, implemented, failing tests first (search-popover.spec.ts, e2e/step-card-search.spec.ts: six themes at 1440 and 320 px, keyboard, axe). For 𖣂 NERV:F-178-T17: pass the step's StepCardItem as the result's item"
+    "2026-12-27, implemented, failing tests first (search-popover.spec.ts, e2e/step-card-search.spec.ts: six themes at 1440 and 320 px, keyboard, axe). For 𖣂 NERV:F-178-T17: pass the step's StepCardItem as the result's item",
+    "2026-12-28, closed (derived closing, F-034-T02): #717 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,6 +38,10 @@
     {
       "pr": 717,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "derived closing 2026-12-28"
     }
   ],
   "areas": [

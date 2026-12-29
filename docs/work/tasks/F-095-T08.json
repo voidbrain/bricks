@@ -4,12 +4,13 @@
   "parent": "F-095",
   "title": "An outlined badge reads well on the active window's title bar in light mode",
   "goal": "The state on a window's title bar is readable in every theme",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T87. Measured there 2026-12-27 in Chrome: an outlined neutral badge on the active window's title bar has 4.34 to 1 in the Simple theme's light mode, under the 4.5 of WCAG 2.2 AA; in dark it passes",
     "At least 4.8 to 1 on the active and the inactive title bar, in every theme, mode and accent; the two title bars still differ; the badge looks as before everywhere else",
     "The test fails without the fix; axe in every theme; changelog in the same change",
-    "2026-12-27, built (written by Antigravity, reviewed and tested by Claude)"
+    "2026-12-27, built (written by Antigravity, reviewed and tested by Claude)",
+    "2026-12-28, closed (derived closing, F-034-T02): #724 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 724,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "derived closing 2026-12-28"
     }
   ],
   "areas": [
