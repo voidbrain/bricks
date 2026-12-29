@@ -23,6 +23,10 @@ describe('icon foundations', () => {
     for (const name of ['maximize', 'restore']) expect(isIconName(name), name).toBe(true);
   });
 
+  it('has the icon of a button that reads again (F-105)', () => {
+    expect(isIconName('refresh')).toBe(true);
+  });
+
   it('has the Workshop toolbar and view icons (F-006-T14)', () => {
     for (const name of [
       'collapse-all',

@@ -1,12 +1,12 @@
 import { Component, inject, input } from '@angular/core';
-import { BxAppHeader } from '@voidbrain/bricks/components';
+import { BxAppHeader, BxBadge, BxButton } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "App header" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-app-header-section',
-  imports: [BxAppHeader],
+  imports: [BxAppHeader, BxBadge, BxButton],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>App header</h3>
@@ -19,6 +19,18 @@ import { CatalogueState } from '../catalogue-state';
       (linkSelect)="s.appHeaderCurrent.set($event.id)"
       data-testid="app-header"
     />
+    <!-- F-105: the host's status after the brand, its controls after the links. -->
+    <bx-app-header
+      [brand]="s.appHeaderBrand"
+      [links]="s.appHeaderLinks"
+      [current]="s.appHeaderCurrent()"
+      [label]="'Navigation with controls (' + key() + ')'"
+      (linkSelect)="s.appHeaderCurrent.set($event.id)"
+      data-testid="app-header-places"
+    >
+      <bx-badge bxAppHeaderStatus tone="ok">Live</bx-badge>
+      <bx-button size="sm" variant="secondary">Display</bx-button>
+    </bx-app-header>
     <p class="hint" data-testid="app-header-current">linkSelect: {{ s.appHeaderCurrent() }}</p>
   `,
 })

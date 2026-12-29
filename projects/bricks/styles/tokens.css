@@ -141,6 +141,9 @@
   --bx-app-header-border: var(--bx-border);
   --bx-app-header-padding: var(--bx-space-3) var(--bx-space-4);
   --bx-app-header-gap: var(--bx-space-3);
+  --bx-app-header-fg: var(--bx-text);
+  --bx-app-header-link: var(--bx-accent);
+  --bx-app-header-brand-size: var(--bx-font-size-xl);
   --bx-list-row-bg: var(--bx-surface-raised);
   --bx-list-row-border: var(--bx-border);
   --bx-list-row-radius: var(--bx-radius);

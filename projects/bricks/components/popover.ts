@@ -14,7 +14,7 @@ import { clipBounds } from './clip-bounds';
 /**
  * F-061-T02: a panel under its anchor, the opener beside it in the same parent (`bx-toolbar-overflow`,
  * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
- * hidden while `open` is false, on `--bx-combobox-popover-z`. When it opens or the window resizes, it moves or narrows
+ * hidden while `open` is false, on `--bx-combobox-popover-z`. When it opens, its opener moves or the window resizes, it moves or narrows
  * only as far as needed to stay inside its nearest clipping container and the screen (B-133). Escape anywhere in the
  * parent closes it and goes no further; a click outside the parent closes it, and so does focus leaving the parent
  * (F-033-T44), but not into a modal dialog, which gives the focus back when it closes; focus inside it goes back to
@@ -95,7 +95,21 @@ export class BxPopover {
       this.place();
       const onResize = () => this.place();
       window.addEventListener('resize', onResize);
-      onCleanup(() => window.removeEventListener('resize', onResize));
+      // B-133-T02: no event tells that the opener moved or the content grew, so an open panel looks once a frame.
+      let at = this.where();
+      let frame = requestAnimationFrame(function look(this: void) {
+        follow();
+        frame = requestAnimationFrame(look);
+      });
+      const follow = () => {
+        if (at === this.where()) return;
+        this.place();
+        at = this.where();
+      };
+      onCleanup(() => {
+        window.removeEventListener('resize', onResize);
+        cancelAnimationFrame(frame);
+      });
     });
     afterNextRender(() => {
       const parent = this.host.parentElement!;
@@ -137,6 +151,12 @@ export class BxPopover {
     const parent = this.host.parentElement!;
     const dialog = to.closest?.('dialog, [aria-modal="true"]');
     return !parent.contains(to) && (!dialog || dialog.contains(parent));
+  }
+
+  /** Where the opener's parent stands and how wide the panel is: what decides its place. */
+  private where(): string {
+    const { left, right } = this.host.parentElement!.getBoundingClientRect();
+    return `${left} ${right} ${this.host.offsetWidth}`;
   }
 
   /** Moves or narrows the panel only as far as needed to fit its clipping container and the screen (B-133). */
