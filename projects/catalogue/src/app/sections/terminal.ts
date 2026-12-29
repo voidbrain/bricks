@@ -1,4 +1,5 @@
-import { Component, effect, inject, input, viewChildren } from '@angular/core';
+import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
+import { BxButton } from '@voidbrain/bricks/components';
 import { BxTerminal } from '@voidbrain/bricks/terminal';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
@@ -6,7 +7,7 @@ import { CatalogueState } from '../catalogue-state';
 /** The catalogue's "Terminal" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-terminal-section',
-  imports: [BxTerminal],
+  imports: [BxButton, BxTerminal],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Terminal</h3>
@@ -26,18 +27,49 @@ import { CatalogueState } from '../catalogue-state';
       />
       <span class="hint" data-testid="terminal-size">{{ s.terminalSize() }}</span>
     </div>
+    <p class="hint">
+      A long output: the terminal keeps 10,000 lines and shows its scroll bar while there is
+      something to scroll. The page marks lines and goes to them; this one marks each question.
+    </p>
+    <div data-testid="terminal-long">
+      <bx-terminal #long [label]="'Long output (' + key() + ')'" />
+      <div class="bx-cluster">
+        <bx-button size="sm" (click)="answer.set(long.previousMark() ? '' : 'No mark before this')"
+          >Previous mark</bx-button
+        >
+        <bx-button size="sm" (click)="answer.set(long.nextMark() ? '' : 'No mark after this')"
+          >Next mark</bx-button
+        >
+        <bx-button size="sm" (click)="long.mark()">Mark this line</bx-button>
+        <span class="hint" role="status" data-testid="terminal-mark-answer">{{ answer() }}</span>
+      </div>
+    </div>
   `,
 })
 export class CatTerminalSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
   /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
-  private readonly terminals = viewChildren(BxTerminal);
+  private readonly short = viewChild.required<BxTerminal>('term');
+  private readonly long = viewChild.required<BxTerminal>('long');
+  /** F-037-T03: what the last press of a mark button came to, when there was nowhere to go. */
+  protected readonly answer = signal('');
   private readonly terminalDemo = effect(() => {
-    for (const t of this.terminals())
-      void t.write(
-        'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
-          '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
-      );
+    void this.short().write(
+      'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
+        '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
+    );
+    void this.questions(this.long());
   });
+
+  private async questions(terminal: BxTerminal): Promise<void> {
+    for (const word of ['first', 'second', 'third']) {
+      await terminal.write(`relay@base:~$ ${word} question`);
+      terminal.mark();
+      let lines = '';
+      for (let n = 1; n <= 60; n++) lines += `\r\n${word} answer, line ${n}`;
+      await terminal.write(`${lines}\r\n`);
+    }
+    await terminal.write('last line\r\nrelay@base:~$ ');
+  }
 }
