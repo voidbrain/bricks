@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 169 h agent + 0.5 h owner across 166 open steps of 41 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 178 h agent + 0.5 h owner across 169 open steps of 42 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -8515,6 +8515,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="f-106"></a>[✨ F-106](#top)
+
+**A pixel theme, like the screen of NERV Mosaico**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-106-T01 — Pictures of the pixel theme for the owner to choose from (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-29: "i like this chart v, maybe we need to plan a pixel theme for nerv too, like done with mosaico". NERV Mosaico's screen has a pixel look (a pixel font, square dots, no shadows, light and dark) that the owner likes; Bricks has seven themes and none of them is like it, so NERV's pages cannot match its own device. |
+| **Reproduce** | projects/bricks/themes/themes.ts on main: base, plain, eva, simple, blueprint, hobo, grover. No theme has a pixel font or draws charts in square steps. |
+| **Check** | A `pixel` theme in Bricks, chosen by the same theme menu as the others, light and dark; every component is readable and axe clean in it; NERV offers it on every page and its charts are drawn in blocks. Nothing is restyled inside a project. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-106-t01"></a>F-106-T01 — Pictures of the pixel theme for the owner to choose from | — | 0 h | 2 h | Planned | — | [F-106-T02](#f-106-t02) | library | [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned |
+| 🟡 Medium | <a id="f-106-t02"></a>F-106-T02 — The pixel theme: tokens, font and square shapes, light and dark | — | 0 h | 4 h | Planned | [F-106-T01](#f-106-t01) | [F-106-T03](#f-106-t03) | library | [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned |
+| 🟡 Medium | <a id="f-106-t03"></a>F-106-T03 — Charts and meters drawn in blocks under the pixel theme | — | 0 h | 3 h | Planned | [F-106-T02](#f-106-t02) | — | library | [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned |
+| 🟣 Very large | **Total** | — | 0 h (0 of 3 steps recorded) | 9 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-106.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-106-T01: [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned · F-106-T02: [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned · F-106-T03: [PR #771](https://github.com/voidbrain/bricks/pull/771) step planned. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 

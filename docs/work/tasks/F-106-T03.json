@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "id": "F-106-T03",
+  "parent": "F-106",
+  "title": "Charts and meters drawn in blocks under the pixel theme",
+  "goal": "Charts and meters drawn in blocks under the pixel theme",
+  "status": "planned",
+  "acceptance": [
+    "bx-line-chart, bx-sparkline, bx-meter, bx-usage-meter and the ring meters draw in square steps when the theme asks for it by a token; the values, the readout and the data table stay the same",
+    "Every other theme looks as before: compared by picture"
+  ],
+  "dependsOn": [
+    "F-106-T02"
+  ],
+  "resources": [
+    "projects/bricks/**"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 771,
+      "note": "step planned"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
