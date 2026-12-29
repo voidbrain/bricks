@@ -11,8 +11,8 @@ name: Next build
 # out no code and installs nothing: it downloads the tarball, creates the prerelease (never latest) and prunes the old
 # next-* prereleases and their tags, keeping every one younger than 14 days and at least the last 10. Releases and tags that are not next-<shortsha> are never
 # touched.
-# A consumer pins a build by the tarball URL of its next-<shortsha> release (docs/agents/areas.md, "Consumers and
-# releases"); the npm release stays the reconcile step.
+# A consumer pins a build by the tarball URL of its next-<shortsha> release (docs/agents/areas/consumers-and-releases.md,
+# "A next build"); the npm release stays the reconcile step.
 on:
   push:
     branches: [main]

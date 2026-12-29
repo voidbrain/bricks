@@ -19,12 +19,13 @@
   "id": "F-103-T05",
   "title": "Bring the always-loaded files under 3,500 tokens, and `areas.md` under 2,000",
   "goal": "Bring the always-loaded files under 3,500 tokens, and `areas.md` under 2,000",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Acceptance: `npm run check:rule-load` names no always-loaded overrun and no overrun of `areas.md`; each moved sentence has its new place named in the PR; no safety line moves; `check:rules` passes.",
     "Where to look first: the entry-point list in \"Architecture\" (1,250 characters, and the README already says what each entry point holds) and the project introduction (944). One file per area would shorten `areas.md`.",
     "Why: 763 tokens over, on every turn of every job. No open step covers it (searched for rule-load and budget).",
-    "Found by the review of 2026-12-29: docs/reviews/token/2026-12-29.md"
+    "Found by the review of 2026-12-29: docs/reviews/token/2026-12-29.md",
+    "2026-12-29, implemented on branch coding/job-f-103-t05-e36b7d81: `npm run check:rule-load` names no always-loaded overrun (3,500 or fewer) and no overrun of areas.md (now an index of 5 lines). Moved: the five area sections of areas.md to docs/agents/areas/<area>.md; the token, theme, component and surface steps of \"Adding things\" to \"Adding\" in their area files; the three \"Known pitfalls\" to \"Build pitfalls\" in areas/consumers-and-releases.md; the per-entry-point descriptions of \"Architecture\" to the README (already there); the area table to the areas.md index. No safety line moved; docs/rules-enforced.json re-keyed for the reworded rules and filled for the moved ones; check:rules passes. Left: CI and a review by someone who did not build it"
   ],
   "resources": [
     "src/**",

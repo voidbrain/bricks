@@ -1,53 +1,23 @@
 {
   "version": 1,
-  "open": 14,
+  "open": 12,
   "rules": {
+    "24311660": {
+      "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
     "66586315": {
       "rule": "**A token**: primitive or component token in `projects/bricks/styles/tokens.css`",
       "by": "open",
       "step": "F-103-T04",
       "note": "docs-index.test.mjs: each SEMANTIC_TOKENS and COMPONENT_TOKENS name stands in the style guide"
     },
-    "247ee4a1": {
-      "rule": "Entry points, one folder each under `projects/bricks/`, listed in its `package.j",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "ESLint no-restricted-imports on ../<entry point>/ in projects/bricks; Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); "
-    },
-    "3ae7afbb": {
-      "rule": "`tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScri",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "checked by eslint.config.mjs PURE_GLOBS and check:conventions pureDirs (ci.yml verify); its proof is not named"
-    },
     "86c52d53": {
       "rule": "**Components use semantic and component tokens only, never a literal colour.** A",
       "by": "open",
       "step": "F-103-T04",
       "note": "a test like NERV bricks-tokens.test.ts: no #hex, rgb or hsl in projects/bricks outside styles/themes"
-    },
-    "d29c8d13": {
-      "rule": "**Projects restyle by theme, not by overriding components.** A look a project ne",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "Harness check:conventions for every consumer: refuse ::ng-deep or a selector on .bx- and bx-* outside the Bricks repository, with a falling count"
-    },
-    "48176a0a": {
-      "rule": "**Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data com",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); forbid HttpClient, @angular/router, fetch and storage; localStorage allowed in panel-parts.ts"
-    },
-    "f1b7ac4a": {
-      "rule": "**Components are added only on real demand**: a consuming project's record (or a",
-      "by": "judgement",
-      "who": "the independent reviewer of the pull request"
-    },
-    "073414ad": {
-      "rule": "The genUI surface contract (`contract/surface.ts`) keeps NERV's component ids, s",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "a snapshot of contract/surface.ts schemas compared with origin/main: additions pass, changes fail"
     },
     "0ce26874": {
       "rule": "**A theme**: `projects/bricks/styles/themes/<name>.css` defining every semantic ",
@@ -74,35 +44,213 @@
       "proof": "harness",
       "like": "31e3ebe1"
     },
-    "27998ce4": {
-      "rule": "Angular 22's generated `tsconfig.json` has no `\"strict\": true`; bricks sets it w",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "Harness check-tooling.mjs: strict and strictTemplates are true in tsconfig.json of an Angular project"
-    },
-    "bf8ef438": {
-      "rule": "Angular 22 builds the library with `@angular/build:library` from `projects/brick",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "checked by npm run build, check-consumer.mjs, docs-index.test.mjs (ci.yml); its proof is not named"
-    },
-    "08697362": {
-      "rule": "The catalogue imports bricks from source through `tsconfig.json` `paths`; a cons",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "check-consumer.mjs bundles every entry point of exports"
-    },
-    "2d913ff0": {
-      "rule": "Catalogue samples and test payloads are invented; never copy a consuming project",
-      "by": "open",
-      "step": "F-103-T04",
-      "note": "a machine finds addresses, coordinates and serials only; Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); review decides the rest"
-    },
     "796e91c1": {
       "rule": "Publishing uses npm trusted publishing (GitHub Actions OIDC): no npm token is ev",
       "by": "check",
       "check": "tools/release-workflow.test.mjs",
       "proof": "tools/release-workflow.test.mjs"
+    },
+    "d710c171": {
+      "rule": "Entry points, one folder each under `projects/bricks/`, listed in its `package.json` `expo",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "ESLint no-restricted-imports on ../<entry point>/ in projects/bricks; Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); "
+    },
+    "2501723c": {
+      "rule": "`tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScript with no",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "checked by eslint.config.mjs PURE_GLOBS and check:conventions pureDirs (ci.yml verify); its proof is not named"
+    },
+    "a0ad3f17": {
+      "rule": "**Projects restyle by theme, not by overriding components.** A needed look becomes a theme",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "Harness check:conventions for every consumer: refuse ::ng-deep or a selector on .bx- and bx-* outside the Bricks repository, with a falling count"
+    },
+    "f8bc8774": {
+      "rule": "**Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data comes in thro",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); forbid HttpClient, @angular/router, fetch and storage; localStorage allowed in panel-parts.ts"
+    },
+    "fcce703e": {
+      "rule": "**Components are added only on real demand**: a consuming project's record (or a surface) ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "28f44d43": {
+      "rule": "The genUI surface contract (`contract/surface.ts`) is version 1: a new component id with i",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "a snapshot of contract/surface.ts schemas compared with origin/main: additions pass, changes fail"
+    },
+    "627f0700": {
+      "rule": "Catalogue samples and test payloads are invented; never copy a consuming project's real da",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "a machine finds addresses, coordinates and serials only; Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); review decides the rest"
+    },
+    "72e1ecfe": {
+      "rule": "**Build pitfalls**: Angular 22's generated `tsconfig.json` has no `\"strict\": true`; bricks sets it w",
+      "by": "open",
+      "step": "F-103-T04",
+      "note": "Harness check-tooling.mjs: strict and strictTemplates are true in tsconfig.json of an Angular project"
+    },
+    "1dba3ff3": {
+      "rule": "A token, theme, component or surface: see \"Adding\" in its [area file](docs/agent",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "ec21b4d1": {
+      "rule": "Code: `projects/catalogue/` (one page, every component and surface in every them",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "0fe9307a": {
+      "rule": "`npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "d71e693e": {
+      "rule": "A browser test of one component opens its samples alone: `openTheme(page, theme,",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "089f8660": {
+      "rule": "Parallel lanes (worktrees) set their own `BRICKS_E2E_PORT` (default 4300) before",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "917b052d": {
+      "rule": "Landmark names must stay unique on the page: samples carry the theme name in the",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "bbe00362": {
+      "rule": "Code: `projects/bricks/components/` (primitives and components), `patterns/` (st",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "86041de0": {
+      "rule": "Inputs and outputs only: no injected services, no HTTP, routing, maps or storage",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "50107da6": {
+      "rule": "Charts (`components/chart-base.ts`): value axes take nice 1/2/5 × 10ⁿ ticks — `n",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "2bb49419": {
+      "rule": "Added only on real demand (AGENTS.md); the planned set (F-003: button, input, se",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "520292f3": {
+      "rule": "The package `@voidbrain/bricks` is built by `npm run build` into `dist/bricks` f",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "5137dc48": {
+      "rule": "Versions follow semantic versioning with a `CHANGELOG.md` (F-005, Keep a Changel",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "3d1335d7": {
+      "rule": "**A release** (F-005-T02; done this way for 0.10.0, #105, and 0.11.0, #117):",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "88ffb9a6": {
+      "rule": "The owner approves the release in chat (\"bricks approved\" for 0.11.0); an agent ",
+      "by": "judgement",
+      "who": "the owner"
+    },
+    "e4e5b663": {
+      "rule": "A release PR from `main`: `projects/bricks/package.json` `version` to the new X.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "581cea7d": {
+      "rule": "The PR lands on green CI through the landing queue.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "56bbfa30": {
+      "rule": "Once `main` CI is green on the merge commit, the agent the owner named creates t",
+      "by": "judgement",
+      "who": "the owner"
+    },
+    "5f339ba8": {
+      "rule": "The tag starts `release.yml`: verify (tag on `main`, equal to the library versio",
+      "by": "judgement",
+      "who": "the owner"
+    },
+    "8aea3d8d": {
+      "rule": "After the run: `npm view @voidbrain/bricks@X.Y.Z` shows the version; the records",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "0161dd03": {
+      "rule": "**A next build** (F-087): every push to `main` gets a GitHub prerelease `next-<s",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "dfa28a69": {
+      "rule": "**Changelog entries** (B-064): a change adds its entry as a fragment, `changelog",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "3397a8f5": {
+      "rule": "**Breaking changes.** Before 1.0.0 a minor version (0.Y.0) may break an input, o",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "fc32f2c0": {
+      "rule": "Consumers (NERV F-006, Grover F-008, FPVBuddy F-009, Clay and Blueprints use the",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "11620c8c": {
+      "rule": "Code: `projects/bricks/contract/` (the contract) and `projects/bricks/surfaces/`",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "105173aa": {
+      "rule": "Cards validate their own input too (as NERV's Web Components do): a card given a",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c4293cc1": {
+      "rule": "Payload text is rendered as text only; tests feed hostile markup to every card.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "07de19c2": {
+      "rule": "Code: `projects/bricks/styles/` (CSS), `tokens/`, `themes/`, `foundations/` (pla",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "e1957ac2": {
+      "rule": "Three layers: primitive → semantic → component ([style guide](../../STYLE-GUIDE.",
+      "by": "text",
+      "why": "It says where code lives or names a heading, so there is no behaviour to check."
+    },
+    "67c51a3c": {
+      "rule": "Component tokens are declared on `:root` and on every `[data-bx-theme]`: a `:roo",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "3bb48bdf": {
+      "rule": "A theme defines every semantic token; the browser suite checks each theme agains",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "ad13eefb": {
+      "rule": "`simple` and `eva` follow NERV's `palette()` (Theme · Mode · Accent, 20 combinat",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
     }
   }
 }

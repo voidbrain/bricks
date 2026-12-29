@@ -1,16 +1,16 @@
 ## Project conventions (bricks)
 
-The project is **bricks** 🧱, the shared Angular UI library for the voidbrain projects (NERV, Grover, FPVBuddy, Clay and Blueprints use it; Hobo has a theme and does not yet): design tokens, themes, foundations, components, patterns and genUI surfaces, published as `@voidbrain/bricks`. The repository is `https://github.com/voidbrain/bricks` (public); the default branch is `main`. It is an Angular 22 workspace (standalone components, signals, OnPush, strict TypeScript and templates) with two projects: the library `bricks` (`projects/bricks/`) and the `catalogue` app (`projects/catalogue/`), a demo page showing every component in every theme, used for visual and axe accessibility checks. Nothing is deployed; `@voidbrain/bricks` is published on the public npm registry with trusted publishing ([release procedure](docs/agents/areas.md#consumers-and-releases)). It is a component of the coordinator solution (`voidbrain/coordinator`).
+The project is **bricks** 🧱, the shared Angular UI library for the voidbrain projects (NERV, Grover, FPVBuddy, Clay and Blueprints use it; Hobo only has a theme), published as `@voidbrain/bricks` on the public npm registry ([release procedure](docs/agents/areas/consumers-and-releases.md)); nothing is deployed. The repository is `https://github.com/voidbrain/bricks`; the default branch is `main`. It is an Angular 22 workspace (standalone, signals, OnPush, strict) with the library `bricks` (`projects/bricks/`) and the `catalogue` demo app (`projects/catalogue/`), used for visual and axe checks. It is a component of the coordinator solution (`voidbrain/coordinator`).
 
 ### Architecture
 
-- Entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports` (README, "What is in it", says what each holds; `tools/docs-index.test.mjs` fails when one is missing here or there): `@voidbrain/bricks` (`src/`, re-exports tokens, themes, foundations and live), `@voidbrain/bricks/tokens` (primitive → semantic → component CSS custom properties), `@voidbrain/bricks/themes` (`THEMES`: `base`, `plain`, `eva`, `simple`, `blueprint`, `hobo`, `grover`), `@voidbrain/bricks/foundations` (type, spacing, layout, icons, focus, motion), `@voidbrain/bricks/live` (framework-free live-view helpers), `@voidbrain/bricks/components` (primitives and components), `@voidbrain/bricks/terminal` (xterm.js, optional peer), `@voidbrain/bricks/code-view` (Monaco, optional peer), `@voidbrain/bricks/model-viewer` (three.js, optional peer), `@voidbrain/bricks/patterns`, `@voidbrain/bricks/contract` (the genUI surface contract: schemas and validation), `@voidbrain/bricks/surfaces` (the genUI cards and `bx-surface`). CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
-- `tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScript with no framework imports (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`): the surface contract stays testable and portable.
+- Entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports` (README, "What is in it", says what each holds; `tools/docs-index.test.mjs` fails when one is missing here or there): `@voidbrain/bricks` (`src/`), `@voidbrain/bricks/tokens`, `@voidbrain/bricks/themes` (`THEMES`: `base`, `plain`, `eva`, `simple`, `blueprint`, `hobo`, `grover`), `@voidbrain/bricks/foundations`, `@voidbrain/bricks/live`, `@voidbrain/bricks/components`, `@voidbrain/bricks/terminal`, `@voidbrain/bricks/code-view`, `@voidbrain/bricks/model-viewer` (the last three with optional peers), `@voidbrain/bricks/patterns`, `@voidbrain/bricks/contract`, `@voidbrain/bricks/surfaces`. CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
+- `tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScript with no framework imports (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`).
 - **Components use semantic and component tokens only, never a literal colour.** A literal colour lives only in `styles/themes/*.css`.
-- **Projects restyle by theme, not by overriding components.** A look a project needs becomes a theme (or a token), never a `::ng-deep` or a selector into a bricks component.
-- **Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data comes in through inputs; changes go out through outputs. Shared domain logic goes to 🧊 blocks (`voidbrain/blocks`, one package per domain), created only when a package is really shared.
-- **Components are added only on real demand**: a consuming project's record (or a surface) needs it now. Name that demand in the record that adds it.
-- The genUI surface contract (`contract/surface.ts`) keeps NERV's component ids, schemas and validation (version 1). A new component id with its own schema, validation and tests is additive and stays version 1; editing an existing schema or its validation is a contract change: a new version, never an edit of version 1.
+- **Projects restyle by theme, not by overriding components.** A needed look becomes a theme or a token, never a `::ng-deep` or a selector into a component.
+- **Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data comes in through inputs, changes go out through outputs. Shared domain logic goes to 🧊 blocks (`voidbrain/blocks`).
+- **Components are added only on real demand**: a consuming project's record (or a surface) needs it now. Name it in the record that adds the component.
+- The genUI surface contract (`contract/surface.ts`) is version 1: a new component id with its own schema, validation and tests is additive; editing an existing schema or its validation is a new version, never an edit of version 1.
 
 ### Style guide
 
@@ -18,16 +18,12 @@ The project is **bricks** 🧱, the shared Angular UI library for the voidbrain 
 
 ### Adding things
 
-- **A token**: primitive or component token in `projects/bricks/styles/tokens.css`; a semantic token in every theme file and in `SEMANTIC_TOKENS` (`tokens/tokens.ts`); the style guide's token table in the same change.
-- **A theme**: `projects/bricks/styles/themes/<name>.css` defining every semantic token, its name in `THEMES`, an import in `styles/bricks.css`; the catalogue then shows it and the browser suite runs axe on it.
-- **A component**: its folder's file and spec first, exported from the entry point's `public-api.ts`, shown in the catalogue in every theme, and a line in the style guide; name the demand that asked for it.
-- **A surface**: a new component id in the contract with its schema and validation tests first, then the card, then the `bx-surface` case and a catalogue sample.
+- A token, theme, component or surface: see "Adding" in its [area file](docs/agents/areas.md).
 - **A UI component or view**: Bricks is the solution's shared UI library, so first search its own parts (the style guide's Components and UI families) and reuse or extend them; a new part is built from the existing ones.
 
 ### Checks before you finish
 
-Branch protection on `main` (owner setting, F-001-T02): a PR is required and the `check` job of the `CI` workflow must pass.
-Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
+`main` needs a PR and a passing `check` job of the `CI` workflow (owner setting, F-001-T02); before you open, update or merge a PR read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
 **What the agent does on its own, and what it asks first.** These rules load with this file in every session; the procedures below are read when they apply, never in place of these rules.
@@ -41,16 +37,16 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 
 ```bash
 npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint: TypeScript, Angular templates and accessibility, the framework-free layer
+npm run lint              # ESLint
 npm test                  # Vitest unit tests (library and catalogue)
 npm run build             # the library package, then the catalogue
 npm run test:browser      # Playwright on the built catalogue: axe in every theme, tokens, keyboard, 320 px
 npm run typecheck
 npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work items, rules
 npm run check:backlog     # active record layout and lifecycle cues
-npm run check:conventions # stack conventions (docs/agents/<stack>.md) and unused exports (when the stack has one)
-npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
-npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
+npm run check:conventions # stack conventions (docs/agents/<stack>.md) and unused exports
+npm run format:check      # `npm run format` fixes it
+npm run check:tooling     # a formatter check and a linter exist and run in CI
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
 ```
 
@@ -71,7 +67,7 @@ Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, 
 
 ### Procedures: read before the task
 
-Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
+Each procedure is binding when its trigger applies: read it before the task. A compacted context keeps this file but not the procedures: re-read one before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
 
 | Before you | Read |
 |---|---|
@@ -98,28 +94,14 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
 
-### Known pitfalls
-
-- Angular 22's generated `tsconfig.json` has no `"strict": true`; bricks sets it with `strictTemplates`. Keep both.
-- Angular 22 builds the library with `@angular/build:library` from `projects/bricks/package.json` `exports`: an entry point not listed there is not built. Non-TypeScript exports (`./styles/*`) are copied by the `assets` option in `angular.json`.
-- The catalogue imports bricks from source through `tsconfig.json` `paths`; a consuming project imports the built package. A path that works in the catalogue can still be missing from `exports`: `npm run build` catches it.
-
 ## Area notes
 
-Before changing an area, read its section in [docs/agents/areas.md](docs/agents/areas.md): the rules and lessons there are as binding as this file.
-
-| Area | Covers |
-|---|---|
-| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva, simple, blueprint, hobo and grover |
-| Components and patterns | `components/`, `patterns/`: primitives, components, patterns, the live-view helper |
-| genUI surfaces | `contract/` (schemas, validation) and `surfaces/` (the cards) |
-| Catalogue and accessibility | `projects/catalogue/`, `e2e/`: every component in every theme, axe |
-| Consumers and releases | the package, versions, the changelog, adoption by NERV, FPVBuddy, Clay, Blueprints, Hobo and Grover |
+Before changing an area, read its file from [docs/agents/areas.md](docs/agents/areas.md): its rules are as binding as this file.
 
 ## Privacy
 
 - Never commit secrets, tokens or personal data. Test data is neutral and invented.
-- Catalogue samples and test payloads are invented; never copy a consuming project's real data (NERV lists, recipes, devices) into bricks.
+- Catalogue samples and test payloads are invented; never copy a consuming project's real data into bricks.
 - Publishing uses npm trusted publishing (GitHub Actions OIDC): no npm token is ever stored in the repository or its secrets (F-004).
 
 ## Work tracking
