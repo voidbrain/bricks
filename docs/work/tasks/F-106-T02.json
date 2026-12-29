@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "id": "F-106-T02",
+  "parent": "F-106",
+  "title": "The pixel theme: tokens, font and square shapes, light and dark",
+  "goal": "The pixel theme: tokens, font and square shapes, light and dark",
+  "status": "planned",
+  "acceptance": [
+    "A `pixel` theme in styles/themes and in THEMES with its accents; only tokens change, no component is overridden",
+    "Long text stays readable: sizes are whole multiples of the font's grid, and contrast passes check-contrast",
+    "Catalogue pages in the theme, axe clean, a test that fails first; changelog fragment"
+  ],
+  "dependsOn": [
+    "F-106-T01"
+  ],
+  "resources": [
+    "projects/bricks/**"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 771,
+      "note": "step planned"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
