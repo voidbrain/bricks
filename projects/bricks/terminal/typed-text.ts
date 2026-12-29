@@ -3,6 +3,9 @@ import type { Terminal } from '@xterm/xterm';
 /** What the terminal gets for Backspace. */
 const DEL = '\x7f';
 
+/** What Return with Shift sends: Claude Code and a shell's line editor start a new line with it, and do not run. */
+const NEW_LINE = '\x1b\r';
+
 /** What has to be typed so that `before` becomes `now`; what stands after the caret stays as it is. */
 export function typedChange(before: string, now: string, caret = now.length): string {
   const rest = now.slice(caret);
@@ -32,6 +35,21 @@ export function sendTypedText(term: Terminal, field: HTMLTextAreaElement): void 
   field.setAttribute('writingsuggestions', 'false');
 
   term.attachCustomKeyEventHandler((ev) => {
+    // B-144-T02: the emulator sends Return with Shift as a plain Return, so a program cannot start a new line with it.
+    if (
+      ev.key === 'Enter' &&
+      ev.shiftKey &&
+      !ev.ctrlKey &&
+      !ev.altKey &&
+      !ev.metaKey &&
+      !ev.isComposing
+    ) {
+      if (ev.type === 'keydown') {
+        ev.preventDefault();
+        term.input(NEW_LINE);
+      }
+      return false;
+    }
     if (ev.type === 'keydown') sent = ev.keyCode !== 229;
     else if (ev.type === 'keyup') sent = false;
     return ev.type !== 'keydown' || ev.keyCode !== 229;

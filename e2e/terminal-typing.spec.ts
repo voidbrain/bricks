@@ -27,3 +27,25 @@ test('a terminal sends each typed letter once, whoever handles the key', async (
   await system('!');
   await expect(typed).toHaveText('relay@base:~$ Ordinary keys, nothing twice ok è!');
 });
+
+test('Return with Shift starts a new line, and does not send the text (B-144-T02)', async ({
+  page,
+}) => {
+  await openTheme(page, 'plain', 'terminal');
+  const term = page.locator('section[data-bx-theme="plain"] [data-testid="terminal"] bx-terminal');
+  await expect(term.locator('.xterm-rows')).toContainText('42 passed');
+  await term.locator('textarea').focus();
+  // The page's echo starts a new row only for a plain Return.
+  const row = () =>
+    term
+      .locator('.xterm-rows')
+      .evaluate((el) => [...el.children].findIndex((r) => r.querySelector('.xterm-cursor')));
+  await page.keyboard.type('ok');
+  const at = await row();
+  expect(at).toBeGreaterThan(0);
+  await page.keyboard.press('Shift+Enter');
+  await page.waitForTimeout(100);
+  expect(await row()).toBe(at);
+  await page.keyboard.press('Enter');
+  await expect.poll(row).toBe(at + 1);
+});
