@@ -1284,6 +1284,165 @@ test.describe('catalogue', () => {
     });
   });
 
+  /** Drags over the code from line `first` to line `last` of a side. */
+  async function dragLines(page: Page, side: Locator, first: number, last: number): Promise<void> {
+    const spot = (n: number) =>
+      side.evaluate((el, line) => {
+        const number = [...el.querySelectorAll('.margin .line-numbers')].find(
+          (e) => e.textContent?.trim() === String(line),
+        )!;
+        const code = el.querySelector('.view-lines')!.getBoundingClientRect();
+        const row = number.getBoundingClientRect();
+        return { x: code.left, y: row.top + row.height / 2 };
+      }, n);
+    const from = await spot(first);
+    const to = await spot(last);
+    await page.mouse.move(from.x + 2, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 40, to.y, { steps: 4 });
+    await page.mouse.up();
+  }
+
+  /** Whether the bar is inside the view, and how far it covers the selection. */
+  const barPlace = (view: Locator) =>
+    view.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const bar = el.querySelector('.bx-code-view-bar')!.getBoundingClientRect();
+      const covers = [...el.querySelectorAll('.selected-text')].filter((s) => {
+        const r = s.getBoundingClientRect();
+        const code = s.closest('.editor-scrollable')!.getBoundingClientRect();
+        const [top, bottom] = [Math.max(r.top, code.top), Math.min(r.bottom, code.bottom)];
+        return Math.min(bar.bottom, bottom) - Math.max(bar.top, top) > 1;
+      }).length;
+      const inside =
+        bar.top >= box.top - 1 &&
+        bar.bottom <= box.bottom + 1 &&
+        bar.left >= box.left - 1 &&
+        bar.right <= box.right + 1;
+      return { inside, covers };
+    });
+
+  test('F-096-T01: selected lines bring the bar beside them, inside the view and never over them: a file, an editable text and both layouts of a diff @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const quoted = page.locator('[data-testid="variant-preview"]').getByTestId('code-view-quoted');
+    const change = demo.locator('bx-code-view').nth(2);
+    const inline = demo.getByTestId('code-view-inline');
+    for (const [view, side, says] of [
+      [demo.locator('bx-code-view').first(), '.monaco-editor', 'Quoted lines 2 to 3'],
+      [demo.locator('bx-code-view').nth(1), '.monaco-editor', 'Quoted lines 2 to 3'],
+      [change, '.editor.original', 'Quoted lines 2 to 3, before'],
+      [change, '.editor.modified', 'Quoted lines 2 to 3, after'],
+      [inline, '.editor.modified', 'Quoted lines 2 to 3, after'],
+    ] as const) {
+      await view.scrollIntoViewIfNeeded();
+      if (view === change || view === inline)
+        await expect(view.locator('.line-insert').first()).toBeAttached();
+      await dragLines(page, view.locator(side).first(), 2, 3);
+      const bar = view.getByRole('group', { name: 'Selected lines' });
+      await expect(bar, says).toBeVisible();
+      expect(await barPlace(view), says).toEqual({ inside: true, covers: 0 });
+      await bar.getByRole('button', { name: 'Quote' }).click();
+      await expect(quoted).toHaveText(says);
+    }
+  });
+
+  test('F-096-T01: the bar goes over the lines when there is no room under them, and under the code when there is none at all; by keyboard and by touch @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const view = demo.getByTestId('code-view-marked');
+    await view.scrollIntoViewIfNeeded();
+    await expect(view.locator('.bx-code-view-marked-number')).toHaveText('24');
+    const bar = view.locator('.bx-code-view-bar');
+    const numbers = async () => {
+      const box = (await view.boundingBox())!;
+      const seen: number[] = [];
+      for (const n of await view.locator('.margin .line-numbers').all()) {
+        const r = (await n.boundingBox())!;
+        if (r.y >= box.y + 20 && r.y + r.height <= box.y + box.height)
+          seen.push(Number(await n.textContent()));
+      }
+      return seen.sort((a, b) => a - b);
+    };
+    const seen = await numbers();
+    await dragLines(page, view.locator('.monaco-editor').first(), seen.at(-2)!, seen.at(-1)!);
+    await expect(bar).toBeVisible();
+    expect(await barPlace(view), 'over').toEqual({ inside: true, covers: 0 });
+    expect(await view.evaluate((el) => (el as HTMLElement).style.paddingBlockEnd)).toBe('');
+
+    // All of it by keyboard: the bar stands under the code, and stays there while the code scrolls to its ends.
+    await page.keyboard.press('ControlOrMeta+a');
+    for (const key of ['', 'ControlOrMeta+ArrowDown', 'ControlOrMeta+ArrowUp']) {
+      if (key) for (let i = 0; i < 30; i++) await page.keyboard.press(key);
+      await page.waitForTimeout(100);
+      expect(await barPlace(view), `under ${key}`).toEqual({ inside: true, covers: 0 });
+    }
+    // Tab reaches it, Escape goes back to the code with the lines still selected, and a second one lets them go.
+    await page.keyboard.press('Tab');
+    await expect(bar.getByRole('button', { name: 'Quote' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(view.getByRole('textbox')).toBeFocused();
+    await expect(bar).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(bar).toHaveCount(0);
+    expect(await view.evaluate((el) => (el as HTMLElement).style.paddingBlockEnd)).toBe('');
+  });
+
+  test('F-096-T01: the bar passes axe in every theme, light and dark @one-theme', async ({
+    page,
+  }) => {
+    const demo = await openCodeViews(page, 'simple', 'dark');
+    const preview = page.locator('[data-testid="variant-preview"]');
+    const view = demo.locator('bx-code-view').first();
+    await view.scrollIntoViewIfNeeded();
+    await dragLines(page, view.locator('.monaco-editor').first(), 2, 3);
+    await expect(view.locator('.bx-code-view-bar')).toBeVisible();
+    for (const theme of VARIANT_THEMES)
+      for (const mode of MODES) {
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        await page.waitForTimeout(250);
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="variant-preview"] .bx-code-view-bar')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' '))}`),
+          `${theme} ${mode}`,
+        ).toEqual([]);
+      }
+  });
+
+  test.describe('F-096-T01: on a phone', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    test('a tap on a line number selects the line, one on another number extends to it @one-theme', async ({
+      page,
+    }) => {
+      const demo = await openCodeViews(page, 'simple', 'dark');
+      const view = demo.locator('bx-code-view').first();
+      await view.scrollIntoViewIfNeeded();
+      const number = (n: number) =>
+        view.locator('.margin .line-numbers').filter({ hasText: new RegExp(`^${n}$`) });
+      const quotes = async (says: string) => {
+        await view.getByRole('button', { name: 'Quote' }).tap();
+        await expect(
+          page.locator('[data-testid="variant-preview"]').getByTestId('code-view-quoted'),
+        ).toHaveText(says);
+      };
+      await number(3).tap();
+      await quotes('Quoted lines 3 to 3');
+      await number(5).tap();
+      await quotes('Quoted lines 3 to 5');
+      expect(await barPlace(view)).toEqual({ inside: true, covers: 0 });
+      await number(4).tap();
+      await quotes('Quoted lines 4 to 4');
+    });
+  });
+
   test('F-006-T30: bx-code-view opens at a line in a file and a diff, side by side and inline, marks it with --bx-code-cursor without taking focus, moves on a new line and keeps the reader scroll on the same one @one-theme', async ({
     page,
   }) => {

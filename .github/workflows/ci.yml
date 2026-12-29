@@ -50,11 +50,19 @@ jobs:
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
         continue-on-error: true
 
+      # On a pull request main's copy decides, so a change to the planner cannot skip its own tests (B-139); when that copy
+      # is missing or fails, every browser job runs. A push runs the copy it checked out, main's own.
       - name: Which browser jobs
         id: plan
         env:
           GH_TOKEN: ${{ github.token }} # reads this public repository's runs; without an answer everything runs
-        run: node tools/browser-plan.mjs
+        run: |
+          planner=tools/browser-plan.mjs
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            planner="$RUNNER_TEMP/browser-plan.mjs"
+            git show origin/main:tools/browser-plan.mjs > "$planner" || echo "throw new Error('no planner on main')" > "$planner"
+          fi
+          node "$planner" || echo "browser=full" >> "$GITHUB_OUTPUT"
 
   verify:
     runs-on: ubuntu-latest
