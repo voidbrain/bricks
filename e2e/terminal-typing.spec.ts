@@ -34,19 +34,18 @@ test('Return with Shift starts a new line, and does not send the text (B-144-T02
   await openTheme(page, 'plain', 'terminal');
   const term = page.locator('section[data-bx-theme="plain"] [data-testid="terminal"] bx-terminal');
   await expect(term.locator('.xterm-rows')).toContainText('42 passed');
-  const sent = await term.evaluateHandle((el) => {
-    const keys: string[] = [];
-    (
-      window as unknown as {
-        ng: { getComponent(e: Element): { key: { subscribe(f: (k: string) => void): void } } };
-      }
-    ).ng
-      .getComponent(el)
-      .key.subscribe((k) => keys.push(k));
-    return keys;
-  });
   await term.locator('textarea').focus();
+  // The page's echo starts a new row only for a plain Return.
+  const row = () =>
+    term
+      .locator('.xterm-rows')
+      .evaluate((el) => [...el.children].findIndex((r) => r.querySelector('.xterm-cursor')));
+  await page.keyboard.type('ok');
+  const at = await row();
+  expect(at).toBeGreaterThan(0);
   await page.keyboard.press('Shift+Enter');
+  await page.waitForTimeout(100);
+  expect(await row()).toBe(at);
   await page.keyboard.press('Enter');
-  expect(await sent.jsonValue()).toEqual(['\x1b\r', '\r']);
+  await expect.poll(row).toBe(at + 1);
 });

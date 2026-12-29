@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-104-T01",
+  "parent": "F-104",
+  "title": "Ring stack: a ring meter inside another",
+  "goal": "NERV's header shows an agent's session and week in the place of one ring",
+  "status": "implemented",
+  "acceptance": [
+    "NERV's owner, 2026-12-29: \"the 2 rings one inside other and 2 lines for the exp\"",
+    "Failing test first in projects/bricks/components/ring-meter.spec.ts: two meters, each with its own name, value and size",
+    "In the browser the inner ring sits in the middle of the outer one and they do not touch; axe clean; catalogue page, style guide and changelog",
+    "2026-12-29, implemented (projects/bricks/components/ring-meter.ts). Left: CI, and a review by someone who did not build it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ]
+}
