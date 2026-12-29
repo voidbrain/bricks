@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 169.25 h agent + 0.5 h owner across 172 open steps of 42 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 171.25 h agent + 0.5 h owner across 173 open steps of 43 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -6749,55 +6749,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-037"></a>[✨ F-037](#top)
-
-**A browser terminal and windows with magnetic borders, for NERV's Coding page**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | 2026-12-09, from 𖣂 NERV F-174-T01 (web terminals design, `docs/decisions/web-terminals.md`, proposed): NERV's Coding page needs terminal windows that move, resize and snap to each other and the page edges (the owner's "windows with magnetic borders", the herdr port). Bricks has neither a terminal view nor a window layout; NERV builds UI pieces in Bricks first. |
-| **Reproduce** | No `bx-terminal` or window layout component in `projects/bricks/components/`. |
-| **Check** | `F-037-T01`: `bx-terminal`, a themed terminal view (bytes in, keystrokes and resize out; no socket inside). `F-037-T02`: `bx-window-layout`, free windows with snap, shared-edge resize, presets, keyboard moves and a layout in and out. Each in the catalogue in every theme, axe clean, 320 px; a minor release after the owner's OK. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-037-t01"></a>F-037-T01 — bx-terminal: a themed terminal view | 1.5 h | 0 h | Completed | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #481](https://github.com/voidbrain/bricks/pull/481) dependency; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-| — | <a id="f-037-t02"></a>F-037-T02 — bx-window-layout: windows with magnetic borders | 2.5 h | 0 h | Completed | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-037.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-037-T01: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #481](https://github.com/voidbrain/bricks/pull/481) dependency; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-037-T02: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
 ### <a id="f-042"></a>[✨ F-042](#top)
 
 **Project colours for nine projects: a ninth chart tone, and a tone on the data table's icon cell**
@@ -8213,6 +8164,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="f-037"></a>[✨ F-037](#top)
+
+**A browser terminal and windows with magnetic borders, for NERV's Coding page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-037-T03 — bx-terminal shows its scroll bar all the time, keeps 10,000 lines, and can mark a line and go to it (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, from 𖣂 NERV F-174-T01 (web terminals design, `docs/decisions/web-terminals.md`, proposed): NERV's Coding page needs terminal windows that move, resize and snap to each other and the page edges (the owner's "windows with magnetic borders", the herdr port). Bricks has neither a terminal view nor a window layout; NERV builds UI pieces in Bricks first. |
+| **Reproduce** | No `bx-terminal` or window layout component in `projects/bricks/components/`. |
+| **Check** | `F-037-T01`: `bx-terminal`, a themed terminal view (bytes in, keystrokes and resize out; no socket inside). `F-037-T02`: `bx-window-layout`, free windows with snap, shared-edge resize, presets, keyboard moves and a layout in and out. Each in the catalogue in every theme, axe clean, 320 px; a minor release after the owner's OK. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-037-t03"></a>F-037-T03 — bx-terminal shows its scroll bar all the time, keeps 10,000 lines, and can mark a line and go to it | — | 0 h | 2 h | Planned | library | [PR #799](https://github.com/voidbrain/bricks/pull/799) planned |
+| 🟡 Medium | **Total** | 4 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2 h | 2 of 3 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-037-t01"></a>F-037-T01 — bx-terminal: a themed terminal view | 1.5 h | 0 h | Completed | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #481](https://github.com/voidbrain/bricks/pull/481) dependency; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+| — | <a id="f-037-t02"></a>F-037-T02 — bx-window-layout: windows with magnetic borders | 2.5 h | 0 h | Completed | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-037.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-037-T01: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #481](https://github.com/voidbrain/bricks/pull/481) dependency; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-037-T02: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-037-T03: [PR #799](https://github.com/voidbrain/bricks/pull/799) planned. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
