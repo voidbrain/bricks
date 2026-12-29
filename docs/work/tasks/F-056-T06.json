@@ -15,7 +15,8 @@
     "Not here: docking (F-056-T07), stacking (the page sets `z-index` from outside), the transparent mode and a second resize corner. OpenBando read the part from source and has not tried it, so these last two may still ask for something",
     "Bricks#604 (F-056-T05, open on 2026-12-22) moves this part's drag, keys and storage to panel-parts.ts: build this after it is merged; then this step is ready",
     "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
-    "2026-12-28, implemented on branch coding/job-f-056-t06-47963d95: x, y, width, height are two-way models set by the page at any time; the Angular test runner could not load its config in the job sandbox, so floating-panel-host.spec.ts and the browser checks (every theme, axe, 320 px, native resize end) are for CI to run"
+    "2026-12-28, implemented on branch coding/job-f-056-t06-47963d95: x, y, width, height are two-way models set by the page at any time; the Angular test runner could not load its config in the job sandbox, so floating-panel-host.spec.ts and the browser checks (every theme, axe, 320 px, native resize end) are for CI to run",
+    "2026-12-29, verified on main: x, y, width, height are model()s with page-set handling (floating-panel.ts:162-166, pageMoved/pageSized 287-313), told after drag, key and keepInside (225-252), size told once at resize end (260-265), no storageKey stores nothing (readKept/writeKept), same-value guard via seenPlace/seenSize; tests in floating-panel-host.spec.ts:57-239; catalogue, style guide and changelog entries exist. Left implemented: the look items (every theme and mode, axe, 320 px, native resize end in a browser) were not run here and need a person or CI evidence"
   ],
   "dependsOn": [],
   "resources": [
@@ -57,6 +58,10 @@
     {
       "pr": 742,
       "note": "opened by NERV from coding/f-056-t06-47963d95"
+    },
+    {
+      "pr": 793,
+      "note": "opened by NERV from coding/f-056-t06-f82adbda"
     }
   ],
   "areas": [
