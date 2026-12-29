@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-26 in chat, on pictures of Q-01·292 and Q-01·293: \"with 5 more that expand in a different sublist from the batch. this is ugly, remove the +n more\". Every open step shows in one list; only the done ones fold",
     "The folded cards keep the edges of the open ones; failing unit and browser tests first",
-    "2026-12-26, implemented: openCards, the label more and the fold are gone; the folded lists keep the edges of the open cards. The unit test failed first; e2e/catalogue.spec.ts changed on purpose."
+    "2026-12-26, implemented: openCards, the label more and the fold are gone; the folded lists keep the edges of the open cards. The unit test failed first; e2e/catalogue.spec.ts changed on purpose.",
+    "2026-12-29, verified on main (PR #694): no openCards or \"+ N more\" fold remains in projects/bricks/components/batch-band.ts; batch-band.spec.ts:281 shows every open card in one list and folds only the done ones; batch-band.ts:467 keeps the folded edges; e2e/catalogue.spec.ts:4074 and :4360 cover it. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -37,6 +38,10 @@
     {
       "pr": 694,
       "note": "recorded"
+    },
+    {
+      "pr": 807,
+      "note": "opened by NERV from coding/f-033-t68-a41ea52d"
     }
   ],
   "areas": [
