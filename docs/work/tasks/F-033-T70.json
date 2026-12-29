@@ -27,7 +27,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain.",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain. 2026-12-29: PR #711 merged; verified on main: batch-band.spec.ts:504 (waiting band counts steps) and :522 (noteLead line, stackedNote), noteLead drawn at batch-band.ts:313, catalogue river-stacked-note with an axe check at e2e/catalogue.spec.ts:6486. Nothing is left to check.",
     "reviewed": "2026-12-27",
     "agentHours": 0,
     "baselineAgentHours": 1
