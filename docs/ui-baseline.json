@@ -1,5 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
+  "kinds": [
+    "combobox",
+    "dialog",
+    "disclosure",
+    "listbox",
+    "menu",
+    "switch",
+    "tablist",
+    "toolbar"
+  ],
   "total": 4,
   "files": {
     "projects/bricks/components/chat.ts": {

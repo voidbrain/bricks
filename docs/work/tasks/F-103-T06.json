@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "parent": "F-103",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "An outdated rule is the owner's to remove"
+  ],
+  "category": "research",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-103-T06",
+  "title": "Try Angular Aria on one part",
+  "goal": "Try Angular Aria on one part",
+  "status": "planned",
+  "acceptance": [
+    "Acceptance: `bx-tabs` or `bx-listbox` is rebuilt on it in a branch, with the same inputs and the same tests, unchanged; the PR gives lines, bundle size, and what the keyboard and axe tests say; the result is a decision page: adopt for the five parts, or not, and why.",
+    "Why: behaviour that we keep by hand now has a stable source from the framework's own team.",
+    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md"
+  ],
+  "resources": [
+    "src/**",
+    "docs/**",
+    "test/**"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 4
+  },
+  "prs": []
+}
