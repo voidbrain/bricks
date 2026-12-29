@@ -11,7 +11,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { BxButton, BxCard, BxIcon, BxIconButton, BxToolbar } from '@voidbrain/bricks/components';
+import {
+  BxButton,
+  BxCard,
+  BxDisclosure,
+  BxIcon,
+  BxIconButton,
+  BxToolbar,
+} from '@voidbrain/bricks/components';
 import { isIconName } from '@voidbrain/bricks/foundations';
 import {
   applyBoardOps,
@@ -24,7 +31,6 @@ import {
   type BoardLinkColor,
   type BoardLinkStyle,
   type BoardPoint,
-  BOARD_LIMITS,
   BOARD_LINK_COLORS,
   BOARD_LINK_STYLES,
   BOARD_SIDES,
@@ -32,7 +38,7 @@ import {
 import { inkPaths, strokeShape, touchedStrokes, withPoint } from './board-ink';
 import { linkEnds, nearestSide, type Point } from './board-lines';
 import { boardRoutes, roundedPath } from './board-routes';
-import { itemBox, lassoed } from './board-shapes';
+import { clampSize, itemBox, lassoed } from './board-shapes';
 import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, openingShift } from './board-view';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
@@ -233,12 +239,6 @@ function inkPoint(p: Point, event: PointerEvent): BoardPoint {
 
 let nextBoardId = 0;
 
-/** A size within the board's limits: from the least size up, or for a line's end either way (F-054-T05). */
-function clampSize(i: BoardItem, v: number): number {
-  const { minSize, maxSize } = BOARD_LIMITS;
-  return Math.min(maxSize, Math.max(i.kind === 'line' ? -maxSize : minSize, v));
-}
-
 /**
  * `nerv-board-card` (F-021-T07): boxes, sticky notes, group frames and arrows on a board both the owner and a model
  * edit. The owner edits by pointer (drag an item; drag the board to pan) or by keys (arrows move, Space selects, C
@@ -248,7 +248,7 @@ function clampSize(i: BoardItem, v: number): number {
  */
 @Component({
   selector: 'bx-board-card',
-  imports: [BxCard, BxButton, BxIcon, BxIconButton, BxToolbar],
+  imports: [BxCard, BxButton, BxDisclosure, BxIcon, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
@@ -533,8 +533,7 @@ function clampSize(i: BoardItem, v: number): number {
           </ul>
         }
         @if (version() === 2 && (!b.readOnly || legend().length)) {
-          <details class="bx-board-card-connections-panel">
-            <summary>{{ l.connections }} ({{ lines().length }})</summary>
+          <bx-disclosure class="bx-board-card-connections-panel" [summary]="l.connections + ' (' + lines().length + ')'">
             @if (!b.readOnly && legend().length) {
               <div class="bx-board-card-meanings">
                 @for (c of legend(); track c.color) {
@@ -612,7 +611,7 @@ function clampSize(i: BoardItem, v: number): number {
                 }
               }
             </ul>
-          </details>
+          </bx-disclosure>
         } @else {
           <ul class="bx-board-card-connections bx-sr-only" [attr.aria-label]="l.connections">
             @for (k of lines(); track k.id) {
@@ -751,9 +750,6 @@ function clampSize(i: BoardItem, v: number): number {
     }
     .bx-board-card-connections-panel {
       font-size: var(--bx-font-size-sm);
-    }
-    .bx-board-card-connections-panel summary {
-      cursor: pointer;
     }
     .bx-board-card-connections-panel ul {
       margin: var(--bx-space-2) 0 0;
