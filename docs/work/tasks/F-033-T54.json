@@ -10,7 +10,8 @@
     "2026-12-22: implemented; specs committed failing first. The train mark, asked by the owner the same day, is in this step.",
     "Owner, 2026-12-22, asked in chat whether a batch keeps its progress bar above the step icons or shows only the icons as in the approved picture: \"i'd keep the progress bar\". An accepted difference from the picture: the bar stays, and a review does not send it back.",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The screenshot compared with compact-1440.png, asked for in the acceptance, is not saved or named."
+    "2026-12-26, read on main: the step stays open. Left: The screenshot compared with compact-1440.png, asked for in the acceptance, is not saved or named.",
+    "2026-12-29, read on main (job coding/job-f-033-t54-8130097d): every item but one holds (compact look, train card, title-line button, train mark, specs; the kept progress bar is accepted). Left, needs a look: the screenshot compared with compact-1440.png; the picture is not in this repository and no comparison is saved. The step stays implemented."
   ],
   "dependsOn": [
     "F-033-T52",
