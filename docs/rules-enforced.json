@@ -3,6 +3,11 @@
   "open": 0,
   "note": "Survey of 2026-12-29 (F-103-T04): the 14 rules that were open each got a scanner and a seeded breach in tools/rules-proof.test.mjs (run by npm run test:tools in CI). The scanners found five legitimate exceptions, each named in the test: three non-colour hex values (Monaco's transparent border, the template reference #fab, an alpha mask's #000), one ::ng-deep on a part's own SVG (picture.ts) and the storage in panel-parts.ts; they also found the missing terminal tokens in the style guide and the missing bx-river-pool spec, both added. The contract rule is checked by keeping every version 1 component id with its schema key; an edit inside a schema is guarded by contract/surface.spec.ts.",
   "rules": {
+    "24311660": {
+      "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
     "66586315": {
       "rule": "**A token**: primitive or component token in `projects/bricks/styles/tokens.css`",
       "by": "check",
@@ -104,6 +109,106 @@
       "by": "check",
       "check": "tools/release-workflow.test.mjs",
       "proof": "tools/release-workflow.test.mjs"
+    },
+    "07de19c2": {
+      "rule": "Code: `projects/bricks/styles/` (CSS), `tokens/`, `themes/`, `foundations/` (pla",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "996aeb4c": {
+      "rule": "Three layers: primitive → semantic → component ([style guide](../STYLE-GUIDE.md)",
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "67c51a3c": {
+      "rule": "Component tokens are declared on `:root` and on every `[data-bx-theme]`: a `:roo",
+      "by": "check",
+      "check": "e2e/catalogue.spec.ts",
+      "proof": "e2e/catalogue.spec.ts"
+    },
+    "3bb48bdf": {
+      "rule": "A theme defines every semantic token; the browser suite checks each theme agains",
+      "by": "check",
+      "check": "projects/bricks/tokens/tokens.spec.ts",
+      "proof": "projects/bricks/tokens/tokens.spec.ts"
+    },
+    "ad13eefb": {
+      "rule": "`simple` and `eva` follow NERV's `palette()` (Theme · Mode · Accent, 20 combinat",
+      "by": "check",
+      "check": "projects/bricks/themes/themes.spec.ts",
+      "proof": "projects/bricks/themes/themes.spec.ts"
+    },
+    "bbe00362": {
+      "rule": "Code: `projects/bricks/components/` (primitives and components), `patterns/` (st",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "86041de0": {
+      "rule": "Inputs and outputs only: no injected services, no HTTP, routing, maps or storage",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "50107da6": {
+      "rule": "Charts (`components/chart-base.ts`): value axes take nice 1/2/5 × 10ⁿ ticks — `n",
+      "by": "check",
+      "check": "projects/bricks/components/chart.spec.ts",
+      "proof": "projects/bricks/components/chart.spec.ts"
+    },
+    "2bb49419": {
+      "rule": "Added only on real demand (AGENTS.md); the planned set (F-003: button, input, se",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "11620c8c": {
+      "rule": "Code: `projects/bricks/contract/` (the contract) and `projects/bricks/surfaces/`",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "105173aa": {
+      "rule": "Cards validate their own input too (as NERV's Web Components do): a card given a",
+      "by": "check",
+      "check": "projects/bricks/surfaces/board-card.spec.ts",
+      "proof": "projects/bricks/surfaces/board-card.spec.ts"
+    },
+    "c4293cc1": {
+      "rule": "Payload text is rendered as text only; tests feed hostile markup to every card.",
+      "by": "check",
+      "check": "projects/bricks/contract/surface.spec.ts",
+      "proof": "projects/bricks/contract/surface.spec.ts"
+    },
+    "ec21b4d1": {
+      "rule": "Code: `projects/catalogue/` (one page, every component and surface in every them",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "0fe9307a": {
+      "rule": "`npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and ",
+      "by": "text",
+      "why": "It says what the browser suite looks at; CI runs it"
+    },
+    "d71e693e": {
+      "rule": "A browser test of one component opens its samples alone: `openTheme(page, theme,",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "089f8660": {
+      "rule": "Parallel lanes (worktrees) set their own `BRICKS_E2E_PORT` (default 4300) before",
+      "by": "check",
+      "check": "tools/e2e-port.test.mjs",
+      "proof": "tools/e2e-port.test.mjs"
+    },
+    "917b052d": {
+      "rule": "Landmark names must stay unique on the page: samples carry the theme name in the",
+      "by": "check",
+      "check": "e2e/catalogue.spec.ts",
+      "proof": "e2e/catalogue.spec.ts"
+    },
+    "ff50f4d9": {
+      "rule": "Branch protection on `main` (owner setting, F-001-T02): a PR is required and the",
+      "by": "text",
+      "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
     }
   }
 }
