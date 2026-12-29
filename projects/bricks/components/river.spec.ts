@@ -1390,6 +1390,11 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       el.querySelector<HTMLElement>('[data-line="a2->b3"]')!.focus();
       settle(fixture);
       expect(classes(el, 'lit')).toEqual(['a2->b3']);
+      // F-098: a click where lines share a way selects them together.
+      on(el, '[data-line="a1->b2"] .bx-wg-hit', 'click');
+      settle(fixture);
+      const pressed = [...el.querySelectorAll('[data-line][aria-pressed="true"]')];
+      expect(pressed.map((l) => l.getAttribute('data-line')).sort()).toEqual(['a1->a2', 'a1->b2']);
       el.remove();
       expect(path()).toBe(before);
     }));
@@ -1448,14 +1453,11 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
           l.getAttribute('data-line'),
         );
       // Without every line on, a need shows only for its card.
-      const card = el.querySelector('[data-batch-id="b2"]')!;
-      card.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      on(el, '[data-batch-id="b2"]');
       settle(fixture);
       document.elementsFromPoint = () => [];
-      el.querySelector('[data-line="a1->b2"] .bx-wg-hit')!.dispatchEvent(
-        new MouseEvent('click', { bubbles: true }),
-      );
-      el.querySelector('.bx-rv')!.dispatchEvent(new PointerEvent('pointerleave'));
+      on(el, '[data-line="a1->b2"] .bx-wg-hit', 'click');
+      on(el, '.bx-rv', 'pointerleave');
       settle(fixture);
       expect(pressed()).toEqual(['a1->b2']);
       fixture.componentRef.setInput('batches', structuredClone(waiting));
