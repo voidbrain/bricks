@@ -38,10 +38,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h remaining",
-    "basis": "Implemented 2026-12-26; what remains is reading CI (its unit and browser suites did not run in the job's sandbox) and closing. Estimated at agent speed, not a measurement.",
-    "reviewed": "2026-12-26",
-    "agentHours": 0.25
+    "estimate": "0 h remaining",
+    "basis": "Implemented 2026-12-26; verified on main 2026-12-29 after green CI (train 704). Estimated at agent speed, not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
