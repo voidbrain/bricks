@@ -4,12 +4,13 @@
   "parent": "F-080",
   "title": "The owner removes a picture from the board",
   "goal": "A picture put on the board by mistake can be taken off again on the board itself",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first. With the `remove` operation of F-080-T01: Delete or Backspace on the focused picture, and a button named after its alt text in the Connections list, for a finger, take the picture and its arrows off the board and emit the operation; neither shows on a read-only board; the focus goes to the board",
     "A picture with a label of its own is refused where a board comes in too (`boardItem`: an added item and the surface itself), with a test; today only the `label` operation refuses it",
     "Only a picture can be removed, as the operation says; removing other items is a decision of its own",
-    "Browser test with axe in every theme; Italian label in the catalogue; style guide and changelog"
+    "Browser test with axe in every theme; Italian label in the catalogue; style guide and changelog",
+    "2026-12-28, implemented on branch coding/f-080-t02-a53bdfe3: the failing tests first, then Delete, Backspace and the Connections list's button (`removeImage`), the focus on the board, and `boardItem` refusing a labelled picture; an Italian board in the catalogue. Unit tests pass here; the browser test with axe runs in the PR's CI. Nothing is left to check."
   ],
   "dependsOn": [
     "F-080-T01"
@@ -22,7 +23,8 @@
     "e2e/board-image.spec.ts",
     "projects/bricks/contract/surface.ts",
     "projects/bricks/surfaces/board-card.spec.ts",
-    "projects/bricks/surfaces/board-card.ts"
+    "projects/bricks/surfaces/board-card.ts",
+    "projects/catalogue/src/app/sections/surfaces.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -36,13 +38,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 753,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]

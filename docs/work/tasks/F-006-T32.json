@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-disclosure: a host can give the open row its own ground and padding",
   "goal": "NERV's changed files use bx-disclosure instead of a fold of their own",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Asked by NERV F-178-T03 on 2026-12-23: in NERV's Changes tab (NERV F-216-T04, web/src/job-changes.ts) an open file's whole row, chevron included, has its own ground and padding. bx-disclosure has no token for either, so NERV keeps its own fold until then",
     "--bx-disclosure-* tokens for the summary line's ground and padding while open; with none set, it looks as today",
-    "Failing test first; the focus ring stays visible on the ground; axe in every theme; catalogue; CHANGELOG"
+    "Failing test first; the focus ring stays visible on the ground; axe in every theme; catalogue; CHANGELOG",
+    "2026-12-28, built on branch coding/job-f-006-t32-eec7553c: `--bx-disclosure-open-bg` and `--bx-disclosure-open-padding` (small.spec.ts, committed first). Not run: the unit test (the job sandbox cannot load the Angular CLI config, so the failing run was not seen), `check:fast`, axe in every theme and the focus ring on the ground (CI's browser suite). Catalogue sample `disclosure-ground`, style guide token row and changelog fragment are in"
   ],
   "dependsOn": [],
   "resources": [
@@ -18,6 +19,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-28",
+      "text": "Landed in a merge train",
+      "pr": 740,
+      "train": 752,
+      "commit": "f999f3960748477e155e1f5c4fa4e3aa3ad21ce8"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -26,16 +36,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "estimate": "0.25 h remaining",
+    "basis": "Built 2026-12-28; what remains is CI's browser checks. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 646,
       "note": "recorded"
+    },
+    {
+      "pr": 740,
+      "note": "opened by NERV from coding/f-006-t32-eec7553c"
     }
   ],
   "areas": [

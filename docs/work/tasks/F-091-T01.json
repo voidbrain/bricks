@@ -4,7 +4,7 @@
   "parent": "F-091",
   "title": "bx-surface and bx-recipe-card take an optional image supplied by the page for a photo",
   "goal": "A page can show a recipe photo it fetched itself, with the address check unchanged",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Failing spec first: a recipe surface with a photo at /api/photos/<id> stays valid, and the image shown is the one the page supplies for that photo, through an optional input that bx-surface passes to bx-recipe-card.",
     "The contract does not change: validateSurfaceResult still accepts only /api/photos/<id>, and a surface whose photo address is blob:, data: or another site is refused as today. The supplied image comes from the page's code, never from the surface payload.",
@@ -32,14 +32,18 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "basis": "Built 2026-12-26; what remains is CI's browser and axe run, the PR's screenshot and the release. Not a measurement.",
+    "reviewed": "2026-12-26",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 622,
+      "note": "recorded"
+    },
+    {
+      "pr": 755,
       "note": "recorded"
     }
   ],

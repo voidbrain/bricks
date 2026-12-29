@@ -4,7 +4,8 @@ name: CI
 # catalogue builds, and the browser suite (axe in every theme) on the built catalogue. Project layout (B-080-T01): the
 # `verify` job runs every non-browser step once (a records-only PR skips its tests and builds, F-093-T01), six
 # `browser` jobs run the browser suite at the same time (four catalogue shards, the other spec files and WebKit), and the `check` job, which branch protection requires, passes only when
-# all of them passed. A `plan` job first says whether the browser jobs are needed (B-084-T07, tools/browser-plan.mjs).
+# all of them passed. A `plan` job first says which browser jobs are needed (B-084-T07, tools/browser-plan.mjs): a
+# component pull request runs the browser tests of what it changes (B-084-T08), and `full-suite` passes only after all.
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -30,6 +31,10 @@ jobs:
     timeout-minutes: 5
     outputs:
       browser: ${{ steps.plan.outputs.browser }}
+      parts: ${{ steps.plan.outputs.parts }}
+      shards: ${{ steps.plan.outputs.shards }}
+      catalogue: ${{ steps.plan.outputs.catalogue }}
+      other: ${{ steps.plan.outputs.other }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,12 +43,34 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          cache: npm
 
+      # B-084-T08: the choice reads the code with TypeScript and Playwright's own list; without them everything runs.
+      - run: npm ci --ignore-scripts
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+
+      # On a pull request main's copy decides, so a change to the planner cannot skip its own tests (B-139); when that copy
+      # is missing or fails, every browser job runs. A push runs the copy it checked out, main's own.
       - name: Which browser jobs
         id: plan
         env:
           GH_TOKEN: ${{ github.token }} # reads this public repository's runs; without an answer everything runs
-        run: node tools/browser-plan.mjs
+        run: |
+          # The last value of a name counts: a planner that says less, or fails, leaves every job of a full run.
+          everything() {
+            printf '%s\n' browser=full 'parts=[1,2,3,4,"other","webkit"]' shards=4 catalogue=catalogue.spec.ts other= >> "$GITHUB_OUTPUT"
+          }
+          everything
+          planner=tools/browser-plan.mjs
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # With main's other tools beside it, which it imports, and the installed packages.
+            main="$(mktemp -d "$RUNNER_TEMP/main.XXXXXX")"
+            git archive origin/main tools | tar -x -C "$main" || true
+            ln -s "$PWD/node_modules" "$main/node_modules"
+            planner="$main/tools/browser-plan.mjs"
+          fi
+          node "$planner" || everything
 
   verify:
     runs-on: ubuntu-latest
@@ -58,13 +85,16 @@ jobs:
           node-version: 24
           cache: npm
 
-      # project-harness:F-164-T01: before any step that writes a file. An empty output (main, a train, a plan that fails)
+      # project-harness:F-164-T01: before any step that writes a file. `code` is false only when nothing but records
+      # changed since a recent full run (.harness.json, verification). An empty output (main, a train, a plan that fails)
       # runs every step here. The browser jobs have their own plan, which also knows main's trees (the job above).
       # main's copy decides, so a change to the planner cannot skip its own tests.
       - name: Records only, or everything?
         id: plan
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # finds the last full run; without an answer everything runs
         run: |
           git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
           node "$RUNNER_TEMP/verification.mjs" --github-output
@@ -121,6 +151,20 @@ jobs:
 
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
+
+      - name: main and the published versions are protected
+        run: npm run check:switches
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: No secret, personal data or real place in a tracked file
+        run: npm run check:private
+
+      - name: No export or file that nothing uses
+        run: npm run check:unused
+
+      - name: Source sizes (a file over the budget only gets shorter)
+        run: npm run check:source-sizes
       - name: Rule load budgets (warnings only)
         run: npm run check:rule-load
 
@@ -174,13 +218,13 @@ jobs:
         run: npm run format:check && npm run check:tooling
 
       - name: Test, with coverage
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.code != 'false'
         # every library source file is included, so a file no test runs shows at 0 % instead of being left out
-        run: npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' --reporters=default --reporters=./tools/test-times.mjs && npx ng test catalogue --watch=false --reporters=default --reporters=./tools/test-times.mjs
+        run: node projects/bricks/tools/editor-library.mjs && npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' --reporters=default --reporters=./tools/test-times.mjs && npx ng test catalogue --watch=false --reporters=default --reporters=./tools/test-times.mjs
 
       # Project step (B-084-T18): every test's time and limit, also of a run that passes.
       - name: Times of the unit tests
-        if: ${{ !cancelled() && steps.plan.outputs.records_only != 'true' }}
+        if: ${{ !cancelled() && steps.plan.outputs.code != 'false' }}
         continue-on-error: true # a lost list of times stops nothing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -190,19 +234,19 @@ jobs:
           retention-days: 30
 
       - name: Code coverage table (enforced since 2026-11-26)
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.code != 'false'
         run: node tools/coverage-table.mjs --check --github
 
       - name: Type check
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.code != 'false'
         run: npm run typecheck
 
       - name: Build (the package, then the catalogue)
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.code != 'false'
         run: npm run build
 
       - name: A consumer without xterm bundles the packed package (and the terminal entry with it)
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.code != 'false'
         run: npm run test:consumer
 
       - name: Optional backlog dependency validation
@@ -227,13 +271,13 @@ jobs:
   browser:
     needs: plan
     if: needs.plan.outputs.browser != 'none'
-    name: browser (${{ matrix.part == 'other' && 'other spec files' || matrix.part == 'webkit' && 'WebKit' || format('catalogue {0} of 4', matrix.part) }})
+    name: browser (${{ matrix.part == 'other' && 'other spec files' || matrix.part == 'webkit' && 'WebKit' || format('catalogue {0} of {1}', matrix.part, needs.plan.outputs.shards) }})
     runs-on: ubuntu-latest
     timeout-minutes: 40 # a limit, not the target: a catalogue shard should end within 15 min (B-084-T30)
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, other, webkit]
+        part: ${{ fromJSON(needs.plan.outputs.parts) }} # all: 1, 2, 3, 4, other and webkit (tools/browser-plan.mjs)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -253,15 +297,20 @@ jobs:
       - name: Browser suite (axe in every theme, tokens, keyboard, 320 px), part ${{ matrix.part }}
         env:
           PART: ${{ matrix.part }}
+          SHARDS: ${{ needs.plan.outputs.shards }}
+          CATALOGUE: ${{ needs.plan.outputs.catalogue }} # the spec file, or its chosen tests (file:line)
+          OTHER: ${{ needs.plan.outputs.other }} # empty, or the chosen tests of the other spec files
           PLAYWRIGHT_HTML_OPEN: never
         run: |
-          if [ "$PART" = other ]; then
+          if [ "$PART" = other ] && [ -n "$OTHER" ]; then
+            select=(--project=chromium $OTHER)
+          elif [ "$PART" = other ]; then
             echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
             select=(--project=chromium --test-list-invert "$RUNNER_TEMP/catalogue.list")
           elif [ "$PART" = webkit ]; then
-            select=(--project=webkit)
+            select=(--project=webkit $OTHER)
           else
-            node tools/deal-tests.mjs "$PART" 4 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
+            node tools/deal-tests.mjs "$PART" "$SHARDS" "$RUNNER_TEMP/shard.list" $CATALOGUE
             select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
           npm run test:browser -- "${select[@]}" --reporter=line,html,./tools/test-times.mjs --trace=retain-on-failure
@@ -287,6 +336,23 @@ jobs:
             test-results
           if-no-files-found: ignore
           retention-days: 14
+
+  # Project job (B-084-T08): the proof of a full run. It passes only when every browser job and the rest ran and passed,
+  # and is skipped when the plan chose tests or none. The lander merges a pull request directly only with it; one that
+  # ran a selection lands on the full run of its own train. The planner and main's plan look for it by its name.
+  full-suite:
+    needs: [plan, verify, browser]
+    if: always() && needs.plan.outputs.browser == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Everything ran and passed
+        env:
+          PLAN: ${{ needs.plan.result }}
+          VERIFY: ${{ needs.verify.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          [ "$PLAN" = success ] && [ "$VERIFY" = success ] && [ "$BROWSER" = success ]
 
   # The required status check: one result for branch protection, failed unless every job above passed. Skipped browser
   # jobs count only when the plan passed and said `none` (B-084-T07); a cancelled or failed job never does.

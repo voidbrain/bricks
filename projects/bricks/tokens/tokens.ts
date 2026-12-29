@@ -82,6 +82,8 @@ export const COMPONENT_TOKENS = [
   '--bx-meter-mark',
   '--bx-disclosure-fg',
   '--bx-disclosure-indent',
+  '--bx-disclosure-open-bg',
+  '--bx-disclosure-open-padding',
   '--bx-alert-fg',
   '--bx-alert-padding',
   '--bx-alert-radius',

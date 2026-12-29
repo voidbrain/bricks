@@ -87,12 +87,15 @@
   --bx-meter-mark: var(--bx-text);
   --bx-ring-meter-size: 32px;
   --bx-ring-meter-size-sm: 24px;
+  --bx-ring-meter-size-inner: 18px;
   --bx-ring-meter-font-size: var(--bx-font-size-xs);
   --bx-ring-meter-track: var(--bx-border);
   --bx-heartbeat-trace-inline-size: 120px;
   --bx-heartbeat-trace-block-size: 24px;
   --bx-disclosure-fg: var(--bx-text);
   --bx-disclosure-indent: var(--bx-space-5);
+  --bx-disclosure-open-bg: transparent;
+  --bx-disclosure-open-padding: 0;
   --bx-alert-fg: var(--bx-text);
   --bx-alert-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-alert-radius: var(--bx-radius);
@@ -138,6 +141,9 @@
   --bx-app-header-border: var(--bx-border);
   --bx-app-header-padding: var(--bx-space-3) var(--bx-space-4);
   --bx-app-header-gap: var(--bx-space-3);
+  --bx-app-header-fg: var(--bx-text);
+  --bx-app-header-link: var(--bx-accent);
+  --bx-app-header-brand-size: var(--bx-font-size-xl);
   --bx-list-row-bg: var(--bx-surface-raised);
   --bx-list-row-border: var(--bx-border);
   --bx-list-row-radius: var(--bx-radius);

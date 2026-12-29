@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it",
   "goal": "FPVBuddy can switch once on Angular 22",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/adoption/fpvbuddy.md with the Angular 22 prerequisite",
     "Released in a published version named here"
@@ -46,5 +46,12 @@
   },
   "areas": [
     "adoption"
-  ]
+  ],
+  "prs": [
+    {
+      "pr": 757,
+      "note": "opened by NERV from coding/f-009-t02-5da16213"
+    }
+  ],
+  "category": "docs"
 }

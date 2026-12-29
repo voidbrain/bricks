@@ -12,7 +12,8 @@
   ],
   "dependsOn": [
     "F-008-T01",
-    "F-004-T06"
+    "F-004-T06",
+    "F-008-T04"
   ],
   "resources": [
     "docs/adoption/**",
@@ -51,6 +52,11 @@
   "prs": [
     {
       "pr": 199
+    },
+    {
+      "pr": 756,
+      "note": "opened by NERV from coding/f-008-t02-4b56203e"
     }
-  ]
+  ],
+  "category": "docs"
 }

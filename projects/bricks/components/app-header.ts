@@ -12,6 +12,7 @@ export interface AppHeaderLink {
  * named by `label`. The link with the `current` id carries `aria-current="page"`. A plain left click on the brand or a
  * link emits `linkSelect` with the link and keeps the browser from following it, so the host routes; a modified or
  * middle click keeps the browser's own behaviour (a new tab). Bricks does no routing.
+ * F-105: what the host marks `bxAppHeaderStatus` stands after the brand, its other content after the links.
  */
 @Component({
   selector: 'bx-app-header',
@@ -25,6 +26,7 @@ export interface AppHeaderLink {
         (click)="select($event, brand())"
         >{{ brand().label }}</a
       >
+      <ng-content select="[bxAppHeaderStatus]" />
       <nav class="bx-app-header-nav" [attr.aria-label]="label()">
         <ul class="bx-app-header-links">
           @for (link of links(); track link.id) {
@@ -41,6 +43,7 @@ export interface AppHeaderLink {
           }
         </ul>
       </nav>
+      <ng-content />
     </header>
   `,
   styles: `
@@ -56,10 +59,11 @@ export interface AppHeaderLink {
       padding: var(--bx-app-header-padding);
       border-block-end: var(--bx-line-width) solid var(--bx-app-header-border);
       background: var(--bx-app-header-bg);
+      color: var(--bx-app-header-fg);
     }
     .bx-app-header-brand {
-      color: var(--bx-accent);
-      font-size: var(--bx-font-size-xl);
+      color: var(--bx-app-header-link);
+      font-size: var(--bx-app-header-brand-size);
       font-weight: var(--bx-font-weight-bold);
       text-decoration: none;
     }
@@ -72,7 +76,7 @@ export interface AppHeaderLink {
       list-style: none;
     }
     .bx-app-header-link {
-      color: var(--bx-accent);
+      color: var(--bx-app-header-link);
       text-underline-offset: 0.2em;
     }
     .bx-app-header-link[aria-current='page'] {

@@ -38,6 +38,8 @@ import { CatBadgeSection } from './sections/badge';
 import { CatMeterSection } from './sections/meter';
 import { CatSparklineSection } from './sections/sparkline';
 import { CatRingMeterSection } from './sections/ring-meter';
+import { CatLevelBarsSection } from './sections/level-bars';
+import { CatUsageMeterSection } from './sections/usage-meter';
 import { CatHeartbeatTraceSection } from './sections/heartbeat-trace';
 import { CatDisclosureSection } from './sections/disclosure';
 import { CatInlineAlertSection } from './sections/inline-alert';
@@ -75,6 +77,7 @@ import { CatSortableListSection } from './sections/sortable-list';
 import { CatListRowSection } from './sections/list-row';
 import { CatTabsSection } from './sections/tabs';
 import { CatTabsOnATitleLineSection } from './sections/tabs-on-a-title-line';
+import { CatSegmentedSection } from './sections/segmented';
 import { CatLanguageSwitchSection } from './sections/language-switch';
 import { CatToolPaletteSection } from './sections/tool-palette';
 import { CatNavBarSection } from './sections/nav-bar';
@@ -136,6 +139,8 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatMeterSection,
     CatSparklineSection,
     CatRingMeterSection,
+    CatLevelBarsSection,
+    CatUsageMeterSection,
     CatHeartbeatTraceSection,
     CatDisclosureSection,
     CatInlineAlertSection,
@@ -173,6 +178,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatListRowSection,
     CatTabsSection,
     CatTabsOnATitleLineSection,
+    CatSegmentedSection,
     CatLanguageSwitchSection,
     CatToolPaletteSection,
     CatNavBarSection,
@@ -206,7 +212,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
           <h2 id="theme-variants">Theme · Mode · Accent</h2>
           <p class="flush">
-            Every theme takes a mode and an accent, simple and eva also take mono (greys only), blueprint draws in its own blue ink, and hobo keeps its teal: 48 combinations. Pick one to see every component in it.
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), blueprint draws in its own blue ink, hobo keeps its teal and grover its green: 50 combinations. Pick one to see every component in it.
           </p>
           <bx-theme-switch
             class="controls"
@@ -335,6 +341,12 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       @defer (when drawn('ring-meter')) {
         <cat-ring-meter-section />
       }
+      @defer (when drawn('level-bars')) {
+        <cat-level-bars-section />
+      }
+      @defer (when drawn('usage-meter')) {
+        <cat-usage-meter-section />
+      }
       @defer (when drawn('heartbeat-trace')) {
         <cat-heartbeat-trace-section />
       }
@@ -447,6 +459,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('tabs-on-a-title-line')) {
         <cat-tabs-on-a-title-line-section [key]="key" />
+      }
+      @defer (when drawn('segmented')) {
+        <cat-segmented-section />
       }
       @defer (when drawn('language-switch')) {
         <cat-language-switch-section />

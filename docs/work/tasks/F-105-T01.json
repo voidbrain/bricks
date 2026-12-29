@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "F-105-T01",
+  "parent": "F-105",
+  "title": "Places for a status and controls in bx-app-header",
+  "goal": "NERV's one header is built on Bricks' instead of by hand",
+  "status": "implemented",
+  "acceptance": [
+    "NERV's owner, 2026-12-29: \"dont duplicate things, use bricks, dont repeat\"",
+    "Failing test first in projects/bricks/components/app-header.spec.ts: the status after the brand, the controls after the links, none in the nav",
+    "A header without content is as before; axe clean in the catalogue in every theme; style guide and changelog",
+    "2026-12-29, implemented (projects/bricks/components/app-header.ts). Left: CI, a review by someone who did not build it, and NERV's use of it (nerv:F-245-T04)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 768,
+      "train": 770,
+      "commit": "b327d67922c20ebe7ec52041a96d93abf1fb3384"
+    }
+  ],
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 768,
+      "note": "built"
+    }
+  ],
+  "category": "code"
+}

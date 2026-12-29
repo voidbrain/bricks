@@ -4,7 +4,7 @@
   "parent": "B-124",
   "title": "A step card's edge keeps its area's pattern with forced colours",
   "goal": "A step card's edge keeps its area's pattern with forced colours",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Failing browser test first, with `forced-colors: active` emulated: the six patterns of the edge each differ from the others; today all six look the same",
     "Without forced colours nothing changes (B-122-T01); the area is still said in the card's accessible name"
@@ -26,13 +26,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Implemented 2026-12-28 on branch coding/job-b-124-t01-4bc34965; the browser test runs in CI only.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 753,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]

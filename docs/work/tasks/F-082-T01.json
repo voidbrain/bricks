@@ -4,9 +4,10 @@
   "parent": "F-082",
   "title": "Board: freehand pen strokes, undo and eraser in the board format",
   "goal": "Board: freehand pen strokes, undo and eraser in the board format",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A pen tool on the board surface draws freehand strokes with a pointer, touch or pen (pressure optional); undo of the last stroke and an eraser that removes the strokes it touches; the pen and eraser reachable by keyboard (a tool shortcut and a focusable control, as in bx-tool-palette); strokes serialised in the board format (a stroke item with its points, in the board version 2 schema and its validated operations, so a host such as Clay reads them back); unit and browser tests, axe clean in every theme, light and dark; catalogue demo"
+    "A pen tool on the board surface draws freehand strokes with a pointer, touch or pen (pressure optional); undo of the last stroke and an eraser that removes the strokes it touches; the pen and eraser reachable by keyboard (a tool shortcut and a focusable control, as in bx-tool-palette); strokes serialised in the board format (a stroke item with its points, in the board version 2 schema and its validated operations, so a host such as Clay reads them back); unit and browser tests, axe clean in every theme, light and dark; catalogue demo",
+    "2026-12-28, implemented on branch coding/f-082-t01-d72d9a76: board-ink.ts, the stroke item in the version 2 contract, pen, eraser and undo on bx-board-card. Typecheck passed; the unit tests (board-ink.spec.ts) and browser tests (e2e/board-pen.spec.ts) were written but not run in the job, whose sandbox starts neither: CI runs them first. Left to check: a look at the drawing, and a real pen's pressure on a device"
   ],
   "dependsOn": [
     "F-054-T01"
@@ -26,15 +27,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 4
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 431,
+      "note": "recorded"
+    },
+    {
+      "pr": 753,
       "note": "recorded"
     }
   ],

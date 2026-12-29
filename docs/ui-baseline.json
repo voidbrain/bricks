@@ -1,18 +1,15 @@
 {
-  "version": 1,
-  "total": 4,
-  "files": {
-    "projects/bricks/components/chat.ts": {
-      "dialog": 1
-    },
-    "projects/bricks/components/git-graph.ts": {
-      "listbox": 1
-    },
-    "projects/bricks/components/search-popover.ts": {
-      "combobox": 1
-    },
-    "projects/bricks/surfaces/board-card.ts": {
-      "disclosure": 1
-    }
-  }
+  "version": 2,
+  "kinds": [
+    "combobox",
+    "dialog",
+    "disclosure",
+    "listbox",
+    "menu",
+    "switch",
+    "tablist",
+    "toolbar"
+  ],
+  "total": 0,
+  "files": {}
 }

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "id": "F-106-T01",
+  "parent": "F-106",
+  "title": "Pictures of the pixel theme for the owner to choose from",
+  "goal": "Pictures of the pixel theme for the owner to choose from",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-29: \"i like this chart v, maybe we need to plan a pixel theme for nerv too, like done with mosaico\"",
+    "The dashboard, the Summary with its charts, a table, a form and a terminal, light and dark, beside the Mosaico's own screen; two sizes of pixel font, with the same text in a plain font under pixel headings as the third choice; Italian accents shown",
+    "The font has a licence that lets it be shipped in a public library; its name and licence are written here",
+    "The owner chooses; nothing is built before"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/**"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 771,
+      "note": "step planned"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

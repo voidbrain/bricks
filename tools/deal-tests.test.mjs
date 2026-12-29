@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { FULL_RUN } from './browser-plan.mjs';
 import { deal, listed } from './deal-tests.mjs';
 
 const output = `Listing tests:
@@ -40,8 +41,9 @@ test('a shard that does not exist, or that would be empty, is refused', () => {
 
 test('CI runs each catalogue shard from its dealt list, as many shards as the matrix has', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /part: \[1, 2, 3, 4, other, webkit\]/);
-  assert.match(workflow, /node tools\/deal-tests\.mjs "\$PART" 4 catalogue\.spec\.ts "\$RUNNER_TEMP\/shard\.list"/);
+  assert.deepEqual(FULL_RUN.parts, [1, 2, 3, 4, 'other', 'webkit']);
+  assert.equal(FULL_RUN.shards, 4);
+  assert.match(workflow, /node tools\/deal-tests\.mjs "\$PART" "\$SHARDS" "\$RUNNER_TEMP\/shard\.list" \$CATALOGUE$/m);
   assert.match(workflow, /--test-list "\$RUNNER_TEMP\/shard\.list" --fully-parallel\)/);
   assert.doesNotMatch(workflow, /--shard=/);
 });

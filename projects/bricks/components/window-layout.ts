@@ -190,11 +190,13 @@ export function resizeShared(
       key !== id && touches(o) && Math.abs((far ? o[axis] : o[axis] + o[size]) - line) <= EPSILON,
   );
   // How far the line may go: this window and each partner keep `min`, and the line stays in the area.
-  let lo = far ? self[axis] + min[size] : 0;
-  let hi = far ? area[size] : self[axis] + self[size] - min[size];
+  // A window already below `min` may not shrink further, but is never pushed out of the area for it (B-127-T01).
+  const keep = (o: PxRect) => Math.min(min[size], o[size]);
+  let lo = far ? self[axis] + keep(self) : 0;
+  let hi = far ? area[size] : self[axis] + self[size] - keep(self);
   for (const [, o] of partners) {
-    if (far) hi = Math.min(hi, o[axis] + o[size] - min[size]);
-    else lo = Math.max(lo, o[axis] + min[size]);
+    if (far) hi = Math.min(hi, o[axis] + o[size] - keep(o));
+    else lo = Math.max(lo, o[axis] + keep(o));
   }
   const next = Math.min(Math.max(line + delta, lo), hi);
   const moved = next - line;
@@ -319,6 +321,7 @@ const ENGLISH: WindowLayoutLabels = {
 };
 
 type Drag = {
+  readonly pointer: number;
   readonly id: string;
   readonly kind: 'move' | WindowEdge | `${'top' | 'bottom'}-${'left' | 'right'}`;
   readonly startX: number;
@@ -889,10 +892,13 @@ export class BxWindowLayout {
     });
     const move = (ev: PointerEvent) => this.dragTo(ev);
     const end = (ev: PointerEvent) => this.endDrag(ev);
+    const cancel = (ev: PointerEvent) => {
+      if (ev.pointerId === this.drag?.pointer) this.stopDrag();
+    };
     // On document so a drag over empty parts continues and ends even without pointer capture (F-095-T07).
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', end);
-    document.addEventListener('pointercancel', end);
+    document.addEventListener('pointercancel', cancel);
     // The browser names the iframe as focused only after this event.
     const blurred = () => {
       clearTimeout(this.iframeWatch);
@@ -903,7 +909,7 @@ export class BxWindowLayout {
       observer?.disconnect();
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', end);
-      document.removeEventListener('pointercancel', end);
+      document.removeEventListener('pointercancel', cancel);
       window.removeEventListener('blur', blurred);
       clearTimeout(this.iframeWatch);
     });
@@ -1187,14 +1193,33 @@ export class BxWindowLayout {
     ev.preventDefault();
     this.enter(id);
     if (this.big() !== null) return;
+    // B-137: a second finger leaves the drag alone; a first press means that the end of the last one was lost.
+    if (this.drag && !ev.isPrimary) return;
+    this.stopDrag();
     bar.setPointerCapture?.(ev.pointerId);
-    this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
+    this.drag = {
+      pointer: ev.pointerId,
+      id,
+      kind,
+      startX: ev.clientX,
+      startY: ev.clientY,
+      start: this.px(),
+    };
     this.dragged.set(id);
+  }
+
+  /** Ends the drag, if there is one, with the windows back where they were. */
+  private stopDrag(): void {
+    if (!this.drag) return;
+    this.drag = null;
+    this.dragged.set(null);
+    this.snapLines.set([]);
+    this.live.set(this.layout());
   }
 
   private dragTo(ev: PointerEvent): void {
     const d = this.drag;
-    if (!d) return;
+    if (ev.pointerId !== d?.pointer) return;
     const { rects, on } = this.apply(
       d.start,
       d.id,
@@ -1212,10 +1237,8 @@ export class BxWindowLayout {
 
   private endDrag(ev: PointerEvent): void {
     const d = this.drag;
-    if (!d) return;
-    this.drag = null;
-    this.dragged.set(null);
-    this.snapLines.set([]);
+    if (ev.pointerId !== d?.pointer) return;
+    this.stopDrag();
     const { rects } = this.apply(
       d.start,
       d.id,

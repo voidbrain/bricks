@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-138-T01",
+  "parent": "B-138",
+  "title": "Failing test first: a wire between ids with spaces",
+  "goal": "Failing test first: a wire between ids with spaces",
+  "status": "implemented",
+  "acceptance": [
+    "Parts and pads with spaces in their ids are wired by pointer and by keyboard, as the others",
+    "2026-12-28, implemented on coding/job-b-138-t01-d774b552, failing test first (wiring-board.spec.ts); the ends are looked up by key, never split at spaces"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 732,
+      "note": "recorded"
+    },
+    {
+      "pr": 753,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

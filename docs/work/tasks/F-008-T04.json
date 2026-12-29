@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-008-T04",
+  "parent": "F-008",
+  "title": "Theme grover: Grover's green look in light and dark",
+  "goal": "Theme grover: Grover's green look in light and dark",
+  "status": "implemented",
+  "acceptance": [
+    "styles/themes/grover.css holds Grover's own values (its apps/client/src/grover-theme.css) in light and dark; grover is in THEMES and VARIANT_THEMES with its accent, and bricks.css imports it",
+    "Dark works as in hobo: data-bx-mode, and with mode auto it follows the device (F-025-T02)",
+    "The catalogue shows it, and the browser suite passes axe WCAG 2.2 AA in both modes; checks committed failing first",
+    "The style guide's theme table and a changelog entry name it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/styles/**",
+    "projects/bricks/themes/**",
+    "projects/catalogue/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 756,
+      "note": "recorded"
+    },
+    {
+      "pr": 758,
+      "note": "implemented"
+    },
+    {
+      "pr": 795,
+      "note": "opened by NERV from coding/f-008-t04-59b828f8"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

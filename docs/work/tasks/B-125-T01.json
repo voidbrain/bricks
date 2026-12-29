@@ -4,18 +4,30 @@
   "parent": "B-125",
   "title": "The test run removes the temporary folders it makes",
   "goal": "The test run removes the temporary folders it makes",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once."
+    "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once.",
+    "2026-12-28, implemented: failing test first (tools/test-tmp.test.mjs), then `npm run test:tools` gives each test file's process its own temporary folder and removes it at exit (tools/test-tmp.mjs). 0 h remain. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "tools/test-tmp.mjs",
+    "tools/test-tmp.test.mjs",
+    "package.json"
   ],
   "capabilities": [
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 760,
+      "train": 766,
+      "commit": "834c5298c33583ff58a7cd3407df25019fcbe58a"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -26,14 +38,20 @@
     "size": "small",
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "reviewed": "2026-12-28",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 651,
       "note": "recorded"
+    },
+    {
+      "pr": 760,
+      "note": "opened by NERV from coding/b-125-t01-2e3e4386"
     }
   ],
   "areas": [

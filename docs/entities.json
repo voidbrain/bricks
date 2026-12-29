@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "read": "2026-12-29, written from what two or more pages import (harness 15.0.0, F-173)",
+  "entities": [
+    {
+      "id": "components-icon",
+      "what": "What projects/bricks/components/icon.ts defines for the pages that share it",
+      "file": "projects/bricks/components/icon.ts",
+      "names": [
+        "BxIcon"
+      ]
+    },
+    {
+      "id": "components-chart-base",
+      "what": "What projects/bricks/components/chart-base.ts defines for the pages that share it",
+      "file": "projects/bricks/components/chart-base.ts",
+      "names": [
+        "BxChartFrame",
+        "ChartOrientation",
+        "ChartTable",
+        "ChartTone",
+        "ChartRoving",
+        "ChartLegendItem"
+      ]
+    },
+    {
+      "id": "components-badge",
+      "what": "What projects/bricks/components/badge.ts defines for the pages that share it",
+      "file": "projects/bricks/components/badge.ts",
+      "names": [
+        "BxBadge",
+        "BadgeTone"
+      ]
+    },
+    {
+      "id": "components-disclosure",
+      "what": "What projects/bricks/components/disclosure.ts defines for the pages that share it",
+      "file": "projects/bricks/components/disclosure.ts",
+      "names": [
+        "BxDisclosure"
+      ]
+    },
+    {
+      "id": "components-level-bars",
+      "what": "What projects/bricks/components/level-bars.ts defines for the pages that share it",
+      "file": "projects/bricks/components/level-bars.ts",
+      "names": [
+        "BxLevelBars",
+        "BxLevel"
+      ]
+    },
+    {
+      "id": "components-meter",
+      "what": "What projects/bricks/components/meter.ts defines for the pages that share it",
+      "file": "projects/bricks/components/meter.ts",
+      "names": [
+        "BxMeter",
+        "MeterTone"
+      ]
+    },
+    {
+      "id": "components-popover",
+      "what": "What projects/bricks/components/popover.ts defines for the pages that share it",
+      "file": "projects/bricks/components/popover.ts",
+      "names": [
+        "BxPopover"
+      ]
+    },
+    {
+      "id": "components-step-card",
+      "what": "What projects/bricks/components/step-card.ts defines for the pages that share it",
+      "file": "projects/bricks/components/step-card.ts",
+      "names": [
+        "BxStepCard",
+        "StepCardItem"
+      ]
+    },
+    {
+      "id": "components-work-graph-layout",
+      "what": "What projects/bricks/components/work-graph-layout.ts defines for the pages that share it",
+      "file": "projects/bricks/components/work-graph-layout.ts",
+      "names": [
+        "WorkGraphAreaStyle"
+      ]
+    },
+    {
+      "id": "components-spinner",
+      "what": "What projects/bricks/components/spinner.ts defines for the pages that share it",
+      "file": "projects/bricks/components/spinner.ts",
+      "names": [
+        "BxSpinnerRing"
+      ]
+    },
+    {
+      "id": "components-icon-button",
+      "what": "What projects/bricks/components/icon-button.ts defines for the pages that share it",
+      "file": "projects/bricks/components/icon-button.ts",
+      "names": [
+        "BxIconButton"
+      ]
+    },
+    {
+      "id": "components-button",
+      "what": "What projects/bricks/components/button.ts defines for the pages that share it",
+      "file": "projects/bricks/components/button.ts",
+      "names": [
+        "ButtonSize",
+        "BxButton",
+        "ButtonVariant"
+      ]
+    },
+    {
+      "id": "components-listbox",
+      "what": "What projects/bricks/components/listbox.ts defines for the pages that share it",
+      "file": "projects/bricks/components/listbox.ts",
+      "names": [
+        "BxListbox",
+        "ListboxOption"
+      ]
+    },
+    {
+      "id": "components-resize-handle",
+      "what": "What projects/bricks/components/resize-handle.ts defines for the pages that share it",
+      "file": "projects/bricks/components/resize-handle.ts",
+      "names": [
+        "BxResizeHandle"
+      ]
+    },
+    {
+      "id": "components-menu",
+      "what": "What projects/bricks/components/menu.ts defines for the pages that share it",
+      "file": "projects/bricks/components/menu.ts",
+      "names": [
+        "BxMenu",
+        "MenuItem"
+      ]
+    },
+    {
+      "id": "components-panel-parts",
+      "what": "What projects/bricks/components/panel-parts.ts defines for the pages that share it",
+      "file": "projects/bricks/components/panel-parts.ts",
+      "names": [
+        "PanelDrag"
+      ]
+    },
+    {
+      "id": "components-picture",
+      "what": "What projects/bricks/components/picture.ts defines for the pages that share it",
+      "file": "projects/bricks/components/picture.ts",
+      "names": [
+        "BxPicture",
+        "BxPictureTemplate"
+      ]
+    },
+    {
+      "id": "components-river-returns",
+      "what": "What projects/bricks/components/river-returns.ts defines for the pages that share it",
+      "file": "projects/bricks/components/river-returns.ts",
+      "names": [
+        "LinePoint"
+      ]
+    },
+    {
+      "id": "components-river",
+      "what": "What projects/bricks/components/river.ts defines for the pages that share it",
+      "file": "projects/bricks/components/river.ts",
+      "names": [
+        "RiverCheckState",
+        "RiverPrCell",
+        "RiverTrain"
+      ]
+    },
+    {
+      "id": "components-tabs",
+      "what": "What projects/bricks/components/tabs.ts defines for the pages that share it",
+      "file": "projects/bricks/components/tabs.ts",
+      "names": [
+        "BxTabs",
+        "BxTabPanel"
+      ]
+    },
+    {
+      "id": "components-highlight-parts",
+      "what": "What projects/bricks/components/highlight-parts.ts defines for the pages that share it",
+      "file": "projects/bricks/components/highlight-parts.ts",
+      "names": [
+        "TextPart"
+      ]
+    },
+    {
+      "id": "components-river-lines",
+      "what": "What projects/bricks/components/river-lines.ts defines for the pages that share it",
+      "file": "projects/bricks/components/river-lines.ts",
+      "names": [
+        "LineBox"
+      ]
+    },
+    {
+      "id": "components-select",
+      "what": "What projects/bricks/components/select.ts defines for the pages that share it",
+      "file": "projects/bricks/components/select.ts",
+      "names": [
+        "BxSelect"
+      ]
+    },
+    {
+      "id": "components-dependency-lines",
+      "what": "What projects/bricks/components/dependency-lines.ts defines for the pages that share it",
+      "file": "projects/bricks/components/dependency-lines.ts",
+      "names": [
+        "BxDependencyLines",
+        "DependencyLine"
+      ]
+    },
+    {
+      "id": "surfaces-board-lines",
+      "what": "What projects/bricks/surfaces/board-lines.ts defines for the pages that share it",
+      "file": "projects/bricks/surfaces/board-lines.ts",
+      "names": [
+        "Point"
+      ]
+    },
+    {
+      "id": "app-catalogue-state",
+      "what": "What projects/catalogue/src/app/catalogue-state.ts defines for the pages that share it",
+      "file": "projects/catalogue/src/app/catalogue-state.ts",
+      "names": [
+        "CatalogueState"
+      ]
+    }
+  ],
+  "allow": []
+}

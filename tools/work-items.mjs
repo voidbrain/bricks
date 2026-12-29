@@ -129,6 +129,16 @@ export function settings(root = process.cwd()) {
   const harness = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
   const config = harness.workItems;
   if (!config?.enabled) return null;
+  // F-173-T15: the repositories that derive from this one ("*": all of them), which it never waits on
+  const derived = config.derivedRepositories;
+  if (
+    derived !== undefined &&
+    derived !== '*' &&
+    (!Array.isArray(derived) ||
+      new Set(derived).size !== derived.length ||
+      derived.some((id) => typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)))
+  )
+    throw Error('Invalid workItems.derivedRepositories (a list of manifest ids, or "*")');
   if (config.order !== undefined && !['id', 'queue'].includes(config.order)) throw Error('Invalid workItems.order');
   if (config.estimation !== undefined) estimationSettings(config.estimation);
   if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
@@ -1726,6 +1736,12 @@ function readCatalog(root, config, edits, at) {
         t.externalMet.some((d) => typeof d !== 'string' || !EXTERNAL_STEP.test(d) || !t.dependsOn.includes(d)))
     )
       throw Error('Invalid externalMet (external prerequisites of this step in dependsOn): ' + file);
+    const foreign = !['implemented', 'verified', 'closed'].includes(t.status) && waitsOn(t);
+    for (const [, id, at] of (foreign || []).map((d) => EXTERNAL_STEP.exec(d)).filter(Boolean))
+      if (config.derivedRepositories === '*' || config.derivedRepositories?.includes(id))
+        throw Error(
+          `${t.id} waits on ${id}:${at}, and ${id} derives from this repository: a master never waits on it; own the work here or let that repository wait: ${file}`,
+        );
     if (t.effort !== undefined) validateEffort(t.effort, t.status);
     // F-113: who runs the step (owner, agent, night, codex, gemini or another short label), a data field read by the
     // solution coordinator's lanes; absent means unknown.
@@ -2877,19 +2893,19 @@ if (isMain()) {
           console.warn(
             `! ${result.withoutDays.length} open step(s) have no remaining estimate (effort.agentHours/ownerHours, or days), so totals count them as unknown: ${result.withoutDays.slice(0, 10).join(', ')}${result.withoutDays.length > 10 ? ` and ${result.withoutDays.length - 10} more` : ''}`,
           );
-        if (result.ownerStepsWithoutLink) {
+        if (result.ownerStepsWithoutLink)
           console.error(
             `✗ ${result.ownerStepsWithoutLink.length} owner step(s) whose turn it is have no ownerLink to the procedure or decision page: ${result.ownerStepsWithoutLink.join(', ')}`,
           );
-          process.exitCode = 1;
-        }
+        // F-173-T23: an owner's step says what it asks, and a step has one actor
+        if (result.ownerStepsWithoutLink || result.ownerStepsWithoutKind || result.mixedSteps) process.exitCode = 1;
         if (result.ownerStepsWithoutKind)
-          console.warn(
-            `! ${result.ownerStepsWithoutKind.length} open step(s) whose turn it is owe ownerHours without effort.ownerKind (and so have no page); classify with ownerKind or split: ${result.ownerStepsWithoutKind.join(', ')}`,
+          console.error(
+            `✗ ${result.ownerStepsWithoutKind.length} open step(s) whose turn it is owe ownerHours without effort.ownerKind (and so have no page); classify with ownerKind or split: ${result.ownerStepsWithoutKind.join(', ')}`,
           );
         if (result.mixedSteps)
-          console.warn(
-            `! ${result.mixedSteps.length} open step(s) have more than one actor (agent hours on an owner step, or ownerKind both); split each into consecutive steps with one actor: ${result.mixedSteps.join(', ')}`,
+          console.error(
+            `✗ ${result.mixedSteps.length} open step(s) have more than one actor (agent hours on an owner step, or ownerKind both); split each into consecutive steps with one actor: ${result.mixedSteps.join(', ')}`,
           );
         if (result.recordLevelDependencies)
           console.warn(

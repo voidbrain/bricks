@@ -4,7 +4,7 @@
   "parent": "B-132",
   "title": "Failing test first, then Enter chooses from the field's own filtered list",
   "goal": "Failing test first, then Enter chooses from the field's own filtered list",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Enter right after typing always takes the first enabled option for the words typed, without a render between, and never one that no longer matches"
   ],
@@ -18,6 +18,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-28",
+      "text": "Landed in a merge train",
+      "pr": 735,
+      "train": 744,
+      "commit": "59d2fdcdc8509f4e46407e3c9f360d89ef78211f"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -26,16 +35,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 1
+    "estimate": "0.25 h agent remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Implemented 2026-12-28; the unit run is left to CI.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 672,
       "note": "recorded"
+    },
+    {
+      "pr": 735,
+      "note": "opened by NERV from coding/b-132-t01-bba94679"
     }
   ],
   "areas": [

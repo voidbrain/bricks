@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "parent": "F-103",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 786,
+      "train": 794,
+      "commit": "344055630b2bb71ee1e7429078f5aae038c060ac"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "An outdated rule is the owner's to remove"
+  ],
+  "category": "docs",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-103-T05",
+  "title": "Bring the always-loaded files under 3,500 tokens, and `areas.md` under 2,000",
+  "goal": "Bring the always-loaded files under 3,500 tokens, and `areas.md` under 2,000",
+  "status": "implemented",
+  "acceptance": [
+    "Acceptance: `npm run check:rule-load` names no always-loaded overrun and no overrun of `areas.md`; each moved sentence has its new place named in the PR; no safety line moves; `check:rules` passes.",
+    "Where to look first: the entry-point list in \"Architecture\" (1,250 characters, and the README already says what each entry point holds) and the project introduction (944). One file per area would shorten `areas.md`.",
+    "Why: 763 tokens over, on every turn of every job. No open step covers it (searched for rule-load and budget).",
+    "Found by the review of 2026-12-29: docs/reviews/token/2026-12-29.md",
+    "2026-12-29: done by the harness 17 change (PR #784, #785): check:rule-load is within its budgets and fails above them now. A queue's own change for this, PR #782, was closed as overtaken. Left: a check by someone other than the builder"
+  ],
+  "resources": [
+    "src/**",
+    "docs/**",
+    "test/**"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
+  },
+  "prs": [
+    {
+      "pr": 784,
+      "note": "built"
+    },
+    {
+      "pr": 786,
+      "note": "the queue's records joined"
+    }
+  ]
+}

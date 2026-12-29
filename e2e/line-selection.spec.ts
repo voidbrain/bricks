@@ -154,9 +154,7 @@ test('a scroll, a drag and data that arrives, the past too, keep the line and it
   await expect(river.locator('button.bx-rv-past-row').first()).toBeAttached();
 });
 
-test('by keyboard: every kind of line takes the focus, and Enter or Space selects it', async ({
-  page,
-}) => {
+test('every kind of line that has the focus is selected by Enter or Space', async ({ page }) => {
   const river = await open(page);
   await page.locator(`${SECTION} [data-return-lines]`).click();
   await expect(river.locator('.bx-rv-return')).toHaveCount(3);
@@ -180,11 +178,16 @@ test('by keyboard: every kind of line takes the focus, and Enter or Space select
 /** What the browser or a rule draws around the line. */
 const outline = (line: Locator) => line.evaluate((el) => getComputedStyle(el).outlineStyle);
 
-/** A mouse click on the line leaves no box around it; reached by Tab, it has one. */
-async function focusMark(page: Page, line: Locator): Promise<void> {
+/** A mouse click on the line leaves no box around it. */
+async function noMark(page: Page, line: Locator): Promise<void> {
   await press(page, line);
   await expect(line).toHaveAttribute('aria-pressed', 'true');
   expect(await outline(line), 'after a click').toBe('none');
+}
+
+/** Reached by Tab, it has one. */
+async function focusMark(page: Page, line: Locator): Promise<void> {
+  await noMark(page, line);
   await page.keyboard.press('Tab');
   await expect(line).not.toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -197,8 +200,9 @@ test('a click draws no focus box around any kind of line, the keyboard does', as
   const river = await open(page);
   await page.locator(`${SECTION} [data-return-lines]`).click();
   await expect(river.locator('.bx-rv-return')).toHaveCount(3);
-  await focusMark(page, river.locator('.bx-wg-line[data-edge-kind="queue"]').first());
-  await focusMark(page, river.locator('.bx-rv-return').first());
+  // B-105-T02 (deliberate change): the river's own lines are no stops; their cards say them.
+  await noMark(page, river.locator('.bx-wg-line[data-edge-kind="queue"]').first());
+  await noMark(page, river.locator('.bx-rv-return').first());
   await focusMark(page, river.locator('.bx-lb-arrows [data-line]').first());
 });
 

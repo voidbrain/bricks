@@ -8,11 +8,10 @@ const PLACE = 40;
 const CLEAR = 14;
 /** Room for tracks around the outermost cards. */
 const AROUND = 120;
-/** What a route pays beyond its length: a turn, a crossing, a step too near a card, and what must not happen. */
+/** What a route pays beyond its length: a turn, a crossing, a step too near a card. */
 const TURN = 40;
 const CROSS = 20;
 const NEAR = 60;
-const NEVER = 1e6;
 /** A step between the cards of the rows a long arrow skips: enough that it goes around them. */
 const INSIDE = 100;
 /** The finer grid of a board with a crowded side, where ten units leave no place for every arrow. */
@@ -54,7 +53,7 @@ function facing(a: BoardItem, b: BoardItem): BoardSide {
 /**
  * F-054-T07: a right-angle route for each link, from its card's edge to the other card's. Every end has its own place
  * along its side, in the order of where its arrow goes; no two routes run on top of each other and none runs through a
- * card. Routes may cross. Groups and lines are no obstacles. An arrow without a route is drawn straight: those of a side
+ * card. Routes may cross. Groups, lines and strokes are no obstacles. An arrow without a route is drawn straight: those of a side
  * with no room for them all, and every one on a map that takes too long to route.
  */
 export function boardRoutes(
@@ -85,52 +84,63 @@ export function boardRoutes(
     const left = new Set(full.flat().map((e) => e.link));
     return all.filter((l) => !left.has(l));
   };
+  const solve = (links: readonly BoardLink[], grid: Grid): Map<string, RoutePoint[]> => {
+    const { track } = grid;
+    const ends = allEnds.filter((e) => links.includes(e.link));
+    /** Where each end's arrow goes, along its side: first the other card's middle, then the first route's own way. */
+    let aim = new Map(
+      ends.map((e) => [e, level(e) ? e.other.y + e.other.h / 2 : e.other.x + e.other.w / 2]),
+    );
+    let routes = new Map<string, RoutePoint[]>();
+    const skipped = links.map((l) => skippedRows(byId.get(l.from)!, byId.get(l.to)!, items));
+    if (grid.points > POINTS) return routes;
+    grid.prepare();
+    for (let pass = 0; pass < 2; pass++) {
+      const places = placesOf(ends, aim, level, track);
+      const wires = links.map((link, n) => ({
+        id: link.id,
+        from: places.get(ends[2 * n]!)!,
+        to: places.get(ends[2 * n + 1]!)!,
+        out: OUT[ends[2 * n]!.side],
+        into: OUT[ends[2 * n + 1]!.side] ^ 1,
+        around: skipped[n]!,
+      }));
+      const short = shortWires(wires, links, byId);
+      const found = grid.route(wires.filter((w) => !short.has(w.id)));
+      // Out of steps: the first pass's routes, or none.
+      if (!found) return routes;
+      routes = new Map([...short, ...found]);
+      aim = new Map(
+        ends.map((e) => {
+          const r = routes.get(e.link.id);
+          // Drawn straight: it keeps its aim.
+          if (!r) return [e, aim.get(e)!];
+          const p = e.which === 'from' ? r : [...r].reverse();
+          const far = p[2] ?? p[1]!;
+          const own = level(e) ? p[0]!.y : p[0]!.x;
+          const at = level(e) ? far.y : far.x;
+          // Straight on: it stays where it is.
+          return [e, p.length === 2 ? own : at];
+        }),
+      );
+    }
+    return routes;
+  };
+  const links = fitting(TRACK);
+  const grid = new Grid(items, links, TRACK, steps);
   // The finer grid when a side needs it and the map is small enough for it.
-  let links = fitting(TRACK);
-  let grid = new Grid(items, links, TRACK, steps);
   if (links.length < all.length) {
     const more = fitting(FINE);
     const fine = new Grid(items, more, FINE, steps);
-    if (more.length > links.length && fine.points <= POINTS) [links, grid] = [more, fine];
+    if (more.length > links.length && fine.points <= POINTS) {
+      // F-054-T10: it takes half the steps; a map it cannot finish in them is routed on the coarse grid with the rest.
+      fine.budget(steps / 2);
+      const routes = solve(more, fine);
+      if (routes.size) return routes;
+      grid.budget(steps - fine.used);
+    }
   }
-  const { track } = grid;
-  const ends = allEnds.filter((e) => links.includes(e.link));
-  /** Where each end's arrow goes, along its side: first the other card's middle, then the first route's own way. */
-  let aim = new Map(
-    ends.map((e) => [e, level(e) ? e.other.y + e.other.h / 2 : e.other.x + e.other.w / 2]),
-  );
-  let routes = new Map<string, RoutePoint[]>();
-  const skipped = links.map((l) => skippedRows(byId.get(l.from)!, byId.get(l.to)!, items));
-  if (grid.points > POINTS) return routes;
-  grid.prepare();
-  for (let pass = 0; pass < 2; pass++) {
-    const places = placesOf(ends, aim, level, track);
-    const wires = links.map((link, n) => ({
-      id: link.id,
-      from: places.get(ends[2 * n]!)!,
-      to: places.get(ends[2 * n + 1]!)!,
-      out: OUT[ends[2 * n]!.side],
-      into: OUT[ends[2 * n + 1]!.side] ^ 1,
-      around: skipped[n]!,
-    }));
-    const short = shortWires(wires, links, byId);
-    const found = grid.route(wires.filter((w) => !short.has(w.id)));
-    // Out of steps: the first pass's routes, or none.
-    if (!found) return routes;
-    routes = new Map([...short, ...found]);
-    aim = new Map(
-      ends.map((e) => {
-        const r = routes.get(e.link.id)!;
-        const p = e.which === 'from' ? r : [...r].reverse();
-        const far = p[2] ?? p[1]!;
-        const own = level(e) ? p[0]!.y : p[0]!.x;
-        const at = level(e) ? far.y : far.x;
-        // Straight on: it stays where it is.
-        return [e, p.length === 2 ? own : at];
-      }),
-    );
-  }
-  return routes;
+  return solve(links, grid);
 }
 
 /** The SVG path of a route, its corners rounded. */
@@ -277,6 +287,7 @@ export class Grid {
   readonly track: number;
   /** The search steps taken so far, of `most`. */
   private steps = 0;
+  private most: number;
   private readonly cards: readonly BoardItem[];
   /** Per point: 0 free, 1 too near a card, 2 on a card. */
   private near!: Uint8Array;
@@ -293,10 +304,11 @@ export class Grid {
     items: readonly BoardItem[],
     links: readonly BoardLink[],
     track: number,
-    private readonly most = STEPS,
+    most = STEPS,
   ) {
     this.track = track;
-    const cards = items.filter((i) => i.kind !== 'group' && i.kind !== 'line');
+    this.most = most;
+    const cards = items.filter((i) => !['group', 'line', 'stroke'].includes(i.kind));
     // A frame is no obstacle, but one an arrow meets is on the grid.
     const met = new Set(links.flatMap((l) => [l.from, l.to]));
     const all = [...cards, ...items.filter((i) => i.kind === 'group' && met.has(i.id))];
@@ -307,6 +319,16 @@ export class Grid {
     this.h = Math.ceil((Math.max(0, ...all.map((i) => i.y + i.h)) + AROUND - this.y0) / track) + 1;
     this.points = this.w * this.h;
     this.cards = cards;
+  }
+
+  /** Limits the search steps this grid may take in all. */
+  budget(most: number): void {
+    this.most = most;
+  }
+
+  /** The search steps taken so far. */
+  get used(): number {
+    return this.steps;
   }
 
   /** Marks the cards; apart from the constructor so that a map too large costs nothing. */
@@ -337,6 +359,13 @@ export class Grid {
         this.near[y * this.w + x] ||= 1;
       }
     });
+  }
+
+  /** Whether a grid point is on a card. */
+  private in(c: BoardItem, p: number): boolean {
+    const x = this.x0 + (p % this.w) * this.track;
+    const y = this.y0 + Math.floor(p / this.w) * this.track;
+    return c.x <= x && x <= c.x + c.w && c.y <= y && y <= c.y + c.h;
   }
 
   private col(x: number): number {
@@ -372,17 +401,27 @@ export class Grid {
       this.mark([this.outside(w.to, w.into ^ 1)], w.into, 1);
     }
     const found = new Map<string, number[]>();
+    // F-054-T10: an arrow the cards leave no way for stays out, drawn straight, and is not searched for again.
+    const walled = new Set<string>();
     // The far ones first: they take the tracks nearest their card. Each is then drawn again among all the others.
     for (let sweep = 0; sweep < 3; sweep++)
       for (const w of order) {
         const old = found.get(w.id);
         if (old) this.draw(old, w, -1);
-        const path = this.search(w) ?? old;
+        if (walled.has(w.id)) continue;
+        const searched = this.search(w);
+        if (searched && !searched.length) {
+          walled.add(w.id);
+          continue;
+        }
+        const path = searched ?? old;
         if (!path) return null;
         found.set(w.id, path);
         this.draw(path, w, 1);
       }
-    return new Map(wires.map((w) => [w.id, this.corners(found.get(w.id)!, w)]));
+    return new Map(
+      wires.filter((w) => found.has(w.id)).map((w) => [w.id, this.corners(found.get(w.id)!, w)]),
+    );
   }
 
   private mark(points: readonly number[], move: number, by: number): void {
@@ -403,7 +442,10 @@ export class Grid {
     return q === p + 1 ? 0 : q === p - 1 ? 1 : q > p ? 2 : 3;
   }
 
-  /** The cheapest way (A*) from one end to the other, as grid points; null when the steps run out. */
+  /**
+   * The cheapest way (A*) from one end to the other, as grid points; null when the steps run out, and an empty way
+   * when cards leave no route at all.
+   */
   private search(w: Wire): number[] | null {
     if (this.steps > this.most) return null;
     const start = this.outside(w.from, w.out);
@@ -418,6 +460,7 @@ export class Grid {
       top: this.row(a.top),
       bottom: this.row(a.bottom),
     };
+    const within = this.cards.filter((c) => this.in(c, start) || this.in(c, goal));
     const [gx, gy] = [goal % this.w, Math.floor(goal / this.w)];
     const cost = this.cost.fill(Infinity);
     const from = this.from.fill(-1);
@@ -456,10 +499,12 @@ export class Grid {
         const turn = t !== m;
         if (turn && p === goal && t !== w.into) continue;
         const here =
-          (turn ? TURN + (this.level[p]! + this.upright[p]! ? NEVER : 0) : 0) +
-          (this.turns[p]! ? NEVER : 0) +
-          (turn ? 0 : (m < 2 ? this.level : this.upright)[p]! ? NEVER : 0) +
-          (turn ? 0 : (m < 2 ? this.upright : this.level)[p]! ? CROSS : 0);
+          (turn ? TURN : 0) + (turn ? 0 : (m < 2 ? this.upright : this.level)[p]! ? CROSS : 0);
+        // F-054-T10: never on a point another route turns at, or runs along the same way on.
+        const taken =
+          this.turns[p]! ||
+          (turn ? this.level[p]! + this.upright[p]! : (m < 2 ? this.level : this.upright)[p]!);
+        if (taken) continue;
         if (p === goal) {
           // Turned into the end's own way.
           const nk = p * 4 + t;
@@ -476,12 +521,14 @@ export class Grid {
         const np = ny * this.w + nx;
         const nk = np * 4 + t;
         const near = this.near[np]!;
+        // F-054-T10: a card is no way through, even when every other way costs more.
+        // Unless the arrow starts or ends inside it: cards laid over each other.
+        if (near === 2 && !within.some((c) => this.in(c, np))) continue;
         const inside =
           box && nx >= box.left && nx <= box.right && ny >= box.top && ny <= box.bottom
             ? INSIDE * part
             : 0;
-        const c =
-          cost[k]! + here + this.track + inside + (near === 2 ? NEVER : near ? NEAR * part : 0);
+        const c = cost[k]! + here + this.track + inside + (near ? NEAR * part : 0);
         if (c < cost[nk]!) {
           cost[nk] = c;
           from[nk] = k;
@@ -491,7 +538,7 @@ export class Grid {
     }
     this.mark([start], w.out, 1);
     this.mark([goal], w.into, 1);
-    if (end < 0) return null;
+    if (end < 0) return this.steps > this.most ? null : [];
     const path: number[] = [];
     for (let k = end; k >= 0; k = from[k]!) {
       const p = (k - (k % 4)) / 4;

@@ -22,6 +22,14 @@ test('the page names every theme', () => {
   assert.ok(page.includes(`| \`data-bx-theme\` | ${themes} |`), `data-bx-theme: ${themes}`);
 });
 
+// F-079-T01: a project's section links belong in bx-app-header, never in a hand-rolled header.
+test('the page names bx-app-header and its start example uses it for the navigation links', () => {
+  assert.match(page, /^\| `bx-app-header` \|/m);
+  const example = page.match(/^`src\/app\/app\.ts`:\n\n```ts\n([\s\S]*?)^```/m)[1];
+  assert.match(example, /<bx-app-header\s[^>]*\[links\]="links"[^>]*\[current\]=/);
+  assert.doesNotMatch(example, /<header/);
+});
+
 // The app element carries the theme and its page ground; an inline one paints none, so dark mode stays white.
 test('the start example draws the page ground: its root is a block', () => {
   assert.match(page, /:host \{\n\s+display: block;/);

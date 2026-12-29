@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "open": 0,
+  "note": "Survey of 2026-12-29 (F-103-T04): the 14 rules that were open each got a scanner and a seeded breach in tools/rules-proof.test.mjs (run by npm run test:tools in CI). The scanners found five legitimate exceptions, each named in the test: three non-colour hex values (Monaco's transparent border, the template reference #fab, an alpha mask's #000), one ::ng-deep on a part's own SVG (picture.ts) and the storage in panel-parts.ts; they also found the missing terminal tokens in the style guide and the missing bx-river-pool spec, both added. The contract rule is checked by keeping every version 1 component id with its schema key; an edit inside a schema is guarded by contract/surface.spec.ts.",
+  "rules": {
+    "24311660": {
+      "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "66586315": {
+      "rule": "**A token**: primitive or component token in `projects/bricks/styles/tokens.css`",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "247ee4a1": {
+      "rule": "Entry points, one folder each under `projects/bricks/`, listed in its `package.j",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "3ae7afbb": {
+      "rule": "`tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScri",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "86c52d53": {
+      "rule": "**Components use semantic and component tokens only, never a literal colour.** A",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "d29c8d13": {
+      "rule": "**Projects restyle by theme, not by overriding components.** A look a project ne",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "48176a0a": {
+      "rule": "**Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data com",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "f1b7ac4a": {
+      "rule": "**Components are added only on real demand**: a consuming project's record (or a",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "073414ad": {
+      "rule": "The genUI surface contract (`contract/surface.ts`) keeps NERV's component ids, s",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "0ce26874": {
+      "rule": "**A theme**: `projects/bricks/styles/themes/<name>.css` defining every semantic ",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "77b37154": {
+      "rule": "**A component**: its folder's file and spec first, exported from the entry point's `public",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "1ad7df9d": {
+      "rule": "**A surface**: a new component id in the contract with its schema and validation",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "fd3b79c5": {
+      "rule": "**A UI component or view**: Bricks is the solution's shared UI library, so first",
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "harness",
+      "like": "31e3ebe1"
+    },
+    "27998ce4": {
+      "rule": "Angular 22's generated `tsconfig.json` has no `\"strict\": true`; bricks sets it w",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "bf8ef438": {
+      "rule": "Angular 22 builds the library with `@angular/build:library` from `projects/brick",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "08697362": {
+      "rule": "The catalogue imports bricks from source through `tsconfig.json` `paths`; a cons",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "2d913ff0": {
+      "rule": "Catalogue samples and test payloads are invented; never copy a consuming project",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "796e91c1": {
+      "rule": "Publishing uses npm trusted publishing (GitHub Actions OIDC): no npm token is ev",
+      "by": "check",
+      "check": "tools/release-workflow.test.mjs",
+      "proof": "tools/release-workflow.test.mjs"
+    },
+    "07de19c2": {
+      "rule": "Code: `projects/bricks/styles/` (CSS), `tokens/`, `themes/`, `foundations/` (pla",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "996aeb4c": {
+      "rule": "Three layers: primitive → semantic → component ([style guide](../STYLE-GUIDE.md)",
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "67c51a3c": {
+      "rule": "Component tokens are declared on `:root` and on every `[data-bx-theme]`: a `:roo",
+      "by": "check",
+      "check": "e2e/catalogue.spec.ts",
+      "proof": "e2e/catalogue.spec.ts"
+    },
+    "3bb48bdf": {
+      "rule": "A theme defines every semantic token; the browser suite checks each theme agains",
+      "by": "check",
+      "check": "projects/bricks/tokens/tokens.spec.ts",
+      "proof": "projects/bricks/tokens/tokens.spec.ts"
+    },
+    "ad13eefb": {
+      "rule": "`simple` and `eva` follow NERV's `palette()` (Theme · Mode · Accent, 20 combinat",
+      "by": "check",
+      "check": "projects/bricks/themes/themes.spec.ts",
+      "proof": "projects/bricks/themes/themes.spec.ts"
+    },
+    "bbe00362": {
+      "rule": "Code: `projects/bricks/components/` (primitives and components), `patterns/` (st",
+      "by": "check",
+      "check": "tools/rules-proof.test.mjs",
+      "proof": "tools/rules-proof.test.mjs"
+    },
+    "86041de0": {
+      "rule": "Inputs and outputs only: no injected services, no HTTP, routing, maps or storage",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "50107da6": {
+      "rule": "Charts (`components/chart-base.ts`): value axes take nice 1/2/5 × 10ⁿ ticks — `n",
+      "by": "check",
+      "check": "projects/bricks/components/chart.spec.ts",
+      "proof": "projects/bricks/components/chart.spec.ts"
+    },
+    "2bb49419": {
+      "rule": "Added only on real demand (AGENTS.md); the planned set (F-003: button, input, se",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "11620c8c": {
+      "rule": "Code: `projects/bricks/contract/` (the contract) and `projects/bricks/surfaces/`",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "105173aa": {
+      "rule": "Cards validate their own input too (as NERV's Web Components do): a card given a",
+      "by": "check",
+      "check": "projects/bricks/surfaces/board-card.spec.ts",
+      "proof": "projects/bricks/surfaces/board-card.spec.ts"
+    },
+    "c4293cc1": {
+      "rule": "Payload text is rendered as text only; tests feed hostile markup to every card.",
+      "by": "check",
+      "check": "projects/bricks/contract/surface.spec.ts",
+      "proof": "projects/bricks/contract/surface.spec.ts"
+    },
+    "ec21b4d1": {
+      "rule": "Code: `projects/catalogue/` (one page, every component and surface in every them",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "0fe9307a": {
+      "rule": "`npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and ",
+      "by": "text",
+      "why": "It says what the browser suite looks at; CI runs it"
+    },
+    "d71e693e": {
+      "rule": "A browser test of one component opens its samples alone: `openTheme(page, theme,",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "089f8660": {
+      "rule": "Parallel lanes (worktrees) set their own `BRICKS_E2E_PORT` (default 4300) before",
+      "by": "check",
+      "check": "tools/e2e-port.test.mjs",
+      "proof": "tools/e2e-port.test.mjs"
+    },
+    "917b052d": {
+      "rule": "Landmark names must stay unique on the page: samples carry the theme name in the",
+      "by": "check",
+      "check": "e2e/catalogue.spec.ts",
+      "proof": "e2e/catalogue.spec.ts"
+    },
+    "ff50f4d9": {
+      "rule": "Branch protection on `main` (owner setting, F-001-T02): a PR is required and the",
+      "by": "text",
+      "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
+    }
+  },
+  "procedures": {
+    "e8445e37": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "4dcc90e3": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "017dac3e": {
+      "by": "text",
+      "why": "says why Bricks lacks a tool"
+    },
+    "fef87844": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "7261089d": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "322da2d5": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    },
+    "f5a1e3b8": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "a8e56d55": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "3d8620a2": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b704ac4f": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "ee21774a": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "1c1ab7af": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "9385034b": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b07704dc": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "5af9ebd5": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "984492d3": {
+      "by": "judgement",
+      "who": "the pull request reviewer"
+    },
+    "01127318": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "ff2ad6fd": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b0cb0568": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    }
+  }
+}

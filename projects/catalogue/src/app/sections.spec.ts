@@ -8,7 +8,10 @@ describe('pickSections (B-084-T02)', () => {
     expect(pickSections('?theme=variant')).toEqual({ themes: [], variant: true });
   });
   it('shows everything with no theme or an unknown one', () => {
-    const all = { themes: ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo'], variant: true };
+    const all = {
+      themes: ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover'],
+      variant: true,
+    };
     expect(pickSections('')).toEqual(all);
     expect(pickSections('?theme=nope')).toEqual(all);
   });

@@ -118,7 +118,11 @@ describe('BxWindowLayout: overPage (F-095-T07)', () => {
   });
 
   it('keeps a drag going over empty parts outside the host and ends it on release or cancel', () => {
-    for (const end of ['pointerup', 'pointercancel']) {
+    // B-137: a cancelled drag puts the window back.
+    for (const [end, x] of [
+      ['pointerup', 0.2],
+      ['pointercancel', 0.5],
+    ] as const) {
       const { f, host, el, win, send } = setup();
       host.overPage.set(true);
       f.detectChanges();
@@ -129,7 +133,7 @@ describe('BxWindowLayout: overPage (F-095-T07)', () => {
       expect(win('a').style.left).toBe('20%');
       send(under, end, 300, 10);
       expect(el.querySelector('.bx-wl-dragging')).toBeNull();
-      expect(host.layout().find((r) => r.id === 'a')!.x).toBeCloseTo(0.2);
+      expect(host.layout().find((r) => r.id === 'a')!.x).toBeCloseTo(x);
       TestBed.resetTestingModule();
     }
   });

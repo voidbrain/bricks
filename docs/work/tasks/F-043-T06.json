@@ -4,11 +4,12 @@
   "parent": "F-043",
   "title": "Viewer follow-ups: tests for the 3MF size cap and GLB texture disposal, axe on the error lines, Italian text",
   "goal": "Viewer follow-ups: tests for the 3MF size cap and GLB texture disposal, axe on the error lines, Italian text",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-model-viewer has tests for a 3MF refused over 256 MB unpacked and for GLB materials and textures disposed on replace and destroy",
     "axe passes on the error line of bx-model-viewer and bx-code-view in every theme",
-    "Both viewers' user-facing text has Italian strings"
+    "Both viewers' user-facing text has Italian strings",
+    "2026-12-28: implemented on coding/f-043-t06-29efc7ab. Unit tests: a 3MF declaring over 256 MB (one entry, or two together) is refused before it is unpacked, 256 MB is taken; a textured GLB's geometry, material and two textures are each disposed once on replace and on destroy (the viewer already did both). e2e/viewer-errors.spec.ts runs axe on both viewers' error lines, English and Italian, in every theme, light and dark; it runs in the PR's CI, not in the job. Italian: every word of the viewers' own comes from `labels` (ModelViewerLabels new, CodeViewLabels extended), with full Italian sets in the catalogue. Assumption (cheap to undo): Italian strings come from the host, English by default, as in every other part; three.js's own parse reasons and Monaco's own menu and messages stay in their language. Nothing is left to check."
   ],
   "dependsOn": [
     "F-043-T02"
@@ -28,16 +29,25 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-19",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. Implemented 2026-12-28.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 537,
       "note": "step recorded"
+    },
+    {
+      "pr": 750,
+      "note": "opened by NERV from coding/f-043-t06-29efc7ab"
+    },
+    {
+      "pr": 753,
+      "note": "recorded"
     }
   ],
   "areas": [

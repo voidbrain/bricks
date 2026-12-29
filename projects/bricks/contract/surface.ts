@@ -225,7 +225,10 @@ export interface FormSurface {
 }
 
 export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
-/** F-054: a version 2 board adds a free text label, a project card, an ellipse and a line (F-054-T05). */
+/**
+ * F-054: a version 2 board adds a free text label, a project card, an ellipse and a line (F-054-T05), an image
+ * (F-080-T01) and a freehand stroke (F-082-T01).
+ */
 export const BOARD_ITEM_KINDS_V2 = [
   ...BOARD_ITEM_KINDS,
   'text',
@@ -233,6 +236,7 @@ export const BOARD_ITEM_KINDS_V2 = [
   'ellipse',
   'line',
   'image',
+  'stroke',
 ] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
 /** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
@@ -252,11 +256,27 @@ export const WIRING_ITEM_KINDS = ['box', 'note'] as const;
 export const WIRE_KINDS = ['plus', 'ground', 'signal', 'motor', 'unsure'] as const;
 export type WireKind = (typeof WIRE_KINDS)[number];
 
+/**
+ * F-043-T04: the state a wiring board's part, pad or wire is in, as the host knows it: good, to check, damaged (`danger`)
+ * or worth knowing. The board draws each with a theme token and a sign of its own, never a free colour.
+ */
+export const WIRING_TONES = ['ok', 'warn', 'danger', 'info'] as const;
+export type WiringTone = (typeof WIRING_TONES)[number];
+
 /** F-043-T03: a labelled connection point on one side of a wiring board's part; a side's pads share it evenly. */
 export interface BoardPad {
   id: string;
   label: string;
   side: BoardSide;
+  /** The pad's state (F-043-T04). */
+  tone?: WiringTone;
+}
+
+/** F-082-T01: a point of a stroke, from its item's top left corner; `pressure` (0 to 1) is a pen's. */
+export interface BoardPoint {
+  x: number;
+  y: number;
+  pressure?: number;
 }
 
 /**
@@ -264,6 +284,7 @@ export interface BoardPad {
  * text label (`text`) and a project card (`project`: `label` is its title, with an `icon` and a `description`), and
  * (F-054-T05) an `ellipse` in its box and a `line` from (`x`, `y`) to (`x + w`, `y + h`): a line's `w` and `h` may be
  * negative or zero, its length is at least `BOARD_LIMITS.minSize`, and it has an arrow's `style`, without a head.
+ * F-082-T01 adds a freehand `stroke`: its `points` lie inside its box, whose `w` and `h` may be 0.
  */
 export interface BoardItem {
   id: string;
@@ -285,10 +306,14 @@ export interface BoardItem {
   style?: BoardLinkStyle;
   /** An image item's address: a path the image-URL pattern accepts (version 2, F-080-T01). */
   imageUrl?: string;
-  /** An image item's alt text, drawn as its accessible name (version 2, F-080-T01). */
+  /** An image item's alt text, drawn as its accessible name; its `label` is empty (version 2, F-080-T01, T02). */
   alt?: string;
+  /** A stroke's points in the order they were drawn (version 2, F-082-T01). */
+  points?: BoardPoint[];
   /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
   pads?: BoardPad[];
+  /** The state of a wiring board's part (F-043-T04). */
+  tone?: WiringTone;
   by?: string;
 }
 
@@ -346,6 +371,8 @@ export interface BoardLink {
   kind?: WireKind;
   /** What is wrong with a wiring board's wire, in the host's words (F-090-T02). */
   warning?: string;
+  /** The state of a wiring board's wire (F-043-T04), beside what it carries. */
+  tone?: WiringTone;
   by?: string;
 }
 
@@ -378,6 +405,8 @@ export const BOARD_LIMITS = {
   /** An image item's address and alt text (version 2, F-080-T01). */
   imageUrl: 500,
   alt: 200,
+  /** A stroke's points (version 2, F-082-T01). */
+  strokePoints: 1000,
   /** A wiring board part's pads and a pad's label (F-043-T03). */
   pads: 32,
   padLabel: 40,
@@ -417,7 +446,10 @@ const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
  * that: a path keeps the origin of any page it is resolved against, and `//host` or `/\host` keeps none.
  */
 function imageUrlAllowed(url: string, pattern: RegExp): boolean {
+  // B-140: a pattern with the g or y flag keeps its place between calls; start each check at the beginning.
+  pattern.lastIndex = 0;
   if (!IMAGE_URL_CHARACTERS.test(url) || !pattern.test(url)) return false;
+  pattern.lastIndex = 0;
   if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)) return true;
   const page = 'https://page.invalid';
   return URL.canParse(url, page) && new URL(url, page).origin === page;
@@ -897,8 +929,9 @@ const boardSchemaLink = boardSchemaProps.properties.links.items;
 
 /**
  * F-054: board version 2 adds the text, project, ellipse and line kinds, a project card's icon and description and a
- * line's style, and an arrow's colour with the legend of colours (F-054-T06). Also checked in code: a line is at least
- * 20 long and no link joins it, and a colour is in the legend once.
+ * line's style, an arrow's colour with the legend of colours (F-054-T06), and a stroke with its points (F-082-T01).
+ * Also checked in code: a line is at least 20 long, a stroke's points are inside its box, no link joins either, a
+ * colour is in the legend once, and an image item's label is empty (F-080-T02).
  */
 export const boardSurfaceSchemaV2 = {
   ...boardSurfaceSchema,
@@ -930,6 +963,21 @@ export const boardSurfaceSchemaV2 = {
                 pattern: DEFAULT_IMAGE_URL_PATTERN.source,
               },
               alt: { type: 'string', minLength: 1, maxLength: 200 },
+              points: {
+                type: 'array',
+                minItems: 1,
+                maxItems: 1000,
+                items: {
+                  type: 'object',
+                  required: ['x', 'y'],
+                  additionalProperties: false,
+                  properties: {
+                    x: { type: 'number', minimum: 0, maximum: 4000 },
+                    y: { type: 'number', minimum: 0, maximum: 4000 },
+                    pressure: { type: 'number', minimum: 0, maximum: 1 },
+                  },
+                },
+              },
             },
           },
         },
@@ -967,7 +1015,8 @@ export const boardSurfaceSchemaV2 = {
 
 /**
  * F-043-T03: the wiring board's props (`bx-wiring-board`): parts and notes, pads on a part's sides, and wires that
- * always join two pads and may carry a kind and a warning (F-090-T02). Also checked in code: pads only on a part, pad ids unique on their part, a wire's pads on its
+ * always join two pads and may carry a kind and a warning (F-090-T02); a part, a pad and a wire may carry a tone
+ * (F-043-T04). Also checked in code: pads and a tone only on a part, never on a note, pad ids unique on their part, a wire's pads on its
  * two parts.
  */
 export const wiringBoardSchema = {
@@ -997,9 +1046,11 @@ export const wiringBoardSchema = {
                 id: boardId,
                 label: { type: 'string', maxLength: 40 },
                 side: { enum: [...BOARD_SIDES] },
+                tone: { enum: [...WIRING_TONES] },
               },
             },
           },
+          tone: { enum: [...WIRING_TONES] },
           by: author,
         },
       },
@@ -1015,6 +1066,7 @@ export const wiringBoardSchema = {
           toPad: boardId,
           kind: { enum: [...WIRE_KINDS] },
           warning: { type: 'string', minLength: 1, maxLength: 200 },
+          tone: { enum: [...WIRING_TONES] },
         },
       },
     },
@@ -1379,11 +1431,22 @@ function boardNumber(v: unknown, what: string, min: number, max: number): number
 }
 
 function boardPad(raw: unknown): BoardPad {
-  const f = fields(raw, 'pad', ['id', 'label', 'side']);
+  const f = fields(raw, 'pad', ['id', 'label', 'side'], ['tone']);
   return {
     id: text(f['id'], 'pad id', 1, 120),
     label: text(f['label'], 'pad label', 0, BOARD_LIMITS.padLabel),
     side: oneOf(f['side'], 'pad side', BOARD_SIDES),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'pad tone', WIRING_TONES) } : {}),
+  };
+}
+
+/** A stroke's point, inside its item's box of `w` by `h`. */
+function boardPoint(raw: unknown, w: number, h: number): BoardPoint {
+  const f = fields(raw, 'stroke point', ['x', 'y'], ['pressure']);
+  return {
+    x: boardNumber(f['x'], 'point x', 0, w),
+    y: boardNumber(f['y'], 'point y', 0, h),
+    ...('pressure' in f ? { pressure: boardNumber(f['pressure'], 'point pressure', 0, 1) } : {}),
   };
 }
 
@@ -1399,8 +1462,8 @@ function boardItem(
     version === 1
       ? ['group', 'by']
       : version === 2
-        ? ['group', 'icon', 'description', 'color', 'style', 'imageUrl', 'alt', 'by']
-        : ['pads', 'by'],
+        ? ['group', 'icon', 'description', 'color', 'style', 'imageUrl', 'alt', 'points', 'by']
+        : ['pads', 'tone', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
   const kind = oneOf(
@@ -1410,6 +1473,8 @@ function boardItem(
   );
   if (kind !== 'box' && 'pads' in f)
     throw new PropsError('Invalid surface props: only a part has pads.');
+  if (kind !== 'box' && 'tone' in f)
+    throw new PropsError('Invalid surface props: only a part has a tone.');
   const pads =
     'pads' in f ? list(f['pads'], 'pads', 0, BOARD_LIMITS.pads).map(boardPad) : undefined;
   if (pads)
@@ -1427,14 +1492,18 @@ function boardItem(
     throw new PropsError(
       'Invalid surface props: an image item has an imageUrl and an alt, and no other item does.',
     );
+  if (kind === 'image' && f['label'] !== '')
+    throw new PropsError('Invalid surface props: an image item has an alt text, not a label.');
   const imageUrl =
     'imageUrl' in f ? text(f['imageUrl'], 'item imageUrl', 1, BOARD_LIMITS.imageUrl) : undefined;
   if (imageUrl !== undefined && !imageUrlAllowed(imageUrl, imageUrlPattern))
     throw new PropsError(
       'Invalid surface props: item imageUrl does not match the allowed pattern.',
     );
-  // F-054-T05: a line's w and h run from its start to its end, either way.
-  const least = kind === 'line' ? -maxSize : minSize;
+  if ((kind === 'stroke') !== 'points' in f)
+    throw new PropsError('Invalid surface props: a stroke has points, and no other item does.');
+  // F-054-T05: a line's w and h run from its start to its end, either way. F-082-T01: a stroke may be flat, or a dot.
+  const least = kind === 'line' ? -maxSize : kind === 'stroke' ? 0 : minSize;
   const w = boardNumber(f['w'], 'w', least, maxSize);
   const h = boardNumber(f['h'], 'h', least, maxSize);
   if (kind === 'line' && Math.hypot(w, h) < minSize)
@@ -1457,7 +1526,15 @@ function boardItem(
     ...(imageUrl !== undefined
       ? { imageUrl, alt: text(f['alt'], 'item alt', 1, BOARD_LIMITS.alt) }
       : {}),
+    ...('points' in f
+      ? {
+          points: list(f['points'], 'points', 1, BOARD_LIMITS.strokePoints).map((p) =>
+            boardPoint(p, w, h),
+          ),
+        }
+      : {}),
     ...(pads ? { pads } : {}),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'item tone', WIRING_TONES) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
@@ -1471,7 +1548,7 @@ function boardLink(raw: unknown, version: BoardRules): BoardLink {
       ? ['label', 'by']
       : version === 2
         ? ['label', 'style', 'color', 'fromSide', 'toSide', 'by']
-        : ['label', 'kind', 'warning', 'by'],
+        : ['label', 'kind', 'warning', 'tone', 'by'],
   );
   return {
     id: text(f['id'], 'link id', 1, 120),
@@ -1486,6 +1563,7 @@ function boardLink(raw: unknown, version: BoardRules): BoardLink {
     ...('toPad' in f ? { toPad: text(f['toPad'], 'link toPad', 1, 120) } : {}),
     ...('kind' in f ? { kind: oneOf(f['kind'], 'wire kind', WIRE_KINDS) } : {}),
     ...('warning' in f ? { warning: text(f['warning'], 'wire warning', 1, 200) } : {}),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'wire tone', WIRING_TONES) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
@@ -1529,8 +1607,8 @@ export function boardProps(
   for (const l of links)
     if (!kinds.has(l.from) || !kinds.has(l.to) || l.from === l.to)
       throw new PropsError('Invalid surface props: a link joins two different items of the board.');
-    else if (kinds.get(l.from) === 'line' || kinds.get(l.to) === 'line')
-      throw new PropsError('Invalid surface props: a link never joins a line.');
+    else if ([l.from, l.to].some((id) => ['line', 'stroke'].includes(kinds.get(id)!)))
+      throw new PropsError('Invalid surface props: a link never joins a line or a stroke.');
     else
       for (const [pad, end] of [
         [l.fromPad, l.from],
@@ -1568,7 +1646,7 @@ export type BoardOp =
   | { op: 'label'; by: string; id: string; label: string }
   | { op: 'resize'; by: string; id: string; w: number; h: number }
   | { op: 'describe'; by: string; id: string; description: string }
-  /** F-080-T01: removes an image item (version 2); the other kinds have no remove yet. */
+  /** Removes an image (F-080-T01) or a stroke (F-082-T01), version 2; the other kinds have no remove yet. */
   | { op: 'remove'; by: string; id: string }
   /**
    * F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. F-054-T05: on a
@@ -1588,11 +1666,13 @@ export type BoardOp =
   /** F-043-T03, a wiring board: a pad added to a part, a pad removed (never while wired), a link removed. */
   | { op: 'pad'; by: string; id: string; pad: BoardPad }
   | { op: 'unpad'; by: string; id: string; pad: string }
-  | { op: 'disconnect'; by: string; id: string };
+  | { op: 'disconnect'; by: string; id: string }
+  /** F-043-T04, a wiring board: the tone of a part or a wire, or of a part's `pad`; null takes it off. */
+  | { op: 'tone'; by: string; id: string; pad?: string; tone: WiringTone | null };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
 /**
- * F-054: a version 2 board also takes resize (any item), describe (a project card), arrow (a link) and legend;
- * F-080-T01: remove (an image item).
+ * F-054: a version 2 board also takes resize (any item but a stroke), describe (a project card), arrow (a link) and
+ * legend; remove takes an image (F-080-T01) or a stroke (F-082-T01).
  */
 export const BOARD_OP_KINDS_V2 = [
   ...BOARD_OP_KINDS,
@@ -1602,7 +1682,7 @@ export const BOARD_OP_KINDS_V2 = [
   'legend',
   'remove',
 ] as const;
-/** F-043-T03: a wiring board takes add, move, label, resize and connect (pad to pad), and pad, unpad and disconnect. */
+/** F-043-T03: a wiring board takes add, move, label, resize and connect (pad to pad), and pad, unpad, disconnect and tone. */
 export const BOARD_OP_KINDS_WIRING = [
   'add',
   'move',
@@ -1612,6 +1692,7 @@ export const BOARD_OP_KINDS_WIRING = [
   'pad',
   'unpad',
   'disconnect',
+  'tone',
 ] as const;
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
@@ -1639,6 +1720,7 @@ function boardOp(raw: unknown, version: BoardRules, imageUrlPattern?: RegExp): B
         'fromSide',
         'toSide',
         'pad',
+        'tone',
       ],
     )['op'],
     'op',
@@ -1658,12 +1740,13 @@ function boardOp(raw: unknown, version: BoardRules, imageUrlPattern?: RegExp): B
     pad: ['id', 'pad'],
     unpad: ['id', 'pad'],
     disconnect: ['id'],
+    tone: ['id', 'tone'],
   }[op];
   const f = fields(
     raw,
     `${op} operation`,
     ['op', 'by', ...need],
-    op === 'arrow' ? ['style', 'color', 'fromSide', 'toSide'] : [],
+    op === 'arrow' ? ['style', 'color', 'fromSide', 'toSide'] : op === 'tone' ? ['pad'] : [],
   );
   const by = text(f['by'], 'by', 1, 60);
   const id = () => text(f['id'], 'id', 1, 120);
@@ -1736,6 +1819,14 @@ function boardOp(raw: unknown, version: BoardRules, imageUrlPattern?: RegExp): B
       return { op, by, id: id(), pad: boardPad(f['pad']) };
     case 'unpad':
       return { op, by, id: id(), pad: text(f['pad'], 'pad', 1, 120) };
+    case 'tone':
+      return {
+        op,
+        by,
+        id: id(),
+        ...('pad' in f ? { pad: text(f['pad'], 'pad', 1, 120) } : {}),
+        tone: f['tone'] === null ? null : oneOf(f['tone'], 'tone', WIRING_TONES),
+      };
     case 'disconnect':
     case 'remove':
       return { op, by, id: id() };
@@ -1770,8 +1861,12 @@ export function applyBoardOps(
       if (o.op === 'add') items.push(o.item);
       else if (o.op === 'connect') links.push(o.link);
       else if (o.op === 'move') Object.assign(find(items, o.id), { x: o.x, y: o.y });
-      else if (o.op === 'resize') Object.assign(find(items, o.id), { w: o.w, h: o.h });
-      else if (o.op === 'pad') {
+      else if (o.op === 'resize') {
+        const item = find(items, o.id);
+        if (item.kind === 'stroke')
+          throw new PropsError('Invalid operation: a stroke keeps the size it was drawn in.');
+        Object.assign(item, { w: o.w, h: o.h });
+      } else if (o.op === 'pad') {
         const item = find(items, o.id);
         item.pads = [...(item.pads ?? []), o.pad];
       } else if (o.op === 'unpad') {
@@ -1780,11 +1875,22 @@ export function applyBoardOps(
           throw new PropsError(`Invalid operation: no pad '${o.pad}' on '${o.id}'.`);
         item.pads = item.pads.filter((p) => p.id !== o.pad);
       } else if (o.op === 'disconnect') links.splice(links.indexOf(find(links, o.id)), 1);
-      else if (o.op === 'remove') {
-        const image = find(items, o.id);
-        if (image.kind !== 'image')
-          throw new PropsError('Invalid operation: only an image item can be removed.');
-        items.splice(items.indexOf(image), 1);
+      else if (o.op === 'tone') {
+        const item = items.find((i) => i.id === o.id);
+        // The pads are the caller's own until copied here.
+        if (o.pad !== undefined && item) item.pads = item.pads?.map((p) => ({ ...p }));
+        const target =
+          o.pad === undefined
+            ? (item ?? find(links, o.id))
+            : find(items, o.id).pads?.find((p) => p.id === o.pad);
+        if (!target) throw new PropsError(`Invalid operation: no pad '${o.pad}' on '${o.id}'.`);
+        if (o.tone === null) delete target.tone;
+        else target.tone = o.tone;
+      } else if (o.op === 'remove') {
+        const item = find(items, o.id);
+        if (item.kind !== 'image' && item.kind !== 'stroke')
+          throw new PropsError('Invalid operation: only an image or a stroke can be removed.');
+        items.splice(items.indexOf(item), 1);
         for (let n = links.length - 1; n >= 0; n--)
           if (links[n]!.from === o.id || links[n]!.to === o.id) links.splice(n, 1);
       } else if (o.op === 'describe') {

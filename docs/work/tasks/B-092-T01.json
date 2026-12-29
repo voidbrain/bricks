@@ -6,7 +6,8 @@
   "goal": "Owner decision: dismiss Dependabot alerts 6 and 7 as not used, or wait for a monaco-editor release with dompurify 3.5",
   "status": "planned",
   "acceptance": [
-    "Either monaco-editor moves to a release whose dompurify is >= 3.5.0 (npm audit --omit=dev clean, alerts closed by Dependabot), or the owner dismisses alerts 6 and 7 as vulnerable code not used, with the grep evidence in the dismissal; the outcome is written in this record"
+    "Either monaco-editor moves to a release whose dompurify is >= 3.5.0 (npm audit --omit=dev clean, alerts closed by Dependabot), or the owner dismisses alerts 6 and 7 as vulnerable code not used, with the grep evidence in the dismissal; the outcome is written in this record",
+    "2026-12-29: B-092-T02 replaces the old copy in every build and in the lock file, so GitHub may close both alerts by itself after it lands; then nothing is left to decide here"
   ],
   "dependsOn": [],
   "resources": [

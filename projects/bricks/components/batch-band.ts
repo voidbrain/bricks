@@ -3,6 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
+import { BxLevelBars, type BxLevel } from './level-bars';
 import { BxMeter, type MeterTone } from './meter';
 import { BxPopover } from './popover';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
@@ -104,6 +105,8 @@ export interface BatchBandLabels {
   /** F-033-T31: the band's Stack toggle (`stackable`), named with the band's label: "Stack B·7". */
   readonly stack: string;
   readonly hours: string;
+  /** F-086-T01: said to a screen reader after the second line's link, which opens in a new tab. */
+  readonly newTab: string;
 }
 
 const DEFAULT_LABELS: BatchBandLabels = {
@@ -124,6 +127,7 @@ const DEFAULT_LABELS: BatchBandLabels = {
   stepCount: 'steps',
   stack: 'Stack',
   hours: 'h',
+  newTab: 'opens in a new tab',
 };
 
 // F-033-T24: as NERV's approved mock: ✓ done, a filled dot for the step now, an empty circle to do.
@@ -150,8 +154,20 @@ export interface BatchBandItem {
   readonly note?: string;
   /** F-033-T70: a line of its own before the note, in the host's words ("Steps finished"). */
   readonly noteLead?: string;
+  /** F-102-T01: the batch's level, bars and words on a line of its own before the note; zoomed out, in the name. */
+  readonly level?: BxLevel;
   /** B-106-T07: the whole text of a `note` the host has shortened: shown on hover and in the popover a press opens. */
   readonly noteFull?: string;
+  /** F-086-T01: a second line under the note, in the host's words: it wraps and is never cut. */
+  readonly noteMore?: string;
+  /** F-086-T01: a link at the end of the second line. */
+  readonly noteLink?: BatchBandNoteLink;
+}
+
+/** F-086-T01: with an `href` it opens a new tab; without one a press emits `noteLinkOpen`. */
+export interface BatchBandNoteLink {
+  readonly label: string;
+  readonly href?: string;
 }
 
 const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
@@ -169,7 +185,16 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
  */
 @Component({
   selector: 'bx-batch-band',
-  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxPopover, BxStepCard],
+  imports: [
+    NgTemplateOutlet,
+    BxBadge,
+    BxDisclosure,
+    BxIcon,
+    BxLevelBars,
+    BxMeter,
+    BxPopover,
+    BxStepCard,
+  ],
   host: {
     '[attr.data-status]': 'batch().status',
     '[attr.data-genes]': 'genes() || null',
@@ -183,6 +208,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       type="button"
       class="bx-bb"
       [attr.aria-label]="name()"
+      [attr.aria-describedby]="describedBy()"
       [attr.title]="name()"
       (click)="open.emit(batch())"
     >
@@ -278,6 +304,12 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
       </ul>
     }
+    @if (!genes() && batch().level; as level) {
+      <p class="bx-bb-level" [attr.title]="level.label">
+        <bx-level-bars silent [level]="level" />
+        <span>{{ level.label }}</span>
+      </p>
+    }
     @if (batch().noteLead && !genes() && (!stacked() || stackedNote())) {
       <p class="bx-bb-note-lead" [attr.title]="batch().noteLead">{{ batch().noteLead }}</p>
     }
@@ -297,6 +329,22 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             {{ batch().noteFull ?? batch().note }}
           }
         </bx-popover>
+      </p>
+    }
+    @if ((batch().noteMore || batch().noteLink) && !genes() && (!stacked() || stackedNote())) {
+      <p class="bx-bb-more">
+        @if (batch().noteMore; as more) {
+          <span>{{ more }}</span>&ngsp;
+        }
+        @if (batch().noteLink; as link) {
+          @if (link.href) {
+            <a class="bx-bb-more-link" [href]="link.href" target="_blank" rel="noopener"
+              >{{ link.label }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
+            >
+          } @else {
+            <button type="button" class="bx-bb-more-link" (click)="noteLinkOpen.emit(batch())">{{ link.label }}</button>
+          }
+        }
       </p>
     }
     <!-- F-033-T55: what came back to this batch, or went on from it. -->
@@ -602,6 +650,21 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         display: none;
       }
     }
+    .bx-bb-level {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0 var(--bx-space-2);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
+    .bx-bb-level > span {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .bx-bb-note-lead {
       margin: 0;
       padding: 0 var(--bx-space-2);
@@ -637,6 +700,32 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       /* No wider than its band: the last column stands at the river's edge. */
       max-inline-size: 100%;
       white-space: normal;
+    }
+    /* F-086-T01: the second line wraps, a long word too. */
+    .bx-bb-more {
+      margin: 0;
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
+      overflow-wrap: anywhere;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    /* A 24 px target, as a landing board's links. */
+    .bx-bb-more-link {
+      display: inline-block;
+      min-inline-size: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      line-height: 24px;
+      text-align: start;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-bb-more-link:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
+      outline-offset: 2px;
     }
     .bx-bb-steps {
       display: flex;
@@ -781,6 +870,8 @@ export class BxBatchBand {
   readonly hoursLeftLabel = input('h left');
   /** F-033-T09: a queued batch, drawn dashed. */
   readonly queued = input(false);
+  /** B-105-T02: the id of the host's element that says more of this batch, read out after its name. */
+  readonly describedBy = input<string | null>(null);
   /** F-033-T63: the word that says it waits because its queue is quiet ("paused"): the card is then muted. */
   readonly quiet = input('');
   /**
@@ -808,6 +899,8 @@ export class BxBatchBand {
   readonly stepOpen = output<string>();
   /** F-033-T31: the Stack toggle, with the batch's id. */
   readonly stackToggle = output<string>();
+  /** F-086-T01: the second line's link, when it has no `href`, with the batch. */
+  readonly noteLinkOpen = output<BatchBandItem>();
   /** F-033-T55: a line each under the head: what came back to this batch, or went on from it. */
   readonly returns = input<readonly BatchBandReturn[]>([]);
 
@@ -916,9 +1009,12 @@ export class BxBatchBand {
   // B-013: the name starts with the words the band shows, in their order (zoomed out, or with `showQueue` off, the
   // queue is not shown, so it comes last or follows the status), so it contains the visible text.
   protected readonly name = computed(() => {
-    const { label, queue, time } = this.batch();
+    const { label, queue, time, level } = this.batch();
     const counts = [this.doneText(), this.hoursText()].filter(Boolean);
-    if (this.genes()) return [label, this.statusWord(), queue, ...counts].join(', ');
+    if (this.genes())
+      return [label, this.statusWord(), queue, ...counts, ...(level ? [level.label] : [])].join(
+        ', ',
+      );
     const words = [this.statusWord(), ...(time ? [time] : []), ...counts];
     return (this.showQueue() ? [label, queue, ...words] : [label, ...words, queue]).join(', ');
   });

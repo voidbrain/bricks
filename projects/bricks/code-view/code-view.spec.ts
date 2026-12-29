@@ -6,6 +6,7 @@ import {
   BxCodeView,
   languageFor,
   tokenClassRules,
+  type CodeSelection,
   type CodeViewLabels,
   type DiffLayout,
 } from './code-view';
@@ -44,6 +45,9 @@ globalThis.ResizeObserver ??= class {
 @Component({
   imports: [BxCodeView],
   template: `
+    <ng-template #bar let-lines>
+      <button type="button">Take {{ lines.firstLine }} to {{ lines.lastLine }}</button>
+    </ng-template>
     @if (diff()) {
       <bx-code-view
         label="Relay diff"
@@ -54,6 +58,8 @@ globalThis.ResizeObserver ??= class {
         [line]="line()"
         [column]="column()"
         [labels]="labels()"
+        [selectionBar]="withBar() ? bar : null"
+        (selectionChange)="selections.push($event)"
       />
     } @else {
       <bx-code-view
@@ -64,7 +70,9 @@ globalThis.ResizeObserver ??= class {
         [line]="line()"
         [column]="column()"
         [labels]="labels()"
+        [selectionBar]="withBar() ? bar : null"
         (codeChange)="changes.push($event)"
+        (selectionChange)="selections.push($event)"
       />
     }
   `,
@@ -80,7 +88,9 @@ class Host {
   readonly line = signal<number | null>(null);
   readonly column = signal<number | null>(null);
   readonly labels = signal<Partial<CodeViewLabels>>({});
+  readonly withBar = signal(false);
   readonly changes: string[] = [];
+  readonly selections: (CodeSelection | null)[] = [];
 }
 
 interface Loaded {
@@ -193,6 +203,40 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     await set('\n', 'const answer = 42;\n');
     expect('getModifiedEditor' in loaded().view).toBe(true);
     expect(inside()).toBe(true);
+    f.destroy();
+  });
+
+  it("names a diff's sides and a new or deleted file in the host's words, and again when they change (F-043-T06)", async () => {
+    const { f, host, loaded } = await setup((h) => {
+      h.diff.set(true);
+      h.labels.set({ before: 'prima', after: 'dopo' });
+    });
+    const update = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    const sides = () => {
+      const diff = loaded().view as editor.IStandaloneDiffEditor;
+      return [diff.getOriginalEditor(), diff.getModifiedEditor()].map(
+        (e) => e.getRawOptions().ariaLabel,
+      );
+    };
+    expect(sides()).toEqual(['Relay diff, prima', 'Relay diff, dopo']);
+    host.layout.set('inline');
+    await update();
+    expect(sides()).toEqual(['Relay diff, prima', 'Relay diff, dopo']);
+    host.labels.set({});
+    await update();
+    expect(sides()).toEqual(['Relay diff, before', 'Relay diff, after']);
+    host.labels.set({ newFile: 'file nuovo', deletedFile: 'file eliminato' });
+    host.before.set('');
+    await update();
+    const name = () => (loaded().view as editor.IStandaloneCodeEditor).getRawOptions().ariaLabel;
+    expect(name()).toBe('Relay diff, file nuovo');
+    host.before.set('const answer = 41;\n');
+    host.code.set('');
+    await update();
+    expect(name()).toBe('Relay diff, file eliminato');
     f.destroy();
   });
 
@@ -457,6 +501,109 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
       f.destroy();
     }
   });
+
+  // jsdom gives no layout: where the bar stands is checked in the browser suite.
+  const barOf = (el: HTMLElement) => el.querySelector<HTMLElement>('.bx-code-view-bar')!;
+  const lines = (first: number, column: number, last: number, end: number) => ({
+    startLineNumber: first,
+    startColumn: column,
+    endLineNumber: last,
+    endColumn: end,
+  });
+
+  it('tells which lines are selected, whole, read-only and editable, and that none are any more (F-096-T01)', async () => {
+    for (const editable of [false, true]) {
+      const { f, host, loaded } = await setup((h) => {
+        h.editable.set(editable);
+        h.code.set('one\r\ntwo\r\nthree\r\nfour');
+      });
+      const view = loaded().view as editor.IStandaloneCodeEditor;
+      expect(host.selections).toEqual([]);
+      view.setSelection(lines(2, 3, 3, 2));
+      expect(host.selections).toEqual([{ firstLine: 2, lastLine: 3, text: 'two\nthree' }]);
+      // Another part of the same lines is the same choice; a selection that ends before a line leaves it out.
+      view.setSelection(lines(2, 1, 4, 1));
+      expect(host.selections).toHaveLength(1);
+      view.setPosition({ lineNumber: 1, column: 2 });
+      expect(host.selections.slice(1)).toEqual([null]);
+      // Another text has no selection of the one before.
+      view.setSelection(lines(1, 1, 1, 3));
+      host.code.set('other');
+      f.detectChanges();
+      await f.whenStable();
+      expect(host.selections.slice(2)).toEqual([{ firstLine: 1, lastLine: 1, text: 'one' }, null]);
+      f.destroy();
+    }
+  });
+
+  it('names the side of a diff, and of a file that is all new or all gone (F-096-T01)', async () => {
+    for (const layout of ['side-by-side', 'inline'] as const) {
+      const { f, host, loaded } = await setup((h) => {
+        h.diff.set(true);
+        h.layout.set(layout);
+        h.before.set('a\nb\n');
+        h.code.set('a\nc\n');
+      });
+      const diff = loaded().view as editor.IStandaloneDiffEditor;
+      diff.getOriginalEditor().setSelection(lines(2, 1, 2, 2));
+      diff.getModifiedEditor().setSelection(lines(1, 1, 2, 2));
+      // The older selection of the other side goes: the newest stays the one that counts.
+      diff.getOriginalEditor().setPosition({ lineNumber: 1, column: 1 });
+      expect(host.selections, layout).toEqual([
+        { side: 'before', firstLine: 2, lastLine: 2, text: 'b' },
+        { side: 'after', firstLine: 1, lastLine: 2, text: 'a\nc' },
+      ]);
+      // The view is drawn anew for a file that is all gone, and its selection with it.
+      host.code.set('');
+      f.detectChanges();
+      await f.whenStable();
+      expect(host.selections.at(-1), layout).toBeNull();
+      (loaded().view as editor.IStandaloneCodeEditor).setSelection(lines(1, 1, 1, 2));
+      expect(host.selections.at(-1), layout).toEqual({
+        side: 'before',
+        firstLine: 1,
+        lastLine: 1,
+        text: 'a',
+      });
+      f.destroy();
+    }
+  });
+
+  it("shows the page's bar after the code while lines are selected; Escape in it returns to the code (F-096-T01)", async () => {
+    const { f, el, host, loaded } = await setup((h) => h.code.set('one\ntwo\nthree'));
+    const view = loaded().view as editor.IStandaloneCodeEditor;
+    view.setSelection(lines(1, 1, 2, 4));
+    f.detectChanges();
+    expect(barOf(el)).toBeNull();
+    host.withBar.set(true);
+    host.labels.set({ selectedLines: 'Righe scelte' });
+    f.detectChanges();
+    const bar = barOf(el);
+    expect(bar.getAttribute('role')).toBe('group');
+    expect(bar.getAttribute('aria-label')).toBe('Righe scelte');
+    expect(bar.textContent?.trim()).toBe('Take 1 to 2');
+    // Tab goes from the code to the bar.
+    const code = el.querySelector('.monaco-editor')!;
+    expect(code.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const button = bar.querySelector('button')!;
+    button.focus();
+    const taken = (e: Event) => e.preventDefault();
+    button.addEventListener('keydown', taken);
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    expect(document.activeElement, 'an Escape the page used').toBe(button);
+    button.removeEventListener('keydown', taken);
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    expect(view.hasTextFocus()).toBe(true);
+    expect(barOf(el)).toBeTruthy();
+    view.setPosition({ lineNumber: 1, column: 1 });
+    f.detectChanges();
+    expect(barOf(el)).toBeNull();
+    f.destroy();
+  });
 });
 
 describe('BxCodeView when Monaco fails (F-006-T11 review)', { timeout: 30_000 }, () => {
@@ -474,6 +621,11 @@ describe('BxCodeView when Monaco fails (F-006-T11 review)', { timeout: 30_000 },
       () => expect(el.querySelector('[role="alert"]')?.textContent).toContain('chunk failed'),
       { timeout: 25_000 },
     );
+    const line = () => el.querySelector('[role="alert"]')!.textContent;
+    expect(line()).toBe('The code view could not load (chunk failed).');
+    f.componentInstance.labels.set({ loadFailed: 'Impossibile caricare il codice' });
+    f.detectChanges();
+    expect(line()).toBe('Impossibile caricare il codice (chunk failed).');
     create.mockRestore();
     f.destroy();
   });

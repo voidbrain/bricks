@@ -16,7 +16,7 @@ import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contr
         <div class="bx-recipe-card-photos">
           @for (photo of r.photos; track photo.id) {
             <figure>
-              <img [src]="photo.url" [alt]="photo.caption || r.title" loading="lazy" />
+              <img [src]="photoSources()[photo.url] || photo.url" [alt]="photo.caption || r.title" loading="lazy" />
               @if (caption(photo); as text) {
                 <figcaption>{{ text }}</figcaption>
               }
@@ -71,6 +71,8 @@ import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contr
 })
 export class BxRecipeCard {
   readonly surface = input<unknown>();
+  /** Images the page fetched itself (such as `blob:` addresses), by photo address (`/api/photos/<id>`); a photo without one loads its own address. */
+  readonly photoSources = input<Readonly<Record<string, string>>>({});
 
   protected readonly view = computed(() => {
     const r = validateSurfaceResult(this.surface());

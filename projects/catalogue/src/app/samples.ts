@@ -42,6 +42,14 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
           category: 'Dinner',
           body: '1. Soften an onion in olive oil.\n2. Add tomatoes and simmer for 20 minutes.\n3. Blend and season.',
           working: 'Doubles well; freezes for a month.',
+          photos: [
+            {
+              id: 'soup',
+              url: '/api/photos/soup',
+              caption: 'Blended soup in a bowl',
+              stepIndex: 2,
+            },
+          ],
         },
       },
     },
@@ -213,6 +221,24 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
               h: 0,
               label: 'Phase 2 below',
               style: 'dashed',
+            },
+            {
+              // F-082-T01: a tick drawn by a pen, with its pressure.
+              id: 'tick',
+              kind: 'stroke',
+              x: 540,
+              y: 200,
+              w: 50,
+              h: 40,
+              label: 'Checked',
+              points: [
+                { x: 0, y: 20, pressure: 0.3 },
+                { x: 8, y: 30, pressure: 0.5 },
+                { x: 16, y: 40, pressure: 0.8 },
+                { x: 28, y: 24, pressure: 0.6 },
+                { x: 40, y: 10, pressure: 0.4 },
+                { x: 50, y: 0, pressure: 0.2 },
+              ],
             },
           ],
           links: [
@@ -575,6 +601,9 @@ export function placeholder(fill: string): string {
     )
   );
 }
+
+/** F-091-T01: the image the page supplies for the recipe sample's photo, as a project does for one it fetched itself. */
+export const RECIPE_PHOTO_SOURCES = { '/api/photos/soup': placeholder('#b5651d') };
 
 export function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
   return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };

@@ -4,13 +4,19 @@
   "parent": "F-086",
   "title": "The batch band shows a second line the host fills, with an optional link",
   "goal": "The batch band shows a second line the host fills, with an optional link",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing spec first: an optional second line of host words that wraps (no ellipsis) and an optional link (label, href or an emitted event, new-tab notice for screen readers), en and it, at 390 and 1440 px, axe clean; the one-line note is unchanged when the second line is absent"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/components/batch-band-more.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/src/app/sections/batch-band.ts",
+    "e2e/batch-band-more.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/F-086-T01-second-line.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -23,16 +29,20 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-17",
-    "agentHours": 2
+    "size": "small",
+    "estimate": "0.25 h agent: the PR's browser run and a look at the drawn line",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 471,
+      "note": "recorded"
+    },
+    {
+      "pr": 753,
       "note": "recorded"
     }
   ],

@@ -7,11 +7,9 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-12 in chat, after reading Agno AgentOS: \"Their trace view ... a draft before? ... using Clay?\"",
-    "Built from the owner-reviewed Clay draft (clay:F-006-T01); a spec committed failing first: a tree of spans (id, parent, label, kind, start, end, model, tokensIn, tokensOut) draws as rows indented by depth with a bar on a shared time axis; folding a parent hides its children; the slowest step marked; a row's detail on select (output); keyboard (arrows, Enter), named for screen readers; 320 px stacks the bar under the label; every theme; axe; catalogue entry with invented data; style-guide line; CHANGELOG under Unreleased"
+    "Built from the owner-reviewed Clay draft when Clay's own step F-006-T01 has one; until then this step draws it itself, as a catalogue page the owner reviews before the build (a master does not wait on a project that derives from it); a spec committed failing first: a tree of spans (id, parent, label, kind, start, end, model, tokensIn, tokensOut) draws as rows indented by depth with a bar on a shared time axis; folding a parent hides its children; the slowest step marked; a row's detail on select (output); keyboard (arrows, Enter), named for screen readers; 320 px stacks the bar under the label; every theme; axe; catalogue entry with invented data; style-guide line; CHANGELOG under Unreleased"
   ],
-  "dependsOn": [
-    "clay:F-006-T01"
-  ],
+  "dependsOn": [],
   "resources": [
     "projects/bricks/components",
     "docs/STYLE-GUIDE.md",
@@ -49,5 +47,6 @@
       "pr": 274,
       "note": "recorded"
     }
-  ]
+  ],
+  "category": "code"
 }

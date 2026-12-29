@@ -1,5 +1,10 @@
-import { Component, inject, input } from '@angular/core';
-import { BxButton, BxWorkGraph } from '@voidbrain/bricks/components';
+import { Component, inject, input, signal } from '@angular/core';
+import {
+  BxButton,
+  BxWorkGraph,
+  type WorkGraphEdge,
+  type WorkGraphNode,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -205,9 +210,76 @@ import { CatalogueState } from '../catalogue-state';
         [menu]="false"
       />
     </div>
+    <p class="hint">
+      Tree by queue: each queue's row moves the whole queue; a step's handle carries it before another step or onto a
+      queue, with the pointer or with Space and the arrow keys. The host reorders.
+    </p>
+    <bx-work-graph
+      data-testid="work-graph-tree-groups"
+      layoutMode="tree"
+      [label]="'Steps by queue (' + key() + ')'"
+      [nodes]="queueNodes()"
+      [edges]="queueEdges"
+      [movable]="true"
+      [rowDrag]="true"
+      [menu]="false"
+      (move)="queueEvent.set('move: ' + $event.id + ' ' + $event.direction)"
+      (groupMove)="moveQueue($event.group, $event.direction)"
+      (rowMove)="moveStep($event)"
+    />
+    <p class="hint" data-testid="work-graph-tree-groups-events">{{ queueEvent() }}</p>
   `,
 })
 export class CatWorkGraphSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+
+  protected readonly queueEdges: readonly WorkGraphEdge[] = [{ from: 'K-11', to: 'K-12' }];
+  protected readonly queueEvent = signal('');
+  protected readonly queueNodes = signal<readonly WorkGraphNode[]>(
+    (
+      [
+        ['K-11', 'Draw the shelf', 'Morning queue'],
+        ['K-12', 'Paint the shelf', 'Morning queue'],
+        ['K-13', 'Sort the labels', 'Evening queue'],
+        ['K-14', 'Print the labels', 'Evening queue'],
+        ['K-15', 'Write the guide', 'Weekend queue'],
+      ] as const
+    ).map(([id, label, group], i) => ({
+      id,
+      label,
+      group,
+      rank: i + 1,
+      remainingHours: 2,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+    })),
+  );
+
+  protected moveStep(to: { id: string; group: string | null; before: string | null }): void {
+    this.queueEvent.set(`rowMove: ${to.id} to ${to.group} before ${to.before ?? 'the end'}`);
+    const nodes = this.queueNodes();
+    const step = { ...nodes.find((n) => n.id === to.id)!, group: to.group ?? undefined };
+    const rest = nodes.filter((n) => n.id !== to.id);
+    const at = to.before
+      ? rest.findIndex((n) => n.id === to.before)
+      : rest.length - [...rest].reverse().findIndex((n) => n.group === step.group);
+    this.setQueueOrder([...rest.slice(0, at), step, ...rest.slice(at)]);
+  }
+
+  protected moveQueue(group: string, direction: 'earlier' | 'later'): void {
+    this.queueEvent.set(`groupMove: ${group} ${direction}`);
+    const nodes = this.queueNodes();
+    const order = [...new Set(nodes.map((n) => n.group))];
+    const at = order.indexOf(group);
+    order.splice(at, 1);
+    order.splice(direction === 'earlier' ? at - 1 : at + 1, 0, group);
+    this.setQueueOrder(order.flatMap((g) => nodes.filter((n) => n.group === g)));
+  }
+
+  private setQueueOrder(nodes: readonly WorkGraphNode[]): void {
+    this.queueNodes.set(nodes.map((n, i) => ({ ...n, rank: i + 1 })));
+  }
 }

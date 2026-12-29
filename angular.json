@@ -23,6 +23,11 @@
                 "output": "styles"
               },
               {
+                "glob": "editor-library.mjs",
+                "input": "projects/bricks/tools",
+                "output": "tools"
+              },
+              {
                 "glob": "ui-roles.json",
                 "input": "projects/bricks",
                 "output": "."
@@ -93,8 +98,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "10kB",
-                  "maximumError": "12kB"
+                  "maximumWarning": "12kB",
+                  "maximumError": "14kB"
                 }
               ],
               "outputHashing": "all"

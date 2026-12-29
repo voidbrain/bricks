@@ -27,12 +27,12 @@ async function catalogue(search: string, deferBlockBehavior = DeferBlockBehavior
 describe('catalogue', () => {
   afterEach(() => history.replaceState(null, '', '/'));
 
-  it('shows each of the six themes and the variant preview on one page', async () => {
+  it('shows each of the seven themes and the variant preview on one page', async () => {
     const el = await catalogue('', DeferBlockBehavior.Manual);
     const themes = [...el.querySelectorAll('section.theme')].map((s) =>
       s.getAttribute('data-bx-theme'),
     );
-    expect(themes).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo']);
+    expect(themes).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo', 'grover']);
     const preview = el.querySelector('[data-testid=variant-preview]')!;
     expect(preview.getAttribute('data-bx-theme')).toBe('simple');
     expect(preview.getAttribute('data-bx-mode')).toBe('dark');
