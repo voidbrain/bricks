@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BROWSER_JOBS, browserPlan, passedInFull, readChange } from './browser-plan.mjs';
+import { BROWSER_JOBS, FULL_JOB, FULL_RUN, browserPlan, passedInFull, readChange } from './browser-plan.mjs';
 
 const pr = (files, headRef = 'records/close-steps') => browserPlan({ event: 'pull_request', headRef, files }).browser;
 const push = (over) =>
@@ -54,7 +54,7 @@ const run = {
   path: '.github/workflows/ci.yml',
   head_repository: { full_name: 'o/r' },
 };
-const jobs = ['verify', ...BROWSER_JOBS, 'check'].map((name) => ({ name, conclusion: 'success' }));
+const jobs = ['verify', ...BROWSER_JOBS, FULL_JOB, 'check'].map((name) => ({ name, conclusion: 'success' }));
 
 test('a full run is a green CI run of this repository on that head, with every browser job run and passed', () => {
   const want = { head: 'abc', repo: 'o/r' };
@@ -68,7 +68,7 @@ test('a full run is a green CI run of this repository on that head, with every b
     { head_repository: null },
   ])
     assert.equal(passedInFull({ ...run, ...change }, jobs, want), false, JSON.stringify(change));
-  for (const name of ['verify', 'check', ...BROWSER_JOBS]) {
+  for (const name of ['verify', 'check', FULL_JOB, ...BROWSER_JOBS]) {
     assert.equal(
       passedInFull(run, jobs.filter((j) => j.name !== name), want),
       false,
@@ -141,8 +141,8 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a], { cwd: repo, encoding: 'utf8', env });
   const says = (answer) =>
     `import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.GITHUB_OUTPUT, 'browser=${answer}\\n');\n`;
-  // The last `browser` the step sets counts, as on GitHub.
-  const choice = (event) => {
+  // The last value the step sets for a name counts, as on GitHub.
+  const outputs = (event) => {
     writeFileSync(output, '');
     const ran = spawnSync('bash', ['-e', '-c', script], {
       cwd: repo,
@@ -155,8 +155,15 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
       },
     });
     assert.equal(ran.status, 0, ran.stderr);
-    return readFileSync(output, 'utf8').trim().split('\n').at(-1);
+    return Object.fromEntries(
+      readFileSync(output, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+    );
   };
+  const choice = (event) => `browser=${outputs(event).browser}`;
+  const everything = { browser: 'full', ...FULL_RUN, parts: JSON.stringify(FULL_RUN.parts), shards: `${FULL_RUN.shards}` };
   const mainHas = (planner) => {
     writeFileSync(join(repo, 'tools/browser-plan.mjs'), planner);
     git('add', '-A');
@@ -170,6 +177,21 @@ test("a pull request is planned by main's copy of the planner, and runs everythi
     mainHas(says('of-main'));
     assert.equal(choice('pull_request'), 'browser=of-main');
     assert.equal(choice('push'), 'browser=none', 'a push runs the copy it checked out');
+    // B-084-T08: main's copy runs with main's own files beside it, and finds the installed packages.
+    writeFileSync(join(repo, 'tools/beside.mjs'), "export const answer = 'beside';\n");
+    mkdirSync(join(repo, 'node_modules/installed'), { recursive: true });
+    writeFileSync(join(repo, 'node_modules/installed/index.mjs'), 'export {};\n');
+    writeFileSync(join(repo, 'node_modules/installed/package.json'), '{ "exports": "./index.mjs" }');
+    writeFileSync(join(repo, '.gitignore'), 'node_modules\n');
+    mainHas(`import 'installed';\nimport { answer } from './beside.mjs';\n${says('${answer}').replaceAll("'browser=${answer}\\n'", '`browser=${answer}\\n`')}`);
+    writeFileSync(join(repo, 'tools/beside.mjs'), "export const answer = 'none';\n");
+    assert.equal(choice('pull_request'), 'browser=beside');
+    // A planner that names no jobs (main's, before B-084-T08) gets those of a full run.
+    mainHas(says('full'));
+    assert.deepEqual(outputs('pull_request'), everything);
+    // One that fails after it chose some: everything runs, not its choice under the name of a full run.
+    mainHas(`${says('selected\\nparts=[1]\\nshards=1\\ncatalogue=catalogue.spec.ts:9\\nother=x.spec.ts:1')}throw new Error('late');\n`);
+    assert.deepEqual(outputs('pull_request'), everything);
     mainHas(`${says('none')}throw new Error('broken');\n`);
     assert.equal(choice('pull_request'), 'browser=full', "main's copy fails");
     git('update-ref', '-d', 'refs/remotes/origin/main');
@@ -184,9 +206,9 @@ test('the browser jobs run unless the plan says none, and are the ones a full ru
   assert.match(job('browser'), /^ {4}if: needs\.plan\.outputs\.browser != 'none'$/m);
   // One job's parts: any that fails or is cancelled is the result `check` reads, and none is let off.
   assert.doesNotMatch(job('browser'), /^ {4}continue-on-error|^ {6,8}(exclude|include):/m);
-  const parts = job('browser').match(/part: \[(.*)\]/)[1].split(', ');
+  assert.match(job('browser'), /^ {8}part: \$\{\{ fromJSON\(needs\.plan\.outputs\.parts\) \}\}/m);
   assert.deepEqual(
-    parts.map((p) => ({ other: 'browser (other spec files)', webkit: 'browser (WebKit)' })[p] ?? `browser (catalogue ${p} of 4)`),
+    FULL_RUN.parts.map((p) => ({ other: 'browser (other spec files)', webkit: 'browser (WebKit)' })[p] ?? `browser (catalogue ${p} of 4)`),
     BROWSER_JOBS,
   );
 });
@@ -207,11 +229,11 @@ test('every browser test outside the catalogue runs in exactly one of the jobs o
     return out.split('\n').filter((line) => /^ +\[/.test(line)).map((line) => line.trim());
   };
   // What the step gives to npm, without the reporters.
-  const part = (PART) => {
+  const part = (PART, chosen = '') => {
     const said = spawnSync('bash', ['-e', '-c', `npm() { printf '%s\\n' "$@"; }\n${script}`], {
       cwd: root,
       encoding: 'utf8',
-      env: { PATH: process.env.PATH, RUNNER_TEMP: dir, PART },
+      env: { PATH: process.env.PATH, RUNNER_TEMP: dir, PART, OTHER: chosen },
     });
     assert.equal(said.status, 0, said.stderr);
     const args = said.stdout.trim().split('\n');
@@ -223,6 +245,13 @@ test('every browser test outside the catalogue runs in exactly one of the jobs o
     assert.ok(webkit.length && webkit.every((line) => line.startsWith('[webkit]')));
     assert.ok(other.length && other.every((line) => line.startsWith('[chromium]')));
     assert.deepEqual([...other, ...webkit].sort(), all.sort());
+    // B-084-T08: chosen tests alone, each in its own job.
+    const keys = ['river-end.spec.ts', 'disclosure-second-press.spec.ts'].map(
+      (spec) => all.find((line) => line.includes(` ${spec}:`)).match(/([^ ]+:\d+):\d+ ›/)[1],
+    );
+    const chosen = (list) => list.filter((line) => keys.some((key) => line.includes(` ${key}:`)));
+    assert.deepEqual(part('other', keys.join(' ')).sort(), chosen(other).sort());
+    assert.deepEqual(part('webkit', keys.join(' ')).sort(), chosen(webkit).sort());
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
