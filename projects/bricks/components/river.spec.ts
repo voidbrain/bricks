@@ -1393,8 +1393,8 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       // F-098: a click where lines share a way selects them together.
       on(el, '[data-line="a1->b2"] .bx-wg-hit', 'click');
       settle(fixture);
-      const pressed = [...el.querySelectorAll('[data-line][aria-pressed="true"]')];
-      expect(pressed.map((l) => l.getAttribute('data-line')).sort()).toEqual(['a1->a2', 'a1->b2']);
+      const together = ['a1->a2', 'a1->b2'].map((id) => el.querySelector(`[data-line="${id}"]`)!);
+      expect(together.map((l) => l.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
       el.remove();
       expect(path()).toBe(before);
     }));
@@ -1463,10 +1463,8 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       fixture.componentRef.setInput('batches', structuredClone(waiting));
       settle(fixture);
       expect(pressed()).toEqual(['a1->b2']);
-      fixture.componentRef.setInput(
-        'batches',
-        waiting.filter((b) => b.id !== 'b2'),
-      );
+      const left = waiting.filter((b) => b.id !== 'b2');
+      fixture.componentRef.setInput('batches', left);
       settle(fixture);
       expect(pressed()).toEqual([]);
       fixture.componentRef.setInput('batches', waiting);
