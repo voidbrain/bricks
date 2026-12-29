@@ -11245,6 +11245,7 @@ test.describe('catalogue', () => {
       expect(new URL(page.url()).hash).toBe('');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`)
+        .include(`section[data-bx-theme="${theme}"] [data-testid="app-header-places"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(
