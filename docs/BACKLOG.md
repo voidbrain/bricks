@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 178 h agent + 0.5 h owner across 169 open steps of 42 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 173.25 h agent + 0.5 h owner across 170 open steps of 42 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -8479,7 +8479,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 15 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 10.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-103-T01 — Reconcile Harness 14.16.0 from 14.15.0 and move the stamp (Implemented; verification pending).
 
@@ -8496,11 +8496,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-103-t01"></a>F-103-T01 — Reconcile Harness 14.16.0 from 14.15.0 and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented |
 | 🟢 Small | <a id="f-103-t02"></a>F-103-T02 — Architecture review with the outside-landscape comparison, due since 2026-12-26 | — | 0 h | 1 h | Planned | maintenance | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded |
 | 🟢 Small | <a id="f-103-t03"></a>F-103-T03 — Harness 14.16.0 to 15.0.0: every rule has something behind it, and every check is on | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #772](https://github.com/voidbrain/bricks/pull/772) built |
-| 🔴 Large | <a id="f-103-t04"></a>F-103-T04 — The rules still open in docs/rules-enforced.json get their check, one by one | — | 0 h | 5 h | Ready | maintenance | [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned |
+| 🟢 Small | <a id="f-103-t04"></a>F-103-T04 — The rules still open in docs/rules-enforced.json get their check, one by one | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f |
 | 🟡 Medium | <a id="f-103-t05"></a>F-103-T05 — Bring the always-loaded files under 3,500 tokens, and &#96;areas.md&#96; under 2,000 | — | 0 h | 3 h | Planned | maintenance | — |
 | 🟡 Medium | <a id="f-103-t06"></a>F-103-T06 — Try Angular Aria on one part | — | 0 h | 4 h | Planned | maintenance | — |
 | 🟢 Small | <a id="f-103-t07"></a>F-103-T07 — A decision page for outside libraries in Bricks | — | 0 h | 1 h | Planned | maintenance | — |
-| 🟣 Very large | **Total** | — | 0 h (0 of 7 steps recorded) | 15 h | 0 of 7 completed | | |
+| 🟢 Small | <a id="f-103-t09"></a>F-103-T09 — Harness 16.0.1: dead code, literal colours and private data stop the pull request | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #783](https://github.com/voidbrain/bricks/pull/783) built |
+| 🟣 Very large | **Total** | — | 0 h (0 of 8 steps recorded) | 10.25 h | 0 of 8 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -8509,7 +8510,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned. — |
+| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f · F-103-T09: [PR #783](https://github.com/voidbrain/bricks/pull/783) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

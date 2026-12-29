@@ -1,4 +1,4 @@
-import type { BoardItem } from '@voidbrain/bricks/contract';
+import { BOARD_LIMITS, type BoardItem } from '@voidbrain/bricks/contract';
 import type { Point } from './board-lines';
 
 /** An item's box with a positive width and height: a line's runs either way from its start (F-054-T05). */
@@ -47,4 +47,10 @@ export function lassoed(items: readonly BoardItem[], path: readonly Point[]): st
       return points.every((p) => inside(p, path));
     })
     .map((i) => i.id);
+}
+
+/** A size within the board's limits: from the least size up, or for a line's end either way (F-054-T05). */
+export function clampSize(i: BoardItem, v: number): number {
+  const { minSize, maxSize } = BOARD_LIMITS;
+  return Math.min(maxSize, Math.max(i.kind === 'line' ? -maxSize : minSize, v));
 }
