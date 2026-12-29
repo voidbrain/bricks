@@ -74,6 +74,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 796,
+      "note": "opened by NERV from coding/f-033-t07-35c03b21"
     }
   ],
   "category": "code"
