@@ -57,12 +57,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # reads this public repository's runs; without an answer everything runs
         run: |
+          # The last value of a name counts: a planner that says less, or fails, leaves every job of a full run.
+          everything() {
+            printf '%s\n' browser=full 'parts=[1,2,3,4,"other","webkit"]' shards=4 catalogue=catalogue.spec.ts other= >> "$GITHUB_OUTPUT"
+          }
+          everything
           planner=tools/browser-plan.mjs
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            planner="$RUNNER_TEMP/browser-plan.mjs"
-            git show origin/main:tools/browser-plan.mjs > "$planner" || echo "throw new Error('no planner on main')" > "$planner"
+            # With main's other tools beside it, which it imports, and the installed packages.
+            main="$(mktemp -d "$RUNNER_TEMP/main.XXXXXX")"
+            git archive origin/main tools | tar -x -C "$main" || true
+            ln -s "$PWD/node_modules" "$main/node_modules"
+            planner="$main/tools/browser-plan.mjs"
           fi
-          node "$planner" || echo "browser=full" >> "$GITHUB_OUTPUT"
+          node "$planner" || everything
 
   verify:
     runs-on: ubuntu-latest

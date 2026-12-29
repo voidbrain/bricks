@@ -13,7 +13,8 @@
     "2026-12-28, the third point settled by the harness's own rule (B-206): the new job full-suite passes only after a full run, and the lander puts a lone PR without it on a train of its own, which runs everything; so no code PR reaches main on selected tests only. main skips its browser jobs only after a run with full-suite. Records PRs still ride in the code train (B-084-T28), now at the groups level too: the lander's fork and one of its tests changed for that",
     "2026-12-28, replayed on the last 20 merged PRs (a recent full run assumed; tests counted by their line in the source, before themes and widths): 3 none (#757 #756 #743), 8 a selection (#742 55 of 501, #739 69, #741 68, #738 58 of 503, #734 58, #736 38, #747 and #748 441), 9 everything (#759 #758 #755 #754 #753 #745 #740 #746 #749). With Playwright's own list and an invented full run, #738 runs 101 of 1319 tests in 2 browser jobs instead of 6. #759 and #746 run everything only because a new or changed spec file has lines outside a test (its imports), as this step asks",
     "2026-12-28, still open: the independent review before landing; the proof on GitHub that this PR runs everything (it changes ci.yml, .harness.json and tools/) and passes full-suite; the first component PR after it that runs a selection. Not run: any browser test (CI only)",
-    "2026-12-28, to settle with B-139-T01 (#761, same batch, not on this branch): it runs main's copy of tools/browser-plan.mjs, which now also needs main's verification.mjs, browser-select.mjs and deal-tests.mjs beside it, and the installed typescript. Whichever lands second must copy all four where node_modules is found; a lone copy cannot load"
+    "2026-12-28, to settle with B-139-T01 (#761, same batch, not on this branch): it runs main's copy of tools/browser-plan.mjs, which now also needs main's verification.mjs, browser-select.mjs and deal-tests.mjs beside it, and the installed typescript. Whichever lands second must copy all four where node_modules is found; a lone copy cannot load",
+    "2026-12-29, the independent review, by someone who did not build it: the choice of tests is sound and every doubt runs everything. Two faults found and repaired, failing test first: with B-139-T01 the plan job took main's browser-plan.mjs alone, which could not load, and now takes all of main's tools with the installed packages; and a planner that failed, or main's older one, named no jobs, which broke the run, and now leaves every job of a full run. Still open: this PR's own full run on GitHub, and the first component PR that runs a selection"
   ],
   "dependsOn": [
     "B-084-T07"
@@ -38,10 +39,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0.5 h agent",
-    "basis": "What remains, estimated 2026-12-28 at agent speed: the independent review and reading the first CI runs. Not a measurement.",
-    "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "estimate": "0.25 h agent",
+    "basis": "What remains, estimated 2026-12-29 at agent speed: reading the first CI runs. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
