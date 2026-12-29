@@ -4,18 +4,23 @@
   "parent": "F-037",
   "title": "bx-terminal shows its scroll bar all the time, keeps 10,000 lines, and can mark a line and go to it",
   "goal": "A long conversation in a terminal can be scrolled and searched by its marks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-29, in NERV: \"there is no vert scorll bar\". xterm.js 6 shows its bar only while the pointer moves over it, and keeps 1,000 lines",
     "The bar is visible whenever there is something to scroll, in every theme, with the theme's own colours, and never over the text",
     "mark() leaves a mark on the present line, previousMark() and nextMark() scroll to one and answer false at the ends; a mark whose line is gone is dropped",
     "Memory measured with 10,000 full lines, and the number chosen from that",
-    "Specs committed failing first; the catalogue shows a long output; a changelog fragment"
+    "Specs committed failing first; the catalogue shows a long output; a changelog fragment",
+    "2026-12-29, measured in the built catalogue (chrome-headless-shell, this Mac under load, 153 columns, 10,100 full lines written, three rounds of 80 keys each, key to drawn letter): 1,000 kept lines add 2.7 MB, typing median 49.9, 67.5 and 54.1 ms, 95th percentile 83 to 112 ms; 10,000 add 20.1 MB, median 48.6, 54.1 and 56.0 ms, 95th percentile 84 to 98 ms; the longest frame when the window narrows is 81 to 85 ms and 74 to 84 ms. 10,000 costs no typing delay that can be told from the noise, so it stays 10,000; each full terminal costs about 17 MB more",
+    "2026-12-29, implemented: BxTerminal extended (projects/bricks/terminal/terminal.ts, styles/terminal.css), tests committed failing first. mark() answers false while a program draws the whole screen itself; a line of several rows is marked at its first; previousMark() and nextMark() move the view at every true answer, so marks that already show on the last screen are one stop; the line gone to is said in a polite status, focus stays. e2e/terminal-scroll.spec.ts: the bar in every theme at 1280 and 390 px with axe, dragging, Shift+Page Up, the marks by keyboard and mouse, forced colours. Left: CI, and the owner's own try in NERV (NERV:B-647-T05)",
+    "Not covered: a size that the host sets larger than the box (NERV's view of a terminal typed in elsewhere). There the emulator is cut by the box, the lower end of its bar too, and NERV's own overflow scrolls the box, not the conversation"
   ],
   "dependsOn": [],
   "resources": [
-    "projects/bricks/components/**",
+    "projects/bricks/terminal/**",
     "projects/bricks/styles/**",
+    "projects/catalogue/src/app/sections/terminal.ts",
+    "e2e/terminal-scroll.spec.ts",
     "docs/STYLE-GUIDE.md",
     "docs/work/records/F-037.md",
     "CHANGELOG.md",
@@ -41,7 +46,9 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 2
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
   },
   "areas": [
     "library"

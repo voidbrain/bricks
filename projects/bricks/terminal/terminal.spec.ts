@@ -273,6 +273,25 @@ describe('BxTerminal (F-037-T01)', () => {
     f.nativeElement.remove();
   });
 
+  it('marks the first row of a line that takes several, and says the whole line, again too (F-037-T03)', async () => {
+    const { f, el, host } = await setup();
+    const terminal = host.terminal();
+    await terminal.resize(20, 5);
+    await terminal.write('$ a question that takes three rows here');
+    terminal.mark();
+    await terminal.write('\r\n' + output(10));
+    const said = async () => {
+      expect(terminal.previousMark()).toBe(true);
+      await f.whenStable();
+      return el.querySelector('bx-terminal > [role="status"]')!.textContent;
+    };
+    const first = await said();
+    expect(first).toBe('$ a question that takes three rows here');
+    // jsdom draws nothing, so nothing scrolled: the same mark again, which a screen reader must still hear.
+    expect(await said()).not.toBe(first);
+    f.nativeElement.remove();
+  });
+
   it('a mark before the emulator loads, or after the terminal is gone, is none (F-037-T03)', () => {
     const f = TestBed.createComponent(Host);
     f.detectChanges();

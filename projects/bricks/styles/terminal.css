@@ -6,3 +6,13 @@ bx-terminal .xterm .xterm-helper-textarea {
   background: transparent;
   color: inherit;
 }
+/* F-037-T03: the emulator shows its scroll bar only under the pointer; here it stays while there is something to scroll. */
+bx-terminal.bx-terminal-scrolls .xterm .xterm-scrollable-element > .scrollbar.vertical {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (forced-colors: active) {
+  bx-terminal .xterm .xterm-scrollable-element > .scrollbar > .slider {
+    background: CanvasText !important;
+  }
+}
