@@ -1,9 +1,9 @@
 # <a id="top"></a>bricks backlog
 
-Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 159.5 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 158.75 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2899,9 +2899,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-040-T02 — Bring the backlog ledger up to main: every merged PR named (Planned).
+💻 **→** Next: F-040-T02 — Bring the backlog ledger up to main: every merged PR named (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2913,8 +2913,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
-| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #762](https://github.com/voidbrain/bricks/pull/762) opened by NERV from coding/f-040-t02-201d5c81 |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -2931,12 +2931,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
+| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #762](https://github.com/voidbrain/bricks/pull/762) opened by NERV from coding/f-040-t02-201d5c81. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
 | Verification | Pending |
-| Reviewed | 2026-12-09 |
+| Reviewed | 2026-12-28 |
 
 </details>
 

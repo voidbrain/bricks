@@ -303,3 +303,11 @@ Merge train #639: #638, #637, merged together from main and tested by one CI run
 ## 2026-12-23 — main `339c5ba`
 
 Closing sweep #645, records only: PRs #617–#642 merged. Closed B-113, B-114, F-092 and the steps of B-084 and F-040 that need no release; library steps wait for 0.41.0 on npm.
+
+## 2026-12-28 — three early PRs no record named (F-040-T02)
+
+Every merge commit on main at `36f34f8` was compared with the records, the steps and the archives: 661 merged PRs, three of them named nowhere. All three merged on 2026-12-02: [#61](https://github.com/voidbrain/bricks/pull/61) closed F-015, [#62](https://github.com/voidbrain/bricks/pull/62) closed F-013 and F-016, and [#64](https://github.com/voidbrain/bricks/pull/64) released 0.7.1 (B-003). Only the first commit of the repository reached main without a PR.
+
+## 2026-12-28 — main `36f34f8`
+
+Reconcile for F-040-T02: 73 PRs merged since `339c5ba`, from #643 to #759, each named by a record or a step. Their CI results were not read here (no GitHub access in the job); F-040-T02 keeps that open.
