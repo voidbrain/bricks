@@ -6,8 +6,8 @@ export interface LineBox {
   readonly bottom: number;
 }
 
-type Point = readonly [number, number];
-type Seg = readonly [Point, Point];
+type Spot = readonly [number, number];
+type Seg = readonly [Spot, Spot];
 
 /** Distances of the tracks from a card's edge, in the gaps beside and between cards. */
 const TRACKS = [1, 3, 5, 7];
@@ -74,7 +74,7 @@ export interface PoolLane {
 
 /** One end of a line: its point and the move it leaves (a start) or arrives (an end) with. */
 interface End {
-  readonly at: Point;
+  readonly at: Spot;
   readonly dir: number;
 }
 
@@ -152,16 +152,16 @@ export function routeLines(
   ].filter(inY);
   let done = new Drawn();
   const near = new Near(cards, rowBoxes.length);
-  const path = (points: readonly Point[]) =>
+  const path = (points: readonly Spot[]) =>
     'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
   /** From a batch's side to the lane's upper end, once for the lines that share it. */
-  const toLane = new Map<string, Point[]>();
+  const toLane = new Map<string, Spot[]>();
   for (const [gate, l] of first) {
     const { x } = ways.get(l)!;
     const end = lane!.steps.has(l.to) ? 'from' : 'to';
     const row = rows.get(l[end])!;
     const y = row.top + (row.bottom - row.top) * side(l, end);
-    const at: Point = [x, lane!.top];
+    const at: Spot = [x, lane!.top];
     const starts: End[] = [
       { at: [row.left, y], dir: LEFT },
       { at: [row.right, y], dir: RIGHT },
@@ -185,8 +185,8 @@ export function routeLines(
     const way = ways.get(l);
     if (way) {
       const { x, leave, enter, gate } = way;
-      const into: Point[] = enter ? [[x, enter[1]], enter] : [];
-      const out: Point[] = leave ? [leave, [x, leave[1]]] : [];
+      const into: Spot[] = enter ? [[x, enter[1]], enter] : [];
+      const out: Spot[] = leave ? [leave, [x, leave[1]]] : [];
       if (!gate) return path([...out, ...into]);
       // The lane's upper end is no corner: the line runs straight on.
       const come = toLane.get(gate)!.slice(0, -1);
@@ -223,8 +223,8 @@ export function routeLines(
 /** A line in the lane: its trunk, its ends at a row of steps, and the way in it shares with others, from a batch. */
 interface LaneWay {
   readonly x: number;
-  readonly leave: Point | null;
-  readonly enter: Point | null;
+  readonly leave: Spot | null;
+  readonly enter: Spot | null;
   readonly gate: string | null;
 }
 
@@ -245,7 +245,7 @@ function laneWays<L extends { readonly from: string; readonly to: string }>(
       count.set(key, (count.get(key) ?? 0) + 1);
       if (steps.has(l[end])) ends[end].add(rows.get(l[end])!);
     }
-  const point = (id: string, end: 'from' | 'to'): Point | null => {
+  const point = (id: string, end: 'from' | 'to'): Spot | null => {
     if (!steps.has(id)) return null;
     const row = rows.get(id)!;
     const both = ends.from.has(row) && ends.to.has(row);
@@ -284,7 +284,7 @@ function laneWays<L extends { readonly from: string; readonly to: string }>(
  * or none: where there is no room for all, or a text stands in the way, they stay as they were routed.
  */
 function toMiddle(
-  lines: Map<string, Point[]>,
+  lines: Map<string, Spot[]>,
   { left, right }: { readonly left: number; readonly right: number },
   tracks: readonly number[],
   near: Near,
@@ -377,7 +377,7 @@ function shortest(
   ys: readonly number[],
   near: Near,
   done: Drawn,
-): Point[] {
+): Spot[] {
   const gx = unique([...xs, ...starts.map((s) => s.at[0]), ...ends.map((e) => e.at[0])]);
   const gy = unique([...ys, ...starts.map((s) => s.at[1]), ...ends.map((e) => e.at[1])]);
   const W = gx.length;
@@ -447,8 +447,8 @@ function shortest(
       if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
       const r = n * 4 + m;
       if (runs[r]! < 0) {
-        const p: Point = [gx[i]!, gy[j]!];
-        const q: Point = [gx[ni]!, gy[nj]!];
+        const p: Spot = [gx[i]!, gy[j]!];
+        const q: Spot = [gx[ni]!, gy[nj]!];
         runs[r] =
           Math.abs(q[0] - p[0]) +
           Math.abs(q[1] - p[1]) +
@@ -464,7 +464,7 @@ function shortest(
       }
     }
   }
-  const path: Point[] = [];
+  const path: Spot[] = [];
   for (let k = goal; k >= 0; k = from[k]!) {
     const n = (k - (k % 4)) / 4;
     path.unshift([gx[n % W]!, gy[Math.floor(n / W)]!]);
@@ -479,7 +479,7 @@ function shortest(
 }
 
 /** True when the run from `p` to `q` goes from `p` straight along move `dir`. */
-function along(p: Point, q: Point, dir: number): boolean {
+function along(p: Spot, q: Spot, dir: number): boolean {
   const [dx, dy] = MOVES[dir]!;
   return dx ? q[1] === p[1] && (q[0] - p[0]) * dx > 0 : q[0] === p[0] && (q[1] - p[1]) * dy > 0;
 }
@@ -489,15 +489,15 @@ function along(p: Point, q: Point, dir: number): boolean {
  * move, and a little for running closer than `CLEAR` over or under one (F-033-T61).
  */
 function over(
-  p: Point,
-  q: Point,
+  p: Spot,
+  q: Spot,
   starts: readonly End[],
   ends: readonly End[],
   a: LineBox,
   b: LineBox,
   near: Near,
 ): number {
-  const same = (s: Point, t: Point) => s[0] === t[0] && s[1] === t[1];
+  const same = (s: Spot, t: Spot) => s[0] === t[0] && s[1] === t[1];
   const leaves = starts.some(
     (s) => (same(p, s.at) && along(p, q, s.dir)) || (same(q, s.at) && along(q, p, s.dir)),
   );
@@ -609,7 +609,7 @@ function run(p: number, q: number, r: number, u: number): number {
   );
 }
 
-function segments(points: readonly Point[]): Seg[] {
+function segments(points: readonly Spot[]): Seg[] {
   return points
     .slice(1)
     .map((q, i) => [points[i]!, q] as const)
