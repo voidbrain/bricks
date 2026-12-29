@@ -161,6 +161,36 @@ describe('BxPopover placement (B-133)', () => {
     }
   });
 
+  it('is placed again when its opener moves while it is open, and not after it closed (B-133-T02)', async () => {
+    const frames = async () => {
+      for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+    };
+    const { fixture, el, pop } = setup();
+    try {
+      let left = 40;
+      fixture.componentInstance.end.set(true);
+      fixture.detectChanges();
+      mockLayout(pop, 390, () => new DOMRect(left, 40, 160, 80));
+      vi.spyOn(pop.parentElement!, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(left + 136, 16, 24, 24),
+      );
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      await frames();
+      expect(pop.style.right).toBe('');
+      left = -3;
+      await frames();
+      expect(pop.style.right).toBe('-3px');
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+      left = -20;
+      await frames();
+      expect(pop.style.right).toBe('');
+    } finally {
+      el.remove();
+    }
+  });
+
   it('keeps a start-aligned panel inside the end edge', () => {
     const { fixture, el, pop } = setup();
     try {

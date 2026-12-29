@@ -99,3 +99,31 @@ describe('BxAppHeader (F-064-T02)', () => {
     expect(el.querySelector('nav')!.getAttribute('aria-label')).toBe('Navigazione principale');
   });
 });
+
+@Component({
+  imports: [BxAppHeader],
+  template: `
+    <bx-app-header [brand]="{ id: 'home', label: 'Relay', href: '/' }" [links]="links">
+      <p bxAppHeaderStatus>Live</p>
+      <button type="button">Display</button>
+    </bx-app-header>
+  `,
+})
+class PlacesHost {
+  readonly links = [{ id: 'log', label: 'Log', href: '/log' }];
+}
+
+describe('bx-app-header places (F-105)', () => {
+  it("shows the host's status after the brand and its controls after the links, inside the banner", async () => {
+    const fixture = TestBed.createComponent(PlacesHost);
+    await fixture.whenStable();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('header')!;
+    expect([...bar.querySelectorAll('a, p, button')].map((e) => e.textContent?.trim())).toEqual([
+      'Relay',
+      'Live',
+      'Log',
+      'Display',
+    ]);
+    expect(bar.querySelector('nav')!.querySelector('p, button')).toBeNull();
+  });
+});
