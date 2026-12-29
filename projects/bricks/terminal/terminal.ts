@@ -6,9 +6,10 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import type { FitAddon } from '@xterm/addon-fit';
-import type { ITheme, Terminal } from '@xterm/xterm';
+import type { IMarker, ITheme, Terminal } from '@xterm/xterm';
 import { sendTypedText } from './typed-text';
 
 /** A terminal's size in character cells. */
@@ -40,7 +41,13 @@ const THEME_TOKENS: Readonly<Partial<Record<keyof ITheme, string>>> = {
   brightMagenta: '--bx-terminal-bright-magenta',
   brightCyan: '--bx-terminal-bright-cyan',
   brightWhite: '--bx-terminal-bright-white',
+  scrollbarSliderBackground: '--bx-scrollbar-thumb',
+  scrollbarSliderHoverBackground: '--bx-terminal-fg',
+  scrollbarSliderActiveBackground: '--bx-terminal-fg',
 };
+
+/** F-037-T03: the lines kept above the screen; the emulator's own 1,000 lose the start of a long conversation. */
+const KEPT_LINES = 10_000;
 
 /** Each token resolved to a colour the emulator reads (`rgb(…)`), through a probe inside `host`. */
 function themeFrom(host: HTMLElement): ITheme {
@@ -60,12 +67,16 @@ function themeFrom(host: HTMLElement): ITheme {
  * A themed terminal view (F-037-T01) wrapping the xterm.js emulator: the host writes the output (`write`, text or
  * bytes); typed keys (`key`), pastes (`pasted`) and the size in cells (`resized`) go out. No socket, HTTP or storage
  * inside. Colours, font and cursor come from the `--bx-terminal-*` tokens; it refits to its box on resize; named by
- * `label`, with the emulator's screen-reader mode on.
+ * `label`, with the emulator's screen-reader mode on. It keeps 10,000 lines, shows its scroll bar while there is
+ * something to scroll, and goes to the lines that the host marks (F-037-T03).
  */
 @Component({
   selector: 'bx-terminal',
   host: { role: 'group', '[attr.aria-label]': 'label()' },
-  template: `<div class="bx-terminal-screen"></div>`,
+  template: `
+    <div class="bx-terminal-screen"></div>
+    <span class="bx-sr-only" role="status">{{ said() }}</span>
+  `,
   styles: `
     :host {
       display: block;
@@ -109,6 +120,10 @@ export class BxTerminal {
    */
   private readonly ready: Promise<{ term: Terminal; fit: FitAddon } | null>;
   private term: Terminal | null = null;
+  /** F-037-T03: the marked lines; the emulator moves them with their lines. */
+  private marks: IMarker[] = [];
+  /** The marked line gone to, for a screen reader. */
+  protected readonly said = signal('');
 
   constructor() {
     let observer: ResizeObserver | undefined;
@@ -125,6 +140,7 @@ export class BxTerminal {
         screenReaderMode: true,
         cursorBlink: false,
         fontSize: 13,
+        scrollback: KEPT_LINES,
         theme: themeFrom(this.host),
         fontFamily: getComputedStyle(this.host).getPropertyValue('--bx-terminal-font').trim(),
       });
@@ -146,6 +162,12 @@ export class BxTerminal {
         { capture: true },
       );
       this.term = term;
+      // The emulator does not say outside when it has something to scroll: styles/terminal.css shows the bar by this.
+      const scrolls = () =>
+        this.host.classList.toggle('bx-terminal-scrolls', term.buffer.active.baseY > 0);
+      term.onWriteParsed(scrolls);
+      term.onResize(scrolls);
+      term.buffer.onBufferChange(scrolls);
       const refit = () => {
         try {
           fit.fit();
@@ -173,6 +195,7 @@ export class BxTerminal {
       observer?.disconnect();
       themeWatch?.disconnect();
       this.term?.dispose();
+      this.term = null;
     });
   }
 
@@ -199,6 +222,53 @@ export class BxTerminal {
     for (let i = 0; i < buffer.length; i++)
       out.push(buffer.getLine(i)?.translateToString(true) ?? '');
     return out;
+  }
+
+  /**
+   * F-037-T03: leaves a mark on the line of the cursor (after `await write(…)`, the line written last), on its
+   * first row when it takes several. False without one: the emulator is not there, or a program draws the whole
+   * screen itself and nothing scrolls. A mark goes with its line.
+   */
+  mark(): boolean {
+    const term = this.term;
+    if (!term || term.buffer.active.type === 'alternate') return false;
+    const { baseY, cursorY } = term.buffer.active;
+    let row = baseY + cursorY;
+    while (term.buffer.active.getLine(row)?.isWrapped) row--;
+    if (this.marks.some((mark) => mark.line === row)) return true;
+    const mark = term.registerMarker(row - baseY - cursorY);
+    this.marks.push(mark);
+    mark.onDispose(() => (this.marks = this.marks.filter((kept) => kept !== mark)));
+    return true;
+  }
+
+  /** Scrolls up to the nearest mark above the shown lines, and says its line to a screen reader; false without one. */
+  previousMark(): boolean {
+    return this.goTo((at, shown) => at < shown, -1);
+  }
+
+  /** Scrolls down to the nearest mark that is not at the top yet; false without one. The last screen shows all of its marks. */
+  nextMark(): boolean {
+    return this.goTo((at, shown) => at > shown, 0);
+  }
+
+  /** Goes to the mark at `index` of those whose place, the first line shown there, `fits` the present one. */
+  private goTo(fits: (at: number, shown: number) => boolean, index: number): boolean {
+    const term = this.term;
+    if (!term) return false;
+    const { baseY, viewportY } = term.buffer.active;
+    const mark = this.marks
+      .filter(({ line }) => fits(Math.min(line, baseY), viewportY))
+      .sort((a, b) => a.line - b.line)
+      .at(index);
+    if (!mark) return false;
+    term.scrollToLine(Math.min(mark.line, baseY));
+    let text = term.buffer.active.getLine(mark.line)?.translateToString(true) ?? '';
+    for (let row = mark.line + 1; term.buffer.active.getLine(row)?.isWrapped; row++)
+      text += term.buffer.active.getLine(row)!.translateToString(true);
+    // The same words again are news only when the text changes.
+    this.said.update((was) => (was === text ? `${text}\u00a0` : text));
+    return true;
   }
 
   /** Moves focus into the terminal. */

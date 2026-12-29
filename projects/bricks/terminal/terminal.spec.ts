@@ -233,4 +233,72 @@ describe('BxTerminal (F-037-T01)', () => {
     style.remove();
     f.nativeElement.remove();
   });
+
+  /** So many lines of output. */
+  const output = (count: number) => 'line\r\n'.repeat(count);
+
+  it('keeps 10,000 lines above the screen, and says when there is something to scroll (F-037-T03)', async () => {
+    const { f, el, host } = await setup();
+    const box = el.querySelector('bx-terminal')!;
+    await host.terminal().resize(80, 24);
+    await host.terminal().write(output(23));
+    expect(box.classList).not.toContain('bx-terminal-scrolls');
+    await host.terminal().write(output(1));
+    expect(box.classList).toContain('bx-terminal-scrolls');
+    await host.terminal().write(output(11_000));
+    expect(host.terminal().lines()).toHaveLength(10_024);
+    // A program that draws the whole screen itself has nothing above it.
+    await host.terminal().write('\x1b[?1049h');
+    expect(box.classList).not.toContain('bx-terminal-scrolls');
+    await host.terminal().write('\x1b[?1049l');
+    expect(box.classList).toContain('bx-terminal-scrolls');
+    f.nativeElement.remove();
+  });
+
+  it('drops a mark with its line, takes one a line, and none where nothing scrolls (F-037-T03)', async () => {
+    const { f, host } = await setup();
+    const terminal = host.terminal();
+    const marks = () => (terminal as unknown as { marks: unknown[] }).marks.length;
+    expect(terminal.previousMark()).toBe(false);
+    expect(terminal.nextMark()).toBe(false);
+    expect(terminal.mark()).toBe(true);
+    expect(terminal.mark()).toBe(true);
+    expect(marks()).toBe(1);
+    await terminal.write('\x1b[?1049h');
+    expect(terminal.mark()).toBe(false);
+    await terminal.write('\x1b[?1049l');
+    await terminal.write(output(10_100));
+    expect(marks()).toBe(0);
+    expect(terminal.previousMark()).toBe(false);
+    f.nativeElement.remove();
+  });
+
+  it('marks the first row of a line that takes several, and says the whole line, again too (F-037-T03)', async () => {
+    const { f, el, host } = await setup();
+    const terminal = host.terminal();
+    await terminal.resize(20, 5);
+    await terminal.write('$ a question that takes three rows here');
+    terminal.mark();
+    await terminal.write('\r\n' + output(10));
+    const said = async () => {
+      expect(terminal.previousMark()).toBe(true);
+      await f.whenStable();
+      return el.querySelector('bx-terminal > [role="status"]')!.textContent;
+    };
+    const first = await said();
+    expect(first).toBe('$ a question that takes three rows here');
+    // jsdom draws nothing, so nothing scrolled: the same mark again, which a screen reader must still hear.
+    expect(await said()).not.toBe(first);
+    f.nativeElement.remove();
+  });
+
+  it('a mark before the emulator loads, or after the terminal is gone, is none (F-037-T03)', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const terminal = f.componentInstance.terminal();
+    expect(terminal.mark()).toBe(false);
+    f.destroy();
+    expect(terminal.mark()).toBe(false);
+    expect(terminal.nextMark()).toBe(false);
+  });
 });
