@@ -159,6 +159,44 @@ describe('BxTerminal (F-037-T01)', () => {
     f.nativeElement.remove();
   });
 
+  it('Return with Shift starts a new line and does not send the text; plain Return and a composition stay (B-144)', async () => {
+    const { f, el, host } = await setup();
+    const input = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    const press = (init: KeyboardEventInit) => {
+      const ev = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        keyCode: 13,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      input.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    };
+    // As a terminal set up for Claude Code sends it; a shell's line editor takes it as a new line too.
+    expect(press({ shiftKey: true })).toBe(true);
+    expect(host.keys).toEqual(['\x1b\r']);
+    input.dispatchEvent(
+      new KeyboardEvent('keypress', {
+        key: 'Enter',
+        charCode: 13,
+        keyCode: 13,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    input.dispatchEvent(
+      new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, shiftKey: true, bubbles: true }),
+    );
+    press({});
+    expect(host.keys).toEqual(['\x1b\r', '\r']);
+    // Shift with another modifier, and a Return that ends a composition, stay the emulator's.
+    host.keys.length = 0;
+    press({ shiftKey: true, isComposing: true, keyCode: 229 });
+    expect(host.keys).toEqual([]);
+    f.nativeElement.remove();
+  });
+
   it('a resize emits the new size in columns and rows', async () => {
     const { f, host } = await setup();
     await host.terminal().resize(100, 30);
