@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-037-T03",
+  "parent": "F-037",
+  "title": "bx-terminal shows its scroll bar all the time, keeps 10,000 lines, and can mark a line and go to it",
+  "goal": "A long conversation in a terminal can be scrolled and searched by its marks",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-29, in NERV: \"there is no vert scorll bar\". xterm.js 6 shows its bar only while the pointer moves over it, and keeps 1,000 lines",
+    "The bar is visible whenever there is something to scroll, in every theme, with the theme's own colours, and never over the text",
+    "mark() leaves a mark on the present line, previousMark() and nextMark() scroll to one and answer false at the ends; a mark whose line is gone is dropped",
+    "Memory measured with 10,000 full lines, and the number chosen from that",
+    "Specs committed failing first; the catalogue shows a long output; a changelog fragment"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/bricks/styles/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-037.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 2
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 799,
+      "note": "planned"
+    }
+  ],
+  "category": "code"
+}
