@@ -210,5 +210,83 @@
       "by": "text",
       "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
     }
+  },
+  "procedures": {
+    "e8445e37": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "4dcc90e3": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "017dac3e": {
+      "by": "text",
+      "why": "says why Bricks lacks a tool"
+    },
+    "fef87844": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "7261089d": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "322da2d5": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    },
+    "f5a1e3b8": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "a8e56d55": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "3d8620a2": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b704ac4f": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "ee21774a": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "1c1ab7af": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "9385034b": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b07704dc": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "5af9ebd5": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "984492d3": {
+      "by": "judgement",
+      "who": "the pull request reviewer"
+    },
+    "01127318": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "ff2ad6fd": {
+      "by": "judgement",
+      "who": "the releasing agent"
+    },
+    "b0cb0568": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    }
   }
 }
