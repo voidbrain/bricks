@@ -2,7 +2,7 @@
 // B-084-T10: writes one CI shard of a spec file's browser tests as a Playwright --test-list, the tests dealt in turn.
 // Playwright's own --shard cuts the list into blocks of neighbours, and neighbours cost alike: its shards took 5.5 to
 // 16.4 min. Refuses to go on when Playwright reads back another set of tests than the one dealt.
-// Usage: node tools/deal-tests.mjs <shard> <shards> <spec file> <output file>
+// Usage: node tools/deal-tests.mjs <shard> <shards> <output file> <spec file or spec:line>…
 import { execFileSync } from 'node:child_process';
 import { realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ export function deal(tests, shard, shards) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [shard, shards, spec, out] = process.argv.slice(2);
+  const [shard, shards, out, ...specs] = process.argv.slice(2);
   const list = (...args) =>
     listed(
       execFileSync('npx', ['playwright', 'test', '--list', '--reporter=list', ...args], {
@@ -36,9 +36,9 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
         maxBuffer: 64 * 1024 * 1024,
       }),
     );
-  const own = deal(list(spec), Number(shard), Number(shards));
+  const own = deal(list(...specs), Number(shard), Number(shards));
   writeFileSync(out, own.join('\n') + '\n');
   if (list('--test-list', out).join('\n') !== own.join('\n'))
     throw Error(`Playwright reads other tests from ${out} than the ${own.length} dealt`);
-  console.log(`Shard ${shard} of ${shards}: ${own.length} tests of ${spec}`);
+  console.log(`Shard ${shard} of ${shards}: ${own.length} tests of ${specs.length > 1 ? `${specs.length} chosen lines` : specs[0]}`);
 }

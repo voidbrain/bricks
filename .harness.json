@@ -92,7 +92,7 @@
     "tools/merge-when-green.mjs": {
       "from": "core/tools/merge-when-green.mjs",
       "base": "14.15.0",
-      "why": "B-084-T28: a records-only PR lands in the code train that is ready with it (byKind), because Bricks has no plan that selects tests by group: landed first, it leaves main with a tree no full run passed and main runs every browser job (F-159-T01 keeps the two kinds apart). Back to copied once Harness does so where verification.level is records or absent."
+      "why": "B-084-T28: a records-only PR lands in the code train that is ready with it (byKind): landed first, it leaves main with a tree no full run passed and main runs every browser job (F-159-T01 keeps the two kinds apart). Since B-084-T08 Bricks selects tests by group, so this holds at every verification.level: a train always runs everything. Back to copied once Harness lets a project choose this."
     }
   },
   "freshness": {
@@ -299,9 +299,16 @@
   },
   "verification": {
     "enabled": true,
-    "level": "records",
-    "records": ["docs/work/**", "docs/archive/**", "docs/audits/**", "docs/BACKLOG.md"],
-    "notRecords": []
+    "level": "groups",
+    "workflow": "ci.yml",
+    "fullJob": "full-suite",
+    "days": 7,
+    "prs": 10,
+    "historyLimit": 30,
+    "risk": [".github/**", "tools/**", "package*.json", "angular.json", "playwright.config.ts", "tsconfig*.json", "projects/bricks/styles/**"],
+    "sources": ["projects/**", "e2e/**"],
+    "documentation": ["docs/work/**/*.md", "docs/work/**/*.json", "docs/archive/**/*.md", "docs/audits/**/*.md", "docs/BACKLOG.md"],
+    "groups": [{ "id": "code", "paths": ["projects/**", "e2e/**"] }]
   },
   "workItems": {
     "enabled": true,
