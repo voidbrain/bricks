@@ -12,7 +12,8 @@
     "A read-only board lets a finger scroll the page over it; an editable board keeps its own drag",
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings is saved or named in the step."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings is saved or named in the step.",
+    "2026-12-29, verified on main: items 1-4 are met (wiring-board.spec.ts:222, :231, :246; e2e/wiring-drawing.spec.ts:28, :73; headingLevel input at wiring-board.ts:842; touch-action pan-y at :588). Left: a person must look at the catalogue's wiring board beside the approved Blueprints drawings (docs/design/wiring/) and save or name the side-by-side picture; no browser runs in a job."
   ],
   "dependsOn": [],
   "resources": [
