@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-092-T02",
+  "parent": "B-092",
+  "title": "The editor's inner copy of the library is replaced by the fixed version before every build",
+  "goal": "What the pages load is the fixed version, without waiting for the editor to bring it",
+  "status": "implemented",
+  "acceptance": [
+    "A script puts the project's own version in the place of the copy inside the editor; build, start, test and coverage run it first, and it stops when either file has another form",
+    "The build is refused when a built file carries another version, or when none can be seen; tools/editor-library.test.mjs shows each case",
+    "The script is in the package (tools/editor-library.mjs), so that a project that shows the editor uses it instead of a copy",
+    "The override alone was refused on 2026-12-22 because the old code would still run: here the build itself is read",
+    "It goes when a monaco-editor release brings 3.5.0 or newer by itself"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package.json",
+    "projects/bricks/tools/editor-library.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2026-12-29.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 773,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
