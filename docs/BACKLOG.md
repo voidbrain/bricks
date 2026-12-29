@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 160.5 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 159.5 h agent + 0.5 h owner across 156 open steps of 39 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -6373,9 +6373,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-125-T01 — The test run removes the temporary folders it makes (Planned).
+💻 **→** Next: B-125-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -6387,8 +6387,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-125-t01"></a>B-125-T01 — The test run removes the temporary folders it makes | — | 0 h | 0.5 h | Planned | maintenance | [PR #651](https://github.com/voidbrain/bricks/pull/651) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-125-t01"></a>B-125-T01 — The test run removes the temporary folders it makes | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #651](https://github.com/voidbrain/bricks/pull/651) recorded; [PR #760](https://github.com/voidbrain/bricks/pull/760) opened by NERV from coding/b-125-t01-2e3e4386 |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -6397,12 +6397,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-125-T01: [PR #651](https://github.com/voidbrain/bricks/pull/651) recorded. — |
+| PR / evidence | Steps: B-125-T01: [PR #651](https://github.com/voidbrain/bricks/pull/651) recorded; [PR #760](https://github.com/voidbrain/bricks/pull/760) opened by NERV from coding/b-125-t01-2e3e4386. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
 | Verification | Pending |
-| Reviewed | 2026-12-23 |
+| Reviewed | 2026-12-28 |
 
 </details>
 
@@ -6538,9 +6538,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-139-T01 — Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs (Planned).
+💻 **→** Next: B-139-T01 — Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -6552,8 +6552,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs | — | 0 h | 0.5 h | Planned | maintenance | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #761](https://github.com/voidbrain/bricks/pull/761) opened by NERV from coding/b-139-t01-0678dd79 |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -6562,7 +6562,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-139-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded. — |
+| PR / evidence | Steps: B-139-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #761](https://github.com/voidbrain/bricks/pull/761) opened by NERV from coding/b-139-t01-0678dd79. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
