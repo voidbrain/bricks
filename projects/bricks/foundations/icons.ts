@@ -20,6 +20,8 @@ export const ICONS = {
   // F-095-T03: a window of bx-window-layout fills the area, and comes back; `minus` minimizes it.
   maximize: ['M5 5h14v14H5z'],
   restore: ['M5 9h10v10H5z', 'M9 9V5h10v10h-4'],
+  // F-105: NERV's page header reads its data again.
+  refresh: ['M20 11a8 8 0 1 0-2.3 6.7', 'M20 5v6h-6'],
   search: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4'],
   info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5', 'M12 8h.01'],
   warning: ['M12 3L2 20h20z', 'M12 10v4', 'M12 17h.01'],
