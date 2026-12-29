@@ -73,6 +73,92 @@ describe('BxTerminal (F-037-T01)', () => {
     f.nativeElement.remove();
   });
 
+  /** A key that the system's text input handles (keyCode 229), and the change it makes in the hidden field. */
+  function systemKey(input: HTMLTextAreaElement): void {
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Process',
+        keyCode: 229,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }
+  function edit(input: HTMLTextAreaElement, value: string, inputType = 'insertText'): boolean {
+    const about = { inputType, bubbles: true, composed: true };
+    if (!input.dispatchEvent(new InputEvent('beforeinput', { ...about, cancelable: true })))
+      return false;
+    input.value = value;
+    input.setSelectionRange(value.length, value.length);
+    input.dispatchEvent(new InputEvent('input', about));
+    return true;
+  }
+  const settled = () => new Promise((r) => setTimeout(r, 5));
+
+  it('sends each key of the system text input once, however fast they come (B-144)', async () => {
+    const { f, el, host } = await setup();
+    const input = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    let line = '';
+    for (const letter of 'nothing') {
+      systemKey(input);
+      edit(input, (line += letter));
+    }
+    await settled();
+    expect(host.keys.join('')).toBe('nothing');
+    f.nativeElement.remove();
+  });
+
+  it('sends only what a correction changes, never the whole line again (B-144)', async () => {
+    const { f, el, host } = await setup();
+    const input = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    systemKey(input);
+    edit(input, 'if i change pagr');
+    systemKey(input);
+    edit(input, 'if i change page and');
+    systemKey(input);
+    edit(input, 'if i change page an');
+    await settled();
+    expect(host.keys.join('')).toBe('if i change pagr\x7fe and\x7f');
+    f.nativeElement.remove();
+  });
+
+  it('lets no automatic correction change a typed line, and offers none (B-144)', async () => {
+    const { f, el, host } = await setup();
+    const input = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    systemKey(input);
+    edit(input, 'teh');
+    expect(edit(input, 'the', 'insertReplacementText')).toBe(false);
+    expect(input.getAttribute('writingsuggestions')).toBe('false');
+    await settled();
+    expect(host.keys.join('')).toBe('teh');
+    f.nativeElement.remove();
+  });
+
+  it('sends a key that the emulator reads itself, and a composed letter, once (B-144)', async () => {
+    const { f, el, host } = await setup();
+    const input = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', keyCode: 65, bubbles: true }));
+    edit(input, 'a');
+    systemKey(input);
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    input.dispatchEvent(new CompositionEvent('compositionupdate', { data: 'è', bubbles: true }));
+    input.value = 'aè';
+    input.dispatchEvent(
+      new InputEvent('input', {
+        inputType: 'insertCompositionText',
+        isComposing: true,
+        bubbles: true,
+      }),
+    );
+    input.dispatchEvent(new CompositionEvent('compositionend', { data: 'è', bubbles: true }));
+    await settled();
+    systemKey(input);
+    edit(input, 'aèb');
+    await settled();
+    expect(host.keys.join('')).toBe('aèb');
+    f.nativeElement.remove();
+  });
+
   it('a resize emits the new size in columns and rows', async () => {
     const { f, host } = await setup();
     await host.terminal().resize(100, 30);
