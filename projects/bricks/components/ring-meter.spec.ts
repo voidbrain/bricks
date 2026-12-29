@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BxRingMeter } from './ring-meter';
+import { BxRingMeter, BxRingStack } from './ring-meter';
 
 // F-026-T01: a small ring meter for a header line (nerv:F-170-T06, "small donut for each metric").
 @Component({
@@ -69,5 +69,32 @@ describe('bx-ring-meter', () => {
     expect(m.querySelector('.bx-ring-meter-track')).not.toBeNull();
     expect(m.getAttribute('aria-valuetext')).toBe('unknown');
     expect(m.getAttribute('data-size')).toBe('sm');
+  });
+});
+
+@Component({
+  imports: [BxRingMeter, BxRingStack],
+  template: `
+    <bx-ring-stack>
+      <bx-ring-meter label="Session 97% used" [value]="97" tone="danger" />
+      <bx-ring-meter label="Week 26% used" [value]="26" size="inner" />
+    </bx-ring-stack>
+  `,
+})
+class StackHost {}
+
+describe('bx-ring-stack', () => {
+  it('holds two meters, each still named and read by itself, the second drawn inside the first', async () => {
+    const fixture = TestBed.createComponent(StackHost);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const meters = [...el.querySelectorAll('bx-ring-stack > [role="meter"]')];
+    expect(meters.map((m) => m.getAttribute('aria-label'))).toEqual([
+      'Session 97% used',
+      'Week 26% used',
+    ]);
+    expect(meters.map((m) => m.getAttribute('data-size'))).toEqual(['md', 'inner']);
+    expect(meters.map((m) => m.getAttribute('aria-valuenow'))).toEqual(['97', '26']);
+    expect(el.querySelector('bx-ring-stack')!.hasAttribute('role')).toBe(false);
   });
 });

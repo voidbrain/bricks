@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "B-144-T02",
+  "parent": "B-144",
+  "title": "Return with Shift starts a new line in the terminal",
+  "goal": "In a program that takes several lines, Return with Shift starts a new line instead of sending the text",
+  "status": "implemented",
+  "acceptance": [
+    "Owner of NERV, 2026-12-29: Shift and Return did not start a new line in NERV's web terminal",
+    "Failing test first in projects/bricks/terminal/terminal.spec.ts: Return with Shift sends ESC and Return once; plain Return and a composition stay as they were",
+    "e2e/terminal-typing.spec.ts presses it in Chrome: the text is not sent",
+    "2026-12-29, implemented (projects/bricks/terminal/typed-text.ts). Left: CI, a review by someone who did not build it, and the owner's own try"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/terminal/**",
+    "e2e/terminal-typing.spec.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 767,
+      "train": 769,
+      "commit": "cad30cd3857f2d82a99e6ee21f973183bedc48cb"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 767,
+      "note": "built"
+    }
+  ]
+}
