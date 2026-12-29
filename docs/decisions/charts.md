@@ -4,7 +4,7 @@ Owner decision, 2026-11-27 ~00:10 CET, in chat ("ok" to the recommendation): **p
 
 ## Why
 
-- No new dependency: bricks keeps Angular as its only runtime dependency.
+- No new dependency: bricks keeps Angular as its only runtime dependency (when an outside library may enter at all: [outside libraries](outside-libraries.md)).
 - Theme tokens and light/dark are exact: series colours and axes come from `bx` tokens, never a library's own palette.
 - Accessibility stays under our control: a text alternative (role img with a summary), a data table, keyboard focus on points or bars, meaning never by colour alone, reduced motion.
 - It matches Grover's hand-made SVG chart (`apps/client/src/app/plant/plant-chart.ts`), which is the reference.

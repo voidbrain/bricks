@@ -19,7 +19,7 @@
   "id": "F-103-T07",
   "title": "A decision page for outside libraries in Bricks",
   "goal": "A decision page for outside libraries in Bricks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Acceptance: one page says when an outside library may enter (own entry point, optional, loaded late), names the three that did and what was rejected; the charts and work graph pages link to it.",
     "Why: finding 1. The next request for a library has no rule to be measured against.",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29 at agent speed.",
     "reviewed": "2026-12-29",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": []
 }
