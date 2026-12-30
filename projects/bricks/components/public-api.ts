@@ -72,6 +72,7 @@ export * from './file-drop';
 export * from './file-button';
 export * from './photo-strip';
 export * from './mock-compare';
+export * from './document-view';
 export * from './sparkline';
 export * from './usage-meter';
 export * from './window-layout';
