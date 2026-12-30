@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 47 | 15 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 47 | 93 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -4630,6 +4630,2814 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-29 |
 | Verification | Pending |
 | Reviewed | 2026-12-29 |
+
+</details>
+
+---
+
+### B-015
+
+**bx-search-popover: an open popover with no result leaves the combobox expanded without aria-controls**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #202 and #358 merged on green CI; the combobox names what it opens in every state, also with no result. Test: projects/bricks/components/search-popover.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-09 by 𖣂 NERV:F-169-T14 (Workshop search on bx-search-popover, 0.18.0): typing opens the popover at once; while the app's results are on their way, or when nothing matches, the popover shows its empty text, the input has `aria-expanded="true"` and no `aria-controls` (it is set only when options exist). axe reports `aria-required-attr` (critical) on `.bx-sp-input`. |
+| **Reproduce** | Type one character in a bx-search-popover whose `results` is empty and run axe on it: `aria-required-attr` on `.bx-sp-input`, "Required ARIA attribute not present: aria-controls". |
+| **Check** | `B-015-T01`: the combobox is axe-clean in every state: open with no result (aria-controls names the popup that holds the empty text, or aria-expanded stays false until options exist); a catalogue test with axe that fails first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #202 and #358 merged on green CI; the combobox names what it opens in every state, also with no result. Test: projects/bricks/components/search-popover.spec.ts. 2026-12-09: recorded from 𖣂 NERV:F-169-T14 (Queue B batch 7); NERV closes the popover before its page axe passes meanwhile. `B-015-T01` next. 2026-12-14: `B-015-T01` fix: open with no result, `aria-controls` names the popup that holds the empty text; with results it names the listbox. Unit tests and a catalogue axe test (closed, no result, results; every theme) added; the browser test runs in CI only. PR / evidence: [#202](https://github.com/voidbrain/bricks/pull/202)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-016
+
+**Component parts use generic class names (panel, tab, tablist) that a host page's global CSS can reach**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #205, #415, #504 and #505 merged on green CI; every inner class has its component's bx- name, and a page rule on .panel or .tab reaches none. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, 𖣂 NERV B-291: `bx-tabs` names its tab panel `class="panel"`; NERV's global `.panel` rules (border, background, radius) reached it, so a frame appeared under the tabs and the rows touched it (Machines · mesh, Pilots, Skills). Emulated encapsulation keeps a component's styles in, not a host's global styles out; a generic name invites the collision in every project. NERV fixed its side by narrowing its rules. |
+| **Reproduce** | In the catalogue, add a page-level rule `.panel { border: 1px solid red }`: the tab panel of `bx-tabs` shows the red border. |
+| **Check** | `B-016-T01`: every component's internal class names carry the `bx-` prefix of their component (for example `bx-tabs-panel`, `bx-tabs-tab`), so a host's generic global rules cannot reach them; a spec or browser test with a hostile page rule fails first; no public selector or token changes (a patch release), CHANGELOG says so. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #205, #415, #504 and #505 merged on green CI; every inner class has its component's bx- name, and a page rule on .panel or .tab reaches none. Test: e2e/catalogue.spec.ts. 2026-12-09: recorded from 𖣂 NERV B-291. PR / evidence: Recorded in [#205](https://github.com/voidbrain/bricks/pull/205) 2026-12-15: owner approved B-016-T01 for all components: "ok anyway" (owner answer 2026-12-15, chat). 2026-12-18: B-016-T01 implemented in [#505](https://github.com/voidbrain/bricks/pull/505), the whole sweep in one PR (owner: "all in one job"): every class inside a component template, and the state classes a component sets on its host, is `bx-<component>-<part>`; the charts share `bx-chart-`. A browser test with a hostile page rule (`.panel`, `.tab`, `.row`, `.head` and more) checks every Bricks-drawn element in the catalogue; it failed on main. Not checked here: the full browser suite (CI runs it). 𖣂 NERV's `::ng-deep` rules on old names (`bx-card .head`, `bx-card .title` in `river-view.ts`) move when NERV adopts the release.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-017
+
+**Sunburst: after a click zooms in, the hover readout sticks on the ring that was under the mouse; a long legend label wraps centred and breaks its value**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #208, #361 and #412 merged on green CI; the readout clears on zoom and on leaving, and a long legend label wraps with its value whole. Test: projects/bricks/components/sunburst-chart.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV owner 2026-12-09 (screenshot of NERV's Summary, "Hours left by project, area and record"): "when i click hobo in sunburst the area i'm on with mouse triggers dynamic label 'hobo > Places, trips...' that freezes. if i hover label it disappear and then label still working on hover of areas". Likely cause: the zoom redraws the arcs (tracked by index), so the arc under the pointer is replaced and its `mouseleave` never fires; `roving.hovered` keeps the old index and `activeReadout` shows it until another enter or leave. The same screenshot: the legend row "Later: multi-user, self-hosted routing, Google place data" wraps centred and its value breaks as "10.7 / %". |
+| **Reproduce** | Catalogue sunburst: click a top-level slice with the pointer resting on it after the zoom; move the pointer off the chart: the readout keeps the old path. Give a legend item a label longer than the legend width. |
+| **Check** | `B-017-T01`: a failing spec first: after a zoom (click or Enter) the hovered state clears, and leaving the chart's drawing area clears it too (one leave handler on the drawing, not only per arc); a long legend label wraps left-aligned under its swatch and the value (h · %) never breaks inside itself; the readout's reserved height (B-008) holds; axe; every theme; a patch release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #208, #361 and #412 merged on green CI; the readout clears on zoom and on leaving, and a long legend label wraps with its value whole. Test: projects/bricks/components/sunburst-chart.spec.ts. 2026-12-15: B-017-T01 ships in the 0.34.1 release (patch, fixes only). 2026-12-09: recorded from the 𖣂 NERV owner's report. 2026-12-14: B-017-T01 implemented in [#361](https://github.com/voidbrain/bricks/pull/361) (a NERV API job started it; a steward found the cause): the frozen readout was the focused arc, not a stale hover. A zoom already resets the hover (the model changes), but the click moved focus to the first new arc and focus wins over hover in the readout, so it showed that arc's path ("hobo › Places, trips…") until focus left. A pointer zoom now focuses the centre; a pointer zoom out keeps focus there; one `mouseleave` on the svg clears the hover; `.legend-btn` text starts aligned and `.legend-detail` never wraps (`chart-base.ts`). Specs in `sunburst-chart.spec.ts` fail on main. Not checked here: the browser suite (axe, every theme, the B-008 reserved readout height) runs in CI; the patch release follows the release procedure.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-018
+
+**AGENTS.md lists three themes and no live entry point, and its contract rule forbids the additive component ids the changelog ships**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #379 merged on green CI; the themes, the live entry point and the rule on contract versions match main. No test: the fault was in the words of a page, which no test reads.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-E; FD-2 of 2026-12-02 still open): AGENTS.md "Architecture" names the themes "base, plain, eva" while `themes.ts:6` has four (`simple` too) and leaves out the `live` entry point; AGENTS.md:13 and docs/agents/areas.md:23 say any change to the surface contract is a new version, while AGENTS.md:24 ("A surface") and the changelog (0.7.0 on, "the surface contract stays version 1 (additive component id)") add component ids to version 1: twelve ids today, seven added since the last audit, none of the first five schemas edited. |
+| **Reproduce** | Read AGENTS.md lines 5, 13 and 24 against `projects/bricks/themes/themes.ts:6`, `projects/bricks/package.json` exports and `surface.ts` `REGISTERED_COMPONENTS`. |
+| **Check** | `B-018-T01`: AGENTS.md lists the four themes and the `live` entry point; AGENTS.md and areas.md say that a new component id with its own schema stays version 1 and that editing an existing schema is a new version; rule review (docs/agents/rule-review.md) for the AGENTS change. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #379 merged on green CI; the themes, the live entry point and the rule on contract versions match main. No test: the fault was in the words of a page, which no test reads. 2026-12-14 full audit (FD-I): the paths `surfaces/surface.ts` in AGENTS.md:8, :13 and areas.md:22 are stale (the file is `contract/surface.ts`); added to B-018-T01. Still open and unchanged since 2026-12-09. 2026-12-09: recorded by the full audit. 2026-12-14: fixed in [#379](https://github.com/voidbrain/bricks/pull/379). PR / evidence: Recorded in [#210](https://github.com/voidbrain/bricks/pull/210) (full audit 2026-12-09) Audit 2026-12-14: [PR #378](https://github.com/voidbrain/bricks/pull/378)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-019
+
+**The root package.json version stays 0.5.0 while the library is at 0.19.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #379 merged on green CI; the root manifest says it is not versioned, and a test refuses another version. Test: tools/root-manifest.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-F; FD-5 of 2026-12-02 still open): `package.json:3` says 0.5.0, `projects/bricks/package.json` says 0.19.0; F-005-T02 (the release procedure) closed without deciding it. Nothing reads the root version, but a reader of the root manifest sees a version that was never current after 0.5.0. |
+| **Reproduce** | `node -p "require('./package.json').version"` beside the library manifest. |
+| **Check** | `B-019-T01`: the root manifest either follows each release (the release procedure in docs/agents/areas.md bumps both, with a test in `tools/` that fails on a mismatch) or says it is not versioned (`"private": true` with version 0.0.0 and a note); the choice in the record. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #379 merged on green CI; the root manifest says it is not versioned, and a test refuses another version. Test: tools/root-manifest.test.mjs. 2026-12-09: recorded by the full audit. 2026-12-14: decided by the release procedure (docs/agents/areas.md already says the root version is not a release version): the root `package.json` stays private with version 0.0.0 (the record's second option; no version at all broke `npm sbom` in CI with EINVALIDPURLTYPE); `tools/root-manifest.test.mjs` fails if another version returns or the SBOM step breaks. [#379](https://github.com/voidbrain/bricks/pull/379) PR / evidence: Recorded in [#210](https://github.com/voidbrain/bricks/pull/210) (full audit 2026-12-09)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-020
+
+**The catalogue's initial bundle is 588 kB, over its 500 kB warning budget**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #532 merged on green CI; the first load is far under its budget and the build gives no budget warning. Test: tools/components-public-api.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-G): `npm run build` exit 0 with "bundle initial exceeded maximum budget. Budget 500.00 kB was not met by 87.95 kB with a total of 587.95 kB"; on 2026-12-02 it was 358.82 kB. The catalogue loads every component and sample eagerly, and fifteen components arrived since. The library's own entry points are not measured by this budget. |
+| **Reproduce** | `npm run build` in Bricks. |
+| **Check** | `B-020-T01`: the cause measured (which chunks grew); the catalogue loads its pages lazily or the budget is raised with the reason written beside it in `angular.json`; the build prints no budget warning; the browser suite passes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #210 and #532 merged on green CI; the first load is far under its budget and the build gives no budget warning. Test: tools/components-public-api.test.mjs. 2026-12-21: 2026-12-21 full audit (FD-V): npm run build on eaaf892e shows the catalogue initial total at 212.16 kB, under the 500 kB budget; #532 merged 2026-12-19. B-020-T01 is still planned: close it in the next reconcile (the audit does not reconcile while the queue lands). 2026-12-19: redone from main in [#532](https://github.com/voidbrain/bricks/pull/532) (draft; supersedes #380). The cause measured: the 500 kB budget was not met because `projects/bricks/components/public-api.ts` had one named re-export (gantt-move), which kept every component of the entry point in the first load, and because the catalogue imported every component eagerly. With 74 lazily loaded sections and the re-export moved to `gantt-move-api.ts`, initial is 207.10 kB (1.01 MB on main). The `step-card.ts` component style warning (9.30 kB of 8 kB) remains and is not from this record. 2026-12-14 full audit: the build now prints 767.80 kB initial (budget 500 kB, 587.95 kB on 2026-12-09, 358.82 kB on 2026-12-02): it grows with every component; B-020-T01 is still planned. The river component style budget (9.02 kB of 8 kB) is B-056. 2026-12-09: recorded by the full audit. PR / evidence: Recorded in [#210](https://github.com/voidbrain/bricks/pull/210) (full audit 2026-12-09) Audit 2026-12-14: [PR #378](https://github.com/voidbrain/bricks/pull/378) Redo: [PR #532](https://github.com/voidbrain/bricks/pull/532)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-021
+
+**bx-work-graph's Text list draws its own rows: no project, area or kind**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #214 and #416 merged on green CI; the text list draws step-card rows with project, area and kind. Test: projects/bricks/components/work-graph.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV owner 2026-12-09 in chat, on Your turn's Text list: "clean but missing". The Text list (and the List layout) renders its own `bx-wg-row` markup with the rank, ID, state, hours and dependencies only, while the Graph view draws each node as `bx-step-card`; a node's `project`, `projectIcon`, `area` and `kind` never show in the list. The library's own UI reuse rule (project-harness F-139) says a library component is built from the library's parts. |
+| **Reproduce** | The catalogue's work graph sample with project, area and kind on its nodes: switch to Text list. |
+| **Check** | `B-021-T01`: a spec committed failing first: each Text list row is a `bx-step-card` in its row size with the project icon and name, the area's colour and name, kind, state, hours and slack; dependencies and unlocks stay on the row; the old row markup and its CSS go. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #214 and #416 merged on green CI; the text list draws step-card rows with project, area and kind. Test: projects/bricks/components/work-graph.spec.ts. 2026-12-09: recorded from the 𖣂 NERV owner's chat. PR / evidence: Recorded in [#214](https://github.com/voidbrain/bricks/pull/214)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-022
+
+**bx-work-graph hover flashes: moving between cards resets every card for a moment**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #215, #362 and #439 merged on green CI; the highlight stays 150 ms after a card is left and moves at once to the next. Test: projects/bricks/components/work-graph.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV owner 2026-12-09: hovering a card highlights it with its connected cards and dims the rest; moving to the next card passes through the gap, where `pointerleave` calls `enter(null)` at once, so every card returns to normal for a frame and then dims again. |
+| **Reproduce** | The catalogue's work graph: move the pointer from one card to its neighbour. |
+| **Check** | `B-022-T01`: a spec with a fake clock committed failing first: leaving a card keeps its highlight for 150 ms; entering another card within it switches straight to that card; after 150 ms over empty space the normal state returns; focus moves switch at once. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #215, #362 and #439 merged on green CI; the highlight stays 150 ms after a card is left and moves at once to the next. Test: projects/bricks/components/work-graph.spec.ts. 2026-12-09: recorded from the 𖣂 NERV owner's chat. 2026-12-14: B-022-T01 implemented in [#362](https://github.com/voidbrain/bricks/pull/362) (a NERV API job started it): a 150 ms hover grace on pointer leave, cancelled by the next card; focus changes stay immediate. PR / evidence: Recorded in [#215](https://github.com/voidbrain/bricks/pull/215)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-024
+
+**bx-search-popover: a project toggle whose icon is a letter has a name that does not contain its visible text**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #252 and #416 merged on green CI; a letter icon is hidden from the name and the label is read as text. Test: projects/bricks/components/search-popover.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by 𖣂 NERV:B-307-T01 (Queue B): a project toggle with an icon shows the icon as its text and takes the project's name as `aria-label`. axe treats an emoji as a symbol, so 🧱 passes. A letter used as an icon does not pass: 𖣂, NERV's mark, is a Bamum letter. axe then reports `label-content-name-mismatch` ("Text inside the element is not included in the accessible name") on `button[aria-label="NERV"]`. The NERV Workshop shows that toggle for the owner's own projects. |
+| **Reproduce** | bx-search-popover with `projects` `[{ id: 'nerv', label: 'NERV', icon: '𖣂' }]`, popover open: axe reports label-content-name-mismatch on the toggle. |
+| **Check** | `B-024-T01`: a browser test committed failing first: a toggle whose icon is a letter passes axe, and screen readers still read the project's name. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #252 and #416 merged on green CI; a letter icon is hidden from the name and the label is read as text. Test: projects/bricks/components/search-popover.spec.ts. 2026-12-10: opened; first step B-024-T01. PR / evidence: Recorded in [#252](https://github.com/voidbrain/bricks/pull/252)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-026
+
+**Browser suite: the proposal surface's axe run once found the eva primary button below contrast on a loaded machine**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #226 and #459 merged on green CI; the colour was read during a fade; a button fades only into its disabled state. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by NERV Queue C batch 1: a full `npm run test:browser` on a loaded Mac failed "proposal surface (F-021-T04): keyboard and axe in every theme" once with `color-contrast` on the eva theme's primary Send button (`bx-proposal-card > .send > .button[data-variant="primary"]`); the same test passed three times alone. Clue, not confirmed: axe may read the button mid-transition (its focus or hover after the keyboard steps) while the machine is slow. |
+| **Reproduce** | Not reproduced alone: `npx playwright test -g "proposal surface" --repeat-each 3` passes; it failed once in a full run under load (111 passed, 1 failed). |
+| **Check** | `B-026-T01`: find whether the colour is read mid-transition (CPU throttling, or the computed colours logged when axe fails); a fix with a failing test first, or the reason it cannot recur. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #226 and #459 merged on green CI; the colour was read during a fade; a button fades only into its disabled state. Test: e2e/catalogue.spec.ts. 2026-12-15: B-026-T01 implemented on branch queue/brk-1215 (Queue BRK): bx-button fades only into its disabled state; spec failing first. Awaits the PR's green CI. 2026-12-10: recorded (NERV Queue C batch 1). `B-026-T01` next. PR / evidence: Pending; recorded in [#226](https://github.com/voidbrain/bricks/pull/226)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-027
+
+**bx-menu: a menu opened near the right edge wraps its labels; on macOS axe cannot decide a wrapped item's contrast**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #230, #236, #241 and #385 merged on green CI; a menu near the right edge keeps each label on one line, inside the screen. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by 𖣂 NERV:B-313-T01 (Queue A batch 12): `.bx-menu` is `position: fixed` with no width, so its width shrinks to the room left of where it opens; near the right edge (NERV's card menu at 390 px, opened at x ≈ 223) it is 160 px and a longer label ("Dai priorità a questo") wraps to two lines on macOS fonts. Axe then leaves that item's colour contrast undecided ("partially overlaps other elements"). `place()` clamps x after measuring, so the menu could have its natural width and still fit. With `.bx-menu { inline-size: max-content }` injected, NERV's test passes on a Mac. |
+| **Reproduce** | NERV `test/workshop-card-menu.browser.mjs` (it) on a Mac: axe with the menu open at 390 px fails on the second item; or in the catalogue, open a bx-menu at a point near the right edge of a 390 px page with a label longer than 160 px. |
+| **Check** | `B-027-T01`: a test committed failing first: a bx-menu opened near the right edge keeps each label on one line (its natural width, at most the viewport minus the edges) and stays inside the screen; axe in every theme at 390 px. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #230, #236, #241 and #385 merged on green CI; a menu near the right edge keeps each label on one line, inside the screen. Test: e2e/catalogue.spec.ts. 2026-12-10: recorded from 𖣂 NERV:B-313-T01 (Queue A batch 12), which waits on a release that carries B-027-T01. PR / evidence: Recorded in [#230](https://github.com/voidbrain/bricks/pull/230)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-028
+
+**The catalogue's whole-page axe test times out at 30 s when it runs first in the browser suite**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #233 and #459 merged on green CI; the whole-page test is split by section and passed first in 12 runs of main in a row. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 on bricks#232 (Queue A batch 13): in CI the whole-page axe test timed out at 30 s as the first test of the browser suite, then passed on rerun; the run before the 0.21.0 merge passed. A cold first page load plus axe over the whole catalogue may not fit 30 s. |
+| **Reproduce** | Run the browser suite in CI with the whole-page axe test first; watch for the 30 s timeout (it does not fail every run). |
+| **Check** | `B-028-T01`: the whole-page axe test passes as the first test in five CI runs in a row without a rerun; the timeout is raised only with a measured reason. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #233 and #459 merged on green CI; the whole-page test is split by section and passed first in 12 runs of main in a row. Test: e2e/catalogue.spec.ts. 2026-12-15: B-028-T01 implemented on branch queue/brk-1215 (Queue BRK), records only: B-051-T02's per-section split already fits; 12 main CI runs in a row passed the whole-page tests first (first section 13 to 14 s, cold load included, of a 90 s limit). 2026-12-11: recorded from the Queue A batch 13 report (bricks#232 needed one rerun). PR / evidence: Recorded in [#233](https://github.com/voidbrain/bricks/pull/233)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-029
+
+**bx-menu: reopened after the window shrinks, the menu has no left or top and draws off its place**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #236, #237, #239 and #241 merged on green CI; a menu reopened after the window narrows is placed inside the screen. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 🧱 Bricks:B-027-T01 (Queue A batch 16): in the catalogue at 1280 px a bx-menu opened at a point near the right edge, closed with Escape, then the window set to 390 px and the menu opened again at x = 223: its `style` is empty (no `left`, no `top`), so the fixed menu draws at its static place, off screen (its box at y ≈ 1413 in an 800 px window). Not yet explained; a phone turned with a menu used before could show it. |
+| **Reproduce** | The B-027-T01 e2e test with the bounds check put back after the resize (`e2e/catalogue.spec.ts`). |
+| **Check** | `B-029-T01`: a test committed failing first: a bx-menu reopened after the window narrows is placed inside the screen (left and top set), in every theme. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #236, #237, #239 and #241 merged on green CI; a menu reopened after the window narrows is placed inside the screen. Test: e2e/catalogue.spec.ts. 2026-12-11 (Queue A batch 17): B-029-T01 implemented, e2e test failing first: the empty style came from a point with no coordinates (Playwright dispatchEvent makes a plain contextmenu Event); bx-menu opens at its anchor then. B-029-T02 recorded: the catalogue menu tests should dispatch a real MouseEvent. 2026-12-11: recorded from 🧱 Bricks:B-027-T01 (Queue A batch 16). PR / evidence: Recorded in [#236](https://github.com/voidbrain/bricks/pull/236)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-030
+
+**Release: npm publish fails when the Sigstore transparency log answers 500, and each retry needs a new owner approval**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #252 and #257 merged on green CI; the publish step waits and tries again inside the one approved job. Test: tools/release-publish-retry.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 releasing 0.22.0 (run 48738306578): `npm publish --provenance` failed three times with `TLOG_CREATE_ENTRY_ERROR`, rekor.sigstore.dev answering 500 to the provenance entry (three attempts each), while Rekor accepted hashedrekord and DSSE entries signed with a plain key at the same time. Nothing was published; each rerun of the publish job waits for the owner's npm environment approval again. |
+| **Reproduce** | The publish job of `.github/workflows/release.yml` while Rekor answers 5xx to the provenance entry. |
+| **Check** | `B-030-T01`: the publish step retries a failed provenance signing with a wait (a few minutes apart, a bounded number of times) inside the one approved job, and fails with a plain error naming Rekor when it gives up; a test of the retry script fails first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #252 and #257 merged on green CI; the publish step waits and tries again inside the one approved job. Test: tools/release-publish-retry.test.mjs. 2026-12-11: recorded by the main session during the 0.22.0 release (owner: "retry, in case wait and retry later"). PR / evidence: Recorded in [#252](https://github.com/voidbrain/bricks/pull/252)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-031
+
+**bx-calendar: an arrow key on a week session card emits sessionMove twice**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #250 and #459 merged on green CI; one arrow key gives one move. Test: projects/bricks/components/calendar.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 🧱 Bricks:F-033-T13 (Queue A batch 25): in the week view a session is a `bx-step-card` that has both `(keydown)` on its host and `(cardKey)` bound to `onSessionKey`; a keydown on the card's button bubbles to the host and is also re-emitted as `cardKey`, so one ArrowRight emits `sessionMove` twice (the same date both times, so a host that sets the date is not hurt; a host that adds a day per event moves two). Drag start is bound twice the same way. |
+| **Reproduce** | `calendar.spec.ts`, "moving a session by arrow keys or by drag emits only sessionMove": in the week view one ArrowRight on the card's button gives two moves. |
+| **Check** | `B-031-T01`: a test committed failing first: one arrow key on a week session card emits one `sessionMove`. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #250 and #459 merged on green CI; one arrow key gives one move. Test: projects/bricks/components/calendar.spec.ts. 2026-12-15: B-031-T01 implemented on branch queue/brk-1215 (Queue BRK): one key on a week session card emits one sessionMove; spec failing first. Awaits the PR's green CI. 2026-12-11: recorded from 🧱 Bricks:F-033-T13 (Queue A batch 25); B-031-T01 next. PR / evidence: Recorded in [#250](https://github.com/voidbrain/bricks/pull/250)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-041
+
+**bx-river drops a stacked band's step card click**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #270, #273, #280 and #284 merged on green CI; the river passes a stacked band's step click on. Test: projects/bricks/components/river.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | bx-batch-band emits stepOpen when a card of its stacked look is clicked, but bx-river's band template binds only (open) and (itemSelect), so a host of bx-river never hears which step card was clicked. Found 2026-12-11 by 𖣂 NERV:F-181-T16 (river v2 Stack): a stacked queue's step cards cannot open NERV's task panel |
+| **Reproduce** | Catalogue river sample with stacked set to true: click a step card in a stacked band; bx-river emits nothing (its stepOpen fires only for pool and outside cards) |
+| **Check** | B-041-T01: bx-river passes a stacked band's stepOpen on through its own stepOpen output (the card's id); spec committed failing first; no release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #270, #273, #280 and #284 merged on green CI; the river passes a stacked band's step click on. Test: projects/bricks/components/river.spec.ts. 2026-12-12: B-041-T01 implemented (Queue B batch 18; spec failing first; no release). 2026-12-11: opened; first step B-041-T01. PR / evidence: [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-043
+
+**bx-step-card box: the button's name contains its visible text**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #277 and #279 merged on green CI; the box card's name holds its visible text. Test: projects/bricks/components/step-card.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | A treemap box (bx-step-card size box) fails axe Label in Name: its visible text runs the id and title together (K-01Draft the form) while its name is 'K-01 · Draft the form'. Found by 🧱 Bricks Queue B batch 17 running axe on bx-work-graph's treemap for F-017-T19. |
+| **Reproduce** | Catalogue: the work-graph board in Treemap layout; run axe on it (label-content-name-mismatch on every box). |
+| **Check** | A browser test runs axe on the treemap in every theme and at 320 px with no violation. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #277 and #279 merged on green CI; the box card's name holds its visible text. Test: projects/bricks/components/step-card.spec.ts. 2026-12-12: opened; first step B-043-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-045
+
+**CHANGELOG lists F-029-T04 under 0.25.0, though it merged after the v0.25.0 tag**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #278 and #279 merged on green CI; a released section that differs from its tag fails the check. Test: tools/check-changelog.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-12 in the closing sweep: #275 (F-029-T04, bx-gantt area colours) merged after #273 tagged v0.25.0, but its CHANGELOG line sits under [0.25.0] instead of [Unreleased]; the v0.25.0 tag's CHANGELOG has no F-029-T04 line and npm 0.25.0 lacks the change. check:changelog did not catch it. |
+| **Reproduce** | git show v0.25.0:CHANGELOG.md \| grep F-029-T04 (nothing) vs. CHANGELOG.md on main (listed under 0.25.0) |
+| **Check** | B-045-T01: a check test committed failing first |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #278 and #279 merged on green CI; a released section that differs from its tag fails the check. Test: tools/check-changelog.test.mjs. 2026-12-12: opened; first step B-045-T01. PR / evidence: Recorded in [#278](https://github.com/voidbrain/bricks/pull/278)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-046
+
+**bx-data-table breaks short cells over several lines**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #281, #283 and #284 merged on green CI; short cells stay on one line and only the wrap column wraps. Test: projects/bricks/patterns/data-table.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The one-line rule is on every cell and only the wrap column leaves it; tests cover both widths in every theme.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, on NERV's Summary records table: "avoid the fucking breaks in tables!": the ID wraps as F- / 141 under its project icon, '4 of 5 / steps' and '13 / Dec' wrap, while the Title column has room |
+| **Reproduce** | bx-data-table with an icon-plus-ID cell, a count and a short date beside a long title, at 1440 px |
+| **Check** | Spec failing first: ID, number, count, date, status and action cells never wrap (icon inline before the ID); only the column marked wrap (the title or description) wraps and takes the remaining width; at 390 px the table scrolls sideways instead of breaking short cells; catalogue, axe, every theme; style-guide line: tables never break short cells |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #281, #283 and #284 merged on green CI; short cells stay on one line and only the wrap column wraps. Test: projects/bricks/patterns/data-table.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The one-line rule is on every cell and only the wrap column leaves it; tests cover both widths in every theme. 2026-12-14: B-046-T01 closed on green main CI run 49292470637 (c3fe7c26), which includes #283; released in 0.27.0 (#284). A NERV API job (`coding/b-046-t01-38af86db`) found the fix already merged and left the closure to this sweep. 2026-12-12: opened; first step B-046-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-050
+
+**F-048's thin scrollbars do not reach a host that maps Bricks tokens with data-bx-host**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #282, #286 and #287 merged on green CI; a host that maps the tokens gets the thin scrollbars too. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-11 on the River (the river and the page each drew a vertical scrollbar): "thinking about hide them when not scrolling dragging." F-048 (thin, themed, shown only while hovered or focused) applies under [data-bx-theme] only; NERV's workspace maps the Bricks tokens on wrappers marked data-bx-host and never sets data-bx-theme, whose other foundations (type, focus, tokens) would restyle its pages, so NERV cannot adopt the scrollbars (𖣂 NERV:F-181-T27). |
+| **Reproduce** | A page with no data-bx-theme, a wrapper marked data-bx-host holding a scroll area: its scrollbar is the browser's default |
+| **Check** | A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #282, #286 and #287 merged on green CI; a host that maps the tokens gets the thin scrollbars too. Test: e2e/catalogue.spec.ts. 2026-12-12: opened; first step B-050-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-051
+
+**Catalogue axe tests time out on CI: the 44-combination contrast test and others hit 300 s**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #287, #289, #301, #303, #314 and #364 merged on green CI; the long tests are split by theme and 22 runs of main in a row were green; the guard that failed a test over half its budget was replaced on 2026-12-23 by a list of such tests in every run (B-084-T18). Test: e2e/catalogue.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The parts together still cover the whole page in every theme; no limit of the repaired tests was raised by it.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-12: 'catalogue › all 44 Theme · Mode · Accent combinations pass axe and keep every text pair at AA' timed out at 300 s on bricks#281 twice (records only) and on the 0.28.0 release PR #287 (with 'bx-image-choice-card passes axe in every theme', 30 s), changes that touch no component; the catalogue grows each batch (B-028-T01 covers the whole-page test's order, not its time) |
+| **Reproduce** | CI check job on a records-only PR: e2e/catalogue.spec.ts:2938 times out |
+| **Check** | Measured first (the test's time per combination on CI, committed as evidence); then the combination test split or sharded so each part stays well under its timeout, with a test that fails when one part passes 50% of its budget; 20 CI runs green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #287, #289, #301, #303, #314 and #364 merged on green CI; the long tests are split by theme and 22 runs of main in a row were green; the guard that failed a test over half its budget was replaced on 2026-12-23 by a list of such tests in every run (B-084-T18). Test: e2e/catalogue.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The parts together still cover the whole page in every theme; no limit of the repaired tests was raised by it. 2026-12-21: 2026-12-21 full audit (FD-W): main CI since 2026-12-14 had 68 green and 16 red runs, every red one a browser shard; the newest red runs (2026-12-18) timed out in river, batch band (run 50400528063), column charts F-023-T01 (50367936719), calendar planner F-033-T23 (50329587055) and copy block (50276911528, B-081); every main run since 2026-12-18 22:20 is green. 2026-12-14 full audit (FD-J): main CI run 49300469338 failed on the F-052-T02 mock-compare half-budget guard (over half its 30000 ms), and five branch runs on 2026-12-14 failed the browser suite the same way (b-017-t01, f033-t28, f006-t24, f029-t05, f063-t01): the guard still trips on the shared runner, so the closing condition of 3 green CI runs is not met; B-051-T04 (#364) splits that test per theme. 2026-12-13: B-051-T03 recorded and implemented in #314 (bx-work-graph F-017-T23 and F-017-T27 split per theme; they tripped the half-budget guard on main, coordinator report). 2026-12-13, Queue D batch 1 (bricks#303): B-051-T02 implemented: every remaining listed test split per theme or width, the whole page by section, each part under failPastHalfBudget; closes after 3 green CI runs. 2026-12-12: opened; first step B-051-T01. 2026-12-12 measured (bricks#289): on CI (run 48978012248, before the split) 40 of the 44 combinations finished in 295 s before the 300 s timeout, 7.18 to 7.84 s each (median 7.35 s, about 99 % of it axe, which walks the whole document even with include), page load about 1.2 s; locally 2.9 to 3.4 s each (135 s for 44). The same run timed out 'bx-image-choice-card passes axe in every theme' (32.7 s) and 'bx-gantt F-029-T09' (31.8 s); 'bx-work-graph F-017-T26' took 28.4 s of 30 s. bricks#289 splits the combination test into one test per combination, the image-choice card per theme, the gantt and work-graph tests per width and theme, each part failing once it passes half its budget (failPastHalfBudget). Other tests still over half their 30 s on that run: the whole page 78 s of 90 s, work-graph F-017-T20 25.8 s, gantt F-029-T04 25.2 s, work-graph F-017-T25 23.7 s, calendar F-029-T10 22.9 s, gantt F-049-T01 22.9 s, work-graph F-017-T17 21.9 s, B-046-T01 21.3 s, dialog 19.2 s, work-graph F-017-T19 17.2 s, river F-041-T01 16.5 s, river F-033-T12 15.4 s, B-029-T01 15.2 s, B-027-T01 15.1 s: B-051-T02. Fixed by B-051-T04 (#364). 2026-12-14: B-051-T04 recorded and implemented in #364 (mock compare F-052-T02 tripped the half-budget guard on #330, #352, #353 and main, and F-052-T01 on train #367; both now one test per theme, T01's 320 px check on its own). 2026-12-13: B-051-T03 recorded and implemented in #314 (bx-work-graph F-017-T23 and F-017-T27 split per theme; they tripped the half-budget guard on main, coordinator report). 2026-12-13, Queue D batch 1 (bricks#303): B-051-T02 implemented: every remaining listed test split per theme or width, the whole page by section, each part under failPastHalfBudget; closes after 3 green CI runs. 2026-12-12: opened; first step B-051-T01. 2026-12-12 measured (bricks#289): on CI (run 48978012248, before the split) 40 of the 44 combinations finished in 295 s before the 300 s timeout, 7.18 to 7.84 s each (median 7.35 s, about 99 % of it axe, which walks the whole document even with include), page load about 1.2 s; locally 2.9 to 3.4 s each (135 s for 44). The same run timed out 'bx-image-choice-card passes axe in every theme' (32.7 s) and 'bx-gantt F-029-T09' (31.8 s); 'bx-work-graph F-017-T26' took 28.4 s of 30 s. bricks#289 splits the combination test into one test per combination, the image-choice card per theme, the gantt and work-graph tests per width and theme, each part failing once it passes half its budget (failPastHalfBudget). Other tests still over half their 30 s on that run: the whole page 78 s of 90 s, work-graph F-017-T20 25.8 s, gantt F-029-T04 25.2 s, work-graph F-017-T25 23.7 s, calendar F-029-T10 22.9 s, gantt F-049-T01 22.9 s, work-graph F-017-T17 21.9 s, B-046-T01 21.3 s, dialog 19.2 s, work-graph F-017-T19 17.2 s, river F-041-T01 16.5 s, river F-033-T12 15.4 s, B-029-T01 15.2 s, B-027-T01 15.1 s: B-051-T02. PR / evidence: [#289](https://github.com/voidbrain/bricks/pull/289) Audit 2026-12-14: [PR #378](https://github.com/voidbrain/bricks/pull/378)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-052
+
+**bx-river keeps its old lines when its bands fold or unfold**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #291, #298 and #299 merged on green CI; the lines are drawn again when a band folds or unfolds. Test: projects/bricks/components/river.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-343-T01 (Queue A batch 46, Bricks 0.28.0): after the host switches a river between the stacked look and the batch cards (NERV's All steps toggle, bx-river's stacked queues), the dependency lines keep the paths routed for the previous layout: they end where the cards were, cross the pool's chips and leave the river. A fresh open in either look routes them right. |
+| **Reproduce** | In NERV at 1440 px, two queues of four batches with dependencies and the pool, open the River in the stacked look and switch All steps off: the lines still end at the stacked cards' places |
+| **Check** | A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #291, #298 and #299 merged on green CI; the lines are drawn again when a band folds or unfolds. Test: projects/bricks/components/river.spec.ts. 2026-12-12: opened; first step B-052-T01. Relates to F-033-T15 (a pool group folding moves the cards below it too): the same re-route serves both. PR / evidence: #298 (Queue B batch 24)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-053
+
+**bx-river's line routing takes about 28 s per route on a river with a thousand milestones**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #300, #301 and #302 merged on green CI; the routing of a river with a thousand texts is bounded, 58 ms here and 539 ms on CI. Test: projects/bricks/components/river-lines.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The tracks no longer grow with the texts, the texts stay obstacles, and the test holds a bound and every line drawn.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-346 (NERV#1564, Queue A batch 54, Bricks 0.30.0): on an invented index the live one's shape (8 batch cards, one folded pool group, 1153 `.bx-rv-milestone` labels, a river 34 279 px tall, 44 lines), each `routeLines` run blocks the main thread for about 28 s, and opening the river runs it three times (about 84 s). The CPU profile puts about 80% of the time in `over()`: every grid edge `shortest()` relaxes scans every card and text box, and the grid has a track pair per box edge, so one line costs (boxes × 8)² edges × boxes. Lines whose ends fold into the same pool fold head are routed one by one along the same boxes. The first route also runs before the ResizeObserver has set `width` (0), so the river routes again at once. With only the order lines (14 paths) the same river still takes about 0.6 s per route (1.8 s per open, River 1.36 s against the Timeline's 0.09 s), where 0.29.0 routed it in well under 0.1 s: 0.30.0's text obstacles (`RIVER_TEXTS`, side rails F-033-T16) put every milestone label into the grid. |
+| **Reproduce** | NERV's `test/workshop-river-budget.browser.mjs` on NERV#1564 (dependency lines on by default): the River's first band shows after about 28 s and the page stays busy for about 84 s; 'Browser call timed out: Runtime.evaluate'. |
+| **Check** | A spec committed failing first: `routeLines` on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (under 3 s in the unit run: CI measured 539 ms on run 49060765525, 58 ms locally, 13-16 s before the fix), and the river routes once when it opens, not before its width is known |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #300, #301 and #302 merged on green CI; the routing of a river with a thousand texts is bounded, 58 ms here and 539 ms on CI. Test: projects/bricks/components/river-lines.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The tracks no longer grow with the texts, the texts stay obstacles, and the test holds a bound and every line drawn. 2026-12-15: B-053-T01 status set to implemented on branch queue/brk-1215 (Queue BRK): the fix (a310a81a, specs first in 49a650d4) landed in #301 and shipped in v0.30.1; the step's status had stayed planned. 2026-12-13: opened; first step B-053-T01. Candidate fixes, none chosen: test only the boxes near each segment (an index by row band), build the grid's tracks only from boxes within the line's reach, route a line once per pair of end boxes, skip the route while `width()` is 0. No NERV-side workaround: switching NERV's dependency lines off by default still leaves the River at 1.36 s, so NERV#1564's River budget test waits for a release with this fix (NERV:B-346). PR / evidence: #300 (recorded); NERV#1564 (measured there)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-054
+
+**bx-river has no way to leave its Zoom and Now to the host's toolbar**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #304, #376 and #439 merged on green CI; a host can draw Zoom and Now in its own toolbar. Test: projects/bricks/components/river.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-352 (owner 2026-12-13 on the live River: the Zoom 'is pushed down when ↕ Now button appears. it wasted space even in normal position'): bx-river draws its Zoom select and its Now button in a tools row of its own above its scroll area, and the 36 px Now button makes that row taller while it shows. A host with its own toolbar (NERV's River: Find a step, All steps) cannot put them there: NERV hides .bx-rv-tools with ::ng-deep and redraws both, reading .bx-rv-scroll and .bx-rv-now itself to know when Now shows. |
+| **Reproduce** | Catalogue river with the now line scrolled out of view: the tools row above the river grows by the Now button; no input leaves the row out |
+| **Check** | A spec committed failing first: an input (tools: false) leaves the tools row out while [(zoom)] still drives the river, and the river says whether the now line is out of view (an output or model) and scrolls to it on a call, so a host can draw both in its own toolbar; the default river keeps its row; axe |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #304, #376 and #439 merged on green CI; a host can draw Zoom and Now in its own toolbar. Test: projects/bricks/components/river.spec.ts. 2026-12-13: opened; first step B-054-T01. PR / evidence: #304 (recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-055
+
+**A bx-river train's head does nothing on a click and its PR links leave the page**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #304, #377, #401 and #487 merged on green CI; a train's head opens it and its links open a new tab. Test: projects/bricks/components/river.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-356 (owner 2026-12-13 on the live River, a landed train in the past: 'the past, but check passed, but click do nothing.. whats up here?'): a train's head (its label and checks badge) is plain text with no output, so a host cannot open the train's detail as a batch band's click opens its batch (open); each PR cell's link opens in the same tab, replacing the host's page. |
+| **Reproduce** | Catalogue river with a landed train: click its head or its badge: nothing; click a PR link: the page is replaced |
+| **Check** | A spec committed failing first: a train's head is a button (its label and checks in its name) that emits trainOpen with the train, Enter and Space too, as a band's click emits open; a PR link opens in a new tab (target _blank, rel noopener) and says so to screen readers; in the Landing zone and in the past; axe |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #304, #377, #401 and #487 merged on green CI; a train's head opens it and its links open a new tab. Test: projects/bricks/components/river.spec.ts. 2026-12-13: opened; first step B-055-T01. PR / evidence: #304 (recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-056
+
+**bx-river 0.32.0 takes about twice as long as 0.31.0 to draw NERV's River (line routing)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #311, #315, #349 and #426 merged on green CI; the river draws as fast as in 0.31.0; the second step was measured and not built, as the budget test passes without it. Test: projects/bricks/components/river-lines.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The estimate counts only texts that every route must cross, so the way found stays the best one; the test counts reads, not time.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:F-181-T33 (Queue A batch 57, moving NERV's River from 0.31.0 to 0.32.0): NERV's River budget test (an invented index, 11 projects, about 300 steps, 3 rounds from the Backlog view) draws the River in about 400 ms on 0.32.0 against 175 ms on 0.31.0 (the Timeline 60 to 110 ms; the budget is twice the Timeline plus 50 ms). NERV-side toggles do not move it: no time rail (no `start`), no notes, the pool as List, no dependency lines (only order lines), the toolbar and side column as before: all about 400 ms. The CPU profile of one open: about 150 ms in `routeLines`' grid search (`shortest`, `shared`, `over`) and 64 ms in getBoundingClientRect, so 0.32.0's new texts and rows (queue heads under the now line, the past rows, flow labels, the rail) look like new obstacles and tracks for every route. |
+| **Reproduce** | NERV's test/workshop-river-budget.browser.mjs on NERV's queue-a/batch-57 branch (Bricks 0.32.0): 'River ready in 400 ms, budget 190 ms'; the same test on NERV main (0.31.0) passes at 175 ms |
+| **Check** | A spec committed failing first that times `routeLines` (or a river open) on a river of 0.32.0's shape against 0.31.0's within a bound; NERV's River budget test passes again on the release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #311, #315, #349 and #426 merged on green CI; the river draws as fast as in 0.31.0; the second step was measured and not built, as the budget test passes without it. Test: projects/bricks/components/river-lines.spec.ts. Review: read on main on 2026-12-30 by an agent that did not build it. The estimate counts only texts that every route must cross, so the way found stays the best one; the test counts reads, not time. 2026-12-27, B-056-T02 measured on today's river and not built. Bricks next-f3e4f10 (the library as on main) in a build of NERV's Workshop, NERV's River budget index, one Mac in use by other work, Chrome; medians of 5 or 6 openings after the first: - As NERV shows it (the pool is one folded row of 644 steps): ready in 50 ms, 55 ms of work, 5 ms of it layout. With #426's idea: 50, 58 and 4 ms. - That row opened by the reader, 430 rows drawn, measured twice: ready in 107 and 113 ms, 115 and 126 ms of work, 45 and 47 ms of it layout. With #426's idea: 85 and 86 ms, 94 ms, 26 and 27 ms. Scrolling once through the 430 opened rows (about 12 600 px) is 144 and 251 ms of work today, none of it layout. With #426's idea it is 898 and 967 ms, 333 and 338 ms of it layout, and that is without routing the lines again as rows wake, which #426 did on top. Why the step lost its reason: since NERV:B-435-T03 the pool folds the later steps, so the 1153 milestone labels of 2026-12-14 are not drawn any more, and `checkNow` reads a layout that `readRowSizes` and `keepPlace` have already asked for (0 ms in the profile). With an IntersectionObserver there those reads would stay, and on CI #426's Now button was never found. The idea was tried as `content-visibility: auto` on the pool's rows, with `measure()` reading no box inside a sleeping row. Its risk today: a sleeping row has an estimated height, so the river's height can change while the reader scrolls, and since B-096 the river keeps the reader's place by that height. The review of #426, answered: the profile it asked for is the list above; the cost of waking while scrolling is real and is the reason against it; its first `measure()` now runs after `readRowSizes`, which lays the rows out anyway; the smaller points fall with the code. Not measured: NERV's live index. 2026-12-15 (Queue BRK): B-056-T02 skipped, not started. Its acceptance measures NERV's River budget test before and after against NERV:B-346's profile (another repository's browser suite on a packed Bricks build) and passes on a release (a release publish); open PR #376 (B-054-T01: nowAway and toNow for a host toolbar) changes the same checkNow code; and windowing the milestone labels changes what routeLines reads as text obstacles, so the routes need a choice first (draw labels windowed but keep their boxes for routing, or route on computed boxes). 2026-12-14: B-056-T02 recorded for 𖣂 NERV:B-346 (owner 2026-12-14, "b and a": NERV's River budget goes from twice to three times the Timeline plus 50 ms, and Bricks makes the River cheaper to open). NERV's profile of its budget index (main and NERV#1632 alike): about 210 ms busy per River open, about 95 ms of it one forced layout in bx-river's `checkNow` (getBoundingClientRect in an afterRenderEffect), about 30 ms routing after T01; the River at 2.2 to 2.9 times the Timeline. 2026-12-13: B-056-T01 implemented (River open 420 → about 210 ms in NERV's budget test; routing about 30 ms; lines unchanged); closes with the release NERV's budget test passes on (owner OK). 2026-12-13: opened; first step B-056-T01. It blocks NERV's move to 0.32.0 (NERV queue-a/batch-57): its River budget test fails until a release fixes it. PR / evidence: #311 (recorded); [#312](https://github.com/voidbrain/bricks/pull/312); [#349](https://github.com/voidbrain/bricks/pull/349) (B-056-T02 recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-057
+
+**Maintenance of 2026-12-13: open Dependabot PRs, a code-scanning alert, estimate calibration**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #321 merged on green CI; setup-node is raised, #262 and #263 are closed, the code-scanning alert is fixed and the open steps were estimated again. No test: upkeep of versions and estimates.
+
+| | |
+|---|---|
+| **Issue** | The coordinator's health on 2026-12-13 reads for Bricks: dependency-currency due (Dependabot #262 setup-node 7.1.0 -> 7.2.0 in release.yml, #263 download-artifact 7.0.0 -> 8.0.2 in the copied backlog-views.yml), security-alerts due (code-scanning #1 js/regex-injection in the copied tools/work-usage.mjs:975, project-harness:B-142) and estimate-calibration due (median actual/baseline 0.63 over 16 closed steps; F-004-T06 0.13x and F-014-T03 0.1x). |
+| **Reproduce** | gh pr list -R voidbrain/bricks --author app/dependabot; gh api repos/voidbrain/bricks/code-scanning/alerts?state=open; node tools/work-items.mjs calibrate |
+| **Check** | release.yml on setup-node 7.2.0 and #262 closed; #263 and alert #1 close with the next harness reconcile that carries project-harness #466 and B-142; open steps like the missed samples re-estimated and workItems.estimation.since moved to 2026-12-13. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #321 merged on green CI; setup-node is raised, #262 and #263 are closed, the code-scanning alert is fixed and the open steps were estimated again. No test: upkeep of versions and estimates. 2026-12-13: opened; B-057-T01 implemented in [#321](https://github.com/voidbrain/bricks/pull/321): release.yml on setup-node 7.2.0 (supersedes #262); 11 open steps re-estimated from the calibration (F-006-T11, F-006-T12, F-037-T01, F-037-T02, F-043-T01, F-043-T02, F-043-T03, F-050-T01, F-051-T01, F-017-T05, F-029-T06), baselines kept; estimation.since 2026-12-13. #263 and code-scanning #1 wait for the reconcile that carries project-harness #466 and B-142.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-058
+
+**river-lines timing test fails under a loaded machine**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #351 and #404 merged on green CI; the check counts reads and not time, and held under load. Test: projects/bricks/components/river-lines.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The B-056 timing test in projects/bricks/components/river-lines.spec.ts (routes across the text about as fast as without it) compares two millisecond timings with a 1.5x margin; under a loaded machine it failed once on 2026-12-14 (59.9 ms against a 56.4 ms limit) while running npm test for F-043-T01, and passed alone at once |
+| **Reproduce** | Run npm test while other builds or browser suites run on the same machine; the test can fail with expected N to be less than 1.5 x without |
+| **Check** | The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #351 and #404 merged on green CI; the check counts reads and not time, and held under load. Test: projects/bricks/components/river-lines.spec.ts. 2026-12-15: B-058-T01 implemented on branch queue/brk-1215 (Queue BRK): the B-056 timing test compares the median of nine paired ratios; ten runs passed under load, and it still catches the 0.32.0 slowdown (2.66). 2026-12-14: opened; first step B-058-T01. 2026-12-15: B-058-T01 implemented: the check counts the routing's reads of the texts, not the wall clock (slow-clock test failed first); 20 of 20 runs and 1 under 4-core load passed. PR / evidence: [#351](https://github.com/voidbrain/bricks/pull/351) (recorded), [#404](https://github.com/voidbrain/bricks/pull/404) (recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-059
+
+**README's entry-point table lists 8 components and 4 surface cards; the library ships 56 component files and 12 cards**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #378 merged on green CI; README names each family and a check fails when a component is missing in the style guide. Test: tools/docs-index.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14 full audit (FD-I): README.md:15 lists eight components (bx-button to bx-badge) and README.md:20 four cards plus bx-surface; projects/bricks/components/ has 56 component files and projects/bricks/surfaces/ 12 cards (board, checklist, choice, form, image-choice, notice, order, owner-check, proposal, recipe, runway, status). A consumer reading the README does not learn that bx-river, bx-calendar, bx-gantt, bx-work-graph or bx-chat-popover exist; the style guide and catalogue are the only index. |
+| **Reproduce** | Compare README.md lines 15 and 20 with ls projects/bricks/components and projects/bricks/surfaces |
+| **Check** | B-059-T01: the README table names the component families and points at the catalogue and STYLE-GUIDE for the full list, with a check that fails when an exported component is missing from the style guide's index; check:fast passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #378 merged on green CI; README names each family and a check fails when a component is missing in the style guide. Test: tools/docs-index.test.mjs. 2026-12-15: B-059-T01 implemented (Queue BL, branch queue/bl-1215): already done on main in 81b2b8e2; the docs-index check was verified to fail on a missing style-guide row. 2026-12-14: opened; first step B-059-T01. Audit 2026-12-14: [PR #378](https://github.com/voidbrain/bricks/pull/378)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-060
+
+**bx-river component styles are over the 8 kB style budget**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #381, #414 and #670 merged on green CI; the river's styles stand in three sheets, each under its budget, with the same compiled rules. No test: a size limit, which the build itself holds.
+
+| | |
+|---|---|
+| **Issue** | On main (707b951, 2026-12-14) `ng build catalogue` warns: the component styles of projects/bricks/components/river.ts are 9.02 kB against the anyComponentStyle warning budget of 8 kB (angular.json; the error budget is 10 kB). Another river feature can push it past the error budget and fail the build. |
+| **Reproduce** | `npx ng build catalogue` and read the anyComponentStyle warning naming river.ts. |
+| **Check** | The build shows no budget warning for river.ts (the styles split by part, shared rules moved to the theme, or unused rules removed), with the river browser tests unchanged and green. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #381, #414 and #670 merged on green CI; the river's styles stand in three sheets, each under its budget, with the same compiled rules. No test: a size limit, which the build itself holds. 2026-12-24: B-060-T02: with F-033-T63 the second sheet was at the error limit of 12 kB. The lines' rules are a third one, in river-line-styles.ts, in [#670](https://github.com/voidbrain/bricks/pull/670). 2026-12-15: B-060-T01 implemented in [#414](https://github.com/voidbrain/bricks/pull/414) (Queue BL): river.ts styles split into two sheets in order; no budget warning. 2026-12-14: opened in #381 (records only); first step B-060-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-061
+
+**River: the now time and a band's start at the same time draw two labels on the rail**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #382 merged on green CI; one label where now and a band's start coincide. Test: projects/bricks/components/river.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-14 on NERV's live River ('now is doubled', screenshot): with no running band, the rail draws the now time ('18:11') and the first waiting band's start ('18:11') one over the other |
+| **Reproduce** | bx-river with only queued bands, each with a start, the first at the nowTime: two .bx-rv-rail labels read 18:11 |
+| **Check** | One rail label when the now time and the first later row's time coincide; spec failing first |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #382 merged on green CI; one label where now and a band's start coincide. Test: projects/bricks/components/river.spec.ts. 2026-12-14: opened; first step B-061-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-062
+
+**bx-work-graph treemap: each step card fills only the top of its tile**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #554 merged on green CI; each card fills its tile, compared in every theme. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Seen 2026-12-15 on screenshots of the catalogue's treemaps (Queue BRK, F-017-T24): the tile boxes are sized by hours, but the box step card inside stays about 72 px tall at the tile's top, so a large tile reads as a small card over empty space and two tiles of different weight look alike |
+| **Reproduce** | Catalogue, Board work graph, Layout Treemap (or Work by project): K-01 (3 h) and K-03 (2 h) show cards of the same height; the space below each is empty |
+| **Check** | Each treemap step card fills its tile (block size 100% down to .bx-sc), a browser test compares a card's box to its tile's in every theme, axe clean |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #554 merged on green CI; each card fills its tile, compared in every theme. Test: e2e/catalogue.spec.ts. 2026-12-15: opened; first step B-062-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-063
+
+**bx-menu does not re-place itself when its items change while it is open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #419 merged on green CI; an open menu whose items change is placed again and keeps the focus. Test: projects/bricks/components/menu.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-185-T28 (2026-12-14): the Suggest runner item changes while the card menu is open; bx-menu places itself only when it opens, so NERV redraws the open menu with focus kept on its trigger as a workaround. |
+| **Reproduce** | Open a bx-menu near the viewport edge and add items while it is open: the menu runs off screen until reopened. |
+| **Check** | Test committed failing first: an open bx-menu whose items change re-places within the viewport and keeps focus; NERV then drops its workaround |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #419 merged on green CI; an open menu whose items change is placed again and keeps the focus. Test: projects/bricks/components/menu.spec.ts. 2026-12-15: B-063-T01 implemented on branch queue/bn-1215, no PR yet (Bricks PR freeze; the coordinator opens it). bx-menu places itself again when its items change while open and keeps focus; failing test committed first (menu.spec.ts). 2026-12-15: opened; first step B-063-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-064
+
+**Every PR that adds a CHANGELOG Unreleased line conflicts with every other one**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #399 merged on green CI; each pull request has a changelog file of its own, folded in at the release. Test: tools/changelog-fragments.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | Each PR appends its entry at the end of the same ### Added/Changed/Fixed list under ## [Unreleased] in CHANGELOG.md, so any two open PRs touch the same lines: once one lands, all others conflict with main, and the landing train leaves out every member but one (a conflict with the train). On 2026-12-15, 15 green PRs (327 to 380) sat conflicting, almost all only on CHANGELOG.md; landing a train of N took N rounds of merging main by hand, each with its own CI run. |
+| **Reproduce** | Open two PRs from the same main that each add a line under ## [Unreleased] ### Added; land one; the other shows CONFLICTING on CHANGELOG.md, and node tools/merge-when-green.mjs on both leaves the second out (exit 8). |
+| **Check** | Two PRs that each record a change for the changelog land in one train without a conflict, and the release still writes every entry under its version heading (check:changelog passes). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #399 merged on green CI; each pull request has a changelog file of its own, folded in at the release. Test: tools/changelog-fragments.test.mjs. 2026-12-15: B-064-T01 implemented in #399 (proposal A): a PR's entry is a file in changelog/unreleased/ (record ID and slug, ### sections with - lines), checked by check:changelog; npm run changelog:release -- X.Y.Z folds them under the version after the Unreleased lines, by file name, and deletes them. The Unreleased lines on main stay in CHANGELOG.md; open PRs are not converted. Not edited, Harness-adapted: docs/agents/areas.md release step 2 and the consumers impact text in .harness.json still say a changelog entry, without the fragment. 2026-12-15: opened; first step B-064-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-065
+
+**A bar chart's bar shows its value before its name, so its accessible name fails Label in Name**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #400 and #412 merged on green CI; a bar's name holds its visible text in order. Test: projects/bricks/components/bar-chart-name.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | bx-bar-chart renders each bar as a role="button" group named "<label>: <value>" while its visible text reads value first, then label ("3 2026-12-07"). axe reports serious label-content-name-mismatch on every bar, in every theme. No public input avoids it. Found 2026-12-15 by 🚁 FPVBuddy#125 (F-025-T02: the charge cycles per week chart on /batteries), whose axe CI check fails on 0.33.0. |
+| **Reproduce** | bx-bar-chart with bars [{ label: '2026-12-07', value: 3 }], vertical or horizontal: axe reports label-content-name-mismatch on the bar group. |
+| **Check** | A spec committed failing first: every bar's visible text is contained, in order, in its accessible name, and axe passes label-content-name-mismatch in every theme, vertical and horizontal; CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #400 and #412 merged on green CI; a bar's name holds its visible text in order. Test: projects/bricks/components/bar-chart-name.spec.ts. 2026-12-15: B-065-T01 ships in the 0.34.1 release (patch, fixes only). 2026-12-15: opened; first step B-065-T01. 2026-12-15: B-065-T01 implemented in #400. The failing spec (bar-chart-name.spec.ts, committed first) checks, as axe does, that each bar's drawn words in DOM order are a contiguous run of its name's words, vertical and horizontal, with and without a unit, for a plain, an icon and a cut category. Fix: the category text now comes before the value text in each bar's group; SVG places them by coordinates, so the chart looks the same and the name stays "2026-12-07: 3" (chosen over renaming bars "3 2026-12-07", which reads worse to a screen reader, and over moving labels, which changes the look). A cut category is named "drawn text: value (full category)". Siblings checked: stacked bar, donut and line chart buttons draw no text; sunburst arcs draw their name first, so none had the same pattern. Verification pending: CI and 🚁 FPVBuddy#125's axe run on the release.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-066
+
+**Browser tests share port 4300, so two worktrees running them at once test each other's build**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #404 merged on green CI; each worktree has its port and never uses another's server. Test: tools/e2e-port.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | playwright.config.ts hard-codes port 4300 for the catalogue test server (and e2e/serve.mjs reads PORT, default 4300); with reuseExistingServer on outside CI, a second lane reuses the first lane's server. 2026-12-15: one lane's browser tests ran against another lane's build and reported false failures. |
+| **Reproduce** | Start npm run e2e (or the Playwright suite) in worktree A, then in worktree B while A's server is up: B's tests run against A's build. |
+| **Check** | Two worktrees run the browser suite at the same time, each against its own build; a test fails if the config reuses a server that serves another worktree. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #404 merged on green CI; each worktree has its port and never uses another's server. Test: tools/e2e-port.test.mjs. 2026-12-15: opened; first step B-066-T01. 2026-12-15: B-066-T01 implemented (port from BRICKS_E2E_PORT, no server reuse, docs note, test committed failing first). PR / evidence: [#404](https://github.com/voidbrain/bricks/pull/404) (recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-067
+
+**Suspected flake: e2e river-lines.spec failed once in a full npm test**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #404 merged on green CI; not reproduced in 20 runs alone, one under load and one full run; the test that hung on time is B-058's. Test: projects/bricks/components/river-lines.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, lane F-081 (branch records/line-gap): river-lines.spec failed once in a full npm test, then passed 11/11 run alone. Cause unknown; may be load timing, or the port collision of the sibling record (another lane's server). |
+| **Reproduce** | Run the full npm test repeatedly (or the spec under CPU load) and watch river-lines.spec. |
+| **Check** | river-lines.spec passes 20 full-suite runs, or under load, or the timing cause is fixed with a test that failed first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #404 merged on green CI; not reproduced in 20 runs alone, one under load and one full run; the test that hung on time is B-058's. Test: projects/bricks/components/river-lines.spec.ts. 2026-12-15: opened; first step B-067-T01. 2026-12-15: B-067-T01 closed, not reproducible: 20 of 20 runs alone, one under 4-core load and a full npm test under load passed. river-lines.spec is a unit spec, so B-066 (port) is not the cause; the load-sensitive timing test is B-058 (B-058-T01). PR / evidence: [#404](https://github.com/voidbrain/bricks/pull/404) (recorded)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-069
+
+**Flaky browser test of the board shapes (F-054-T05) times out at its axe call in a merge train**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #448 merged on green CI; the cause was one whole-page pass per theme; it is one pass now, and 22 runs of main in a row passed. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The catalogue browser test 'board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme' (e2e/catalogue.spec.ts:4539) failed once in the train run 49684925749 (merge train #446, PR #437 + #438, 2026-12-16 ~01:28 UTC) with 'Test timeout of 30000ms exceeded' and 'page.evaluate: Test timeout of 30000ms exceeded' at the AxeBuilder.analyze() call (spec line 4583), right after the lasso assertions; the run's browser suite took 1.2 h and 472 of 474 tests passed. The same train's PR run (refs/pull/446/head, run 49684919889) passed. The trains #445 (run 49684157431) and #447 (run 49698515017) did not fail in this test: both stopped earlier on check:conventions (five hand-built dialog/disclosure/combobox/toolbar findings), so the 'on and off in #445-#447' reading is only #446 on the logs. |
+| **Reproduce** | gh run view 49684925749 -R voidbrain/bricks --log-failed: failure 2) board shapes (F-054-T05), Test timeout of 30000ms exceeded at e2e/catalogue.spec.ts:4583. Not reproduced locally. |
+| **Check** | The test passes in 20 consecutive CI runs of the browser suite on main or trains, or its timeout cause (a slow runner, an axe call on a page left busy by the lasso, a shared worker) is found and fixed; no test is skipped or its assertion loosened. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #448 merged on green CI; the cause was one whole-page pass per theme; it is one pass now, and 22 runs of main in a row passed. Test: e2e/catalogue.spec.ts. 2026-12-16: opened; first step B-069-T01. 2026-12-16: cause found (one whole-page axe cost per pass, several passes per test); B-069-T01 implemented: one axe pass over every theme.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-070
+
+**Flaky browser test of the calendar planner night chips (B-044-T02) at 320 px times out at its axe call in a merge train**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #448 merged on green CI; the cause was one whole-page pass per theme; it is one pass now, and 22 runs of main in a row passed. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The catalogue browser test 'calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged' (e2e/catalogue.spec.ts:3530) failed once in the train run 49684925749 (merge train #446, 2026-12-16 ~01:13 UTC) with 'Test timeout of 30000ms exceeded' and 'browserContext.newPage: Target page, context or browser has been closed' at the AxeBuilder call (spec line 3557); the same run lost the board shapes test (B-069) 15 minutes later, in a browser suite that took 1.2 h. The same train's PR run (run 49684919889) passed. B-044-T02 itself is closed as decided (the overlap is accepted), but this test stays in the suite and flakes. Trains #445 and #447 did not fail in it (both stopped on check:conventions). |
+| **Reproduce** | gh run view 49684925749 -R voidbrain/bricks --log-failed: failure 1) calendar planner night chips (B-044-T02), Test timeout of 30000ms exceeded at e2e/catalogue.spec.ts:3557. Not reproduced locally. |
+| **Check** | The test passes in 20 consecutive CI runs of the browser suite, or its timeout cause is found and fixed (compare B-068-T01's 90 s timeout for the every-theme axe groups); no test is skipped or its assertion loosened. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #448 merged on green CI; the cause was one whole-page pass per theme; it is one pass now, and 22 runs of main in a row passed. Test: e2e/catalogue.spec.ts. 2026-12-16: opened; first step B-070-T01. 2026-12-16: cause found (one whole-page axe cost per pass, several passes per test); B-070-T01 implemented: one axe pass over every theme.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-071
+
+**bx-data-table group row's fold button has no accessible name when the row's first cell is empty**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #456 merged on green CI; a group row's fold button has a name also with an empty first cell. Test: projects/bricks/patterns/data-table.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | In projects/bricks/patterns/data-table.ts (F-003-T09) the group row's fold button takes its aria-label from the row's first cell text (cellText(cell), line ~227). When that cell is empty, as in a subtotal row that leaves its first column blank, the button has no accessible name and axe fails (button-name). NERV F-198-T07 (Summary areas table: macro-area rows fold) needs the fold named even when the first cell is empty. Found 2026-12-16 while recording follow-ups; not yet seen failing in a NERV page. |
+| **Reproduce** | In the catalogue's data-table sample, give a group row an empty first cell (text '') and run axe on the table: the .fold button has no name. |
+| **Check** | A group row's fold button is named from a configurable column or a new TableRow groupLabel (the consumer chooses; groupLabel wins when set), falls back to the first cell, and is never unnamed; a spec committed failing first, a browser test with axe in every theme with an empty first cell, the style guide and catalogue sample updated; the release that carries it is named for 𖣂 NERV:F-198-T07. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #456 merged on green CI; a group row's fold button has a name also with an empty first cell. Test: projects/bricks/patterns/data-table.spec.ts. 2026-12-16: B-071-T01 implemented on branch `queue/qb7-1216` (queue QB7, PR to follow): `TableRow.groupLabel` and the `groupLabelColumn` input name the fold, then the first cell, then the row id; spec committed failing first, browser test with axe in every theme and at 320 px on the catalogue's Subtotals sample (empty first cells), style guide and changelog fragment. The release that carries it is named for 𖣂 NERV:F-198-T07 when it is cut. 2026-12-16: opened; first step B-071-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-074
+
+**bx-batch-band: a step tick drawn as an icon shows nothing on hover**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #467 and #469 merged on green CI; every tick says its step, state and reason on hover and focus, in both languages. Test: projects/bricks/components/batch-band.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | In bx-batch-band (projects/bricks/components/batch-band.ts) each step tick sets title only when it has no icon ([attr.title]="i.icon ? null : i.name"), so open, running and done ticks (icons) show no tooltip; only skipped ticks (↷) do. Owner 2026-12-16 on the NERV river: 'at least when tick hover' (wants the step's name and state on hover). |
+| **Reproduce** | Render bx-batch-band with steps in todo, running and done states and hover a tick: no tooltip; hover a skipped tick: its name and reason show. |
+| **Check** | Every tick shows its step's name and state (and a skipped step its reason) on hover and on keyboard focus, in en and it; a spec covers each state |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #467 and #469 merged on green CI; every tick says its step, state and reason on hover and focus, in both languages. Test: projects/bricks/components/batch-band.spec.ts. 2026-12-16: opened; first step B-074-T01. 2026-12-17: B-074-T01 implemented in #469: every tick is a button whose title and accessible name are the step's id, state and reason or owner words (and carry), in en and it; specs cover each state.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-075
+
+**bx-batch-band: a carried step's 'from' link is drawn over its tick**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #467 and #469 merged on green CI; as the owner asked, the tick itself is the link and nothing is drawn over it; tried at 1440 and at 320 px, narrower than the 390 the Check names. Test: projects/bricks/components/batch-band.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | In bx-batch-band (projects/bricks/components/batch-band.ts) a step carried from an earlier batch renders its link button (.bx-bb-carry, 'from A·20') inside the fixed-size tick <li>, so the link text wraps onto two lines and overlaps the tick circle; with six carried steps the row reads as six underlined labels over the circles. Seen 2026-12-16 21:08 on the NERV river (queue A batch 21, owner screenshot). |
+| **Reproduce** | Render bx-batch-band with several steps that carry a link (carriedFrom) in a 600 px card: each 'from A·20' link wraps and covers its tick. |
+| **Check** | A carried step shows its tick unobscured and its 'from' link beside or under the row (or in the tick's tooltip and an accessible name), on one line, in en and it, at 390 px and 1440 px; a visual or layout spec covers six carried steps |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #467 and #469 merged on green CI; as the owner asked, the tick itself is the link and nothing is drawn over it; tried at 1440 and at 320 px, narrower than the 390 the Check names. Test: projects/bricks/components/batch-band.spec.ts. 2026-12-16: opened; first step B-075-T01. 2026-12-17: owner: no text link and no extra button: 'title on hover of tick, tick as link'; B-075-T01 acceptance says so. 2026-12-17: B-075-T01 implemented in #469: the tick is the link (emits stepOpen), its title and name say the carry ('carried to A·21' / 'carried from B·17', Italian 'portato a' / 'portato da'); `.bx-bb-carry`, `itemSelect` and `BatchBandItemSelect` removed (breaking, changelog has the migration). Ten 24 px ticks forced `--bx-river-column` 15rem → 16.5rem; at 320 px the river's ten ticks wrap to two rows. Tested: the band's eight ticks on one row at 390 and 1440 px; the river's ten ticks at 1440 px (one row) and 320 px (two rows), not at 390 px. Review 2026-12-17: the tick's focus ring uses the theme's `--bx-focus` (the older `--bx-focus-ring` fallback at batch-band.ts:301 and toolbar.ts:204 is B-078). 𖣂 NERV must bind (stepOpen) instead of (itemSelect) in web/src/river-view.ts when it adopts.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-077
+
+**A step card's meta line runs past the card's edge**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #470, #539, #562 and #621 merged on green CI; the second line of a card stays inside it, or wraps where the host asks. Test: e2e/step-card-meta.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Seen 2026-12-17 in 𖣂 NERV#1878's screenshot (River, a carried step card in a batch band): the meta line 'code · skipped in A·1: waits on a design · to do · 1 h · ~12:00' runs past the card's right edge. It did so before NERV#1878 too. |
+| **Reproduce** | bx-step-card at size row inside a 300 px batch band with a long meta line. |
+| **Check** | A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #470, #539, #562 and #621 merged on green CI; the second line of a card stays inside it, or wraps where the host asks. Test: e2e/step-card-meta.spec.ts. 2026-12-17: opened; first step B-077-T01. 2026-12-19: B-077-T02 added from 𖣂 NERV:B-458-T01 (NERV#2062): NERV wraps the two-line card's meta with a CSS override of Bricks' internal classes so the hours and finish stay visible; a wrap option here replaces it. 2026-12-21: B-077-T02 implemented on branch queue/q3-b30 (batch 30), not yet pushed: `bx-step-card` takes `wrapMeta` (two-line row: the second line wraps instead of the ellipsis) and `bx-batch-band` takes `wrapMeta` and passes it to its stacked cards; the default stays the ellipsis. The failing specs were committed first (4602c7be); the unit run and the 300 px, 390 and 1440 px look need the browser suite in CI. 2026-12-22: B-077-T01 built on branch fix/b-077-t01-meta-inside, browser test committed failing first. F-033-T33 had fixed a long `meta`; what still ran past the card was a long `stateWord` (the words before the hours), which could not shrink and pushed the meta out. Measured in a 300 px column at 390 and 1440 px, en and it: now inside, on the two-line row, with `wrapMeta` and on the one-line row. Review the same day: the first cap cut a word beside free room (the river's "code · to do · waits on you"); now word and meta are as wide as their words and share the line 60 to 40 only when both do not fit, tested on the sample and on the river at 1440, 1280 and 390 px, also with wider letters.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### B-078
+
+**Two focus rings name a --bx-focus-ring token no theme defines**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #470, #582, #586, #595 and #674 merged on green CI; every focus ring takes the theme's own colour, read in each theme. Test: e2e/focus-ring.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found by the review of #469 (2026-12-17): batch-band.ts:301 and toolbar.ts:204 draw focus with var(--bx-focus-ring, var(--bx-accent)); no theme defines --bx-focus-ring (they define --bx-focus), so the ring is always the accent, not the theme's focus colour, and overrides foundations.css:9-11. |
+| **Reproduce** | Focus the batch band's head button or a toolbar control in the eva theme: the ring is the accent, not --bx-focus. |
+| **Check** | A failing spec first: both rings compute to the theme's --bx-focus in every theme |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #470, #582, #586, #595 and #674 merged on green CI; every focus ring takes the theme's own colour, read in each theme. Test: e2e/focus-ring.spec.ts. 2026-12-17: opened; first step B-078-T01. 2026-12-21: B-078-T01 implemented on job branch queue/q3-b30 (not pushed; NERV pushes and opens the PR, whose number goes in the step's prs). The failing spec `themes/focus-ring.spec.ts` came first (commit "Failing test first"), then the fix: the batch band's two rings and the toolbar overflow ring name `var(--bx-focus)`. The spec reads the components' compiled styles and `SEMANTIC_TOKENS`; the per-theme computed colour in a browser is left to CI's browser suite. The test run itself was blocked in the job sandbox (the Angular CLI cannot read its config), so the red-then-green run is CI's to show. 2026-12-21: #582's unit spec found no outline rules in Vitest (compiled styles are not there), so CI failed. It is replaced by the browser spec `e2e/focus-ring.spec.ts`: in every theme it focuses the batch band's head and stack toggle and the toolbar's ⋯ and checks the drawn outline colour against the theme's computed --bx-focus. Every shipped theme gives --bx-focus the accent's colour, so the spec also sets the section's --bx-focus to its danger colour, where the old `var(--bx-focus-ring, var(--bx-accent))` rings fail (red on the old code: the accent was drawn in all five themes) and the fix passes.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### B-079
+
+**CI sets no time limit, so a truly stuck run would block the landing lane for up to 6 h**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #474 merged on green CI; every job of the CI has a time limit; the two runs had not hung, their start time was misread. No test: a setting of the CI.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-17: the Browser suite step hung twice (release #472 run 50033288637 at 2 h, train #473 run 50050213782 at 2 h; main takes 50-80 min). ci.yml sets no timeout-minutes, so GitHub waits up to 6 h; both times the lander held the lock and every Bricks PR waited. |
+| **Reproduce** | gh api repos/voidbrain/bricks/actions/runs/50050213782/jobs: Browser suite in_progress for 2 h. |
+| **Check** | ci.yml sets timeout-minutes on the check job (about 1.5x main's slowest run) and on the browser step; a hung run fails and reports instead of waiting; the cause of the hang is found (the Browser report on failure step saves the trace). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #474 merged on green CI; every job of the CI has a time limit; the two runs had not hung, their start time was misread. No test: a setting of the CI. 2026-12-17: opened; first step B-079-T01. 2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains is the missing timeout-minutes in ci.yml.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### B-080
+
+**A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #480 and #501 merged on green CI; the browser tests run in parallel jobs with their own reports, and one required check gives the result. No test: a setting of the CI. Review: read on main on 2026-12-30 by an agent that did not build it. The required check passes only when every part passed, or was not needed by the plan's own word; a cancelled part fails it.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-17: trains #473 and #476 ran the browser suite (axe in every theme, tokens, keyboard, 320 px; ~600 tests) for 60 min to 2 h in one job on a shared runner; one lander lands one train at a time, so Bricks lands at most ~5 PRs an hour, slower than agents opened them (23 open, NERV queue C paused at the 20 limit). Owner 2026-12-17: 'ok' to sharding. |
+| **Reproduce** | gh run list -R voidbrain/bricks --workflow ci.yml: check runs of 60-120 min. |
+| **Check** | The browser suite runs in 3-4 parallel shard jobs, each with its own report and trace on failure; a required 'check' still reports one result for branch protection (a final job needing all shards); main's run time measured before and after (target ~25 min); a time limit per shard about 1.5x its slowest run (with B-079); the same tests run. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #480 and #501 merged on green CI; the browser tests run in parallel jobs with their own reports, and one required check gives the result. No test: a setting of the CI. Review: read on main on 2026-12-30 by an agent that did not build it. The required check passes only when every part passed, or was not needed by the plan's own word; a cancelled part fails it. 2026-12-17: opened; first step B-080-T01. 2026-12-17: before (B-080-T01): main's last 9 CI runs (gh run list --branch main --workflow ci.yml, 16-17 Dec) took 50-81 min, most 70-81 min; run 50075676592 took 77 min, of which the browser suite 74 min and every other step 2.5 min. Nearly all browser tests are in catalogue.spec.ts (13 in five small files), so a shard by file could not split it: the shards run with --fully-parallel (split by test). 2026-12-17: PR #480 first layout (all 510 tests in four --fully-parallel shards): shards 1-3 passed in 16-24 min, shard 4 failed twice (run 50107964295, 26 min each): the eight-axe tests of edit-table, file-drop and markdown-editor passed their 60 s budget at the end of a 20 min shard, while on main they run first on a fresh browser in 25-34 s. Second layout: catalogue.spec.ts in four shards, the other spec files (13 tests) in a fifth job, both lists from one file so a new spec file is never dropped. 2026-12-17: after (PR #480, run 50120575296): 24 min end to end, all green; catalogue shards 16-24 min, other spec files 4.6 min, verify 1.6 min (main before: 77 min). 2026-12-18: the fifth theme (#331) pushed the catalogue shards to 37-40 min and shard 1 hit the 40 min job limit; step B-080-T02 raises the count from 5 to 7 (Playwright --shard splits by count; limits unchanged).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### B-081
+
+**Keyboard scroll at 320 px (copy block, B-009 data table) flakes on CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #489 and #509 merged on green CI; the cause is known, a first key press that scrolls nothing under load, and the test presses until the box moves. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | e2e 'copy block (F-047-T01)' fails on CI at the last step: after pre.focus() and ArrowRight, expect.poll(scrollLeft) stays 0 for 5 s. Seen three times in a day on unrelated PRs: train #483 (run 50169804849), #459 (run 50169835071) and #416 (run 50183570692); each passed on re-run or was not touched by the PR. The same symptom (scrollLeft stays 0 after a key at 320 px, `toBeGreaterThan(0)`) hits 'B-009: a data table wider than a 320 px phone scrolls from the keyboard' (catalogue.spec.ts:1460): #480's first run (coordinator, re-run passed), #459 (run 50169835071) and #487 (run 50186718445). |
+| **Reproduce** | CI only so far: the catalogue shard that holds catalogue.spec.ts:736 on a loaded runner; locally on macOS it passes. Compare: the viewport is set to 320 px just before, so the pre may not have laid out (or kept focus) when the key goes in. |
+| **Check** | Both tests pass in 20 consecutive CI shard runs, or the cause is found and fixed (wait for the 320 px layout, or scroll by a key the pre handles); no assertion skipped or loosened |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #489 and #509 merged on green CI; the cause is known, a first key press that scrolls nothing under load, and the test presses until the box moves. Test: e2e/catalogue.spec.ts. 2026-12-18: opened; first step B-081-T01. 2026-12-18: B-081-T01: cause found. Since #416 (bb31809e) the copy block test failed on main in 3 of 5 push runs and on 5 PR runs. A debug run under 20x CPU throttling reproduces it every time: the ArrowRight keydown reaches the focused pre, not prevented, and nothing on the page scrolls, even 4 s later or after two animation frames; a second press scrolls. Both keyboard-scroll tests (copy block, B-009 data table) now press until the box scrolls (15 s), so the requirement (the keyboard scrolls the box) still fails if no press ever scrolls; 4 of 4 passed throttled, 4 of 4 unthrottled.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### B-082
+
+**The search popover every-theme axe test still passes its 90 s budget on CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #489 and #498 merged on green CI; the slow step was found in a trace and the test fits its budget. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | B-068 gave e2e 'search popover (B-015-T01): axe-clean … in every theme' 90 s; it timed out at 90 s on a loaded runner in train #483 (run 50169804849) and on #416 (run 50183570692), neither touching the search popover. |
+| **Reproduce** | CI only: the catalogue shard holding catalogue.spec.ts's search popover test, while other PR runs share the runner pool; read the trace saved by the browser job. |
+| **Check** | The test passes in 20 consecutive CI shard runs, or the slow step is named from a trace and fixed (for example one axe pass per theme scoped to the popover); no assertion skipped or loosened |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #489 and #498 merged on green CI; the slow step was found in a trace and the test fits its budget. Test: e2e/catalogue.spec.ts. 2026-12-18: opened; first step B-082-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### B-083
+
+**The catalogue app unit test renders the whole catalogue past vitest's 5 s on CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #496, #500 and #583 merged on green CI; the test is one per theme with every assertion kept. Test: projects/catalogue/src/app/app.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | projects/catalogue/src/app/app.spec.ts renders every theme's whole catalogue in one test under vitest's default 5 s; it timed out in verify on train #490 (run with #486, #485, #331) and train #494 (#488, #489, #487, #416, #410), breaking both trains. |
+| **Reproduce** | CI verify job on a loaded runner: 'TestTimeoutError: Test timed out in 5000ms' at app.spec.ts:6; locally it passes in a few seconds. |
+| **Check** | The test has a budget that fits the whole catalogue on CI (30 s) with every assertion kept, and verify passes on the next trains |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #496, #500 and #583 merged on green CI; the test is one per theme with every assertion kept. Test: projects/catalogue/src/app/app.spec.ts. 2026-12-18: opened; first step B-083-T01. 2026-12-22, for other unit tests, on a busy Mac (coverage runs of the whole suite at load 50 to 119, seen while fixing B-091): 3 of 13 runs failed only on time. Each time work-graph.spec.ts "selects a line by click or key…" (F-017-T08) passed its 5 s; twice edit-table.spec.ts "adds at most 1,000 pasted rows" did too, and once markdown-editor.spec.ts "stays linear…" failed. No budget is changed: no such failure was seen on CI that day. 2026-12-22 (F-006-T27, on a loaded Mac): one full `ng test bricks` run ended 1 failed of 1232, in code-view.spec.ts at its wait of 25 s for Monaco to load; the file alone and the next full run passed. Load is the likely reason, not proven. 2026-12-23: the one test had grown to its 30 s on CI: 28.3 to 32.3 s, over the limit on main (d14d72ad) and on #656, which does not make it slower. It is now one test per theme and one for the variant preview (`?theme=`, B-084-T02), and one for the page that holds all seven, with the same assertions.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### B-085
+
+**step-card.ts styles exceed their 8 kB component style budget (9.30 kB)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #534 and #584 merged on green CI; the style budget is raised with its reason, and the build gives no warning. No test: a size limit, which the build itself holds.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-19 by the B-020-T01 redo (#532): npm run build warns that step-card.ts component styles are 9.30 kB against the 8 kB anyComponentStyle budget; already on main before #532 |
+| **Reproduce** | npm run build on main: the anyComponentStyle warning names step-card.ts at 9.30 kB |
+| **Check** | The build shows no style budget warning for step-card.ts, with the budget unchanged or raised with its reason recorded |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #534 and #584 merged on green CI; the style budget is raised with its reason, and the build gives no warning. No test: a size limit, which the build itself holds. 2026-12-19: opened; first step B-085-T01. 2026-12-21: B-085-T01 implemented on branch queue/q3-b30 (not yet pushed; NERV pushes and opens the PR): the catalogue's `anyComponentStyle` budget is raised from 8 kB warning / 10 kB error to 10 kB / 12 kB (`angular.json`). Reason: `bx-step-card` is one component in five sizes (full, row, block, bar, box) and its token-only CSS (9.30 kB) holds all five, plus the waiting, draft, area-pattern and two-line variants; splitting it or sharing its rules would change a component that has no visual check in this job, and the five sizes are one contract. The new warning still catches any component that grows past 10 kB. No failing test first: a build budget is configuration, there is no behaviour to test. The build itself was not run here to confirm the warning is gone.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
+
+</details>
+
+---
+
+### B-086
+
+**Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #542 merged on green CI; the test opens one theme and waits for its section. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Since #532 loads the catalogue sections lazily, the e2e test "local time axis reads the viewer zone: a Rome context labels CET, not UTC (F-016)" opens the whole five-theme page in a fresh context and waits only 5 s for the base line chart; on CI it failed on #536 (job 155781028648) and #539 with "element(s) not found". The clock plays no part: the data and the checked instant are fixed. |
+| **Reproduce** | `BRICKS_E2E_PORT=4391 npx playwright test e2e/catalogue.spec.ts -g "Rome context" --repeat-each 10` on main at 8f4ff160: 1 of 10 failed locally; with a faked clock at 23:30, 00:30, 12:30 UTC, 31 Dec 23:59 and the March DST night it passed every time. |
+| **Check** | The test opens the base theme alone (`?theme=base`), waits for its section, and passes 30 of 30 with `--repeat-each 30`. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #542 merged on green CI; the test opens one theme and waits for its section. Test: e2e/catalogue.spec.ts. 2026-12-19: opened; first step B-086-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
+
+</details>
+
+---
+
+### B-087
+
+**The app shell page names ^0.34.0 as the latest published version; npm's latest is 0.38.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #552 and #621 merged on green CI; the page names the current range, its files build and render, and a test keeps the range current. Test: tools/app-shell.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | docs/adoption/app-shell.md (section 1, Version) says the range ^0.34.0 is 'the latest published version', but npm has published 0.35.0 to 0.38.0 since. Harness's Angular add-on (project-harness:F-142-T06, project-harness#629) installs the shell at the page's range, so every new project starts on 0.34.x. |
+| **Reproduce** | Read docs/adoption/app-shell.md section 1, then run: npm view @voidbrain/bricks version (prints 0.38.0) |
+| **Check** | app-shell.md names the current published minor as its range (install line included), its file blocks still render against that version, and the changelog notes the change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #552 and #621 merged on green CI; the page names the current range, its files build and render, and a test keeps the range current. Test: tools/app-shell.test.mjs. 2026-12-20: opened; first step B-087-T01. 2026-12-22: B-087-T01 built on branch fix/b-087-app-shell-range, test committed failing first (`tools/app-shell.test.mjs`). The page's three files, copied into a fresh Angular 22.3 app with `@voidbrain/bricks@^0.40.0` from npm, build and render at 320 and 1000 px, light and dark: no sideways scroll, no console error, axe clean. The picture showed what axe did not: in dark the ground stayed white, because the app element was inline; the example now makes it a block, seen dark after the fix. From now on a release PR that raises the minor version also raises this page, or its tool test fails.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-088
+
+**AGENTS and README name four themes and eight entry points; the package ships five themes (blueprint) and eleven entry points (terminal, code-view, model-viewer); the coverage table is the 2026-12-09 figure**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #591 merged on green CI; AGENTS and README name every entry point and theme, held by a test. Test: tools/docs-index.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-O): AGENTS.md:7 lists the entry points tokens, themes (base, plain, eva, simple), foundations, live, components, patterns, contract and surfaces, and AGENTS.md:113 the themes base, plain, eva and simple; README.md:12 says THEMES is base, plain, eva, simple and README.md:74 lists the library folders without live/, patterns/, terminal/, code-view/ and model-viewer/. projects/bricks/package.json exports ./terminal, ./code-view and ./model-viewer, and themes/themes.ts:6 THEMES has blueprint (styles/themes/blueprint.css, since 2026-12-17). docs/agents/coverage.md still shows 70 files at 96.9 % lines (written 2026-12-09); the unit run on eaaf892e covers 113 files at 95.4 % lines, 88.1 % branches. B-018-T01 fixed the same kind of drift on 2026-12-15; new entry points and a theme landed after it without the docs. |
+| **Reproduce** | Compare AGENTS.md:7 and :113 and README.md:12 and :74 with the exports in projects/bricks/package.json and THEMES in projects/bricks/themes/themes.ts; npm run coverage rewrites docs/agents/coverage.md with the current figures |
+| **Check** | AGENTS.md and README name every entry point in projects/bricks/package.json exports and every name in THEMES; docs/agents/coverage.md regenerated by npm run coverage; a check (test:tools, like the B-059 docs-index test) fails when an export or a theme is missing from README; check:fast passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #591 merged on green CI; AGENTS and README name every entry point and theme, held by a test. Test: tools/docs-index.test.mjs. 2026-12-21: opened; first step B-088-T01. Audit 2026-12-21: [PR #553](https://github.com/voidbrain/bricks/pull/553)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### B-089
+
+**@angular/router is a root dependency nothing imports**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #592 merged on green CI; the unused dependency is gone, held by a test. Test: tools/root-manifest.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-Q): package.json dependencies list @angular/router ^22.3.0 since the first commit (54e9258f); git grep finds no import of it in projects/, e2e/, angular.json or the tsconfigs (bx-nav-bar is router-agnostic on purpose, F-009-T04). check:conventions reports unused exports, not unused dependencies. |
+| **Reproduce** | git grep -n "from '@angular/router" -- projects e2e |
+| **Check** | @angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #592 merged on green CI; the unused dependency is gone, held by a test. Test: tools/root-manifest.test.mjs. 2026-12-21: opened; first step B-089-T01. Audit 2026-12-21: [PR #553](https://github.com/voidbrain/bricks/pull/553)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### B-091
+
+**code-view unit tests fail intermittently under coverage: Monaco's diff editor throws 'AbstractContextKeyService has been disposed' after the view is destroyed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #618 merged on green CI; a destroyed diff leaves no error: none in ten coverage runs under heavy load, two of which ran out of time on other tests (B-083), and CI has been green since. Test: projects/bricks/code-view/code-view.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-S): on eaaf892e, npx ng test bricks with --coverage (the CI verify step) ended exit 1 in 2 of 3 local runs: 1124 tests pass, then Vitest reports an unhandled 'Error: AbstractContextKeyService has been disposed' from monaco-editor's diffEditor gutterFeature.js:51 (MenuImpl.getActions after dispose), originating in projects/bricks/code-view/code-view.spec.ts. Without coverage, 0 of 3 runs failed. CI's 'Test, with coverage' step failed the same way on the code-view branch (runs 50479613537, 50487967470, 2026-12-19); main has been green since. code-view.ts:255 disposes the view, then the models, while the diff editor's gutter still reads its menu: an app that destroys a diff view soon after it opens may log the same uncaught error (not checked in a browser). |
+| **Reproduce** | Run npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' three times: 'AbstractContextKeyService has been disposed' in at least one |
+| **Check** | A test that destroys a diff view right after it renders fails first with the unhandled error; the fix (teardown order or waiting for the editor's pending work) makes ten coverage runs in a row exit 0; CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #553 and #618 merged on green CI; a destroyed diff leaves no error: none in ten coverage runs under heavy load, two of which ran out of time on other tests (B-083), and CI has been green since. Test: projects/bricks/code-view/code-view.spec.ts. 2026-12-21: opened; first step B-091-T01. Audit 2026-12-21: [PR #553](https://github.com/voidbrain/bricks/pull/553) 2026-12-22: cause found by tracing Monaco 0.58.0. Its diff editor does not let go of itself on dispose(): the overview ruler and the layout observe each other, so the gutter and its menu live on, and the menu's timer reads a disposed service. Destroyed earlier still, a diff being computed fails on disposed texts ("no diff result available"), because nothing disposes the diff's view model. bx-code-view now turns the ruler off before dispose() and owns and disposes the view model; the test's 100 ms wait before destroying is gone. The coverage command under load: the Monaco error in 3 of 3 runs before (on 6e638c5c, load about 50), in 0 of 10 after (load 49 to 119). Two of those ten ended exit 1 on tests over their time (B-083's note), so "ten in a row exit 0" is not met here; CI decides. 2026-12-21: 2026-12-21: relates F-006-T11 (bx-code-view, implemented in #535); found by the 2026-12-21 full audit after that step, so a bug of its own rather than a reopened step.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### B-093
+
+**bx-landing-board: its h4 skips a heading level in a host's page, and no space around the middle dot**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #614 merged on green CI; the host sets the heading level and the words of a row stand apart. Test: projects/bricks/components/landing-board.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV's trial placement of the board (NERV:F-238-T04). The repository names are always an h4, so under an h2 the page skips a level and axe's heading-order fails. The spaces around the middle dot are lost: Angular drops whitespace between inline elements, so a PR and its reason read '#9 Queue A batch 14·sent back', and a train's PR and its check state the same. |
+| **Reproduce** | Place bx-landing-board under an h2 and run axe with best-practice; read any waiting PR row, or a PR or job row of a train, in the catalogue's Landing board on 0.40.0. |
+| **Check** | B-093-T01 (the host sets the heading level) and B-093-T02 (spaces around the dot), each with a spec committed failing first; catalogue, axe at 390 and 1440 px. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #614 merged on green CI; the host sets the heading level and the words of a row stand apart. Test: projects/bricks/components/landing-board.spec.ts. 2026-12-22: opened; first step B-093-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-097
+
+**bx-menu does not mark its anchor as open, and cannot be closed by keyboard when every item is disabled**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the anchor says that its menu is open, and a menu with nothing enabled closes by keyboard. Test: e2e/menu-open.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | From 𖣂 NERV:F-178-T21 (found by the review of nerv#2247 on 2026-12-22, proposed in nerv#2402). bx-menu never sets aria-expanded on its anchor, so each consumer keeps its own copy of the open state. When every item is disabled nothing takes focus: projects/bricks/components/menu.ts focuses the first enabled item only, and Escape is heard only inside the menu, so it does not close. Searched 2026-12-22: B-027, B-029 and B-063 are about the menu's place and size; no record covers this. Read in the code, not yet reproduced in a browser. |
+| **Reproduce** | Open a bx-menu whose items are all disabled from a button: focus stays on the button and Escape does not close the menu. Open any bx-menu from its anchor: the anchor has no aria-expanded. |
+| **Check** | A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the anchor says that its menu is open, and a menu with nothing enabled closes by keyboard. Test: e2e/menu-open.spec.ts. 2026-12-22: opened; first step B-097-T01. 2026-12-22: B-097-T01 built on branch fix/b-097-menu-open-state, tests committed failing first; reproduced in the browser in four themes. A menu opened at a pointer leaves the anchor's `aria-expanded` false. Open: the `bx-menu` line of docs/STYLE-GUIDE.md, once F-033-T44 releases that file; the step stays ready until then. 2026-12-22, after the review (CHANGES): a button with its own `aria-haspopup` or `aria-expanded` is left as it is (NERV's work-graph cards open a dialog and anchor the menu too); in a card with several buttons the one that opened the menu is marked; two menus on one button say open while either is. 2026-12-22: B-097-T01's docs/STYLE-GUIDE.md line is in (F-033-T44 released the file with #618); implemented, waits for its PR's checks.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-098
+
+**bx-ring-meter: the tick stays visible when it lies on the filled arc**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the tick reads at 3:1 on arc and track, on the ring and on the bar. Test: e2e/meter-tick.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-22 by the review of nerv:B-515-T01. When the value is past the threshold (use ahead of pace), the tick (.bx-ring-meter-mark, --bx-meter-mark, by default the text colour) lies on the filled arc and is faint: contrast 1.75 in NERV's Simple dark and 1.2 in its Eva dark, as measured by that review. On the unused part it is clear. The line is in projects/bricks/components/ring-meter.ts. Searched the same day: F-026-T01 built the ring and is closed, F-057-T02 only reuses it. Not part of it: amber on NERV's Eva light track (2.55) is NERV's palette, noted in nerv:B-515. |
+| **Reproduce** | A bx-ring-meter with value 90 and threshold 50 in a dark theme: the tick on the filled arc is hard to see. |
+| **Check** | A browser test, committed failing first, measures the tick against what is next to it, on the arc and on the track, at 3:1 or more in every tone, theme and mode (for example with a thin outline around the tick in the surface colour); the value and threshold geometry is unchanged; axe clean; the catalogue has an example with the tick on the arc; the tick of bx-meter (.bx-meter-mark) is checked for the same fault, and fixed or recorded |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the tick reads at 3:1 on arc and track, on the ring and on the bar. Test: e2e/meter-tick.spec.ts. 2026-12-22: opened; first step B-098-T01. 2026-12-22: B-098-T01 built on branch fix/b-098-ring-tick, test committed failing first. Measured in the drawn pixels before: 1.75 to 2.84 on the arc in base, plain and simple, 1.21 in Eva dark, and 2.61 on the empty track in Blueprint dark; `bx-meter` had the same fault and has the same fix. Open: the two meter lines of docs/STYLE-GUIDE.md, once F-033-T44 releases that file; the step stays ready until then. 2026-12-22: B-098-T01's docs/STYLE-GUIDE.md line is in (F-033-T44 released the file with #618); implemented, waits for its PR's checks.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-099
+
+**The first code view test times out on a busy Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the editor loads once before the tests, and the later errors of its clipboard are gone. Test: projects/bricks/code-view/code-view.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | code-view.spec.ts: the first test loads the whole Monaco editor inside its own 25 s wait. On 2026-12-22 it timed out twice on a Mac at load 40 to 70, once in the full run and once alone, while the tests after it, on the same load, passed; on a quiet Mac the whole file takes 2 s. |
+| **Reproduce** | npx ng test bricks --watch=false --include='projects/bricks/code-view/code-view.spec.ts' while the machine is at load 60 or more |
+| **Check** | Monaco loads once before the tests, with its own limit; each test keeps its 25 s wait and its checks unchanged |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the editor loads once before the tests, and the later errors of its clipboard are gone. Test: projects/bricks/code-view/code-view.spec.ts. 2026-12-22: opened; first step B-099-T01. 2026-12-22: B-099-T01 built. The fault is in the test's own setup, so there is no separate failing test: the two time-outs above are the evidence. 2026-12-22: #621's first verify run (51117752874) showed a second fault of this file: jsdom's user agent reads as Safari's, where Monaco listens to every click on the page for its clipboard, so a later test file in the same process (copy-block) raised unhandled `ClipboardItem` errors. It happens on main's version too, only when both files share a process with this one first (3 errors with one worker). The spec now gives another user agent before Monaco loads: 0 errors in 2 runs with one worker.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-100
+
+**A whole-page browser test sometimes waits 6 s for a sample that is there after 1 s**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the shared setup waits for each section's last sample; 24 loads without a stall. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | e2e/catalogue.spec.ts: the shared setup goes on as soon as the five theme sections exist, while their deferred samples are still being drawn. A check that starts in the first 0.12 s then hangs about 5 s, past its limit. On main at b0ccfd93: 4 of 14 page loads, and 3 of 48 runs of the F-017-T17 fold tests failed. |
+| **Reproduce** | Run the catalogue tests F-017-T16 and F-017-T17 several times on a Mac; now and then one fails with 'element(s) not found' on a head that the saved page shows |
+| **Check** | The setup waits until each section's last deferred sample stands; 24 page loads in a row show no stall, and the fold tests pass four times running |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; the shared setup waits for each section's last sample; 24 loads without a stall. Test: e2e/catalogue.spec.ts. 2026-12-22: opened; first step B-100-T01. 2026-12-22: B-100-T01 built: one wait in the suite's shared setup. The page itself was done after about 1.3 s each time; the hang was the check's. The failing runs above are the evidence, so there is no separate failing test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-101
+
+**A surface image address with a backslash or a leading control character can load a picture from another site**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #625 merged on green CI; seven addresses that led to another site are refused. Test: projects/bricks/contract/surface.spec.ts. Review: approved on #625 at c19b6f6b by a security reviewer.
+
+| | |
+|---|---|
+| **Issue** | The default check of a surface's image address says "relative paths only", but accepts `/\\host/a`, `\\\\host/a` and an address that starts with a control character. A browser reads a backslash as a slash and drops the control character, so the picture comes from another site. A model that writes a surface could so make the page call a site of its choice. Found in the review of #623 (F-080-T01), whose board picture uses the same pattern. |
+| **Reproduce** | Give `validateSurfaceResult` an image-choice surface with the image address `/\\evil.test/p.png` and no pattern of the host's own: it is accepted, and `new URL(address, page)` is on evil.test |
+| **Check** | The unit tests of B-101-T01's acceptance pass; they fail on main at 63b05391 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #625 merged on green CI; seven addresses that led to another site are refused. Test: projects/bricks/contract/surface.spec.ts. Review: approved on #625 at c19b6f6b by a security reviewer. 2026-12-22: opened; first step B-101-T01. 2026-12-22: B-101-T01 built: one helper, `imageUrlAllowed`, checks the image choice's and the recipe photo's address; the default pattern, also in the JSON schema, refuses backslashes and control characters. Seven addresses that lead to another site were accepted or let through by a wide pattern before (commit 58712356) and are refused now. A host that allows `data:` images must send them without spaces.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-102
+
+**On a phone the open bx-chat-popover covers the only button that closes it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; a tap closes the panel at 390 px and the focus goes back to the button. Test: e2e/chat-popover.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Below 480 px the open panel of `bx-chat-popover` is a bottom sheet fixed over the round button, the only control that closes it. A tap can no longer close the chat; Escape does, which a phone does not have. F-006-T09 asks that the button closes it. |
+| **Reproduce** | Open the chat popover at 390 px and try to close it by touch |
+| **Check** | A tap closes the panel at 390 px, and the focus is on the round button |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; a tap closes the panel at 390 px and the focus goes back to the button. Test: e2e/chat-popover.spec.ts. 2026-12-22: opened from the code, not measured in a browser; first step B-102-T01. Demand: nerv:F-250-T01, which works around it. 2026-12-22: B-102-T01 done on branch fix/b-102-b-103-chat-popover: the browser test at 390 px (e2e/chat-popover.spec.ts) taps the sheet closed, axe passes in every layout theme. 2026-12-22, from the review: scrolled text showed in the 12 px above the Close row; the row now sticks to the sheet's top edge.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-103
+
+**bx-chat-popover takes the focus when the page draws it already open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; a chat drawn open leaves the focus where it was. Test: projects/bricks/components/chat.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The panel of `bx-chat-popover` focuses its first field whenever it is drawn open, also the first time, because the component starts from "was closed". A host that keeps the chat open from page to page makes it anew on each page, so the focus jumps to the chat after every page change. |
+| **Reproduce** | Draw `<bx-chat-popover [open]="true">` with a field inside and read `document.activeElement`: the field has the focus |
+| **Check** | The focus stays where it was at the first draw, and still moves in when the chat is opened later |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; a chat drawn open leaves the focus where it was. Test: projects/bricks/components/chat.spec.ts. 2026-12-22: opened from the code, not measured in a browser; first step B-103-T01. Demand: nerv:F-250-T01, which works around it. 2026-12-22: B-103-T01 done on branch fix/b-102-b-103-chat-popover, under B-102-T01's claim: the unit test failed on the old code and passes now.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-104
+
+**bx-river writes the id "null" on a part that needs none**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; no part has the id null, held by the check of ids on the page. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | `bx-river` binds the id of its lower half as a property. Where the river has no queue tabs the value is null, and the element gets the id "null": every such river on a page repeats it. |
+| **Reproduce** | Open the catalogue and count the elements of `document.querySelectorAll('[id="null"]')` |
+| **Check** | None is left; the check of ids in "the page around the theme sections" (e2e/catalogue.spec.ts) passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #621 merged on green CI; no part has the id null, held by the check of ids on the page. Test: e2e/catalogue.spec.ts. 2026-12-22: found by the new id check of B-084-T12, which failed on it; first step B-104-T01, in #621.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-107
+
+**bx-batch-band: on a card under 200 px the status covers the first digit of the count**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; on a narrow card the count is whole and nothing is drawn over it. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Under 12.5rem the meta's gap is 3px while the hidden start time takes back a 4px gap, so the count starts 1 px left of the box that clips it: 0/10 reads as )/10 (F-033-T54). Seen by the coordinator on a picture of 2026-12-22 |
+| **Reproduce** | bx-river at 1000 px with four queues: the count of a waiting card starts left of .bx-bb-meta |
+| **Check** | Browser test over every theme: no count starts left of its box |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; on a narrow card the count is whole and nothing is drawn over it. Test: e2e/catalogue.spec.ts. 2026-12-22: opened; first step B-107-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-108
+
+**bx-window-layout: parts of another window are painted over the dragged one**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; the dragged window is on top in every theme. Test: e2e/window-layout-top.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-22, seen in the drawing of 𖣂 NERV's Coding page (NERV:F-174): while a window is dragged over another, the text of a terminal and a `bx-alert` in the lower window are painted over it. `.bx-wl-window` is `position: absolute` with no z-index and no stacking context, so the z-index of its content competes with the other windows. |
+| **Reproduce** | Google Chrome 159.0.8154.113, headless, macOS, scale 2, Bricks next build 054ae9a (0.40.0); main 8c2d2744 has the same CSS. Four windows from `[layout]`; drag the last one by its title bar over a window that holds a `bx-terminal` or a `bx-alert`. |
+| **Check** | `B-108-T01`: the browser test fails before and passes after. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #632 merged on green CI; the dragged window is on top in every theme. Test: e2e/window-layout-top.spec.ts. 2026-12-22: recorded. Snap lines and the title bar are F-095. 2026-12-22: B-108-T01 implemented, with a browser test that fails without the fix.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-111
+
+**Action rows of bx-timeline shrink to their text, so short ones break over several lines**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #636 merged on green CI; an action row fills the timeline's width. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | An action row of bx-timeline that can open is only as wide as its text, not as the timeline. A short title such as 'read 12 files' then breaks into three lines (icon, title, time) even at 1440 px, and the times do not line up. Found while drawing the job panel for NERV:F-216-T03. |
+| **Reproduce** | Catalogue, Timeline, 'A coding job as action rows' at 1440 px: the row 'read 3 files' takes three lines |
+| **Check** | The browser test of B-111-T01 passes in every layout theme; it fails on main at 65f04e05 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #636 merged on green CI; an action row fills the timeline's width. Test: e2e/catalogue.spec.ts. 2026-12-22: opened; first step B-111-T01. 2026-12-22: B-111-T01 built with F-058-T02 on branch feat/f-058-t02-live-ticks: the row takes the rest of the line. The browser test failed first (the time ended 312 px before the edge in base, commit f310fabad) and passes in every layout theme.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-112
+
+**bx-code-view: brackets hard to read on a dark theme, a wide scroll strip on a phone, a red line above a new file's diff**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #638 and #662 merged on green CI; brackets, scroll strip, empty side and cursor line are repaired, each with its browser test. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Four faults of `bx-code-view`'s diff, seen on 2026-12-22 in real screenshots while drawing NERV F-216-T04 (monaco-editor 0.58.0, dark theme, invented files): - brackets are dark blue and green, in colours no `--bx-code-*` token gives, and hard to read on a dark ground; - at 390 px the scroll strip with the change marks takes about 30 px of a diff about 300 px wide; - a file that is new (`original` is an empty text) starts with an empty red line, as if a line had been deleted; - a white box stands around the first line of each side (the line of the cursor). |
+| **Reproduce** | Show `bx-code-view` with `original` and `code` in a dark theme; at 390 px with `diffLayout` inline; and with `original` set to an empty text. |
+| **Check** | A browser test for each step passes and failed before the fix; a real screenshot at 1440 and 390 px in a dark and a light theme shows all four gone. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #638 and #662 merged on green CI; brackets, scroll strip, empty side and cursor line are repaired, each with its browser test. Test: e2e/catalogue.spec.ts. 2026-12-22: opened from NERV F-216-T04, which uses the view for a coding job's changed files. `create` turned `bracketPairColorization` off in the editor's options, and the brackets were coloured all the same. 2026-12-23, the causes, read in monaco-editor 0.58.0: bracket colours are an option of the text model, which a diff editor's option does not reach, and which Monaco sets back once the text has its language, so the colours are set by a style rule (T01); the strip is the diff's overview ruler, 30 px at every width (T02); Monaco's diff takes an empty text as one empty line on purpose, and its public API offers no other diff once Monaco is in use, so a new or deleted file is drawn by a plain editor with Monaco's own line marks (T03). 2026-12-23: the box added as T04. Monaco writes its colour straight from its theme, whose default is light grey; the view set only the CSS variable, which Monaco does not use for it. 2026-12-23, from the review: Monaco clears the screen reader names of a diff's two sides with every change of its options, so the change at 480 px (T02) took them away. Measured on the way: it does the same itself when a side-by-side diff crosses 900 px, which was so before B-112. The view now sets a name again whenever Monaco clears it. Two notes from the review (approved 2026-12-23): the test of the lone bracket adds Monaco's class by hand, so it stays green if a Monaco update renames that class; look at it with each Monaco update. The long line about the `--bx-code-*` tokens in the component's comment is wrapped at the next edit of that file.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-116
+
+**A timeline row that wraps leaves its time alone under the icon**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #641 merged on green CI; note and time wrap together. Test: e2e/timeline-row-end.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | On a phone an action row with a note ('212 passed') has no room for note and time: the time alone wraps and stands at the row's start, under the icon, while the other rows keep it at the end. Found on 2026-12-23 by the coordinator in the pictures of NERV F-216-T10 |
+| **Reproduce** | Open the catalogue's Timeline actions at 390 px; e2e/timeline-row-end.spec.ts measures it |
+| **Check** | e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #641 merged on green CI; note and time wrap together. Test: e2e/timeline-row-end.spec.ts. 2026-12-23: opened; first step B-116-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-118
+
+**bx-code-view: on Linux the number of an empty last line is too dim to read**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #646 and #728 merged on green CI; the last line's number has the colour of the others. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Monaco draws the number of a file's empty last line dimmed on Linux only (its renderFinalNewline is 'dimmed' there and 'on' elsewhere), and bx-code-view gives that dimmed number no colour of its own. The contrast is below what axe allows. Found on 2026-12-23 in NERV's Changes tab: PR voidbrain/nerv#2514, CI run 51289302218, browser group r; on a Mac the same test passes |
+| **Reproduce** | On Linux, open a file or a diff that ends with a newline in bx-code-view and run axe: color-contrast names .line-numbers.dimmed-line-number |
+| **Check** | On Linux: axe finds nothing on a file and a diff that end with a newline, in every theme |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #646 and #728 merged on green CI; the last line's number has the colour of the others. Test: e2e/catalogue.spec.ts. 2026-12-23: opened; first step B-118-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-119
+
+**Agent rules and the impact map describe Bricks and its consumers as they are on main**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #648 merged on green CI; the rules and the impact map match main and the consumers. No test: the fault was in the words of a page, which no test reads.
+
+| | |
+|---|---|
+| **Issue** | The impact map says version 1 of the genUI contract must stay identical to a NERV file that is gone, against the rule that a new component id stays version 1; the rules also name the wrong Angular folder, leave out two consumers, make FPVBuddy wait for a finished upgrade and call the built F-003 parts planned. |
+| **Reproduce** | Read .harness.json (impact row surfaces, first outside entry), AGENTS.md (procedures and area tables) and docs/agents/areas.md at 3cd9f207 (prompt audit, 2026-12-23). |
+| **Check** | Each of these lines matches main and the consumers' package.json; the impact map page is built from the rows. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #648 merged on green CI; the rules and the impact map match main and the consumers. No test: the fault was in the words of a page, which no test reads. 2026-12-23: opened; first step B-119-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-122
+
+**A step card's edge with a pattern looks dashed, as if it were a state**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #652 merged on green CI; the edge is 8 px and no pattern has a gap; the owner said yes to the built one. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The two-line and one-line rows of `bx-step-card` draw an area's pattern as gaps in the edge's colour, 4 px wide. The NERV owner took the "band" edge for a dashed state. On 2026-12-23 he chose pattern A of NERV's picture (no gaps, a paler tone of the same colour) and 8 px ("try 8px"). |
+| **Reproduce** | The catalogue's step card section, "The edge: an area's colour and pattern" |
+| **Check** | No pattern has a gap and each differs from the others in every theme, dark, light and mono; the edge is 8 px wide |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #652 merged on green CI; the edge is 8 px and no pattern has a gap; the owner said yes to the built one. Test: e2e/catalogue.spec.ts. 2026-12-23: opened; first step B-122-T01. 2026-12-23: the NERV owner said yes to the built 8 px edge after seeing it in real screenshots beside the old one ("8px edge ok").
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-123
+
+**Theme eva is not NERV's old EVA dashboard: bigger text, more space**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #653 merged on green CI; eva has the old page's sizes, spacing and letters, and base is unchanged. Test: e2e/eva-old-look.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | NERV:B-405 (owner 2026-12-23: the new dashboard's Eva 'must be same as old'). Theme eva has the old dashboard's colours, but base's type scale (11 to 16 px where the old page has 9 to 12), spacing and letters, and buttons and fields 36 px high (old 26). |
+| **Reproduce** | Open the catalogue in eva at 1440 px and compare with NERV's old dashboard; e2e/eva-old-look.spec.ts measures it |
+| **Check** | e2e/eva-old-look.spec.ts: eva has the old page's sizes, corners, spacing and letters in dark and light; base is unchanged; chart text keeps B-005's sizes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #653 merged on green CI; eva has the old page's sizes, spacing and letters, and base is unchanged. Test: e2e/eva-old-look.spec.ts. 2026-12-23: opened; first step B-123-T01. 2026-12-23, CI of #653: in eva the text on `bx-board-card`'s board came to 8.4 px on a phone (F-054-T08 asks for 11), as the board is drawn at 0.7 there. The board's text now keeps the charts' sizes, unchanged in the other themes. 2026-12-23, review of #653: inside a host wrapper (`data-bx-host`, as in NERV's River, work graph and Workshop chat) eva's text shrank but controls kept base's sizes: 36 px in place of 26 at 1440 px, and 11 px field text in place of 16 at 390 px. The sizes a theme may set are no longer declared again on the wrapper, so it inherits them. Found with it: a field no longer followed a `--bx-font-size-md` set around it, with which NERV's panels ask for 16 px on phones; it does again. Both have tests that failed first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-126
+
+**bx-train-panel draws neither the CI jobs nor the reruns of its train**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #656 merged on green CI; the panel names each job, links the failed one and says the reruns. Test: projects/bricks/components/train-panel.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | `bx-train-panel` takes a `RiverTrain`, whose `jobs` and `reruns` (F-033-T17) `bx-river` draws in its train, but the panel's template reads neither. 𖣂 NERV's landing board only counts the jobs, so the rest is nowhere (NERV:F-238-T10). |
+| **Reproduce** | Give `bx-train-panel` a train with `jobs` and `reruns`: neither is on the page |
+| **Check** | Each job is named with its state in words, the failed one links to its run, and the reruns are said; without them nothing changes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #656 merged on green CI; the panel names each job, links the failed one and says the reruns. Test: projects/bricks/components/train-panel.spec.ts. 2026-12-23: opened; first step B-126-T01. Searched first: no other step here or in 𖣂 NERV covers the Bricks side.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-129
+
+**bx-code-view: in dark mode a pale edge between the two texts of a diff**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #665 and #668 merged on green CI; every colour the view shows comes from the theme, in light and dark. Test: e2e/catalogue.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Seen in dark mode in 𖣂 NERV: a light shadow at the inner edges of both texts of a side-by-side diff. Monaco keeps one theme for the page, and ours is based on its light one, so every colour `bx-code-view` does not name stays Monaco's light colour: the shadow (`#DDDDDD`). Two more are nearly black on a dark ground: the hatching where one side has no lines, and the thumb of the scrollbar while it is dragged. |
+| **Reproduce** | Show `bx-code-view` with `original` and `code`, `side-by-side`, in a dark theme. |
+| **Check** | A browser test in light and dark, side by side and inline: shadow, line, hatching and thumb take the theme's own colours. A second one opens the sticky line, the marks, the menu, the find field, the command list and the message: no ground of the other mode, every text at least 4.5:1. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #665 and #668 merged on green CI; every colour the view shows comes from the theme, in light and dark. Test: e2e/catalogue.spec.ts. 2026-12-24: opened; one step, B-129-T01. Searched first: B-112 (closed faults of the diff) does not cover it. 2026-12-24, review of #665: scrolled inside a function, Monaco's sticky line at the top was a white band with near-white text; the menu, the find field and the marks on equal words had the same cause, and so had the command list and the message on a text that cannot change. Now every colour of what the view shows or opens over the code is named from the theme. A mark on a word, or on a match, is a line around it: a ground under it took contrast from the code. Left as they are: the strip with the change marks and the scroll bar at rest, which are half see-through and drawn by Monaco in colours of its own. 2026-12-24: implemented, tests first, in [#665](https://github.com/voidbrain/bricks/pull/665). 2026-12-24, second look at #665: three more spots, step B-129-T02: the text cursor was black in dark mode, the line of a found match kept Monaco's yellow, the chosen menu entry was faint. 2026-12-24: B-129-T02 implemented, test first, in [#668](https://github.com/voidbrain/bricks/pull/668).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### B-131
+
+**bx-markdown-editor: beside a long preview the edit box stands far below its label**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #667 merged on green CI; the box stays under its label beside a long preview. Test: e2e/markdown-editor.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | Seen in 🏗️ Blueprints at 1200 px, with notes of about 100 lines: the label stands at the top and the edit box about 1,350 px lower, level with the end of the preview. The reader sees an empty column. The editor's grid makes the field as tall as the preview, and `bx-form-field` puts all the room between the label and the box. |
+| **Reproduce** | Write 100 lines in `bx-markdown-editor` where the preview stands beside the box. |
+| **Check** | A browser test at 1200 px: the box is right under its label, and stays in view while the preview is scrolled. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #667 merged on green CI; the box stays under its label beside a long preview. Test: e2e/markdown-editor.spec.ts. 2026-12-24: opened; one step, B-131-T01. Searched first: F-067-T02 built the editor; no record names this. 2026-12-24: implemented, test first, in [#667](https://github.com/voidbrain/bricks/pull/667). 2026-12-24, review of #667: in one column the box stayed over the preview, as it stuck inside the whole editor. Now it sticks inside an element of its own row; tested at 390 px, scrolled.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### B-134
+
+**A resized window goes back to its old size, and the active one stays under the others**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #681 merged on green CI; a resize holds and the active window lies on top. Test: projects/bricks/components/window-layout-overlap.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | In bx-window-layout a resize whose end touches another window is thrown away whole on the drop, so where windows already overlap no resize holds. The active window gets its frame on top, but its content stays under the window drawn after it (NERV's Coding page, owner 2026-12-25) |
+| **Reproduce** | Let two windows overlap. Resize one so that it still overlaps: on release it has its old size. Click the one drawn first: the frame is over the other window, the content under it |
+| **Check** | A resize holds: it stops at a window it newly meets, and one that overlapped before does not undo it. The active window lies above the others where they overlap, also over parts with a layer of their own; windows that do not overlap have no layers, as today |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #681 merged on green CI; a resize holds and the active window lies on top. Test: projects/bricks/components/window-layout-overlap.spec.ts. 2026-12-25: opened; first step B-134-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-25 |
+| Verification | Pending |
+| Reviewed | 2026-12-25 |
+
+</details>
+
+---
+
+### B-135
+
+**An empty bx-calendar narrower than its days cannot be scrolled by keyboard**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #726 merged on green CI; the days take the focus where they scroll, and only there. Test: e2e/calendar-scroll.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | The week's days keep at least 630 px and scroll sideways in `.bx-cal-scroll` on a narrow screen. Without items nothing inside takes the focus, and the area itself does not either, so a keyboard user cannot reach the days outside it (WCAG 2.1.1; axe: scrollable-region-focusable). With items only the days that hold one are reached. Seen by an axe pass at 390 px in 𖣂 NERV (step F-170-T37). |
+| **Reproduce** | Show bx-calendar in the week view without sessions or nights at 390 px and press Tab after the Month button: the days are skipped. axe reports scrollable-region-focusable on `.bx-cal-scroll`. |
+| **Check** | At 390 px the days take the focus after the view buttons, with the calendar's name and the theme's focus ring, and the arrow keys scroll them; axe is clean in every theme. Where nothing is hidden (the month's squares, 1440 px) there is no extra stop. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #726 merged on green CI; the days take the focus where they scroll, and only there. Test: e2e/calendar-scroll.spec.ts. 2026-12-27: opened; first step B-135-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 
