@@ -4,14 +4,15 @@
   "parent": "F-007",
   "title": "Migration note for Hobo and the release that carries it",
   "goal": "Hobo can switch with one documented change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/adoption/hobo.md; a hobo theme when the owner chose one",
     "Released in a published version named here",
     "NERV owner 2026-12-04, choosing Hobo's look: \"B\": the note and release carry the hobo theme; its dark mode joins the variant themes (data-bx-mode), following the device by default (F-025-T02); the visual shifts (focus ring 3 px, body 14 px, breakpoint 768 px) are listed for the owner to accept or tune",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: The owner accepts or tunes Hobo's visual shifts: focus ring 3 px, body text 14 px, title 23 px, breakpoint 768 px, field ground.",
-    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Bricks, Hobo gets a thicker focus ring (3 px), smaller text inside the parts (14 px), titles of 23 px, the phone layout below 768 px and slightly tinted fields. Is that fine? Yes, or name what to change"
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Bricks, Hobo gets a thicker focus ring (3 px), smaller text inside the parts (14 px), titles of 23 px, the phone layout below 768 px and slightly tinted fields. Is that fine? Yes, or name what to change",
+    "2026-12-30, answered by the owner in chat: \"groups 1 and 2 ok\" (question 9 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md: \"Is Hobo's new look fine: thicker focus ring, slightly smaller text and titles, tinted fields?\"; recommended: yes). The remaining parts may move over."
   ],
   "dependsOn": [
     "F-007-T02",
@@ -42,7 +43,7 @@
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "days": 0,
@@ -68,6 +69,10 @@
     {
       "pr": 828,
       "note": "read on main"
+    },
+    {
+      "pr": 835,
+      "note": "the owner's answers of 2026-12-30"
     }
   ],
   "category": "docs",
