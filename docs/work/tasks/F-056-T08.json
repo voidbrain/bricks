@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-056-T08",
+  "parent": "F-056",
+  "title": "Every panel shows a button to minimise and one to detach, in the dock and alone on a page",
+  "goal": "A reader sees at once that a panel folds and comes loose, without having to find out by dragging",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30, on NERV: \"river right col and basically all panels should be detachable / minimizable\". bx-dock can do both since F-056-T05, but only by a click on the title, by dragging or from the menu of the grip: nothing on the panel says so",
+    "In bx-dock each panel shows two bx-icon-buttons beside its close button: minimise / restore, and detach / put back. They do what the title, the drag and the menu do today, which stay; names in the labels a page gives; focus stays on the button",
+    "A panel that stands alone on a page, not in a column, can do the same: detached it lies over the page at a place the reader chooses and its room on the page closes; put back it returns to its place. Read first whether bx-dock, bx-floating-panel or a small part around them does this, and extend what exists; no third kind of panel",
+    "Place, size and minimised state are kept by storageKey; an unreadable value gives the default. A detached panel is never outside the window. On a phone (below the dock's own limit) there is no detach button",
+    "F-056-T07 (docking inside an area, for OpenBando) shares the same drop place and buttons where they fit",
+    "Failing specs first; every theme and mode, axe clean, keyboard only, 320 px; without the new inputs nothing changes for a page that uses the parts today, except the two buttons in bx-dock; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/dock.ts",
+    "projects/bricks/components/dock-labels.ts",
+    "projects/bricks/components/dock.spec.ts",
+    "projects/bricks/components/floating-panel.ts",
+    "projects/bricks/components/floating-panel.spec.ts",
+    "projects/catalogue/src/app/sections/floating-panel.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
