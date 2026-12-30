@@ -8,7 +8,8 @@
   "acceptance": [
     "Found 2026-12-27 with B-084-T29 in an older WebKit (Safari 18.5), now and then on a loaded machine: e2e/river-past.spec.ts, landers that go while the now line is out of view (B-096-T02), at 1440 and 390 px. The area keeps padding-block-start: 12px at scroll 0, still there 1.2 s later. The same on the whole theme's page (3 of 6 runs) as on the river's section alone; 0 of 20 on each a little later. Not seen on CI",
     "Failing browser test first; no empty room above once the reader rests",
-    "2026-12-27, implemented. Cause: in WebKit the river's own drawing waits until the reader rests (200 ms after a scroll), but a host's landing board is the host's content and goes at once. The landers then go in two steps: the now line comes back into view, and later the board's empty slot takes its 12 px gap away; that second step held the now line and put the 12 px above as empty room. Landers that go more than 200 ms after the scroll go in one step, which is why it came and went. A test that presses in the scroll's own event failed each time with 12 px, at 1440 and 390 px, in an older WebKit (Safari 18.5) and in Chromium with the waiting forced on; now both steps count as one. Outside WebKit nothing changes"
+    "2026-12-27, implemented. Cause: in WebKit the river's own drawing waits until the reader rests (200 ms after a scroll), but a host's landing board is the host's content and goes at once. The landers then go in two steps: the now line comes back into view, and later the board's empty slot takes its 12 px gap away; that second step held the now line and put the 12 px above as empty room. Landers that go more than 200 ms after the scroll go in one step, which is why it came and went. A test that presses in the scroll's own event failed each time with 12 px, at 1440 and 390 px, in an older WebKit (Safari 18.5) and in Chromium with the waiting forced on; now both steps count as one. Outside WebKit nothing changes",
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: a run of e2e/river-past.spec.ts by a reader who did not build it: a P1 bug closes only so; main run 52638419902 is green on it"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-27",
-    "agentHours": 1
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 710,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

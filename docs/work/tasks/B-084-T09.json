@@ -4,10 +4,11 @@
   "parent": "B-084",
   "title": "Drop the repeated theme checks listed in B-084-T06, nothing more",
   "goal": "Part 3 of B-084-T06",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "plain leaves the component tests; axe runs once per theme and mode, plus mono, with the token pairs of every combination still read; the five tests of a theme on its own go; the number of tests before and after is recorded",
-    "2026-12-28, audit: built in #609, merged on green CI, 695 to 590 browser tests (docs/work/records/B-084.md); the step had stayed planned"
+    "2026-12-28, audit: built in #609, merged on green CI, 695 to 590 browser tests (docs/work/records/B-084.md); the step had stayed planned",
+    "2026-12-30, read on main by a reader who did not build it, closed: the per-theme loops run over LAYOUT_THEMES (e2e/layout-themes.ts), tools/theme-loops.test.mjs:81 refuses a loop on the whole page, and main run 52638419902 is green"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -43,6 +44,10 @@
     {
       "pr": 732,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

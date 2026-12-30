@@ -4,10 +4,11 @@
   "parent": "B-139",
   "title": "Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs",
   "goal": "Failing workflow test first: the plan job of a PR runs main's copy of browser-plan.mjs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "On a PR the plan job runs main's copy, a test of the workflow says so, and a doubt still runs every browser job",
-    "2026-12-28, implemented: failing test first (tools/browser-plan.test.mjs runs the step's script in a small repository), then ci.yml's plan job takes main's copy on a pull request; without it, or when it fails, every browser job runs. 0 h remain. Nothing is left to check."
+    "2026-12-28, implemented: failing test first (tools/browser-plan.test.mjs runs the step's script in a small repository), then ci.yml's plan job takes main's copy on a pull request; without it, or when it fails, every browser job runs. 0 h remain. Nothing is left to check.",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/browser-plan.test.mjs:133"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,9 +35,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
@@ -50,6 +51,10 @@
     {
       "pr": 761,
       "note": "opened by NERV from coding/b-139-t01-0678dd79"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

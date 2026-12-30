@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips",
   "goal": "Pick a drawing tool as in an image editor",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'select, line, arrow, rectangle, ellipse and other shapes, text, a freehand lasso to select, pan and zoom. A vertical tool strip, one tool active at a time, keyboard shortcuts, tooltips'",
     "bx-tool-palette takes a list of tools (id, icon, label, shortcut) and emits the active one; one active at a time (a radio group with arrow keys), each shortcut selects its tool unless focus is in a text field, a tooltip shows label and shortcut; vertical by default, horizontal as an option; fits in a bx-floating-panel",
@@ -14,7 +14,8 @@
     "2026-12-15 ~22:00, owner in chat on the icon set cap (56 icons with the drawing tools, over the test cap of 48): \"icons cap 64\". projects/bricks/foundations/icons.spec.ts caps the set at 64",
     "2026-12-21, kept implemented (closing sweep): acceptance 'fits in a bx-floating-panel' still unchecked: F-056-T01's panel now exists but no test or note shows the palette inside it",
     "2026-12-22, kept implemented (closing sweep): still no test or picture of the palette inside a bx-floating-panel, which the acceptance asks for",
-    "2026-12-26, read on main: the step stays open. Left: \"Fits in a bx-floating-panel\" still has no test or picture."
+    "2026-12-26, read on main: the step stays open. Left: \"Fits in a bx-floating-panel\" still has no test or picture.",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test or a picture of the palette inside a bx-floating-panel"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,10 +39,10 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed; 2026-12-15 implemented, 0.25 h left for CI and the floating-panel fit with F-056-T01. Not a measurement.",
-    "reviewed": "2026-12-15",
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed; 2026-12-15 implemented, 0.25 h left for CI and the floating-panel fit with F-056-T01. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
     "agentHours": 0.25
   },
   "category": "code",
@@ -61,6 +62,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

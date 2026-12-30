@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input, output, signal, type TemplateRef } from '@angular/core';
+import {
+  Component,
+  booleanAttribute,
+  input,
+  output,
+  signal,
+  type TemplateRef,
+} from '@angular/core';
 import { BxButton, type ButtonVariant } from './button';
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
@@ -36,27 +43,41 @@ let nextGroupPanelId = 0;
  * meta words (queue or session, start, length), the host's actions, then one `bx-step-card` row per step. The
  * list scrolls inside the panel; the close button and Escape emit `closed`. F-072-T01: a step with `itemActions` gets
  * a ⋯ button that opens its own `bx-menu`; a chosen action emits `itemAction` with the step and the action.
+ * F-107-T01: `docked`, it stands in a `bx-dock` panel, whose bar has the title and Close and whose body scrolls.
  */
 @Component({
   selector: 'bx-group-panel',
   imports: [BxButton, BxIcon, BxIconButton, BxMenu, BxStepCard, NgTemplateOutlet],
   host: { '(keydown.escape)': 'onEscape($event)' },
   template: `
-    <section class="bx-gp" role="region" [attr.aria-labelledby]="headingId">
-      <header class="bx-gp-head">
-        <div class="bx-gp-titles">
-          <p class="bx-gp-kind">{{ kind() }}</p>
-          <h2 class="bx-gp-title" [id]="headingId">{{ heading() }}</h2>
-          @if (meta().length) {
-            <p class="bx-gp-meta">
-              @for (m of meta(); track $index) {
-                <span>{{ m }}</span>&ngsp;
-              }
-            </p>
+    <section
+      class="bx-gp"
+      [class.bx-gp-docked]="docked()"
+      [attr.role]="docked() ? null : 'region'"
+      [attr.aria-labelledby]="docked() ? null : headingId"
+    >
+      @if (!docked() || kind() || meta().length) {
+        <header class="bx-gp-head">
+          <div class="bx-gp-titles">
+            @if (!docked() || kind()) {
+              <p class="bx-gp-kind">{{ kind() }}</p>
+            }
+            @if (!docked()) {
+              <h2 class="bx-gp-title" [id]="headingId">{{ heading() }}</h2>
+            }
+            @if (meta().length) {
+              <p class="bx-gp-meta">
+                @for (m of meta(); track $index) {
+                  <span>{{ m }}</span>&ngsp;
+                }
+              </p>
+            }
+          </div>
+          @if (!docked()) {
+            <bx-icon-button icon="close" [label]="labels().close" (pressed)="closed.emit()" />
           }
-        </div>
-        <bx-icon-button icon="close" [label]="labels().close" (pressed)="closed.emit()" />
-      </header>
+        </header>
+      }
       @if (actions().length) {
         <div class="bx-gp-actions">
           @for (a of actions(); track a.id) {
@@ -212,6 +233,17 @@ let nextGroupPanelId = 0;
       list-style: none;
       overflow-y: auto;
     }
+    .bx-gp-docked {
+      block-size: auto;
+      max-block-size: none;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    .bx-gp-docked .bx-gp-steps {
+      overflow-y: visible;
+    }
   `,
 })
 export class BxGroupPanel {
@@ -240,6 +272,12 @@ export class BxGroupPanel {
   readonly rowContent = input<Readonly<Record<string, TemplateRef<{ $implicit: StepCardItem }>>>>(
     {},
   );
+
+  /**
+   * F-107-T01: it stands in a `bx-dock` panel: no title, frame, scroll or Close of its own, and Escape is the dock's.
+   * The kind and meta words stay when given: leave out what the dock's bar already says.
+   */
+  readonly docked = input(false, { transform: booleanAttribute });
 
   readonly stepOpen = output<string>();
   readonly action = output<string>();
@@ -281,8 +319,8 @@ export class BxGroupPanel {
     if (anchor) this.menuFor.set({ step, anchor });
   }
 
-  /** Escape closes the panel, unless a menu inside it already handled the key. */
+  /** Escape closes the panel, unless a menu inside it already handled the key or a dock closes it. */
   protected onEscape(event: Event): void {
-    if (!event.defaultPrevented) this.closed.emit();
+    if (!event.defaultPrevented && !this.docked()) this.closed.emit();
   }
 }

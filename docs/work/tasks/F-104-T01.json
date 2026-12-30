@@ -4,12 +4,13 @@
   "parent": "F-104",
   "title": "Ring stack: a ring meter inside another",
   "goal": "NERV's header shows an agent's session and week in the place of one ring",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV's owner, 2026-12-29: \"the 2 rings one inside other and 2 lines for the exp\"",
     "Failing test first in projects/bricks/components/ring-meter.spec.ts: two meters, each with its own name, value and size",
     "In the browser the inner ring sits in the middle of the outer one and they do not touch; axe clean; catalogue page, style guide and changelog",
-    "2026-12-29, implemented (projects/bricks/components/ring-meter.ts). Left: CI, and a review by someone who did not build it"
+    "2026-12-29, implemented (projects/bricks/components/ring-meter.ts). Left: CI, and a review by someone who did not build it",
+    "2026-12-30, read on main by a reader who did not build it, closed: ring-meter.spec.ts:87 and e2e/ring-stack.spec.ts, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,9 +45,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
@@ -58,6 +59,10 @@
     {
       "pr": 767,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

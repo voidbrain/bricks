@@ -4,9 +4,10 @@
   "parent": "F-086",
   "title": "The batch band shows a second line the host fills, with an optional link",
   "goal": "The batch band shows a second line the host fills, with an optional link",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing spec first: an optional second line of host words that wraps (no ellipsis) and an optional link (label, href or an emitted event, new-tab notice for screen readers), en and it, at 390 and 1440 px, axe clean; the one-line note is unchanged when the second line is absent"
+    "A failing spec first: an optional second line of host words that wraps (no ellipsis) and an optional link (label, href or an emitted event, new-tab notice for screen readers), en and it, at 390 and 1440 px, axe clean; the one-line note is unchanged when the second line is absent",
+    "2026-12-30, read on main by a reader who did not build it, closed: e2e/batch-band-more.spec.ts:8 (every layout theme, 1440 and 390 px, axe) and its unit spec, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent: the PR's browser run and a look at the drawn line",
-    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -44,6 +45,10 @@
     {
       "pr": 753,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

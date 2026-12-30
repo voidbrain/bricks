@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: the future below the queues, unassigned steps under estimate labels with project icons, expanding groups and milestones; the future day strips go",
   "goal": "Each queue visibly picks its next work from one ordered pool at the bottom of the river",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): at the bottom the queues reunite in the unassigned work, ordered and grouped by estimate labels (\"22:00\", \"tomorrow 01:00\", \"12 Dec\", ...), less precise the further down; night strips leave the river for a side panel",
     "A spec committed failing first: an input of pool groups (label, and steps with id, title, project icon, area and hours, an owner flag drawn 🧑, or only a count) draws them under the queues; a group given as a count expands on click into its steps (an output asks the host for them when it has none); milestones (words and the label they fall under) draw as marked rows where the forecast places them; folded Blocked and Parked groups close the pool; each chip emits stepOpen, is a drag source carrying its step id, and emits stepMenu (id and point) on right-click, the context-menu key or Shift+F10, for the host's Assign to… menu (replaces the pick action); lines to a step that is in no batch end at its chip",
@@ -14,7 +14,8 @@
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): its browser test loads all themes on one page and failed at the 120 s limit on main twice on 2026-12-21 (runs 50803862908 and 50807228232); closes when B-084 settles it",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with mock2 is named in the step, as three sweeps already say."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with mock2 is named in the step, as three sweeps already say.",
+    "2026-12-30, read on main by a reader who did not build it, closed: river.spec.ts:626-748 and catalogue.spec.ts:8019 and :8054; the pool beside the drawing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-21-sweep-en-dark-1440-pool.png: same groups, times and switch"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,10 +43,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-11",
-    "agentHours": 3.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 3.5,
     "ownerHours": 0
@@ -73,6 +74,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

@@ -4,13 +4,14 @@
   "parent": "F-096",
   "title": "The code view tells which lines are selected, and holds a small bar beside them",
   "goal": "The code view tells which lines are selected, and holds a small bar beside them",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T39. Its owner, 2026-12-23 about 00:47 in chat: \"if i select code i code / compare panels, will be context for agents / misato?\". Built once he has said yes to coding-selection-1440.png and coding-selection-compare-1440.png; he said yes to both on 2026-12-23 in chat (\"seven Coding pictures ok\", NERV:F-174-T39)",
     "`bx-code-view` emits the selection: first and last line, the text, and in a comparison the side; an empty selection emits none. It works read-only, editable and in both comparison layouts, by pointer and by keyboard",
     "A template of the page is shown beside the selection, inside the code view's edges and never over the selected lines; it can be reached by keyboard, and Escape returns to the code. Without a template nothing shows. Its content and what it does stay the page's",
     "A failing test first; catalogue demo; e2e in every theme, light and dark, with axe; existing code views do not change",
-    "Built 2026-12-28: outputs whole lines; the bar stands under the lines, else over them, else in the space under the code. On a phone, where Monaco selects no lines, a tap on a line number selects it and one on another number extends to it"
+    "Built 2026-12-28: outputs whole lines; the bar stands under the lines, else over them, else in the space under the code. On a phone, where Monaco selects no lines, a tap on a line number selects it and one on another number extends to it",
+    "2026-12-30, read on main by a reader who did not build it, closed: code-view.spec.ts:514-572 and catalogue.spec.ts:1325-1422, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,8 +35,8 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "basis": "Implemented 2026-12-28 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -47,6 +48,10 @@
     {
       "pr": 764,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -4,13 +4,14 @@
   "parent": "F-091",
   "title": "bx-surface and bx-recipe-card take an optional image supplied by the page for a photo",
   "goal": "A page can show a recipe photo it fetched itself, with the address check unchanged",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing spec first: a recipe surface with a photo at /api/photos/<id> stays valid, and the image shown is the one the page supplies for that photo, through an optional input that bx-surface passes to bx-recipe-card.",
     "The contract does not change: validateSurfaceResult still accepts only /api/photos/<id>, and a surface whose photo address is blob:, data: or another site is refused as today. The supplied image comes from the page's code, never from the surface payload.",
     "With no image supplied the card behaves as today.",
     "An image supplied later, or changed, replaces the one shown without redrawing the card's text.",
-    "Catalogue sample, style guide line and changelog fragment; axe clean."
+    "Catalogue sample, style guide line and changelog fragment; axe clean.",
+    "2026-12-30, read on main by a reader who did not build it, closed: surfaces.spec.ts:192-227"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Built 2026-12-26; what remains is CI's browser and axe run, the PR's screenshot and the release. Not a measurement.",
-    "reviewed": "2026-12-26",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-26; what remains is CI's browser and axe run, the PR's screenshot and the release. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -45,6 +46,10 @@
     {
       "pr": 755,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

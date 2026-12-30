@@ -4,12 +4,13 @@
   "parent": "F-075",
   "title": "bx-topology-map: every link tone told apart without colour, and a packet travels once",
   "goal": "Fix the two SHOULD findings of #451's fresh-context review",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "ok, info and the default accent links each have their own dash or weight (colour never carries meaning alone), or the style guide and changelog stop claiming a dash of its own for every tone",
     "A packet already drawn is not drawn again when the page is hidden and shown or reduced motion is turned off (packet ids remembered, or the animation stopped rather than the packets removed); unit test committed failing first",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No test fails if two link tones get the same dash or weight."
+    "2026-12-26, read on main: the step stays open. Left: No test fails if two link tones get the same dash or weight.",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test that fails when two tones of a link get the same dash and weight"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-17",
-    "agentHours": 1
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
@@ -53,6 +54,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

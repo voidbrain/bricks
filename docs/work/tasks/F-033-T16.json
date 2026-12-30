@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: side rails, each dependency line leaves its row and enters the target's row from the side, through the gutters and the gaps between rows; a wider gap between queue columns",
   "goal": "The river's dependency lines run beside the cards instead of across cards, chips, text and the time axis",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-13 (𖣂 NERV chat, two river screenshots with lines across cards, chips and the time axis): \"i just wanted they to go on side, left or right. didnt need to reach the precise element if they are inline block\", then \"ok, go side rails then. more space between queues cards\"",
     "A dependency line (needs, waits) leaves its row (a band, or a line of pool chips) at the left or right edge, runs vertically in the gutter beside that column, crosses only through the horizontal gaps between rows and enters the target's row from the side, ending at the row's edge (not at the exact chip); never across a card, chip, text (zone labels, day lines, group labels, milestones, starts, the now label) or the pool's time axis; parallel rails get their own lane in the gutter; order lines (one batch to the next in a queue) unchanged, bottom edge to top edge",
@@ -16,7 +16,8 @@
     "2026-12-22, kept implemented (closing sweep): the wider gap this step added shrinks to 12 px with open #603 (F-033-T52); check the rails again on the release that carries it",
     "2026-12-23, changed on purpose by F-033-T60 (the owner of 𖣂 NERV: \"wouldnt be better all lines btwn dates and items\"): a line to or from a step in no batch leaves and enters its row only at the left, through a lane beside the time axis, and the lines of one card share their way there.",
     "2026-12-26, read on main: the step stays open. Left: No side-by-side picture is named, and the check of the rails after the gap shrank to 12 px (F-033-T52) is not recorded.",
-    "2026-12-29, verified on main (batch 439): the code items hold (`--bx-river-gap` in `projects/bricks/components/river.ts` and the style guide, rails in `river-lines.ts`, its spec and the catalogue browser test, merged with PR #295). Kept implemented; two items need a look and stay for the owner: a side-by-side picture of the rails against the owner's two screenshots, and a look at the rails with the 12 px gap of F-033-T52. Remaining: 0.25 h."
+    "2026-12-29, verified on main (batch 439): the code items hold (`--bx-river-gap` in `projects/bricks/components/river.ts` and the style guide, rails in `river-lines.ts`, its spec and the catalogue browser test, merged with PR #295). Kept implemented; two items need a look and stay for the owner: a side-by-side picture of the rails against the owner's two screenshots, and a look at the rails with the 12 px gap of F-033-T52. Remaining: 0.25 h.",
+    "2026-12-30, read on main by a reader who did not build it, closed: catalogue.spec.ts:5156-5285 holds in every theme that each line leaves and enters a row from its side and crosses no word, with the 12 px gap of F-033-T52 that is on main; F-033-T60 changed the pool's lines on purpose. Compared: 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png)"
   ],
   "dependsOn": [],
   "resources": [
@@ -41,10 +42,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -67,6 +68,10 @@
     {
       "pr": 798,
       "note": "opened by NERV from coding/f-033-t16-8a3d0423"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

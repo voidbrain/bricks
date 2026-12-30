@@ -4,14 +4,15 @@
   "parent": "B-084",
   "title": "The browser tests of one component open that component's samples alone; the other spec files take half the time",
   "goal": "The browser tests of one component open that component's samples alone; the other spec files take half the time",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found with #699 and #700: the job other spec files took 36m40s of its 40 minutes (#695, #699) and was cancelled on #700; F-094-T07's menu test ran out of its 120 s there. No limit is raised, no test, theme or width goes",
     "Measured from CI's saved times (run 52021298956): 348 tests, 4,264 s on two workers. A test of one component loaded, clicked and ran axe on a whole theme, 84 sample sections",
     "The catalogue takes ?only=<section>; every spec file of one component names its section; a name that is no section's fails the test",
     "The job ends well under its 40 minutes with no new job; its time before and after is recorded",
     "2026-12-27, implemented: ?only=<section> in the catalogue, openTheme's third argument in 42 of the 44 other spec files (eva-old-look and one test of step-card-meta read many parts, package no page). 23,468 elements on a theme's page, 79 on the menu's section. The same 350 tests in Chromium before and after, on the same Mac with two workers: 10.3 min before; after, 6.2 min with 11 tests failing on a section I had left out or on a wait the slow page had hidden, then all green in 7.5 min beside another run. From CI's times that gives 17 to 26 min for the job of 36m40s: no second job. Three tests needed a word: a dock panel scrolls a frame after it opens, a window's edge is brought into view before the press, and the work graph no longer waits for the whole page. No assertion, theme or width went.",
-    "2026-12-27, F-094-T07's menu test took 108 s of its 120 on CI (run 52021298956) and ran out of them on #700: twelve themes and modes, each with two menus opened and one axe pass, on a page of 23,468 elements; no wait hangs. Here it went from 30 s to 5 s, 13 s on a loaded machine."
+    "2026-12-27, F-094-T07's menu test took 108 s of its 120 on CI (run 52021298956) and ran out of them on #700: twelve themes and modes, each with two menus opened and one axe pass, on a page of 23,468 elements; no wait hangs. Here it went from 30 s to 5 s, 13 s on a loaded machine.",
+    "2026-12-30, read on main by a reader who did not build it, closed: e2e/open-theme.ts draws only the named sections and fails on a name that is no section; the job of the other spec files took 14 min in main run 52638419902, 29 min the run before, where the step names 36 min 40 s"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,9 +36,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-27",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
   },
@@ -46,6 +47,10 @@
     {
       "pr": 706,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

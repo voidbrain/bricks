@@ -4,11 +4,12 @@
   "parent": "F-025",
   "title": "Release light and dark for every theme, with Auto",
   "goal": "NERV and Hobo adopt it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
     "A tagged release with its changelog entry; nerv:F-178-T05 and Hobo adopt it",
-    "2026-12-26, read on main: the step stays open. Left: Hobo has not adopted it: drop that half from the step, or wait for hobo:F-010-T02."
+    "2026-12-26, read on main: the step stays open. Left: Hobo has not adopted it: drop that half from the step, or wait for hobo:F-010-T02.",
+    "2026-12-30, read on main by a reader who did not build it, closed: 0.41.0 carries light, dark and Auto for every theme (changelog; themes.spec.ts:176), and nerv:F-178-T05 is closed. Hobo's half is dropped from this step: docs/backlog/ownership.md says a record never waits for a project that uses Bricks, and Hobo's part is hobo:F-010-T02"
   ],
   "dependsOn": [
     "F-025-T02"
@@ -37,10 +38,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
@@ -55,6 +56,10 @@
     {
       "pr": 640,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

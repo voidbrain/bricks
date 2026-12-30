@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-136",
-  "kind": "bug",
-  "title": "The catalogue's first load is over its 500 kB budget again, and the build says nothing that stops it",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-139",
-  "kind": "bug",
-  "title": "The browser plan of a PR is made by the PR's own copy of the planner",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}
