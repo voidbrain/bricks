@@ -404,6 +404,7 @@ let nextDockId = 0;
     .bx-dock-title {
       gap: var(--bx-space-2);
       min-inline-size: 0;
+      border-radius: inherit;
       text-align: start;
       white-space: nowrap;
     }
@@ -412,6 +413,7 @@ let nextDockId = 0;
       content: '';
       position: absolute;
       inset: 0;
+      border-radius: inherit;
     }
     .bx-dock-grip,
     .bx-dock-control,
@@ -427,13 +429,17 @@ let nextDockId = 0;
       margin-inline-start: auto;
     }
     .bx-dock-grip:focus-visible,
-    .bx-dock-title:focus-visible,
+    .bx-dock-title:focus-visible::after,
     .bx-dock-body:focus-visible,
     .bx-dock-width:focus-visible,
     .bx-dock-height:focus-visible,
     .bx-dock-side:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
+    }
+    /* Its ring goes round the whole bar, which it presses, and not through its words. */
+    .bx-dock-title:focus-visible {
+      outline: none;
     }
     .bx-dock-heading {
       min-inline-size: 0;
@@ -453,6 +459,10 @@ let nextDockId = 0;
       flex: 1;
       min-block-size: 0;
       overflow: auto;
+    }
+    /* A panel that scrolls keeps its scroll: at its end the page behind stays where it is. */
+    .bx-dock-body[tabindex] {
+      overscroll-behavior: contain;
     }
     .bx-dock-body[hidden] {
       display: none;

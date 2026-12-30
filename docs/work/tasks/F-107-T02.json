@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-107-T02",
+  "parent": "F-107",
+  "title": "bx-calendar's own view and week controls can stand in the dock's bar",
+  "goal": "A calendar in a dock panel has one bar",
+  "status": "planned",
+  "acceptance": [
+    "For NERV:F-261: the dock's bar takes a control (bxDockPanel control), and the calendar still draws its own bar with the view and week controls under it. Read bx-calendar first and write here which of its controls the bar can hold at 320 px",
+    "Failing tests first; every theme, axe clean, 320 px; without the new input nothing changes; catalogue, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

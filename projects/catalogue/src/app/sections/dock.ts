@@ -5,7 +5,10 @@ import {
   BxMenu,
   BxDock,
   BxDockPanel,
+  BxGroupPanel,
   BxStepCard,
+  BxTrainPanel,
+  type RiverTrain,
 } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -14,7 +17,7 @@ const WIDE = '(min-width: 900px)';
 /** The catalogue's "Dock" section, loaded lazily with the page (B-020): F-056-T05, the approved River panels. */
 @Component({
   selector: 'cat-dock-section',
-  imports: [BxButton, BxIcon, BxMenu, BxDock, BxDockPanel, BxStepCard],
+  imports: [BxButton, BxIcon, BxMenu, BxDock, BxDockPanel, BxGroupPanel, BxStepCard, BxTrainPanel],
   styles: [
     ':host { display: contents; }',
     CATALOGUE_STYLES,
@@ -114,7 +117,8 @@ const WIDE = '(min-width: 900px)';
     @if (wide()) {
       <div class="dock-stage" data-testid="dock-stage">
         <div class="dock-page" data-testid="dock-page">
-          <bx-button size="sm" (pressed)="openBatch()">Open the batch</bx-button>
+          <bx-button size="sm" (pressed)="openBatch()">Open the batch</bx-button>&ngsp;
+          <bx-button size="sm" (pressed)="openLanding()">Open the landing</bx-button>
           <div class="dock-queues">
             @for (queue of queues; track queue.name) {
               <div class="dock-queue">
@@ -145,17 +149,25 @@ const WIDE = '(min-width: 900px)';
           }
           @if (batch(); as id) {
             <ng-template bxDockPanel="batch" heading="Batch" [summary]="id" closable (closed)="batch.set(null)">
-              <div class="dock-muted">started 08:10 · 4 h left</div>
-              <dl class="dock-facts">
-                <dt>Done</dt>
-                <dd>3 of 6 steps</dd>
-                <dt>Now</dt>
-                <dd>S-106 · ~12:00</dd>
-                <dt>Next</dt>
-                <dd>S-116 · ~13:30</dd>
-                <dt>Lands via</dt>
-                <dd>north, south</dd>
-              </dl>
+              <bx-group-panel
+                docked
+                [heading]="id"
+                [meta]="['started 08:10', '4 h left']"
+                [steps]="queues[0]!.steps"
+                [actions]="[{ id: 'pause', label: 'Pause' }]"
+                (stepOpen)="openStep($event)"
+              />
+            </ng-template>
+          }
+          @if (landing(); as train) {
+            <ng-template
+              bxDockPanel="landing"
+              heading="Landing"
+              [summary]="train.label"
+              closable
+              (closed)="landing.set(null)"
+            >
+              <bx-train-panel docked project="◆ Shore" [train]="train" />
             </ng-template>
           }
           <ng-template bxDockPanel="run" heading="Run" summary="4 agents until 07:00" folded>
@@ -221,6 +233,7 @@ export class CatDockSection {
   readonly key = input.required<string>();
   protected readonly step = signal<string | null>(null);
   protected readonly batch = signal<string | null>(null);
+  protected readonly landing = signal<RiverTrain | null>(null);
   protected readonly wide = signal(typeof matchMedia === 'undefined' || matchMedia(WIDE).matches);
 
   protected readonly view = signal('Week');
@@ -267,6 +280,30 @@ export class CatDockSection {
   protected openBatch(): void {
     this.batch.set('Q-01·14');
     this.dock()?.show('batch');
+  }
+
+  protected openLanding(): void {
+    this.landing.set({
+      id: 'shore#78',
+      label: 'Train #78',
+      state: 'running',
+      started: '11:40',
+      prs: [
+        {
+          label: '#74',
+          title: 'Number the markers',
+          state: 'passed',
+          href: 'https://example.test/74',
+        },
+        {
+          label: '#76',
+          title: 'Photos of the path',
+          state: 'running',
+          href: 'https://example.test/76',
+        },
+      ],
+    });
+    this.dock()?.show('landing');
   }
 
   constructor() {
