@@ -10,7 +10,8 @@
     "2026-12-22: implemented; specs committed failing first (f63b8964).",
     "2026-12-22: reviewed (CHANGES on #603); fixed on #603, specs failing first (e2320c33): both rows of tabs name their panel; a failed train is said in words; the river is not rebuilt as the last lander leaves, so focus stays (the queue tabs then keep their place under the now line); \"fed by\" wraps; the PRs of a second train are folded",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The screenshot compared with the phone drawing, which the step asks for, is not named or kept."
+    "2026-12-26, read on main: the step stays open. Left: The screenshot compared with the phone drawing, which the step asks for, is not named or kept.",
+    "2026-12-30, read on main: implemented. Every item is on main in e2e/catalogue.spec.ts:7623-7676 (390 px in every theme: no Landing zone, one repository per lander tab with a ✗ on the failed train, order from the top trains, lander, \"fed by\", now line, queue tabs, batches; widths; no sideways scroll; axe) and the specs failing first are in the history (f63b8964, e2320c33). Left for a person: the screenshot compared with the owner's phone drawing is not kept in the repository, and no job can run a browser; the step stays implemented for that look. Nothing else is left."
   ],
   "dependsOn": [
     "F-033-T50"
@@ -22,6 +23,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-30",
+      "text": "Landed in a merge train",
+      "pr": 820,
+      "train": 823,
+      "commit": "0bbaddf84d0832592d14af1e891c28644d9ec667"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -44,6 +54,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 820,
+      "note": "opened by NERV from coding/f-033-t51-050d95bb"
     }
   ],
   "areas": [

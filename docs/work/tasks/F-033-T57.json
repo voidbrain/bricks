@@ -9,7 +9,8 @@
     "A label longer than its room is cut with an ellipsis, whole in the tooltip, and the badge stays inside the band's frame; failing browser test first. Seen 2026-12-22 in F-033-T44's demo with 'Night maintenance 1·1' at 6 queues, 1440 px: .bx-bb-label does not shrink. Real labels are short today ('Q-01·1').",
     "2026-12-26: implemented on coding/f-033-t57-0b94c1d2; the tests committed first. The band spec was seen failing before the fix and passing after it. e2e/batch-band-label.spec.ts (6 queues, 1440 and 390 px, each layout theme) has not run yet: no browser starts in the job, so its first run is the PR's CI. 0 h remain once it is green.",
     "Seen 2026-12-26 beside F-033-T66: in the theme simple (monospace) a 264 px band \"Q-01·2\" with a start time and \"0/10 · 10 h left\" cuts the time to a sliver, and axe reports label-content-name-mismatch on it",
-    "2026-12-27: e2e/batch-band-label.spec.ts, run for the first time in a browser, failed at 1440 px in base, simple and blueprint: at 6 queues (a 204 px head) the label's 45% pushed the count out. Under 14.5rem the count now keeps its room, the label gives way and the hours take what is left; the spec passes in every layout theme, with the river's other head specs."
+    "2026-12-27: e2e/batch-band-label.spec.ts, run for the first time in a browser, failed at 1440 px in base, simple and blueprint: at 6 queues (a 204 px head) the label's 45% pushed the count out. Under 14.5rem the count now keeps its room, the label gives way and the hours take what is left; the spec passes in every layout theme, with the river's other head specs.",
+    "2026-12-30: verified on main after PR #687 merged: the label is cut with an ellipsis (projects/bricks/components/batch-band.ts:529, :536) and whole in the band's title (:212); the badge stays inside the band in every layout theme at 1440 and 390 px (e2e/batch-band-label.spec.ts, green in #687's CI); under 14.5rem the count keeps its room (batch-band.ts:584-601), the time is clipped on purpose to 2 px (:587-593) and the name check runs in e2e/catalogue.spec.ts (label-content-name-mismatch). Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,6 +25,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-30",
+      "text": "Landed in a merge train",
+      "pr": 821,
+      "train": 823,
+      "commit": "854b6c8170915e2effa633950c22ee6a31328407"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -42,6 +52,10 @@
     {
       "pr": 687,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 821,
+      "note": "opened by NERV from coding/f-033-t57-a26fd291"
     }
   ],
   "areas": [
