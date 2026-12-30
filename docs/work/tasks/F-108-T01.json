@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-108-T01",
+  "parent": "F-108",
+  "title": "bx-line-chart lays out in its measured width, with ticks at weeks or months",
+  "goal": "Text keeps its size on a phone, and a line over months can be read by its dates",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first",
+    "The chart lays out in its measured width (`chart-base.ts` already measures it), so its text keeps its size at 390 px",
+    "On a time axis the ticks stand at weeks or months, in the locale's words",
+    "Every theme, axe clean, 320 px, a catalogue entry"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/line-chart.ts",
+    "projects/bricks/components/chart.spec.ts",
+    "projects/catalogue/src/app/sections/charts.ts",
+    "e2e/**",
+    "docs/style-guide/entries/**",
+    "docs/decisions/charts.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "The measured width exists in chart-base.ts and other charts use it; the ticks in the locale's words are new. Estimated 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 836,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
