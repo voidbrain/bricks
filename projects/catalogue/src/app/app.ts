@@ -11,6 +11,7 @@ import { CatButtonSection } from './sections/button';
 import { CatFileTreeSection } from './sections/file-tree';
 import { CatMenuSection } from './sections/menu';
 import { CatMockCompareSection } from './sections/mock-compare';
+import { CatDocumentViewSection } from './sections/document-view';
 import { CatTerminalSection } from './sections/terminal';
 import { CatCodeViewSection } from './sections/code-view';
 import { CatModelViewerSection } from './sections/model-viewer';
@@ -112,6 +113,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatFileTreeSection,
     CatMenuSection,
     CatMockCompareSection,
+    CatDocumentViewSection,
     CatTerminalSection,
     CatCodeViewSection,
     CatModelViewerSection,
@@ -250,6 +252,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('mock-compare')) {
         <cat-mock-compare-section />
+      }
+      @defer (when drawn('document-view')) {
+        <cat-document-view-section />
       }
       @defer (when drawn('terminal')) {
         <cat-terminal-section [key]="key" />
