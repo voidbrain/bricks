@@ -1,5 +1,5 @@
 {
-  "e2e/catalogue.spec.ts": 13375,
+  "e2e/catalogue.spec.ts": 13351,
   "projects/bricks/code-view/code-view.spec.ts": 675,
   "projects/bricks/code-view/code-view.ts": 984,
   "projects/bricks/components/batch-band.spec.ts": 938,
@@ -24,7 +24,7 @@
   "projects/bricks/components/work-graph-layouts.spec.ts": 1066,
   "projects/bricks/components/work-graph.spec.ts": 1339,
   "projects/bricks/components/work-graph.ts": 2216,
-  "projects/bricks/contract/surface.ts": 2514,
+  "projects/bricks/contract/surface.ts": 2445,
   "projects/bricks/patterns/data-table.spec.ts": 1388,
   "projects/bricks/patterns/data-table.ts": 1109,
   "projects/bricks/surfaces/board-card.spec.ts": 894,

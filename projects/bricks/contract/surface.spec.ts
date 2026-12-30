@@ -1,6 +1,7 @@
 import {
   imageChoiceSurfaceSchema,
   REGISTERED_COMPONENTS,
+  runwaySurfaceSchema,
   SURFACE_SCHEMAS,
   validateSurface,
   validateSurfaceResult,
@@ -318,5 +319,74 @@ describe('surface contract', () => {
     expect(validateSurfaceResult(relative, nerv).ok).toBe(false);
     expect(validateSurfaceResult(imageChoice, nerv).ok).toBe(true);
     expect(validateSurface(imageChoice, nerv).component).toBe('nerv-image-choice-card');
+  });
+
+  describe('runway surface contract (F-006-T36)', () => {
+    const runway = (props: Record<string, unknown> = {}) => ({
+      version: 1,
+      component: 'nerv-runway-card',
+      props: {
+        title: 'Agent runway',
+        projects: [
+          {
+            name: 'Relay',
+            agentHours: 6.5,
+            atLeast: true,
+            blocks: [{ kind: 'owner', id: 'relay:F-002-T03' }],
+            unblockOwnerHours: 0.5,
+          },
+        ],
+        idle: [],
+        ...props,
+      },
+    });
+
+    it('declares optional unestimated and problems in runwaySurfaceSchema', () => {
+      const props = runwaySurfaceSchema.properties.props;
+      expect(props.required).toEqual(['title', 'projects', 'idle']);
+      expect(props.properties.problems.items.required).toEqual(['name', 'text']);
+      const project = props.properties.projects.items;
+      expect(project.required).toEqual([
+        'name',
+        'agentHours',
+        'atLeast',
+        'blocks',
+        'unblockOwnerHours',
+      ]);
+      expect(project.properties.unestimated).toEqual({
+        type: 'integer',
+        minimum: 0,
+        maximum: 10000,
+      });
+    });
+
+    it('accepts optional unestimated and problems and keeps older surfaces valid', () => {
+      const older = runway();
+      expect(validateSurface(older)).toEqual(older);
+
+      const extended = runway({
+        projects: [{ ...runway().props.projects[0], unestimated: 3 }],
+        problems: [{ name: 'Atlas', text: 'Repository unavailable' }],
+      });
+      expect(validateSurface(extended)).toEqual(extended);
+    });
+
+    it.each([
+      ['negative unestimated', { projects: [{ ...runway().props.projects[0], unestimated: -1 }] }],
+      [
+        'non-integer unestimated',
+        { projects: [{ ...runway().props.projects[0], unestimated: 0.5 }] },
+      ],
+      [
+        'NaN unestimated',
+        { projects: [{ ...runway().props.projects[0], unestimated: Number.NaN }] },
+      ],
+      ['problems with missing text', { problems: [{ name: 'Atlas' }] }],
+      ['problems with over-long text', { problems: [{ name: 'Atlas', text: 'x'.repeat(301) }] }],
+      ['problems with over-long name', { problems: [{ name: 'x'.repeat(81), text: 'Failed' }] }],
+      ['openable on runway props', { openable: ['relay:F-002-T03'] }],
+    ])('rejects %s', (_label, props) => {
+      expect(validateSurfaceResult(runway(props)).ok).toBe(false);
+    });
   });
 });
