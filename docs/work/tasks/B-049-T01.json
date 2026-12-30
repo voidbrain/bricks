@@ -4,13 +4,14 @@
   "parent": "B-049",
   "title": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
   "goal": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the lines' gutters change with open #603 (gaps shrink from 40 to 12 px, the lines test rewritten); check the lines again on the release that carries it",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved mock is named, which every closing sweep kept it open for."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved mock is named, which every closing sweep kept it open for.",
+    "2026-12-30, read on main by a reader who did not build it, closed: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -54,6 +55,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

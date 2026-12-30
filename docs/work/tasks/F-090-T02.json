@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: a kind per wire, drawn with its own colour and line, and a legend in words",
   "goal": "What a wire carries is seen at a glance and said in words",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests committed failing first. A wire may carry a kind: plus, ground, signal, motor or unsure. A board without kinds validates and looks as today",
     "As approved: plus is thick, --bx-series-orange; ground is dashed, --bx-text; signal and data --bx-series-blue; motor phase dash-dot, --bx-series-violet; not sure dotted, --bx-series-neutral. Colour is never the only cue: each kind also has its own line",
@@ -14,7 +14,8 @@
     "Blueprints works out the kind and passes it, with these same five words (its blueprint_drawing answer); Bricks guesses nothing from names",
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings of Blueprints is named in the step."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings of Blueprints is named in the step.",
+    "2026-12-30, read on main by a reader who did not build it, closed: wiring.spec.ts:182, wiring-board.spec.ts:268 and :291, e2e/wiring-drawing.spec.ts:102; the picture beside the approved drawing is docs/design/F-090-T03/side-by-side-1440-2026-12-27.png: the same five kinds, lines and legend"
   ],
   "dependsOn": [
     "F-090-T01"
@@ -43,10 +44,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -61,6 +62,10 @@
     {
       "pr": 779,
       "note": "opened by NERV from coding/f-090-t02-1fa7e657"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

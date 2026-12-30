@@ -4,7 +4,7 @@
   "parent": "B-106",
   "title": "The River keeps room for its dependency lines where it scrolls sideways",
   "goal": "With every line on and more queues than fit, bx-river widens the gaps between its columns itself",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "With more queues than fit, the gaps shrink to the least size and no dependency line has room, though the river scrolls sideways anyway (five queues at 1440 px, found in the review of NERV #2494): then the gaps keep room for three lines; where the queues fit, nothing changes",
     "A test with four, five and six queues; NERV then drops its own rule for it (web/src/river-view.ts, --bx-river-gap-min)",
@@ -14,7 +14,8 @@
     "2026-12-27, tests: unit tests for the third line and the exports; e2e/river-gap.spec.ts for four, five and six queues, not run in the job (no browser there): the PR's CI is its first run",
     "2026-12-27, known limit: when lines run both ways in one 46 px gap, 4 of 27 orders of three still leave the third without room, and its card says it in words; a sure fit for every order needs a wider gap",
     "2026-12-30, verified on main (branch coding/b-106-t06-4b3f4313): `--bx-river-gap-lines` in projects/bricks/styles/tokens.css:256 and river-line-styles.ts:21; `RiverNeed`, `impliedNeeds`, `throughNeeds` exported in components/river-needs.ts; unit tests in river-gap.spec.ts and river-needs.spec.ts; e2e/river-gap.spec.ts exists. Left: NERV drops its copy in its own backlog (below), and the known limit above stays",
-    "NERV's part, in NERV's own backlog: drop its `--bx-river-gap-min` rule and its copy `waitsThrough`"
+    "NERV's part, in NERV's own backlog: drop its `--bx-river-gap-min` rule and its copy `waitsThrough`",
+    "2026-12-30, read on main by a reader who did not build it, closed: river-gap.spec.ts:47 and :72, run by this reader on 2026-12-30 at 97dacf11: green; e2e/river-gap.spec.ts for 4, 5 and 6 queues is green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -41,9 +42,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -59,6 +60,10 @@
     {
       "pr": 815,
       "note": "opened by NERV from coding/b-106-t06-4b3f4313"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

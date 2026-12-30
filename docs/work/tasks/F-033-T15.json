@@ -13,9 +13,12 @@
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: device; earlier sweep kept it: (NERV Queue B batch 23, skipped): open question before work: a milestone today is one label row under a pool g; UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): open bug B-076 contradicts it: a folded group still shows its milestone rows; closes with B-076-T01",
-    "2026-12-26, read on main: the step stays open. Left: B-076-T01 is still planned: a folded group shows its milestone rows, which contradicts this step; no side-by-side either."
+    "2026-12-26, read on main: the step stays open. Left: B-076-T01 is still planned: a folded group shows its milestone rows, which contradicts this step; no side-by-side either.",
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: a folded group still shows its milestones: B-076-T01"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "B-076-T01"
+  ],
   "resources": [
     "AGENTS.md"
   ],
@@ -30,11 +33,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "3 h agent",
+    "size": "small",
+    "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 3
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
@@ -61,6 +64,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

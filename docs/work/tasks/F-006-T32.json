@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "bx-disclosure: a host can give the open row its own ground and padding",
   "goal": "NERV's changed files use bx-disclosure instead of a fold of their own",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Asked by NERV F-178-T03 on 2026-12-23: in NERV's Changes tab (NERV F-216-T04, web/src/job-changes.ts) an open file's whole row, chevron included, has its own ground and padding. bx-disclosure has no token for either, so NERV keeps its own fold until then",
     "--bx-disclosure-* tokens for the summary line's ground and padding while open; with none set, it looks as today",
     "Failing test first; the focus ring stays visible on the ground; axe in every theme; catalogue; CHANGELOG",
-    "2026-12-28, built on branch coding/job-f-006-t32-eec7553c: `--bx-disclosure-open-bg` and `--bx-disclosure-open-padding` (small.spec.ts, committed first). Not run: the unit test (the job sandbox cannot load the Angular CLI config, so the failing run was not seen), `check:fast`, axe in every theme and the focus ring on the ground (CI's browser suite). Catalogue sample `disclosure-ground`, style guide token row and changelog fragment are in"
+    "2026-12-28, built on branch coding/job-f-006-t32-eec7553c: `--bx-disclosure-open-bg` and `--bx-disclosure-open-padding` (small.spec.ts, committed first). Not run: the unit test (the job sandbox cannot load the Angular CLI config, so the failing run was not seen), `check:fast`, axe in every theme and the focus ring on the ground (CI's browser suite). Catalogue sample `disclosure-ground`, style guide token row and changelog fragment are in",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a browser test that the focus ring stays visible on the ground of an open row (catalogue sample disclosure-ground); axe is covered by the whole-page test"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +36,10 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "0.25 h remaining",
-    "basis": "Built 2026-12-28; what remains is CI's browser checks. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Built 2026-12-28; what remains is CI's browser checks. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
     "agentHours": 0.25
   },
   "category": "code",
@@ -50,6 +51,10 @@
     {
       "pr": 740,
       "note": "opened by NERV from coding/f-006-t32-eec7553c"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

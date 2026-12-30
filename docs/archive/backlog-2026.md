@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 31 | 0 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 47 | 15 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -3514,6 +3514,1122 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-27 |
 | Verification | Pending |
 | Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### B-049
+
+**bx-river lines cross cards, chips and the column beside the river, and share paths**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree.
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-12, two River screenshots after NERV#1535 and NERV#1539 (🧱 Bricks 0.25.0/0.26.0, B-040 closed): lines cross the batch cards and the pool's step chips, run over the column beside the river (NERV's plan column and batch panel) and over their titles, and stack in bundles at the batch rows. The owner's rule (2026-12-11): lines run in the gaps between cards, never over text, no two lines sharing a path. The routing is bx-river's (routeLines), so NERV cannot fix it (𖣂 NERV:B-343-T01). |
+| **Reproduce** | bx-river with two queues of four batches (bands showing their steps as cards, the stacked look), the pool below with chips that depend on band steps, at 1440 px, the host's column beside it |
+| **Check** | A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree. 2026-12-12: opened; first step B-049-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-094
+
+**icon-button: a two-finger touch leaves the button ignoring mouse hover until its next press**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/icon-button.spec.ts, e2e/icon-button-tap.spec.ts. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | Review of #458 (2026-12-22): since its tap tooltip, a touch that ends without a click or a cancel (two fingers) leaves the tapping flag set, so that bx-icon-button shows no tooltip on mouse hover until it is pressed again. Same review, a note: a second pen tap does not close the tooltip. Applies once #458 lands. |
+| **Reproduce** | On a device with touch and mouse: touch a bx-icon-button with two fingers, lift them, then hover it with the mouse: no tooltip. |
+| **Check** | A browser test with two touch points fails first, then passes: hover shows the tooltip after the touch ends; tap, long press and Escape behave as before. The pen case is tested or recorded as accepted. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/icon-button.spec.ts, e2e/icon-button-tap.spec.ts. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902. 2026-12-22: opened; first step B-094-T01. 2026-12-27: B-094-T01 implemented on branch `coding/b-094-t01-c26b6e0d`. Test: `projects/bricks/components/icon-button.spec.ts` ("a two-finger touch, which sends no click and no cancel…"), seen failing before the fix and passing after it; `e2e/icon-button-tap.spec.ts` does the same with two real touch points and runs in CI only. The flag is cleared when a mouse or pen arrives, not at the touch's end: the mouse events a browser sends after a tap come after that end and would open the tooltip before the click toggles it. Pen, recorded as accepted and tested: a pen hovers, so it works as the mouse does; a second tap leaves the tooltip open, and it closes when the pen leaves.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-095
+
+**board-card: role=toolbar has no arrow keys**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/surfaces/board-card.spec.ts, e2e/board-toolbar.spec.ts. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json.
+
+| | |
+|---|---|
+| **Issue** | Review of #421 (2026-12-22): surfaces/board-card.ts:159 builds its own role=toolbar, but arrow keys, Home and End do not move between its buttons as the toolbar pattern asks; bx-toolbar already does this. |
+| **Reproduce** | Catalogue, board surface: focus Add box and press ArrowRight: focus stays. |
+| **Check** | The board card uses bx-toolbar (or the role goes, with the reason recorded); a failing browser test first covers ArrowRight, Home and End; the hand-built toolbar count for board-card.ts in docs/ui-baseline.json falls to 0 if #421 has landed. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/surfaces/board-card.spec.ts, e2e/board-toolbar.spec.ts. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json. 2026-12-22: opened; first step B-095-T01. 2026-12-27: B-095-T01 implemented on branch coding/b-095-t01-a4e4f4ef: the card's toolbar is a `bx-toolbar`, and the baseline counts no hand-built toolbar in board-card.ts. Test: e2e/board-toolbar.spec.ts (browser, not run yet: CI runs it) and projects/bricks/surfaces/board-card.spec.ts "moves between the toolbar buttons by ArrowRight, Home and End" (failed before the fix, passes with it).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-110
+
+**bx-dialog: a dialog opened again within a frame of its close shuts by itself**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/dialog.spec.ts, e2e/dialog-again.spec.ts. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | `bx-dialog` closes the native dialog when `open` turns false. The browser sends the dialog's `close` event about one frame later, and `onClose()` then sets `open` to false without looking whether the dialog was opened again in between. So a dialog reopened within that frame shuts by itself, and `closed` is emitted for it. Seen on 2026-12-22 in the browser test of nerv:F-265-T05, 3 of 3 runs that reopened the dialog in a loop; the event log was: open, close event of the earlier close, closed, a second close event. A person cannot tap that fast; code that chains two dialogs, and tests, can. |
+| **Reproduce** | Bind `[open]` to a signal. Set it true, wait for the dialog, set it false, and set it true again right after the native dialog has closed. The dialog appears and shuts within a frame. |
+| **Check** | A component test in a real browser closes and reopens the dialog without waiting for a frame: it stays open and `closed` is emitted once. It fails before the fix. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/dialog.spec.ts, e2e/dialog-again.spec.ts. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902. 2026-12-22: opened. Likely fix: `onClose()` does nothing while the native dialog is open. The focus return for the earlier opener then needs a look too.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-120
+
+**bx-river: the arrow between a queue's batches points down, while the page reads up**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too.
+
+| | |
+|---|---|
+| **Issue** | The grey line between a queue's batches (B-105-T01) runs from the earlier batch's bottom edge down to the later one's top edge. NERV's River reads from the bottom up and its arrows go up (NERV docs/design/river-v2.md), so this one points against all the others. The NERV owner said yes on 2026-12-23 to turning it around. |
+| **Reproduce** | Open the catalogue's River at a live plan's size, and the what-if river: the arrowheads of the grey lines point down |
+| **Check** | Every grey line starts at the later batch's top edge and has its arrowhead at the earlier one's bottom edge, for every queue, with the dependency lines on or off and beside a what-if; still grey, 2 px and straight; the red and amber lines are unchanged, and no other line runs through an arrowhead |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too. 2026-12-23: opened; first step B-120-T01. 2026-12-23, review of #649 (CHANGES at 2660ec91): with every dependency line on, the coloured lines ran through 6 of the 16 new arrowheads on the live-size plan. They now keep 12 px under a card with an arrowhead; all 30 lines are still drawn. #649 went into #650.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-124
+
+**With forced colours (Windows high contrast) every step card edge looks the same**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: e2e/step-card-edge-forced-colors.spec.ts. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | The edge of `bx-step-card` shows an area by colour and pattern. With forced colours (Windows high contrast) all six patterns look the same, so only the card's name says the area. Older than B-122; found by the review of #652 (2026-12-23). |
+| **Reproduce** | The catalogue's step card section, "The edge: an area's colour and pattern" (B-122), with `forced-colors: active` emulated |
+| **Check** | With forced colours each of the six patterns differs from the others |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: e2e/step-card-edge-forced-colors.spec.ts. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902. 2026-12-23: opened; first step B-124-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-127
+
+**bx-window-layout: a window narrower than the minimum is pushed out of the area by its left edge**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout.spec.ts. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge.
+
+| | |
+|---|---|
+| **Issue** | Seen by the review of NERV #2589: with several windows side by side, each under 320 px wide, dragging the left edge of the first pushes it up to 320 px out of the area while the button is held; at the drop it comes back and overlaps its neighbour. Read in the code, not yet run: `resizeShared` lets a left edge go no further than the window's right edge less `min`; for a window already narrower than `min` at the area's left, that place is below 0. The top edge is worked out the same way. |
+| **Reproduce** | In `bx-window-layout`, four windows side by side in an area 1000 px wide (250 px each): drag the left edge of the first. |
+| **Check** | No window leaves the area while an edge is dragged, and none overlaps another after the drop, also where windows are below the minimum size. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout.spec.ts. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge. 2026-12-24: opened; first step B-127-T01, planned. Searched first: no other step here covers it. 2026-12-28: B-127-T01 implemented on branch coding/b-127-t01-191e8ab5 (PR number added by NERV): `resizeShared` keeps `min(min, current size)` per window, so one below the minimum neither shrinks further nor leaves the area. Test commit first; the suite could not run in the job sandbox (`ng` cannot read `~/.angular-config.json`), so CI is the first run. 0 h remain.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### B-132
+
+**bx-combobox: Enter right after typing goes to the list as it was before**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/combobox.spec.ts. B-132-T01: combobox.spec.ts:323 and :334.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-24 by 𖣂 NERV's CI (voidbrain/nerv#2628). The field hands Enter to its listbox, whose options and marked row change only at the next change detection. Enter within that frame does nothing when the old list was empty, and could choose an option of the old list otherwise. |
+| **Reproduce** | Type words that match nothing, then a version's name, and press Enter at once with the CPU slowed 20 times: the value does not change (seen in NERV's compare window) |
+| **Check** | Enter right after typing always takes the first enabled option for the words typed, without a render between, and never one that no longer matches |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/combobox.spec.ts. B-132-T01: combobox.spec.ts:323 and :334. 2026-12-24: opened; first step B-132-T01. 2026-12-28: B-132-T01 implemented on branch coding/job-b-132-t01-bba94679. The combobox now handles Enter itself, from its own filtered list and active index (`combobox.ts`), instead of the rendered listbox's. The test was committed first (`combobox.spec.ts`, two cases: a match, and no match); the sandbox could not run `ng test` (it cannot read `~/.angular-config.json`), so neither the red run nor the green run was seen here: CI is the first run.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### B-133
+
+**A popover opens past the edge of a narrow screen**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/popover.spec.ts, e2e/popover.spec.ts. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | bx-popover opens from its parent's start or end edge and never looks at the screen. bx-toolbar-overflow always uses the end edge, so with its button at the start of a 390 px screen the panel is cut off (NERV:B-514, the owner's language select) |
+| **Reproduce** | At 390 px open a toolbar's more button that sits at the start edge: the panel starts left of the screen |
+| **Check** | The panel and its first control lie whole inside the screen and the nearest clipping container at 390 and 320 px, from either edge, also right to left and after a resize; nothing moves where it already fits |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/popover.spec.ts, e2e/popover.spec.ts. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902. 2026-12-25: opened; first step B-133-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-25 |
+| Verification | Pending |
+| Reviewed | 2026-12-25 |
+
+</details>
+
+---
+
+### B-136
+
+**The catalogue's first load is over its 500 kB budget again, and the build says nothing that stops it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/components-public-api.test.mjs. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning.
+
+| | |
+|---|---|
+| **Issue** | The production build of the catalogue prints an initial total of 1.02 MB against a warning budget of 500 kB; it was 212.16 kB on 2026-12-21, after B-020-T01. The second build warning is step-card.ts, 10.78 kB of styles over the 10 kB that B-085-T01 set on 2026-12-21. |
+| **Reproduce** | npm run build at 5e5151f9: 'bundle initial exceeded maximum budget'. By CI's build logs the total went from 218.26 kB (a97bcd61) to 930.43 kB with #640 (1811f1f6), the merge that added a named re-export of bx-dock to projects/bricks/components/public-api.ts. A named re-export there kept every component of the entry point in the first load before (B-020). B-106-T06 (7d181f62) added a second one, of river-needs. Measured on a copy of 5e5151f9 with both written as export *: 228.68 kB. |
+| **Check** | npm run build prints no budget warning, and a test fails when public-api.ts gets a named re-export of values |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/components-public-api.test.mjs. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning. 2026-12-28: opened; first step B-136-T01. 2026-12-28: B-136-T01 implemented on branch coding/job-b-136-t01-4e97dbe9: tools/components-public-api.test.mjs fails on a named value re-export in components/public-api.ts (first commit, failing on river-needs and dock), then both became `export *`. The build budget was not run in the job sandbox (ng cannot load its config); the PR's CI build shows it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-137
+
+**bx-window-layout: another pointer moves or ends a drag, and a cancelled drag is kept**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout-pointers.spec.ts. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits.
+
+| | |
+|---|---|
+| **Issue** | While a window is dragged or resized, any pointer's move or lift on the page counts: a second finger or a mouse takes the window to its own place. A drag that the browser cancels is kept where the cancel event says, which can be the area's corner. |
+| **Reproduce** | Probe on 5e5151f9 (area 1000 x 600, window at 0.1, 0.1): pointer 1 presses the title at 200,100 and moves to 210,100; pointer 2 lifts at 600,300: the layout is committed at 0.5, 0.433. Pointer 1 presses again and is cancelled at 0,0: the window is committed at 0, 0. dragTo and endDrag (window-layout.ts) are on the document and never compare pointerId; bx-dock, bx-gantt, bx-river and bx-board-card do. |
+| **Check** | Another pointer changes nothing during a drag; a cancelled drag puts the window back where it was; a lifted one still commits |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout-pointers.spec.ts. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits. 2026-12-28: opened; first step B-137-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-139
+
+**The browser plan of a PR is made by the PR's own copy of the planner**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/browser-plan.test.mjs. B-139-T01: tools/browser-plan.test.mjs:133.
+
+| | |
+|---|---|
+| **Issue** | In CI the records-only decision of the verify job runs main's copy of its planner, so a change to the planner cannot skip its own tests. The plan job, which decides whether the browser jobs run, uses the copy in the PR. |
+| **Reproduce** | Read .github/workflows/ci.yml: the plan job runs node tools/browser-plan.mjs from the checkout; the verify job runs git show origin/main:tools/verification.mjs. Read, not seen to fail. |
+| **Check** | On a PR the plan job runs main's copy, a test of the workflow says so, and a doubt still runs every browser job |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/browser-plan.test.mjs. B-139-T01: tools/browser-plan.test.mjs:133. 2026-12-28: opened; first step B-139-T01. 2026-12-28: B-139-T01 implemented on branch coding/b-139-t01-0678dd79, failing test first. On a pull request the plan job runs main's copy of the planner; when that copy is missing or fails, every browser job runs. A push still runs the copy it checked out. Test: tools/browser-plan.test.mjs, "a pull request is planned by main's copy of the planner, and runs everything without its answer". Nothing is left to check.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-142
+
+**A card inside a filled card becomes a scroll area no key can reach**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: e2e/card-fill-nested.spec.ts. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | `bx-card`'s `fill` rules name `.bx-card`, `.bx-card-body` and `.bx-card-grow` anywhere below the filled card, so they reach the cards inside it too. Each inner body gets `overflow: auto` and may shrink under its content: a scroll area with nothing in it that takes the focus, so no key can reach it. Found by CI's axe run on 𖣂 NERV#2927 (2026-12-28), on the River's plan cards inside the Workshop's filled card. |
+| **Reproduce** | Put a `bx-card` with a heading inside a `bx-card` with `fill`: the inner body's computed `overflow` is `auto`; outside it is `visible`. |
+| **Check** | A card inside a filled card has the same layout and height as outside one, in every theme, with and without `flow` on the outer card; the filled card's own body still scrolls. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: e2e/card-fill-nested.spec.ts. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902. 2026-12-28: opened; first step B-142-T01. NERV undoes the rule for its Workshop in `web/src/styles.css` ("Bricks' `fill` reaches the cards inside a filled card too"); that undo goes when NERV pins a build with this fix. `compact`, `quiet` and `stretch` name their parts the same way; they change only looks or room in an inner card, and changing them would change pages that have such cards, so they stay.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-009
+
+**FPVBuddy adoption: what bricks ships for FPVBuddy**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-009-T02: docs/adoption/fpvbuddy.md names 0.41.0 and Angular 22; F-009-T06: docs/STYLE-GUIDE.md and e2e/button-block.spec.ts:32, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | FPVBuddy is on Angular 21; bricks' peer range is Angular ^22.3.0, so FPVBuddy installs bricks only after its own Angular 21 → 22 upgrade (FPVBuddy's backlog). bricks does not wait on it: the inventory and the note can be ready first. This record owns bricks' side only. |
+| **Reproduce** | FPVBuddy has its own styles and components on Angular 21. |
+| **Check** | An inventory of FPVBuddy's UI mapped to bricks; a migration note stating the Angular 22 prerequisite, in a released version. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-009-T02: docs/adoption/fpvbuddy.md names 0.41.0 and Angular 22; F-009-T06: docs/STYLE-GUIDE.md and e2e/button-block.spec.ts:32, green in main run 52638419902. 2026-12-28: F-009-T02 implemented on branch `coding/f-009-t02-5da16213` (queue Q-05 batch 6, [#757](https://github.com/voidbrain/bricks/pull/757)): [docs/adoption/fpvbuddy.md](../adoption/fpvbuddy.md) states the Angular 22 prerequisite (met by fpvbuddy:F-007-T03) and maps G1, G3 and the block button to published parts, in 0.41.0 (changelog 2026-12-23; nav bar and display font since 0.36.0). npm has 0.41.0 since 2026-12-23, which closes the record's "in a released version". Review of #757 the same day: the peer range has no `@angular/compiler`, and the theme part now says how FPVBuddy's own theme is applied (`applyThemeChoice` takes only bricks' themes). 2026-12-26: F-009-T06 implemented on branch `coding/f-009-t06-9b82ec39` (queue Q-03 batch 38, PR to follow): the style guide's `bx-button` entry says that one `display: none` class or `hidden` does not hide a block button, and that `@if`, a hidden wrapper or `!important` does. `e2e/button-block.spec.ts` checks the CSS cases in the browser; it was not run in the job (browser tests run in CI only), so that check waits on the PR's CI. 2026-12-22: F-009-T03 in [#526](https://github.com/voidbrain/bricks/pull/526) joined to main 0.40.0: the sample moved to the catalogue's own button section, and `e2e/button-block.spec.ts` measures the drawn widths (a unit test has no layout) with axe on the sample in every theme. 2026-12-19: F-009-T03 implemented on branch `queue/q3-b17` (queue Q-03 batch 17, now [#526](https://github.com/voidbrain/bricks/pull/526)): `bx-button` `block` input (boolean attribute) reflects `data-block` on the host, which is then `display: block` with its button at 100% inline size; spec `button-block.spec.ts` committed failing first, catalogue sample (`block-buttons`), style guide line and changelog fragment. `check:fast` passed (typecheck covers the spec). Not run in the job: `npm test`, `npm run build` and `npm run test:browser` (the Angular CLI cannot read `~/.angular-config.json` in the job sandbox; browser tests run in CI), so the spec's pass and axe in every theme wait on the PR's CI. Not released: a release waits for the owner's OK. 2026-12-16: F-009-T05 implemented on branch `queue/qb7-1216` (queue QB7, PR to follow): `--bx-font-display` in every theme and `SEMANTIC_TOKENS`, used by `bx-card` titles and `bx-dialog` headings (the library has no page title); checks committed failing first (token list; browser: same family as the theme until set, in every theme). Assumption, cheap to undo: each theme sets it to its own `--bx-font` rather than `--bx-font-sans`, so eva and simple keep their mono headings ("unset keeps today's look"). Not released: a release waits for the owner's OK. 2026-12-16: F-009-T04 implemented on branch `queue/qb7-1216` (queue QB7, PR to follow): `bx-nav-bar` with `NavBarItem` and `navigate`, router-agnostic (the library takes no `@angular/router` dependency); spec committed first, a catalogue sample in English and Italian, browser test with axe in every theme and at 320 px, style guide line and changelog fragment. Not released: a release waits for the owner's OK. 2026-12-16: F-009-T04 (bx-nav-bar, a bottom route bar) and F-009-T05 (a display font token) recorded by FPVBuddy:F-008-T06 (queue QB3): the two generic pieces FPVBuddy still keeps local, checked against 0.34.1 (its filter toggles are covered by bx-toggle and bx-filter-chip; the block button is F-009-T03). 2026-12-14: F-009-T03 recorded: a block (full-width) bx-button, found by FPVBuddy:F-008-T03 when its vision panel moved to bx-button. 2026-12-06 (closing sweep): F-009-T01 (#136, CI run 47646040019) closed: merged on green CI, every acceptance check automated, no failing CI run since. 2026-12-06: F-009-T01 implemented in #136 (Antigravity queue): [FPVBuddy UI inventory](../inventories/2026-12-06-fpvbuddy-ui.md) written read-only against FPVBuddy `7d8c38d` and bricks `07aa708` (`v0.12.0`), mapping tokens and components to bricks exports and `F-003` steps, with gaps G1 (bottom nav bar), G2 (toggle/chip `FilterKind` in `BxFilterBar`) and G3 (optional display font token). FPVBuddy is already on Angular 22 (`fpvbuddy:F-007-T03`). Next: F-009-T02. 2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-009-T01, F-009-T02.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### F-025
+
+**Every theme in light and dark, and an Auto mode that follows the device**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-025-T03: 0.41.0 carries light, dark and Auto for every theme (changelog; themes.spec.ts:176), and nerv:F-178-T05 is closed. Hobo's half is dropped from this step: docs/backlog/ownership.md says a record never waits for a project that uses Bricks, and Hobo's part is hobo:F-010-T02.
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-04: "bricks has no dark mode? should.". Today simple and eva have light and dark (variant themes); base is light only, plain dark only, and no theme follows the device's setting (no prefers-color-scheme). |
+| **Reproduce** | projects/bricks/themes/themes.ts: VARIANT_THEMES = simple, eva; base.css has no dark values; plain.css no light. |
+| **Check** | F-025-T01 and T02 tests; the catalogue in both modes; NERV offers Auto after nerv:F-178-T05. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-025-T03: 0.41.0 carries light, dark and Auto for every theme (changelog; themes.spec.ts:176), and nerv:F-178-T05 is closed. Hobo's half is dropped from this step: docs/backlog/ownership.md says a record never waits for a project that uses Bricks, and Hobo's part is hobo:F-010-T02. 2026-12-15: F-025-T03 implemented on branch `queue/bo-1215` (queue BO, [#425](https://github.com/voidbrain/bricks/pull/425)): the release already exists: light and dark for every theme in 0.13.0 (tag v0.13.0) and Auto in 0.14.0 (tag v0.14.0), each with its changelog entry; NERV (nerv:F-178-T05) and Hobo adopt it in their own backlogs. 2026-12-06: F-025-T02 implemented in #145 (Antigravity queue): `applyThemeChoice` takes `mode: 'auto'` (default for new choices), follows `prefers-color-scheme` and live changes while open, and detaches on explicit `light`/`dark` or `stopAutoTheme`. Next: F-025-T03 (release). 2026-12-06 (closing sweep): F-025-T01 (#135, CI run 47644969491) closed: merged on green CI, every acceptance check automated, no failing CI run since. 2026-12-06: F-025-T01 implemented in #135 (Antigravity queue): `base` gains dark mode and `plain` gains light mode with every semantic token defined in both modes; both join `VARIANT_THEMES` and pass the browser suite's axe, contrast and token checks across all 40 combinations. Next: F-025-T02. 2026-12-04: recorded from the NERV owner's chat. Next: F-025-T01. PR / evidence: Recorded in [#91](https://github.com/voidbrain/bricks/pull/91)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
+
+### F-037
+
+**A browser terminal and windows with magnetic borders, for NERV's Coding page**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-037-T03: terminal.spec.ts:240-295 and e2e/terminal-scroll.spec.ts, green in main run 52638419902; the owner's own try in NERV is NERV:B-647-T05.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, from 𖣂 NERV F-174-T01 (web terminals design, `docs/decisions/web-terminals.md`, proposed): NERV's Coding page needs terminal windows that move, resize and snap to each other and the page edges (the owner's "windows with magnetic borders", the herdr port). Bricks has neither a terminal view nor a window layout; NERV builds UI pieces in Bricks first. |
+| **Reproduce** | No `bx-terminal` or window layout component in `projects/bricks/components/`. |
+| **Check** | `F-037-T01`: `bx-terminal`, a themed terminal view (bytes in, keystrokes and resize out; no socket inside). `F-037-T02`: `bx-window-layout`, free windows with snap, shared-edge resize, presets, keyboard moves and a layout in and out. Each in the catalogue in every theme, axe clean, 320 px; a minor release after the owner's OK. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-037-T03: terminal.spec.ts:240-295 and e2e/terminal-scroll.spec.ts, green in main run 52638419902; the owner's own try in NERV is NERV:B-647-T05. 2026-12-09: recorded from 𖣂 NERV F-174-T01 (Queue B); NERV's F-174-T02 and F-174-T03 wait on these after the owner approves the design. F-037-T01 and F-037-T02 are independent. 2026-12-14: a NERV API job for F-037-T01 (coding-f-037-t01-13f077db) left no code: `bx-terminal` needs a new terminal-emulator npm dependency, which a job cannot install; the step needs an agent session (dependency added with its licence and CHANGELOG line, ANSI palette tokens in every theme, catalogue sample). PR / evidence: Recorded in [#189](https://github.com/voidbrain/bricks/pull/189)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### F-042
+
+**Project colours for nine projects: a ninth chart tone, and a tone on the data table's icon cell**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-042-T03: the icons on the axis take --bx-chart-fg (since 51bcbe19), and catalogue.spec.ts:11113-11149 asks for that colour and its contrast on every icon in every theme, dark too; green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:B-271 (owner 2026-12-08: "treemap not using shared colors") gives each of the solution's nine projects a fixed colour from one table. `CHART_TONES` has eight tones apart from `accent`, which follows the theme's accent and so repeats a project colour, so the ninth project (🧱 Bricks itself, NERV's `--eva03`) has no chart tone and the charts colour it by its place. NERV's Projects compared table (`bx-data-table`) shows a project as an icon cell, which takes no tone, so the table cannot show the project's colour. |
+| **Reproduce** | `CHART_TONES` lists accent, green, orange, blue, violet, info, ok, warn, danger; a `TableCell` of kind `icon` has no `tone`. |
+| **Check** | `F-042-T01`: a neutral chart tone (`neutral`, a new `--bx-series-neutral` token in every theme, light and dark, distinct from the other tones and 3:1 on chart surfaces). `F-042-T02`: an icon cell takes an optional `ChartTone`, drawn as a swatch before the icon, `aria-hidden`, the name kept in words. Failing tests first; catalogue; axe; CHANGELOG. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-042-T03: the icons on the axis take --bx-chart-fg (since 51bcbe19), and catalogue.spec.ts:11113-11149 asks for that colour and its contrast on every icon in every theme, dark too; green in main run 52638419902. 2026-12-15: F-042-T02 implemented in [#440](https://github.com/voidbrain/bricks/pull/440) on branch queue/q2-1215 (Queue Q2): an icon cell takes an optional chart tone, a swatch before the icon; no release yet. 2026-12-15: F-042-T01 implemented in [#414](https://github.com/voidbrain/bricks/pull/414) (Queue BL): a neutral chart tone and --bx-series-neutral; no release yet. 2026-12-10: opened by 𖣂 NERV's Queue B from NERV:B-271-T01; first step F-042-T01. PR / evidence: Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) from 𖣂 NERV:B-271-T01, 2026-12-10
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### F-053
+
+**Blueprint theme: paper, report layout, typewriter type and technical-drawing lines, light and dark**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-053-T02: e2e/blueprint-pages.spec.ts, green in main run 52638419902; released in 0.41.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~21:45 in chat, for 🏗️ Blueprints: 'blueprint style like paper, report, typewriter, technical drawings'. Bricks has base, plain, eva and simple themes; none looks like a drawing sheet or a typed report, and a look is a Bricks theme (Bricks first), never a Blueprints-only style. |
+| **Reproduce** | Open the catalogue's theme switcher: base, plain, eva and simple only; no paper, typewriter or drawing-line look |
+| **Check** | data-bx-theme='blueprint' in light (paper: off-white sheet, dark ink, faint grid) and dark (blueprint blue: deep blue sheet, white and cyan lines) with Auto; typewriter type (a self-hosted open-licence font in docs/licences.json, a monospace fallback); report layout (title block, numbered sections, ruled tables) and technical-drawing lines and dimension marks as theme styles on existing parts; WCAG AA (4.5:1 text, 3:1 UI parts), axe clean in both modes; catalogue pages in the theme; style guide Themes section and CHANGELOG; published in a release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-053-T02: e2e/blueprint-pages.spec.ts, green in main run 52638419902; released in 0.41.0. 2026-12-13: opened; first step F-053-T01. 2026-12-14: F-053-T01 implemented in the Bricks queue's batch 5: tokens in both modes, Special Elite self-hosted (Apache-2.0, recorded under `bundled` in docs/licences.json), the grid, square corners, the catalogue section and the switcher. The report layout, drawing lines and dimension marks that T01's acceptance also lists are F-053-T02's own step; the release waits for the owner's ok. 2026-12-22: F-053-T02 implemented in Bricks queue batch 258 (branch queue/q1-b258, PR number recorded when NERV opens it): theme styles in `blueprint.css` for `bx-title-block`, `bx-report` with `bx-report-heading`, ruled tables, `bx-drawing` and `bx-dimension`, the catalogue's "Blueprint pages" section in every theme, the style guide's Themes row and a changelog fragment. Checked: `check:fast` passes but for `tools/browser-plan.test.mjs`, which cannot run `git init` in the job sandbox. Not checked here: axe and the 3:1 line contrast in the browser (CI's browser jobs), a screenshot of the pages, and the release that 🏗️ Blueprints adopts; the step stays open for those. 2026-12-22, after the review of #624: the title block's cells fill each row, so its ruling colour shows only as hairlines; the dimension line breaks only behind its measure; the section number has an empty alternative text, so a heading keeps its own name. Browser test: e2e/blueprint-pages.spec.ts, in both modes at 1440, 700 and 390 px with axe. 2026-12-22, second review of #624: a measure longer than its line stays on one line and ends in an ellipsis, and "120 mm" reads the same on a right-to-left page.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-067
+
+**Editable table with paste and Markdown editor for 🏗️ Blueprints' BOM page**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-067-T03: v0.35.0 is on npm and its public API exports bx-edit-table and bx-markdown-editor; F-067-T05: edit-table.spec.ts:323-497 and the edit-table browser tests, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 🏗️ Blueprints:F-004-T01 needs an Angular page that edits BOM rows (part, quantity, supplier, link, owned), takes a pasted spreadsheet and writes notes in Markdown. Bricks has a data table (F-003-T06) but no editable table with paste, and no Markdown editor. Bricks first: these parts are built here. |
+| **Reproduce** | The catalogue has no table whose cells are edited in place or that takes pasted rows, and no Markdown editor. |
+| **Check** | `F-067-T01` editable table with paste and `F-067-T02` Markdown editor, each with tests and axe, in a released version. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-067-T03: v0.35.0 is on npm and its public API exports bx-edit-table and bx-markdown-editor; F-067-T05: edit-table.spec.ts:323-497 and the edit-table browser tests, green in main run 52638419902. 2026-12-14: opened from blueprints:F-004-T01, whose NERV API job left no code because these parts, an Angular app on @voidbrain/bricks and an approved 🗿 Clay mock were missing. Two planned steps; nothing started. 2026-12-15: F-067-T01 implemented as `bx-edit-table` (components) on branch queue/bu-1215 (queue BU): typed columns, rows added, edited in place and removed, tab-separated paste with each bad cell named by row and column, Up, Down and Enter between rows; unit and browser tests with axe in every theme, light and dark, passed locally. A part of its own, not an extension of the read-only `bx-data-table` pattern (F-003-T06), whose sortable display cells do not edit; it draws on that table's tokens. 2026-12-15: F-067-T02 implemented as `bx-markdown-editor` (components) on branch queue/bu-1215 (queue BU): a `bx-form-field` text area and a named Preview region rendered by Bricks' own `parseMarkdown` (headings, paragraphs, lists, fenced code, bold, italic, code, http, https and mailto links) through the template, never as HTML, so raw HTML shows as typed; no new npm dependency. Unit and browser tests with axe in every theme, light and dark, and at 320 px. 2026-12-15: #432 security review (no XSS found) applied in #432, failing tests first: Markdown inline links bounded so unmatched `[` or `[a](` stay linear (50k characters under 50 ms; no preview debounce needed), `_` italics only at word edges, an unclosed fence read as text; number cells keep native Up and Down; a typed non-http link never reaches `rows` (`isLink` exported); blank pasted lines skipped, only plain decimals as numbers, at most 1,000 rows per paste with the rest named. 2026-12-15: #432 re-check applied, failing tests first: the unclosed-fence check searches forward from the fence (was a scan from the start per fence, 0.7 to 1.1 s on 50k fence lines), timing bound 250 ms for a loaded CI runner; a pasted number shaped like 1,000 or 12.345 is refused as ambiguous, 1,5 and 1.5 stay decimals. PR / evidence: Opened from blueprints:F-004-T01, 2026-12-14; its PR is named in the steps; F-067-T01 and F-067-T02 [#432](https://github.com/voidbrain/bricks/pull/432) (implemented, branch queue/bu-1215) 2026-12-22: F-067-T04 added, column widths by type, found by blueprints:F-004-T01 (voidbrain/Blueprints#100); nothing started. 2026-12-22: F-067-T04 built on branch feat/f-067-t04-column-widths, browser test committed failing first: widths follow the column type, nothing to set. Open: the `bx-edit-table` line of docs/STYLE-GUIDE.md, once F-033-T44 releases that file; the step stays ready until then. 2026-12-22: F-067-T04's docs/STYLE-GUIDE.md line is in (F-033-T44 released the file with #618); implemented, waits for its PR's checks.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-078
+
+**bx-sortable-list: a trailing-actions slot on each row**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-078-T01: sortable-list.spec.ts:369-405 and catalogue.spec.ts:11271, axe in every theme; the style guide and the changelog of 0.41.0 name it.
+
+| | |
+|---|---|
+| **Issue** | 🗺️ Hobo:F-027-T02 (Queue BN, 2026-12-15) puts its own buttons (edit, remove) at the end of each row of a sortable list; bx-sortable-list rows take a label only. |
+| **Reproduce** | Render a bx-sortable-list: there is no place for a host's controls at the end of a row. |
+| **Check** | Each row can carry the host's trailing actions (a projected template with the row's item), outside the drag handle, keyboard reachable without moving the row, named for screen readers; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-078-T01: sortable-list.spec.ts:369-405 and catalogue.spec.ts:11271, axe in every theme; the style guide and the changelog of 0.41.0 name it. 2026-12-28: F-078-T01 implemented, found already on main (checked on the job branch of 2026-12-28): the trailing-actions slot is F-007-T04, `bxSortableActions` on bx-sortable-list (#423, released in 0.36.0), opened for the same Hobo demand (Hobo:F-027-T02). The code and `sortable-list.spec.ts` agree: a projected template with the row's item and index renders after the move buttons, outside the drag handle; a click on an action neither grabs nor emits; focus leaving a grabbed handle for an action cancels the grab. F-007-T04's record names the catalogue sample, the browser test with axe in every theme, the style guide line and the changelog fragment. The accessible name of each action is the host's own button text. Nothing was changed in code. 2026-12-15: opened; first step F-078-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-079
+
+**App header: navigation links**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-079-T01: app-header.spec.ts and catalogue.spec.ts (F-064-T02: links by Tab and Enter, aria-current, 320 px, axe in every theme); docs/adoption/app-shell.md, the shell document of F-064, names it.
+
+| | |
+|---|---|
+| **Issue** | 🗺️ Hobo:F-027-T02 (Queue BN, 2026-12-15) needs its section links in the app header; the Bricks header has no navigation. F-064 (the documented app shell) owns the header a new project starts from, so this builds on it: check F-064 first. |
+| **Reproduce** | Start from the Bricks app shell and add section links to the header: there is no navigation part for them. |
+| **Check** | The app header takes navigation links (label, link, the current one marked with aria-current and not by colour alone), wraps or folds on a phone, keyboard reachable; F-064's shell document names it; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-079-T01: app-header.spec.ts and catalogue.spec.ts (F-064-T02: links by Tab and Enter, aria-current, 320 px, axe in every theme); docs/adoption/app-shell.md, the shell document of F-064, names it. 2026-12-15: opened; first step F-079-T01. 2026-12-28: F-079-T01 implemented on branch `coding/f-079-t01-28405c48`. F-064-T02 (#423, released in 0.36.0) had already built the header part of the Check: `bx-app-header` with its links, `aria-current` with bold and a thicker underline, wrapping at 320 px, keyboard, catalogue demo, unit and browser tests with axe in every theme, style guide and changelog. The missing part was the shell document: `docs/adoption/app-shell.md` now names `bx-app-header` and its start example uses it with navigation links; `tools/app-shell.test.mjs` fails without that. The example passed Angular's strict template check in a temporary spec, but was not rendered: unit tests do not start in the job's sandbox. Left to check: render the start example once, in light and dark and at 320 px.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-080
+
+**Board surface: an image item, in board format version 2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-080-T02: board-card.spec.ts:809-885 and e2e/board-image.spec.ts:65, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 🗿 Clay:F-002-T07 (Queue BN, 2026-12-15) places pictures on its board; the board surface has boxes, notes, groups and arrows, no image. Owner decision 2026-12-15: "a", board format version 2, so the image item goes into the version-2 board contract. F-043-T03 (Queue BA, branch queue/ba-1215) writes that version 2 for pads, wires and tones: this step builds on it and never writes a second version 2. |
+| **Reproduce** | Give the board surface an image: the version-1 schema refuses it (`additionalProperties: false`). |
+| **Check** | An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-080-T02: board-card.spec.ts:809-885 and e2e/board-image.spec.ts:65, green in main run 52638419902. 2026-12-22: 2026-12-22: F-080-T01 implemented on branch queue/q1-b261 (queue Q-01, batch 261; PR to follow). Reading of "the version-2 board written by F-043-T03": F-043-T03 did not write a version 2 (the owner made the wiring board its own component, bx-wiring-board, on 2026-12-15), so the image item goes into main's board version 2 of F-054 (`nerv-board-card`, `version: 2`), as the owner's "a" (board format version 2) asked; version 1 and the wiring board refuse it. Item kind `image` with `src` (the image-URL pattern of the image-choice card; `imageUrlPattern` input on `bx-board-card` and `bx-surface`) and `alt` (1 to 200 characters, the accessible name); add, move and resize work as for any item; a new version 2 operation `remove` takes an image (only an image) out with its links, because the board had no remove at all. `bx-board-card` draws it named "Image: <alt>"; no Add image in the toolbar (a source comes from the host). Catalogue: a photo on the Diagram board sample, so the axe run in every theme covers it. Specs in board-card.spec.ts, changelog fragment, style-guide row. Not run here (the sandbox blocks Angular's config and a git init under the worktree): the unit and browser suites are left to CI; format, lint, typecheck, backlog, rules and changelog checks passed. 2026-12-22, after the review of #623: the field is `imageUrl`, because `src` is on the list of keys no surface may hold and every board with a picture was refused; it goes through B-101's one check, and the JSON schema has the pattern. The Connections list tells a picture by its alt text, Enter opens no label editor on it, and the sample's photo stands beside the Garden card. Browser test: e2e/board-image.spec.ts. 2026-12-15: opened; first step F-080-T01. 2026-12-22, from the review of #623: the `label` operation refuses a picture, whose name is its alt text. A picture could only be removed by the operation, not by the owner on the board: F-080-T02 (no step for it in Bricks' or 🗿 Clay's records).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-082
+
+**Board: a freehand pen layer (pointer and pen strokes, undo, erase)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-082-T01: board-ink.spec.ts:41-245 and e2e/board-pen.spec.ts:8 (every theme, light and dark, axe), green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15: 🗿 Clay F-002-T03 (freehand drawing: a rough rectangle snaps to a box; voidbrain/Clay#35) was skipped because the board surface (nerv-board-card, F-021-T07, F-054) has no freehand pen. F-054-T05 (ellipse, line, lasso selection) and F-056-T02 (bx-tool-palette) are close but neither draws a stroke. Bricks first: Clay needs the pen here, not a Clay-only part. Consumer: 🗿 Clay F-002-T03. |
+| **Reproduce** | In the catalogue board demo, press a pointer or pen on the board and drag: nothing is drawn; no pen tool, stroke item, undo or eraser exists |
+| **Check** | A pen tool on the board surface draws freehand strokes with a pointer, touch or pen (pressure optional); undo of the last stroke and an eraser that removes the strokes it touches; the pen and eraser reachable by keyboard (a tool shortcut and a focusable control, as in bx-tool-palette); strokes serialised in the board format (a stroke item with its points, in the board version 2 schema and its validated operations, so a host such as Clay reads them back); unit and browser tests, axe clean in every theme, light and dark; catalogue demo |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-082-T01: board-ink.spec.ts:41-245 and e2e/board-pen.spec.ts:8 (every theme, light and dark, axe), green in main run 52638419902. 2026-12-15: opened in [#431](https://github.com/voidbrain/bricks/pull/431); first step F-082-T01. Relates to F-054-T05 (shapes and lasso, no strokes) and F-056-T02 (tool palette, no pen): not a repeat of either. Depends on F-054-T01 (board version 2 schema). Consumer: 🗿 Clay F-002-T03.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-086
+
+**The batch band shows a second line the host fills, with an optional link**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-086-T01: e2e/batch-band-more.spec.ts:8 (every layout theme, 1440 and 390 px, axe) and its unit spec, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | Asked by 𖣂 NERV:F-238-T02 (NERV#1885, owner 2026-12-17: 'Finished while PRs wait to merge? what is their situation? how many checks done/to do?'): bx-batch-band has one note line cut with an ellipsis and no link, so NERV squeezes 'Steps finished · 1 waiting for review · 1 checks 9/14 ⏳ · Train #78' onto it, truncated at 390 px. |
+| **Reproduce** | bx-batch-band with a long note at 390 px: the note is cut and has no link. |
+| **Check** | A failing spec first: an optional second line of host words that wraps (no ellipsis) and an optional link (label, href or an emitted event, new-tab notice for screen readers), en and it, at 390 and 1440 px, axe clean; the one-line note is unchanged when the second line is absent |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-086-T01: e2e/batch-band-more.spec.ts:8 (every layout theme, 1440 and 390 px, axe) and its unit spec, green in main run 52638419902. 2026-12-28: 2026-12-28: F-086-T01 implemented on branch coding/f-086-t01-fe5605c3 (Q-03, batch 64), failing tests first. A batch takes noteMore, a second line that wraps under its note, and noteLink (label, optional href): with an address a link that opens a new tab and says so, without one a button that emits noteLinkOpen; bx-river passes both on. Assumption, cheap to undo: both show only where the note does (not zoomed out, and on a stacked band only with stackedNote). The unit tests ran in the job. e2e/batch-band-more.spec.ts (wrap, link, 24 px target, axe, at 390 and 1440 px in the layout themes) has not run yet: the PR's CI is its first run, and nobody has looked at the drawn line. Remaining: that CI run, a look at the catalogue's Batch band section, and the release that carries it to NERV:F-238-T02. 2026-12-17: opened; first step F-086-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### F-087
+
+**Next build: every merge to main attaches a packed tarball to a GitHub prerelease, so consumers adopt the same hour**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-087-T02: docs/agents/releases.md:16 holds the rule.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok both"). Every Bricks-first change waits through 4-5 hops before a consumer has it: the Bricks PR and its merge train, a release PR, the owner's npm environment approval (F-004-T05), a NERV adoption PR (e.g. 𖣂 NERV:F-181-T48), then the NERV PR that uses it. release.yml (F-004-T04, closed) runs only on a pushed vX.Y.Z tag and publishes to npm. Related, not duplicates: F-004 (release workflow, closed 2026-12-11), B-030 (publish retry on Rekor 5xx), F-006 (what Bricks ships for NERV). |
+| **Reproduce** | Merge a component change to main: no installable build of it exists until a vX.Y.Z tag is pushed, the release run's publish job is approved by the owner and npm has it; gh release list -R voidbrain/bricks shows only v* releases. |
+| **Check** | F-087-T01: every push to main builds and packs the library and attaches the tarball to a GitHub prerelease tagged next-<shortsha>; nothing is published to npm and no job uses the npm environment or id-token: write, so no owner approval; old next-* prereleases are pruned keeping the last 10; a test (like tools/release-workflow.test.mjs) or a dry-run check of the workflow fails first. Consumed by 𖣂 NERV:F-178-T18. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-087-T02: docs/agents/releases.md:16 holds the rule. 2026-12-18: opened in #511 (records) from the owner's "ok both" in chat; first step F-087-T01. Searched first: F-004 (release workflow, closed and archived, so a new record), B-030, F-006, F-062; 🦺 Harness, 𖣂 NERV and 🚦 Coordinator have no next-build record. 2026-12-19: F-087-T01 implemented (queue Q-03 batch 14, branch queue/q3-b14, PR #525): tools/next-build-workflow.test.mjs committed first and failing (8 of 9 tests, the workflow missing), then .github/workflows/next-build.yml: on push to main, a build job (contents: read) builds and packs, a release job (the only contents: write, no checkout, no npm environment, no id-token, no token) creates the prerelease next-<shortsha> (--prerelease --latest=false, tarball attached; a rerun replaces the tarball) and deletes next-<7 hex> prereleases and tags beyond the newest 10. The areas.md consumer note moved to F-087-T02 (2026-12-19): areas.md is a maintenance input and the receipt needs a timed sample from the last 7 days. Not run: the workflow itself (it needs a push to main and GitHub's token); the first merge to main is its first run, and the check is `gh release list -R voidbrain/bricks` showing the next-<shortsha> prerelease. 2026-12-19 (review of #525): pruning lists only prereleases (`isPrerelease`), so a full release tagged next-<shortsha> is never deleted; the build checks dist/bricks/package.json is @voidbrain/bricks and not private before packing, as release.yml does; tests in tools/next-build-workflow.test.mjs committed failing first. Runs are serialised (concurrency next-build): GitHub keeps one running and one pending run and cancels the pending one when a newer push queues, so in a burst of three or more merges the middle ones get no next build; "every push" means every surviving run, and the latest merge always gets one.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### F-089
+
+**bx-proposal-card shows a line diff itself and can refuse one answer with its reason**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-089-T01: proposal-card.spec.ts:194-316 (the lines that differ from two texts, an answer that is not possible, one answer per surface) and catalogue.spec.ts:9876-9899.
+
+| | |
+|---|---|
+| **Issue** | Asked 2026-12-22 by 🗿 Clay from the review of voidbrain/Clay#69. The card (F-021-T04, closed) takes ready-made diff lines, at most 200, so each host works out the changed lines itself, and it cannot say that one answer is not possible. Clay has a working version: projects/clay/src/spec/diff.ts and projects/clay/src/prompt/agent-prompt.ts on its branch feat/f-004-t03-agent-prompt. Searched the same day: no open step covers it; B-026 and F-036-T01 only name the card, and bx-code-view (F-006-T11) has a Monaco diff. |
+| **Reproduce** | Give bx-proposal-card two versions of a text: it has no input for them. Try to disable only Approve with a reason: it has no input for that either. |
+| **Check** | Tests committed failing first: (1) the host gives the text before and after and the card shows the changed lines with a few around them; a line over 500 characters shows in pieces marked as going on, a final line break counts, and lines left out are counted in words; (2) the host can disable one answer (Approve) with a reason that is read with the choice, and a choice already made is taken back; (3) one answer per surface, also on a double click; (4) axe clean in every theme, Italian and English labels |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-089-T01: proposal-card.spec.ts:194-316 (the lines that differ from two texts, an answer that is not possible, one answer per surface) and catalogue.spec.ts:9876-9899. 2026-12-22: opened; first step F-089-T01. 2026-12-22: renumbered from F-088, a number the open PR #616 (the catalogue as an installed app) also took. 2026-12-28 (branch coding/f-089-t01-2bf7cfa2): F-089-T01 implemented, tests first (two commits): `before`, `after` and `unavailable` on `bx-proposal-card`, one answer per payload; the existing test that answered twice on one surface now sets a new surface between the answers. Not run in the job: the sandbox cannot start `ng test` (it cannot read the Angular config in the home folder), so the unit tests have not been seen failing or passing here, and axe in every theme runs in CI on the catalogue's Surfaces section. No release.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-098
+
+**A dependency line clicked stays selected until a click elsewhere**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-098-T01: river.spec.ts:1363 and e2e/line-selection.spec.ts:157, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | The owner of 𖣂 NERV, 2026-12-24, on the live River: "river. (and other with arrows) when i click arrow it should stay selected. deselect clicking out". A line shows its look and its reason only while the pointer is on it. |
+| **Reproduce** | Click a line of bx-river or bx-work-graph and move the pointer away: it goes back to its plain look. |
+| **Check** | A click or a tap on a line or its arrow, or Enter or Space on it, selects it: it keeps the look and the words a pointer gives it. Another line pointed at shows meanwhile. A click on another line moves the selection; a click anywhere else, in the component or outside it, or Escape lets it go, and the click still does its own work. A drag, a scroll, a refresh and the past that loads keep it; it goes when the line is gone. A screen reader hears the state. In Chromium and WebKit. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-098-T01: river.spec.ts:1363 and e2e/line-selection.spec.ts:157, green in main run 52638419902. 2026-12-24: opened; first step F-098-T01. The components that draw such lines: bx-river (the lines of `BxDependencyLines` and the ones that go back, F-033-T55), bx-landing-board in it (its arrows) and bx-work-graph. Not changed, as a line there has no look or words of its own under a pointer: bx-topology-map (plain links, hidden from a screen reader) and bx-board-card (its lines are edited in the connections list). 2026-12-24: F-098-T01 in [#666](https://github.com/voidbrain/bricks/pull/666). 2026-12-24, review of #666: a click drew the browser's focus box around the line in Chromium (`:focus-visible` is false there, its outline shows all the same); now only the keyboard shows it. A line chosen by key lets go the one selected in another component. Known, left as it is: a host that empties the landing board's list for a moment loses the selected arrow, as the line is gone then.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### F-104
+
+**Two ring meters in one place, one inside the other**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-104-T01: ring-meter.spec.ts:87 and e2e/ring-stack.spec.ts, green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV's header shows two allowance windows for each agent, each a ring with its reset time beside it, all on one line. Its owner, 2026-12-29: "can have session and week in 2 small lines or the 2 rings one inside other and 2 lines for the exp". |
+| **Reproduce** | Open NERV's header with two agents that have a session and a week window: four rings and four times in a row. |
+| **Check** | `bx-ring-stack` draws a second `bx-ring-meter` inside the first. Both keep their name, tooltip, value and tick, and read in every theme, light and dark. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-104-T01: ring-meter.spec.ts:87 and e2e/ring-stack.spec.ts, green in main run 52638419902. 2026-12-29: opened with its build, F-104-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
+
+</details>
+
+---
+
+### F-105
+
+**Places for a status and controls in bx-app-header**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-105-T01: app-header.spec.ts:117 and catalogue.spec.ts (F-064-T02), green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV has three headers of its own beside `bx-app-header`, which holds only a brand and links. NERV's owner, 2026-12-29: "dont duplicate things, use bricks, dont repeat". Its header also says whether NERV is connected and holds usage rings, buttons, a menu and a clock. |
+| **Reproduce** | Put content inside `bx-app-header`: it does not show. |
+| **Check** | Content marked `bxAppHeaderStatus` shows after the brand, other content after the links, all inside the banner. A header without content looks as before. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-105-T01: app-header.spec.ts:117 and catalogue.spec.ts (F-064-T02), green in main run 52638419902. 2026-12-29: opened with its build, F-105-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
+
+</details>
+
+---
+
+### B-105
+
+**bx-river: the line from a batch to the next one of its queue does not show**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river.spec.ts, e2e/catalogue.spec.ts. Review: APPROVE on #630 (B-105-T01); #746 (B-105-T02) had none on GitHub, its code and tests were read by this reader. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | The line from each batch to the next of the same queue shows only for the card picked, focused or under the pointer (F-033-T55's review), and never when the later batch also waits on the earlier one, as a dependency takes its place. The NERV owner, on the live River 2026-12-22: 'where are the follow lines?'; decided 2026-12-13: 'keep just the subsequent lines'. |
+| **Reproduce** | bx-river with two queued batches of one queue and allLines false: no line between them. With the second depending on the first: a side dependency line only, with allLines true. |
+| **Check** | Every batch (not past) has its line to the next of its queue, bottom edge to top edge, with allLines on or off, also where the later one depends on the earlier; on a plan of 4 queues, 20 batches of 10 steps |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river.spec.ts, e2e/catalogue.spec.ts. Review: APPROVE on #630 (B-105-T01); #746 (B-105-T02) had none on GitHub, its code and tests were read by this reader. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902. 2026-12-22: opened; first step B-105-T01. 2026-12-28: B-105-T02 built on branch coding/b-105-t02-64bdfc10: a card is one keyboard stop and says where its lines go and why. Left: a look at the tip beside a card in a browser.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-144
+
+**bx-terminal types letters twice, or the whole line again, when the system handles the keys**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/terminal/terminal.spec.ts, projects/bricks/terminal/typed-text.spec.ts, e2e/terminal-typing.spec.ts. Review: typed-text.ts read line by line on 2026-12-30 by a reader who did not build it, nothing found. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902.
+
+| | |
+|---|---|
+| **Issue** | The owner of 𖣂 NERV, 2026-12-29, typing in its web terminal in Chrome on a Mac: letters came twice and whole lines were typed again, also into the program. When the system's text input handles a key (keyCode 229: predictions, an input method, a phone's keyboard), xterm.js 6.0.0 compares its hidden field with a copy a moment later. Fast keys are read more than once, and when a letter was corrected it sends the whole field again. The screen-reader mode, which `bx-terminal` has on, keeps the typed line in that field. |
+| **Reproduce** | Send the keys of "nothing" with keyCode 229 and their changes of the field in one turn. Expected: "nothing". Seen: "nothingothingthinghingingngg". |
+| **Check** | Each letter goes out once, however fast; a correction sends only what it changes; keys that the emulator reads itself and composed letters stay as they were. Screen-reader mode stays on. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/terminal/terminal.spec.ts, projects/bricks/terminal/typed-text.spec.ts, e2e/terminal-typing.spec.ts. Review: typed-text.ts read line by line on 2026-12-30 by a reader who did not build it, nothing found. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902. 2026-12-29: opened with its repair, B-144-T01. Which part of the owner's Mac handled the keys was not found; the failure has the same form. The code read is `CompositionHelper._handleAnyTextareaChanges`. 2026-12-29: the owner found that Return with Shift sent the text (B-144-T02). The emulator gives it the same byte as Return; it now sends ESC and Return, as terminals set up for Claude Code do.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 

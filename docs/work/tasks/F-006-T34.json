@@ -4,13 +4,14 @@
   "parent": "F-006",
   "title": "bx-schema-diagram: a database's tables and their foreign keys, drawn",
   "goal": "A page shows how the tables of a database belong together",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T19, the diagram in the Database window (owner 2026-12-15: \"visual (tables, lines)\", \"also foreign keys, pk\")",
     "Each table is a box with its columns, name and type; primary and foreign key columns are marked, never by colour alone. Each foreign key is a line from its column to the referenced column, named on hover and on focus. A press on a table's name tells the app which one",
     "Laid out by itself, the same every time, no two boxes over each other; cycles, a table that refers to itself, a missing table and tables without keys included; 200 tables of 30 columns in well under a second",
     "Tests first; every layout theme, axe clean, keyboard, 390 px; catalogue example, style guide and changelog in the same change",
-    "2026-12-27, built (written by Antigravity, reviewed and tested by Claude). Not seen: Safari, Firefox and a real touch screen"
+    "2026-12-27, built (written by Antigravity, reviewed and tested by Claude). Not seen: Safari, Firefox and a real touch screen",
+    "2026-12-30, read on main by a reader who did not build it, closed: schema-diagram.spec.ts and e2e/schema-diagram.spec.ts:7 (every theme, keys, lines at their rows, 390 px, axe), green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,8 +33,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Built 2026-12-27. Not a measurement.",
-    "reviewed": "2026-12-27",
+    "basis": "Built 2026-12-27. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -41,6 +42,10 @@
     {
       "pr": 723,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

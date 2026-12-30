@@ -4,14 +4,15 @@
   "parent": "F-054",
   "title": "Board: the diagram look, right-angle arrows, each alone from one card to another",
   "goal": "Board: the diagram look, right-angle arrows, each alone from one card to another",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-22 (chat, via the coordinator), on the drawing: 'preview is quite nice but different from' the board page; 'All the lines: every link now goes from one card to another. really?'. So lines of one kind do not share a line (an earlier version of this step had them share)",
     "A version 2 board takes an optional `look: 'diagram'`: arrows run at right angles with rounded corners. Without it a board looks as before",
     "Every arrow has its own place along a card's side, in the order of where it goes, and its own track: no two on top of each other, none through a card; they may cross. Both are tests, on a map of 12 cards and 57 arrows",
     "While a card is dragged the arrows wait and are routed when it is dropped. A map too large to route quickly keeps straight arrows",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with docs/design/board-diagram/approved-2026-12-22.png exists."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with docs/design/board-diagram/approved-2026-12-22.png exists.",
+    "2026-12-30, read on main by a reader who did not build it, closed: board-routes.spec.ts:105 (57 arrows, none on another, none through a card), board-arrows.spec.ts:286-297 and e2e/board-arrows.spec.ts:132. The picture beside the drawing is asked for by F-054-T08, not here"
   ],
   "dependsOn": [
     "F-054-T05"
@@ -44,10 +45,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 4
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -58,6 +59,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

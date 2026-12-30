@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: the past as one compact line per landed train, with its scroll-up head",
   "goal": "The past reads as the mock: one line per landed train and a head that says older trains are above",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 56): the River against the mock the owner approved (NERV docs/design/river-v2/mock2-1440.png, docs/design/river-v2.md \"Second pass\"). bx-river 0.31.0 draws each landed train expanded (head, badge, merged meter, PR chips); the mock draws \"Train #1471 · landed 19:40 · 2 PRs · checks passed\" on one line in a bordered row, under a head \"▲ Past: scroll up for earlier trains\" with \"by train\" on its right",
     "A landed train is one bordered row with its label and its checks in words (no meter, no PR chips; its PRs in the row's title or on click), day lines kept; the past zone's head takes host words for both ends (labels.past and a new labels.pastBy)",
@@ -13,7 +13,8 @@
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the past is reworked in draft #607 (B-096), stacked on #603; compare it on the release that carries it",
     "2026-12-26, read on main: the step stays open. Left: No side-by-side picture of the reworked past with mock2-1440.png is named in the step.",
-    "2026-12-29, read on main: one bordered row per landed train and the past head with host words are in projects/bricks/components/river.spec.ts (lines 2245, 2277-2300; B-096 reworked them; the separate labels.pastBy was dropped). Left, stays implemented: a side-by-side look of the past with mock2-1440.png, which needs a person."
+    "2026-12-29, read on main: one bordered row per landed train and the past head with host words are in projects/bricks/components/river.spec.ts (lines 2245, 2277-2300; B-096 reworked them; the separate labels.pastBy was dropped). Left, stays implemented: a side-by-side look of the past with mock2-1440.png, which needs a person.",
+    "2026-12-30, read on main by a reader who did not build it, closed: river.spec.ts:2245-2300 and catalogue.spec.ts:6234; the past beside mock2-1440.png is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-past-order-en-dark-1440.png: one bordered row per train, day lines kept"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,10 +41,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -70,6 +71,10 @@
     {
       "pr": 803,
       "note": "opened by NERV from coding/f-033-t19-b4fb3b43"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

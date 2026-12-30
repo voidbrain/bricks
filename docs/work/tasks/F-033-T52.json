@@ -4,14 +4,15 @@
   "parent": "F-033",
   "title": "bx-river: queue columns and gaps shrink to fit beside a panel, one width for queues, landers and trains",
   "goal": "bx-river: queue columns and gaps shrink to fit beside a panel, one width for queues, landers and trains",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner drawing 2026-12-22 (for 𖣂 NERV:F-238-T04): four queues fit beside a 320 px panel at 1440 px. With less room the gaps shrink first, from 40 to 12 px, then the columns, from 264 to 208 px; narrower than that the river scrolls sideways and the arrows stay on their columns. Dependency lines stay off the cards at every width. Browser test failing first",
     "2026-12-22: implemented; browser test committed failing first (e1b10b58).",
     "2026-12-22: second review of #603 (CHANGES, no blockers): a train's finish time never shrinks and its checks shorten to \"12/14\" on a card up to 272 px; the run link stays in reach when a reason is cut; \"+N more\" says how many hidden PRs need work. The batch head's cut \"3 h left\" goes to the compact step.",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: Only the side-by-side picture with the approved drawing is missing; the step names none.",
-    "2026-12-29, verified on main: the shrinking gaps and columns (13rem and 0.75rem minimums, docs/STYLE-GUIDE.md row for --bx-river-column-min) and the browser test e2e/river-gap.spec.ts at 1440 px are in. Left, needs a look: the side-by-side picture of the river beside the 320 px panel against the owner's drawing; the step stays implemented for it."
+    "2026-12-29, verified on main: the shrinking gaps and columns (13rem and 0.75rem minimums, docs/STYLE-GUIDE.md row for --bx-river-column-min) and the browser test e2e/river-gap.spec.ts at 1440 px are in. Left, needs a look: the side-by-side picture of the river beside the 320 px panel against the owner's drawing; the step stays implemented for it.",
+    "2026-12-30, read on main by a reader who did not build it, closed: catalogue.spec.ts:5922 and :7568; the picture that was missing, is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): it agrees"
   ],
   "dependsOn": [
     "F-033-T49"
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -49,6 +50,10 @@
     {
       "pr": 789,
       "note": "opened by NERV from coding/f-033-t52-a2e93d06"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [
