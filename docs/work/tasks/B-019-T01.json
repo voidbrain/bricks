@@ -49,6 +49,10 @@
     {
       "pr": 379,
       "note": "decided: the root stays private at version 0.0.0 (no version broke npm sbom); test in tools/root-manifest.test.mjs"
+    },
+    {
+      "pr": 831,
+      "note": "closed its record"
     }
   ],
   "category": "docs"

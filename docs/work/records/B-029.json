@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-029",
-  "kind": "bug",
-  "title": "bx-menu: reopened after the window shrinks, the menu has no left or top and draws off its place",
-  "priority": "P2",
-  "opened": "2026-12-11",
-  "reviewed": "2026-12-11"
-}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-091-T02",
+  "parent": "F-091",
+  "title": "The release that carries F-091-T01 is named here",
+  "goal": "nerv:B-468-T01 knows which version to take",
+  "status": "planned",
+  "acceptance": [
+    "The first release after 0.41.0 has F-091-T01 in its changelog; its number is written here and in nerv:B-468-T01"
+  ],
+  "dependsOn": [
+    "F-094-T09"
+  ],
+  "resources": [
+    "docs/work/records/F-091.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 831,
+      "note": "recorded"
+    }
+  ]
+}

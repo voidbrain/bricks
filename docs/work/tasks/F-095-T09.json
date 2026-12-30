@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-095-T09",
+  "parent": "F-095",
+  "title": "NERV's Coding page is compared with the pictures the owner said yes to",
+  "goal": "The last line of the record's Check is met",
+  "status": "planned",
+  "acceptance": [
+    "NERV's Coding page, with the Bricks build it uses, stands beside the pictures of nerv:F-174 the owner said yes to; the windows, their snap lines, title bars and the small bar match, or a difference that belongs to bx-window-layout gets a step",
+    "Made by an agent that did not build F-095; the pictures of nerv:F-174-T31's own side by side may serve once they are there"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-095.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 831,
+      "note": "recorded"
+    }
+  ]
+}

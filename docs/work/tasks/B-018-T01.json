@@ -51,6 +51,10 @@
     {
       "pr": 379,
       "note": "docs fixed"
+    },
+    {
+      "pr": 831,
+      "note": "closed its record"
     }
   ],
   "category": "docs"

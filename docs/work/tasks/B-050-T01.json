@@ -43,6 +43,10 @@
     {
       "pr": 287,
       "note": "release 0.28.0"
+    },
+    {
+      "pr": 831,
+      "note": "closed its record"
     }
   ],
   "areas": [
