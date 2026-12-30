@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-050-T03",
+  "parent": "F-050",
+  "title": "Pictures of the draft trace page, for the owner to look at",
+  "goal": "Pictures of the draft trace page, for the owner to look at",
+  "status": "planned",
+  "acceptance": [
+    "The draft of PR #787 is built and photographed with invented data at 1440 and 390 px, light and dark; nobody has seen it in a browser yet. What is broken is said beside its picture, not repaired here",
+    "One page with the pictures and the four questions of the Notes as one yes or no; F-050-T02 links it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 835,
+      "note": "the owner's answers of 2026-12-30"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
