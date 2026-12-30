@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-100",
-  "kind": "feature",
-  "title": "bx-search-popover: a result drawn as a step card row",
-  "priority": "P2",
-  "opened": "2026-12-27",
-  "reviewed": "2026-12-27"
-}

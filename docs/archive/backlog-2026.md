@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 31 | 0 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -2394,6 +2395,1125 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-28"></a>
+## Closed 2026-12-30
+
+### F-044
+
+**bx-data-table: a cell that starts with a colour square in an area's colour**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-166-T30 (owner 2026-12-10 on NERV's Summary areas table: "add a square with color / area theme") needs each area row to start with a square in the area's colour, the one the Workshop's cards use (`WorkGraphAreaStyle.colorSlot`, `AREA_COLOR_TOKEN`). A `TableCell` has no colour: `icon` has an icon and a name only, and F-042-T02's planned tone is a chart tone, not an area colour slot. |
+| **Reproduce** | `TableCell` in `patterns`: string, icon, mark, link, actions; none takes a colour. |
+| **Check** | `F-044-T01`: a cell names its text and an area colour slot and draws a square in that slot's token before the text, `aria-hidden`, the text kept in words; the square has 3:1 against the table's surface in every theme or a border that has; failing tests first; catalogue; axe in every theme; CHANGELOG. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-16 (queue QB, branch queue/qb-1216): F-044-T06 and F-044-T07 implemented: landed with [#373](https://github.com/voidbrain/bricks/pull/373) in train #444; their status set here. F-044-T04 and F-044-T05 are already built on PR #416 (feat/f-044-t04-t05-table-cells), not redone here. 2026-12-14: F-044-T06 built (its step file comes with #365; set implemented when it lands): icon column heads (a bx-icon name or a symbol) with the label and hint in a tooltip on hover and focus, Escape hides it, the label the head's name; `align: 'center'`. F-044-T07 built (its step file comes with #369): `selectedRow`, `aria-current` (screen readers ignore `aria-selected` in a plain table; the step allows it) and a tinted row with an accent start bar (3:1), kept by sorting. Specs failing first; browser test with axe in every theme, English and Italian, 1440 and 320 px. In [#373](https://github.com/voidbrain/bricks/pull/373). 2026-12-14: owner approved the screenshots of #373 (F-029-T14 calendar draft steps, F-044-T06 icon column heads, F-044-T07 selected row) in chat: "approve the rest". 2026-12-10: recorded from 𖣂 NERV:F-166-T30 (Queue A batch 12), which waits on a release that carries F-044-T01. PR / evidence: Recorded in [#230](https://github.com/voidbrain/bricks/pull/230); F-044-T05 in [#313](https://github.com/voidbrain/bricks/pull/313)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### F-045
+
+**bx-group-panel: one panel for any group of steps (a batch, an owner session, a night run)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-181-T10 (owner 2026-12-09: "are calendar panels and river's panels different?") needs one panel that NERV's river and its calendar both open for a group of steps: its kind, its queue or session, start and length, then one row per step with what runs on it, and the group's actions. Bricks has the parts (`bx-step-card` rows, `bx-button`) but no panel that holds a group: NERV draws its own `rv-panel` today, and the calendar has none. |
+| **Reproduce** | `components`: no component takes a group (kind, heading, start, length, steps, actions); `bx-river` emits a selection and leaves the panel to the host. |
+| **Check** | `F-045-T01`: `bx-group-panel` with a heading, the group's kind and times in words, a `bx-step-card` row per step (emits `stepOpen`), host-given actions (emits `action`), a close button (emits `closed`), and its own scroll; failing tests first; catalogue; axe in every theme; CHANGELOG. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-27: F-045-T03 added and implemented for NERV:F-216-T05: rowContent, a step's own content always shown on its row. bodyTemplate and handleTemplate of bx-step-card were no way there: its row size draws neither, and a row is one button, so a button of the host's cannot stand in it. 2026-12-11: F-045-T01 implemented in Queue A batch 15 (spec committed failing first; catalogue sample; browser test with axe in every theme and at 320 px); released only with the owner's OK. Earlier: recorded from 𖣂 NERV:F-181-T10 (Queue A batch 14), which waits on a release that carries F-045-T01; 𖣂 NERV:F-170-T16 builds on the same panel. 2026-12-19 (#544): F-045-T02 added from 𖣂 NERV:F-207-T01 (review of NERV#2079): an expandable detail on a step's own row, so NERV's text to paste sits on its step and not under the panel. 2026-12-19 (Queue 1 batch 112, branch queue/q1-b112): F-045-T02 implemented: `details` (step id → `<ng-template>`) gives a step a chevron toggle and a closed-by-default detail on its own row that scrolls sideways within the row; spec committed failing first; catalogue sample; style guide row; changelog fragment. Not run in the job: the unit run (`ng test` cannot read the Angular user config in the sandbox) and the browser suite (axe). 2026-12-19 ([#548](https://github.com/voidbrain/bricks/pull/548), review CHANGES): the spec is back as committed failing first; the toggle is a show/hide `bx-button` (`expanded`, `controls`: `aria-expanded` and `aria-controls` on the detail's id), not a pressed toggle; the detail is focusable (it scrolls), a row no longer widens the list, and the catalogue sample keys a step it shows. Browser test: Enter and Space toggle with focus kept, no page scroll at 320 px while the detail scrolls inside, axe open in light and dark. 2026-12-19 ([#548](https://github.com/voidbrain/bricks/pull/548), re-review CHANGES): the row's wrap pushed a long-titled row's ⋯ and detail buttons onto a line of their own; the step card now has a zero flex basis, so only the full-width detail wraps. Browser test: a long-titled row with actions and a detail keeps both buttons on the title's line at 320 and 1280 px, no page scroll. PR / evidence: Recorded in [#234](https://github.com/voidbrain/bricks/pull/234); implemented in [#235](https://github.com/voidbrain/bricks/pull/235)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-051
+
+**bx-toolbar: groups of controls on one row, apart by a separator, wrapping only when out of room**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, on the NERV Workshop toolbar: "i asked you to separate buttons but to use toolbars, not to go new line". NERV put its page switches on a row of their own (nerv:F-210-T01); there is no Bricks toolbar, so each host lays groups out by hand |
+| **Reproduce** | NERV's Workshop at 1440 px: the page switches sit on one row, filters and actions on a second, though both fit on one |
+| **Check** | bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-051-T01 status set to implemented on branch queue/brk-1215 (Queue BRK): bx-toolbar shipped in v0.27.0 (#283, spec first 2fe61114); the step's status had stayed planned. 2026-12-12: opened; first step F-051-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### F-052
+
+**bx-mock-compare: an approved mock beside the built screenshot, dated, with whether they match**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | NERV F-181-T34 (owner 2026-12-13, 'ok mock rule', with Harness F-145): the task panel shows a feature's approved mock pictures beside the latest side-by-side screenshot of the build, each dated, and says in words whether they match; Bricks has no part for it, so NERV built a local interim (web/src/mock-compare.ts) |
+| **Reproduce** | Look for a Bricks part that shows one or more pictures beside another with captions, dates and a match line: none |
+| **Check** | bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-13: opened; first step F-052-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-055
+
+**Harness reconcile to v13.1.1 and records as JSON**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Bricks was on Harness 13.0.0 with Markdown records; the owner asked on 2026-12-13 ("ok harness all", "convert Bricks ... (records from Markdown to JSON)", "adopt all the new mandatory checks") for 13.1.1 and JSON records. |
+| **Reproduce** | node tools/check-harness.mjs reported v13.1.1 out (two copied files behind: tools/merge-when-green.mjs, docs/agents/parallel-work.md); docs/work/records held 49 Markdown records. |
+| **Check** | node tools/check-harness.mjs --strict exits 0 on v13.1.1; every record is <ID>.json plus <ID>.md prose (work-items migrate); the built ledger and the steps view show every record, step status, prs, dependsOn and acceptance as before; CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-13: opened; first step F-055-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-058
+
+**Activity timeline: one row per agent action, with icons, results, folding runs and a tick strip**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~23:55 (via the coordinator): 'ok job panel'. 𖣂 NERV:F-216 replaces the raw text waterfall of a coding job with a structured timeline of agent actions (read, edit, ran a command, ran tests with N passed and M failed, opened a PR), each with an icon, its result and its time, errors highlighted and runs of the same kind folded; owner details 23:58: vertical, newest at the bottom with auto-scroll that stops when the owner scrolls up, readable at 390 px, rows that open to their details, expand all and collapse all, errors and failed tests open from the start, and a small horizontal strip of ticks coloured by result in the panel header and on the River's running step. Bricks first: the part starts here. Bricks has bx-timeline and bx-timeline-item (time, tone marker, meta slot, body, detail, actions) and bx-disclosure, but no icon per row, no expandable details, no folding of runs, no live append and no tick strip; the icon set has search, error, check, chat, code, docs, folder, runner, collapse-all and expand-all, and lacks read, edit, write, terminal (run a command), test pass, test fail, commit, pull request, thinking and waiting. |
+| **Reproduce** | Search on main 7b73b4b: projects/bricks/components/timeline.ts has no icon, expand, fold or live append; foundations/icons.ts lacks the ten icons named; no record or step mentions an activity timeline (bricks:F-050 bx-trace is a span tree and waterfall on a time axis, not an action list). |
+| **Check** | bx-timeline extended (not a second timeline) with action rows, folding, expand and collapse all, live append and auto-scroll, and a tick strip, in a release; the ten icons in the set; states in words; every theme; axe clean; 390 px; catalogue demos; 𖣂 NERV:F-216-T03 can use it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-13 (bricks#324): opened from 𖣂 NERV:F-216 (job panel on the Code page); F-058-T01 (action rows, 3.5 h), then F-058-T02 (live append and tick strip, 2.5 h), 6 h agent in all. Extends bx-timeline, bx-timeline-item and bx-disclosure rather than a new list; bx-step-card does not fit (a step, not an action); bricks:F-050 bx-trace stays the span waterfall. NERV:F-216-T03 and T05 wait on the release. 2026-12-17 (landing lane, #416): with F-056-T02's drawing tools and F-033-T36's clock already in, the ten action icons bring the set to 67, over the cap of 64. The owner raised the cap to 128 on 2026-12-17 ("cap 128"; icons.spec.ts cites it).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-059
+
+**Reconcile to 🦺 Harness 13.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-13: opened; first step F-059-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-060
+
+**Reconcile Harness v14.0.0 (archive check in CI)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 once F-059 (PR #329) lands. |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-060-T01. 2026-12-14: 🦺 Harness v14.1.0 is out (hand-built UI baseline, F-139-T04; procedure pages split by trigger). Its reconcile follows in the next Bricks PR once this one lands; no third reconcile PR now. Bricks itself ships the role map consumers point conventions.uiRoles at (F-062-T01, #338).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-061
+
+**bx-filter-chip: a chip that shows "N of M" and opens a toggle list**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | NERV (owner 2026-12-14 in chat: "in graph page (and other) i cannot filter by project?", then "ok filter"): NERV's only project filter is the project toggles inside the Workshop search popover (bx-search-popover, F-035-T01, closed), invisible until search opens. NERV shows the active filter as a chip in the panel head that opens the same toggles (one filter, now visible). No Bricks part shows a filter's state as "N of M" and opens its toggles. |
+| **Reproduce** | The catalogue (npm start) has bx-search-popover with project icon toggles inside the popover, but no chip that shows how many of the options are on outside it. |
+| **Check** | bx-filter-chip in the catalogue in every theme: the chip reads "3 of 11 projects" (the noun an input), a click or Enter opens a toggle list of the options (aria-pressed, icon and name), [(on)] two-way, an "all" reset; Italian and English strings as inputs; axe passing; style-guide line; CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-061-T02 implemented on branch queue/bt2-1215 (Queue BT2) in [#430](https://github.com/voidbrain/bricks/pull/430): `bx-popover` is the panel itself, a sibling of its opener; it listens for Escape on its parent (so Escape on the opener closes it too, as before) and returns focus to the parent's element whose `aria-controls` is its id. `bx-toolbar-overflow` and `bx-filter-chip` use it; their unit and browser tests pass unchanged. Two small changes the acceptance asks for: the overflow's Escape now stops there, and its panel takes the filter chip's size limits. Catalogue entry, style-guide row, CHANGELOG fragment; waits on the next release. 2026-12-14: added F-061-T02 (bx-popover for bx-toolbar-overflow and bx-filter-chip, 1.5 h) and F-061-T03 (a pressed toggle with an icon and a name, so bx-filter-chip's list can use aria-pressed as the Check says, 1.5 h), both found by F-061-T01. 2026-12-14: F-061-T01 implemented: bx-filter-chip composes `bx-button` (the chip, `expanded`/`controls`), `bx-icon` (the chevron) and one `bx-toggle` per option, tests committed failing first; no release (the owner's OK). Assumption (cheap to undo): the option toggles are `bx-toggle` switches (`role="switch"`, `aria-checked`), not `aria-pressed` buttons as the Check says, because Bricks has no text-and-icon pressed toggle and the library rule is to compose its parts, not draw another; the name is the label as text, the icon `aria-hidden` (B-024). The panel is drawn as `bx-toolbar-overflow`'s popover is (Bricks has no stand-alone popover part); it is the second copy of that panel and its Escape and outside-click code, so F-061-T02 extracts a shared `bx-popover`. Design review (fresh context, 2026-12-14): no blockers; fixed its should-fix items: the stack level is `--bx-combobox-popover-z`, the panel wraps long labels and opens from the chip's end edge in the screen's end half (tested at 320 px), each toggle shows its label on hover, and an Escape that closes the panel stops there. 2026-12-14: F-061-T01: build bx-filter-chip (demand: NERV's panel-head project filter). 2026-12-15: F-061-T03 implemented on branch `queue/bv-1215` (queue BV): `bx-button` gains a pressed state rather than a new part (the step's choice): `[(on)]` sets `aria-pressed`, a click flips it, the on state is the accent box with a bar under the text as `bx-icon-button`'s toggle; the text is the name and an icon beside it is `aria-hidden` (B-024). `bx-filter-chip`'s options move to it from `bx-toggle` switches, as the Check said; its unit and browser tests now expect `aria-pressed` (the requirement changed by this step). Catalogue row `pressed-buttons`, a browser test with axe in every theme, style-guide lines, changelog fragment. Tests committed failing first. bx-search-popover's private toggles are left to B-024-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-062
+
+**Ship the role map (ui-roles.json) in the npm package, so consumers' check:conventions refuses hand-built roles**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-12-14 for Harness F-139 ("Bricks itself"): the role map of what bricks provides (tablist → bx-tabs, dialog → bx-dialog, …) ships in the @voidbrain/bricks package, as a file bricks owns and versions with each release. Harness F-139-T02's check:conventions reads it from the installed package (conventions.uiRoles, e.g. node_modules/@voidbrain/bricks/ui-roles.json), so it works offline in CI. The package ships no such file today. |
+| **Reproduce** | npm pack the library: no ui-roles.json in the tarball |
+| **Check** | ui-roles.json at the package root: { version: 1, roles: [{ role, part, match }] }, match a tag ("dialog") or an ARIA role ("[role=tablist]"), one entry per role bricks provides (tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell, as far as each has markup to match), each part an exported selector; a test checks every part exists; in the tarball of the next release; bricks sets conventions.uiRoles to its own file so only the part itself may build its role |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-22: Correction (review of #421, 2026-12-22): '12 hand-built roles' is wrong. Six of the 12 in docs/ui-baseline.json are text matches, not markup: tool-palette.ts:51 (listbox, menu and toolbar in a selector string), tool-palette.ts:275 (dialog in a closest() selector) and icon-button.ts:17 and :24 (switch in doc comments). Six remain. The false matches are a fault of the 🦺 Harness check (check-conventions.mjs matches role= anywhere in the text) and are recorded there (🦺 Harness:B-205); the baseline is written again when that fix is reconciled here. board-card.ts:159 builds a real role=toolbar without arrow keys: its own bug record in this change. 2026-12-14: opened; first step F-062-T01. 2026-12-15: F-062-T01 implemented on branch queue/bq-1215 (#421): projects/bricks/ui-roles.json (tablist bx-tabs, switch bx-toggle, dialog bx-dialog, disclosure bx-disclosure, menu bx-menu, listbox bx-listbox, combobox bx-combobox, toolbar bx-toolbar), copied to the package root by the build (angular.json assets; npm pack of dist/bricks lists ui-roles.json); projects/bricks/ui-roles.spec.ts checks every part is the selector of a component the components, patterns or surfaces entry exports; .harness.json conventions.uiRoles names projects/bricks/ui-roles.json. Left out, no markup only their part builds: sortable list (a plain ul), chart (a figure), step card (role img), panel shell (role region, also built by data-table, gantt and calendar). Bricks' check-conventions (harness 14.0.0) does not read uiRoles yet; a dry run of the harness 14.1 check reports 5 hand-built roles in Bricks itself, for the 14.1 reconcile to baseline or except with reasons: components/chat.ts:159 dialog (a non-modal popover), components/search-popover.ts:64 combobox, surfaces/board-card.ts:139 toolbar and :301 disclosure, catalogue/src/app/app.ts:360 toolbar. In the tarball from the next release. 2026-12-16: merge trains #445 and #447 failed check:conventions on these 5 hand-built roles (harness 14.1+ reads uiRoles); baselined in docs/ui-baseline.json (node tools/check-conventions.mjs --baseline, F-139-T04), so they may move but never grow. 2026-12-17 (fresh-context review of #421): docs/ui-baseline.json holds 7 hand-built role counts in 5 files, not 5: besides the five above, components/icon-button.ts `switch` 2 (a pressed toggle icon button) and components/chat.ts `dialog` 1. It also freezes 447 `tokens` counts: the theme and token files (where literal values belong) and a few `--bx-` custom property assignments in components (calendar 2, chat 2, icon-button 1, river 1, step-card 2, work-graph 1) and the catalogue (4), which set component-scoped values from semantic tokens. They are baselined so they may move but never grow; a component that sets a new one says why in its record. `.harness.json` `conventions.uiRoles` and `uiReconciled` are project settings (this project only), not a template change. 2026-12-19: owner decision (option B, in chat): Bricks keeps the hand-built role baseline and counts no `--bx-` token assignments, since Bricks is the token source (styles/tokens.css and styles/themes/*.css define tokens by design, so every new token failed). `.harness.json` `conventions.uiTokenMap` is `["projects/"]`, which covers every source folder; the list form needs harness 14.8.2 (🦺 Harness:B-198-T01), so #421 lands after the 14.8.2 reconcile (#475). The baseline never reached main, so it was written again from today's main as a first baseline: 12 hand-built roles in 7 files (chat.ts dialog 1; git-graph.ts listbox 1; icon-button.ts switch 2; search-popover.ts combobox 1; tool-palette.ts dialog 1, listbox 1, menu 1, toolbar 1; board-card.ts disclosure 1, toolbar 1; catalogue app.ts toolbar 1). This replaces the 2026-12-16 "5 hand-built roles" and the 2026-12-17 token counts above. `uiReconciled` `{ version: "14.8.2", total: 12 }` is the first reconcile record (no previous). `uiRoles`, `uiTokenMap` and `uiReconciled` are project settings (this project only), not a template change. 2026-12-22: #421 joined to main 0.40.0, after the 14.8.2 (#475) and 14.9.1 reconciles. main had set `uiTokenMap` to `["projects/bricks/styles/"]`; the owner's option B keeps `["projects/"]`. The baseline is unchanged at 12 hand-built roles in 7 files; the toolbar counted in catalogue app.ts moved with its demo to sections/icon-buttons.ts (B-020). `uiReconciled` now names 14.9.1.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-063
+
+**Photo strip part: thumbnails with alt text and a Remove button each (Hobo gap H5)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 🗺️ Hobo:B-003 (2026-12-14) wires Hobo's place photos into its place editor with its own hobo-place-images (a native file input, a thumbnail grid, Remove per photo), because Bricks has no image-strip part; the Hobo UI inventory (docs/inventories/2026-12-02-hobo-ui.md, H5) said to add one on demand when Hobo wires it, and that demand is now |
+| **Reproduce** | Search projects/bricks for an image grid or photo strip: only bx-image-choice-card (a radio gallery) and bx-file-drop (F-043-T01, planned) exist |
+| **Check** | A bricks part draws image thumbnails (src, alt) with a named Remove button each, busy and error states, inputs and outputs only, in every theme in light and dark, with axe; files are picked with bx-file-drop (F-043-T01); Hobo's hobo-place-images can be replaced by it without changing the page's behaviour |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-063-T01. 2026-12-14: F-063-T01 implemented as `bx-photo-strip` in #353, not yet merged or released. Two deliberate differences from hobo-place-images, for 🗺️ Hobo:B-003 when it swaps the part in: focus after a removal goes to the next Remove button (or the add button), so Hobo drops its own focus on the Photos heading; the Remove name is the host's `removeLabel` per photo, which keeps Hobo's "Remove photo 1 of Lantern Hill". The add control is a drop zone with an Add photos button instead of a bare file input. PR / evidence: [#339](https://github.com/voidbrain/bricks/pull/339) (recorded); F-063-T01 [#353](https://github.com/voidbrain/bricks/pull/353) (implemented, stacked on #350)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-064
+
+**App shell a new Angular project starts from: documented version, layout and theme tokens**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-14 in chat: "F-142 all", accepting the five proposed steps of project-harness:F-142 (evaluation docs/evaluations/2026-12-14-new-project-wiring.md in voidbrain/project-harness, step 4). Today a new Angular project in the ecosystem wires Bricks by hand: which version, which layout parts, which theme tokens. Bricks owns a documented app shell a new project starts from; Harness's Angular add-on installs it (project-harness:F-142). Related: F-006 (what Bricks ships for NERV). |
+| **Reproduce** | Start a new Angular project with apply-harness and try to give it the Bricks look: no document says which Bricks version, layout parts and theme tokens to start from |
+| **Check** | A documented app shell (Bricks version, layout parts, theme tokens) with a minimal start example a new Angular project copies or installs, named in the package docs; Harness's Angular add-on step (project-harness:F-142) can install it from that document |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-064-T02 implemented in #423 (unit and browser tests; awaits CI). F-064-T02 recorded, bx-app-header (brand left, links right), for 🗺️ Hobo:F-027-T02; no earlier record of a header nav in Bricks records, steps, open PRs or remote branches (F-064-T01 in #413 documents the shell with a hand-rolled header). 2026-12-14: F-064-T01 implemented in [#413](https://github.com/voidbrain/bricks/pull/413): docs/adoption/app-shell.md (version, CSS, theme root, layout parts, start example), linked from the README; the start example's app.ts rendered in a temporary unit spec (theme attributes set, toolbar, button and card drawn). 2026-12-14: opened; first step F-064-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-065
+
+**Reconcile Harness 14.0.0 -> 14.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.1.0 and v14.2.0 (2026-12-14) are minors: procedure pages split by trigger, check:conventions role map and hand-built UI baseline (F-139), work:close outcome fix, and the copied docs/agents/skills.md gains "Adopted external skills" (modern-web-guidance pinned 1.0.4, telemetry off) with a grader fix in tools/behaviour.mjs. This branch is on 14.0.0 (#335) |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness --strict matches v14.2.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-065-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-066
+
+**A list surface for chat: nerv-list-card with rows of label, detail and status**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | FPVBuddy:F-009-T03 (2026-12-14) returns battery chat surfaces from the genUI catalogue; a pack list can only be one summary nerv-status-card, because the catalogue has no surface with one status per row (nerv-checklist-card rows are to-do items, not states). |
+| **Reproduce** | Return a list of batteries from an MCP tool as a surface: no catalogue component shows each row with its own status |
+| **Check** | A nerv-list-card surface (title plus rows of label, detail and status) in the contract schemas and validateSurfaceResult, rendered by a bx- component; catalogue, axe, every theme; style-guide line |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-066-T01. 2026-12-15: F-066-T01 implemented on branch `queue/bv-1215` (queue BV): `nerv-list-card` (title 1 to 120 characters; 1 to 50 rows of `id`, `label`, optional `detail`, `status`), `listSurfaceSchema`, validation in `validateSurfaceResult` with unique row ids, `bx-list-card` built from `bx-card` and the `bx-status-row` pattern, the `bx-surface` case (`labels.list`), a catalogue sample, a browser test with axe in every theme, a style-guide line and a changelog fragment; tests committed failing first. A new component id, so the contract stays version 1. Assumption (cheap to undo before a release): a row's status takes `nerv-status-card`'s three values (`ok`, `waiting`, `error`) and the host says them in its own words through `ListLabels` (Italian for 🚁 FPVBuddy), rather than free status text. 2026-12-15 (review of #429): `bx-list-card`'s fallback name is `ListLabels.fallbackTitle` (default "List"), tested. `bx-status-card`'s fallback name "Status" stays English: the card has no `labels` input, so translating it is a new input, not a one-line change; left for a step when a consumer needs it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-068
+
+**Reconcile Harness 14.2.0 -> 14.2.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.1 (2026-12-14) is a patch: the copied tools/work-items.mjs makes work:pr refuse a record ID of a JSON record unless --all-steps (B-175; a wrong call named 56 steps in one PR), tools/verification.mjs gains a JSDoc block, docs/agents/pull-requests.md names the step form. This repository is on 14.2.0 (stacked on #352) |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-068-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-069
+
+**A chart point's label can show the full date and time on a range over 48 h**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | formatChartTime (projects/bricks/components/chart-base.ts) labels a point HH:mm within a 48 h span and only MM-DD beyond it, so a point on a week-long line chart cannot say its time. 🛒 Grover:F-029 (Grover:F-029-T05, finding from Grover#165) keeps its own localStamp helper for the full date and time until Bricks offers this. |
+| **Reproduce** | A bx-line-chart over a range longer than 48 h: a point's label reads MM-DD with no time of day. |
+| **Check** | A chart (bx-line-chart first) can label a point with the full date and time on a range over 48 h, in UTC or the viewer's local zone (F-016), opt-in so today's labels stay; unit tests in chart-base and a catalogue example; Grover told the version so Grover:F-029-T05 can drop localStamp. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-069-T01 implemented in [#414](https://github.com/voidbrain/bricks/pull/414) (Queue BL): bx-line-chart fullPointTime and formatChartStamp; no release yet; Grover:F-029-T05 waits on the release. 2026-12-14: opened in #381 (records only; coordinator, for 🛒 Grover:F-029); first step F-069-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-070
+
+**bx-language-switch: an en/it language switch for every app**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | The owner uses every module in Italian (nerv:F-008, owner 2026-11-26) and FPVBuddy opens F-108 for an Italian interface with a language switch. Searched 2026-12-14: Bricks has no language switch (the Bricks docs, catalogue and components name none), and NERV's `nerv-language-control` is a project-local select. A switch used by more than one app belongs in Bricks (owner: Bricks first). |
+| **Reproduce** | Search `projects/bricks/components` and the STYLE-GUIDE for a language or locale switch: none. FPVBuddy F-108-T02 needs one. |
+| **Check** | A `bx-language-switch` component (English and Italian by default, other `options` allowed) built on native radios: named group, keyboard, screen-reader names; tested in Bricks (unit, browser, axe) and released; FPVBuddy F-108-T03 only wires it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened for FPVBuddy:F-108-T02; first step F-070-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-071
+
+**Reconcile Harness 14.2.1 -> 14.2.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-14: opened; first step F-071-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-072
+
+**bx-group-panel: a per-item actions menu beside the panel-wide actions**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-185-T18 (Queue NWK, 2026-12-15) needs Park and Move to queue N on each step of a batch panel; bx-group-panel takes actions for the whole group only. |
+| **Reproduce** | Render a bx-group-panel with items: there is no way to give one item its own actions. |
+| **Check** | Each item can carry its own actions menu (bx-menu), keyboard reachable, named for screen readers, emitting the item and action; catalogue demo; unit and e2e tests with axe in every theme |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-072-T01 implemented in [#414](https://github.com/voidbrain/bricks/pull/414) (Queue BL): per-item actions menu in bx-group-panel; no release yet. 2026-12-15: opened; first step F-072-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-073
+
+**bx-calendar: a lane for trains and landings at their expected merge time**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-191-T04 (Queue NWK, 2026-12-15) shows merge trains and landings on the Timeline calendar; bx-calendar has lanes only for owner sessions and night runs. |
+| **Reproduce** | Give bx-calendar a train with an expected merge time: there is no lane or item kind for it. |
+| **Check** | A landing item kind (a train or a single PR, its PR count, expected merge time, state) in its own lane, keyboard reachable, with an action event; catalogue demo; unit and e2e tests with axe in every theme |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: F-073-T01 implemented on branch queue/bn-1215, no PR yet (Bricks PR freeze; the coordinator opens it). bx-calendar landings (CalendarLanding: train or pr, prs, at, state) in their own lane, landingLabels, landingSelect; catalogue demo, unit tests in calendar.spec.ts, browser test with axe in every theme in e2e/catalogue.spec.ts; style guide and changelog. 2026-12-15: opened; first step F-073-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-074
+
+**Folded queue icons and pool marks take an owner kind (to do, to decide)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-178-T12 (Queue N2, 2026-12-14): owner steps show 🧑‍🔧 to do and 🤔 to decide everywhere in NERV except the river's folded queue icons and pool marks, which are Bricks parts that draw 🧑 from a yes/no owner flag. |
+| **Reproduce** | Render bx-river folded queues and pool marks for an owner step: they show 🧑 whatever its kind. |
+| **Check** | The parts take an owner kind (do, decide) instead of a boolean and draw 🧑‍🔧 or 🤔 with the matching screen-reader words; the boolean keeps working for older hosts; tests with axe |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-16: F-074-T01 implemented on branch `queue/qb7-1216` (queue QB7, PR to follow): `BatchBandStep.owner` and `RiverPoolStep.owner` take `boolean | OwnerKind` (`'do' | 'decide'`), drawing 🧑‍🔧 or 🤔 with the words `ownerDo` and `ownerDecide`; `true` unchanged. Specs committed failing first; catalogue sample in English and Italian; browser test with axe in every theme and at 320 px; style guide and changelog fragment. NERV maps its `ownerKind` `procedure` to `do` and `decision` to `decide` (its old `both` stays `true`). 2026-12-15: opened; first step F-074-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-076
+
+**bx-heartbeat-trace: a live pulse line for a running thing**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-15 on 𖣂 NERV:F-130-T31 (EVA cages with heartbeats on /full): "bricks" = the step waits for Bricks parts, with no NERV interim. NERV's old dashboard (live.js) draws a heartbeat trace on a canvas per EVA cage; bricks has bx-meter, bx-ring-meter and bx-line-chart (a full chart), and the planned sparkline of bricks:F-057, but no pulse line that animates with beats and shows a stopped or missing heartbeat. |
+| **Reproduce** | Search on origin/main 2026-12-15: projects/bricks/components has no heartbeat or pulse part; bx-line-chart and bricks:F-057 draw values over time, not a beat trace; no record or step names a heartbeat trace. |
+| **Check** | A bx-heartbeat-trace part (beats as timestamps or a rate, a state alive, late or stopped in words and tone, the trace not redrawn from scratch when a poll brings the same state), reduced motion and a hidden page stop the motion, named for screen readers, every theme, axe clean in every theme, catalogue demo with invented data, released; 𖣂 NERV:F-130-T31 can use it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-16 (queue QB, branch queue/qb-1216): F-076-T01 implemented: `bx-heartbeat-trace` (beats as timestamps or a rate over a window, state alive, late or stopped in words and tone, flat when stopped, a sweep still under reduced motion and paused on a hidden page, the same beats from a poll change nothing in the page); spec failing first; browser test with axe in every theme, reduced motion and 320 px; catalogue demo, style guide, changelog. Not yet released: the release is the coordinator's, after the PR lands. 2026-12-15: opened; first step F-076-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-077
+
+**bx-input and bx-select: number and empty values, and the phone keypad**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 📟 Grover:F-020-T03 (Queue BN, 2026-12-15) edits doses and thresholds: it needs a number input that gives a number or null and a decimal keypad on a phone, and selects whose values are numbers or none; bx-input and bx-select hold text only and bx-input has no inputmode. |
+| **Reproduce** | Bind a number to a `type="number"` bx-input: it gives back a string; there is no way to set `inputmode`; a bx-select option's value must be a string. |
+| **Check** | A number bx-input bound to a number or null gives a number, or null when emptied (strings stay strings), `inputMode` sets the keypad, bx-select options take number and null values; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-17: fresh-context review of #419 approved. Its reasoned risk, that typing a partial number ("-", "1e") over a number would erase it, did not reproduce in Chromium (a browser probe: "-3" typed over 5 gives -3); typing "1e2" shows "100" once the value is read, cosmetic. 2026-12-15: F-077-T01 implemented on branch queue/bn-1215, no PR yet (Bricks PR freeze; the coordinator opens it). bx-input number values (number or null) and inputMode; bx-select number and null option values (SelectValue); catalogue demo, unit tests in forms.spec.ts, browser test with axe in every theme; style guide and changelog. 2026-12-15: opened; first step F-077-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-081
+
+**Line chart gaps for missing points**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Needed by NERV F-199-T01 (branch queue/w2-1215, commit f3a69b0ff): bx-line-chart draws a straight line across a missing point (for example a week with no data), so a chart cannot show "no data" as a gap. Searched Bricks records, tasks, open PRs and remote branches (queue/bl-1215 touched the line chart for F-069 fullPointTime only): no step covers it. |
+| **Reproduce** | Give bx-line-chart a series with a null value between two numbers: the line is drawn straight from the point before to the point after, as if the value existed. |
+| **Check** | A point with value null breaks the line (no segment across it) and has no marker; the accessible table or summary says "no data" for it, in en and it; a unit test and a browser axe test hold. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: opened 2026-12-15 for NERV F-199-T01; first step T01. 2026-12-15: opened in PR #402 (records only). 2026-12-15: F-081-T01 implemented in PR #402: `LineChartPoint.y` takes `null`; the path splits into runs, a null point has no marker, and the data table says `emptyText` ("No data" by default, the host's words in Italian). Unit test (chart.spec.ts) and browser axe test on the catalogue's gap sample (`line-chart-gap`, every theme) pass locally. Assumption: the gap word reuses `emptyText` rather than a new input, so a host that already translates "No data" gets the gap word in its language at no cost.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-084
+
+**bx-status-card says its status in the consumer's words: a labels input**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-130-T19 (moving NERV's chat surfaces to bx-surface, 2026-12-15 queue R7) was skipped: bx-status-card shows the status as a bare badge ('ok') with no labels input, while NERV's own card reads 'Status: ok' / 'Stato: ok' (NERV owner fix 2026-11-27: a bare 'ok' said nothing). Its fallback title 'Status' and the state words are fixed English too (noted by F-066-T01's lane, queue BV). |
+| **Reproduce** | Render bx-status-card (or bx-surface) with a nerv-status-card payload: the badge reads 'ok' and no input changes the words or adds a 'Stato:' prefix |
+| **Check** | bx-status-card takes labels (status prefix, ok, waiting, error, fallback title, invalid text; English defaults), bx-surface passes labels.status; a consumer shows 'Stato: ok', the badge's accessible name includes the prefix; nothing changes for a consumer that passes nothing; unit spec, browser axe in every theme, catalogue demo in Italian and English, style-guide row, changelog fragment |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-15: opened; first step F-084-T01. 2026-12-15: F-084-T01 implemented on branch `queue/bz-1215` (queue BZ, PR #434): `bx-status-card` takes `labels` (`StatusLabels`: `status` prefix inside the badge, `ok`, `waiting`, `error`, `fallbackTitle`, `invalid`), `bx-surface` passes `labels.status`; spec `status-card.spec.ts`, browser test with axe in every theme, catalogue demo (Italian and English), style-guide row, changelog fragment. Assumption (cheap to undo): the prefix defaults to empty, not "Status", so a consumer that passes nothing still sees the bare word; NERV passes `status: 'Status'` or `'Stato'`. A `status` role takes no accessible name from its content, so the check is the accessibility tree's text of the live region ("Stato: ok"). Unblocks 𖣂 NERV:F-130-T19.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-085
+
+**Reconcile harness v14.8.1 (from 14.2.2)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.1 (2026-12-16) is out; this repository is on 14.2.2: 33 copied tools and pages changed, worktree-sweep.mjs and parallel-work-tasks.md are new, records-json.md is a new adapted page, and AGENTS, BACKLOG-RULES, STYLE-GUIDE, records.md, angular.md and ci.yml changed in the template |
+| **Reproduce** | node tools/check-harness.mjs lists the files to update and reconcile |
+| **Check** | check-harness --strict matches v14.8.1; uiRoles baseline recorded in conventions.uiReconciled; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-21: F-085-T03 implemented: reconciled to Harness v14.9.1 (from 14.8.2, with 14.9.0): eleven copied files re-copied, eleven adapted docs reconciled from the template diff (F-154-T01 closing rule wording, archive frozen), maintenance review recorded with a reconciliation sample. Nothing forked. Archive entry in docs/archive/reconciliation-2026.md. 2026-12-19: 2026-12-19: maintenance review recorded for #475 (CI was red on `maintenance.mjs check`: the 2026-12-16 receipt had gone stale against the changed inputs). Owner 2026-12-19: `maintenance.requireMeasurement` stays true, and the F-087-T02 areas.md line lands with this reconcile. Timed sample, real and automatic: `node tools/friction.mjs start --operation=reconciliation` at 08:45:08Z, `finish` at 08:47:19Z (131.7 s wall clock; conflicts 0, unnecessary prompts 0, repeated context loads 0). Scope, so it is not compared with a full reconcile: only the remaining part of the reconcile, after the copies of 2026-12-17 had been pushed: check-harness --strict on v14.8.2 (after a fast-forward of the template clone), the F-087-T02 docs line, the review outcomes, `npm run check:fast` and `npm run test:tools`. Reading the rules (maintenance.md, rule-review.md) happened just before the start and is excluded. Then `node tools/maintenance.mjs review --outcomes=.harness/review-outcomes.json` (4 samples, newest 2026-12-19) and `maintenance.mjs check` pass locally. 2026-12-17: F-085-T02 implemented: reconciled to Harness v14.8.2 (from 14.8.1, on top of #452): check-conventions, work-items, rule-load, parallel-work and parallel-work-queues re-copied; the AGENTS ask-first line (worktree sweep exception, F-151-T01), step-fields.md (later-checks, F-152-T01) and angular.md (uiTokenMap list) carried; conventions.uiTokenMap set to ['projects/bricks/styles/'] (owner decision 2026-12-17, Harness B-198), so token definitions under styles/ are token sources, not hand-built tokens (unblocks #421). 2026-12-16: opened; first step F-085-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### F-088
+
+**The catalogue runs as an installed app on the Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-22 in chat: "on nerv or standalone a dashboard to open apps? even run if npm not running?", then "launcher ok". NERV plans one Apps page (nerv:F-265) that starts, stops and opens each app without a terminal. Today the catalogue opens only with `npm start` (ng serve) in a terminal. |
+| **Reproduce** | Without a terminal, open the catalogue on the Mac: nothing answers. |
+| **Check** | One command installs a built catalogue outside the checkout; it starts and stops without npm on a loopback port of its own, not 4200, and answers with its name, version and last use. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-22: opened; first step F-088-T01. Order: after the River and the printer work (owner session, 2026-12-22).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-097
+
+**Harness 14.15.0: parallel PRs no longer conflict over maintenance reviews**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Every reviewed change rewrote one file, docs/agents/maintenance-review.json, so parallel PRs conflicted there. Harness 14.15.0 (project-harness B-227) writes each review to a file of its own. Owner 2026-12-23 in chat: "ok, update NERV and Bricks now, others with next change". |
+| **Reproduce** | Two open PRs that each record a maintenance review conflict in docs/agents/maintenance-review.json. |
+| **Check** | check-harness matches v14.15.0, and a review is written as a new file in docs/agents/maintenance-reviews/. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-23: opened; first step F-097-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### F-099
+
+**bx-step-card box: a fill the host chooses, and the hours, queue, runner, working and note marks**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Demand: 𖣂 NERV:F-178-T15 (split from F-178-T07, part c; checked against 0.41.0 on 2026-12-27): the treemap's tiles as `bx-step-card` size box. The size is right since B-062-T01, but the box's fill is its own (14 % of the tone), and it draws no hours, queue, runner, working or note, so a host's tile would say less than before. Searched Bricks' records, steps and open PRs 2026-12-27: none covers it |
+| **Reproduce** | A `bx-step-card` size box whose item has `meta` and `queue`: neither shows; no property sets its fill |
+| **Check** | The host sets the box's fill with `--bx-sc-fill`; without it the box keeps the fill it has. The box shows meta, queue, runner, working and note in the host's words, each whole or not at all when the box is too small, never over the ID and title; the accessible name says them all, whatever fits. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-27: opened; first step F-099-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### F-100
+
+**bx-search-popover: a result drawn as a step card row**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Demand: 𖣂 NERV:F-178-T17 (split from F-178-T07, part e; checked against 0.41.0 on 2026-12-27): the search results draw every step through `bx-step-card` size row. `bx-search-popover` (F-035-T01) draws them with `bx-listbox` as plain text. Searched Bricks' records, steps and open PRs 2026-12-27: none covers it; marking the typed words in a card's title is F-017-T36 |
+| **Reproduce** | A `bx-search-popover` with a step among its results: the option shows icon, ID and title as text, no state, category or hours |
+| **Check** | A result with a step item is drawn as a `bx-step-card` row inside its option, with the typed words marked; a result without one stays as it is. No button stands inside an option: the card there is not interactive, and the keyboard, the click and the ARIA of the combobox do not change. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-27: opened; first step F-100-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### F-101
+
+**bx-card in plain flow for a page's own content; its head and title type as tokens**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit).
+
+| | |
+|---|---|
+| **Issue** | Demand: 𖣂 NERV:F-178-T08: its 27 panels leave NERV's own frame for `bx-card` and must look as they do today. Five things of that frame `bx-card` cannot do: no line under the title, a title of weight 600, a body that lays its content out as a plain block (the card's body is a flex column with a gap, so margins add up and inline parts each take a row), no clipping (`overflow: hidden` cuts a focus ring at the edge and holds a sticky part inside the card), and a head whose parts sit on one baseline and whose meta may take the space left (the card's meta is a box of its own, centred). Searched Bricks' records, steps and open PRs 2026-12-27: none covers it |
+| **Reproduce** | A `bx-card` with a heading in the Plain theme: a line under the title that has the border's colour and cannot go without the border; two paragraphs with margins in its body stand further apart than in a plain block; a sticky child does not stick to the page |
+| **Check** | `--bx-card-header-line` sets the line under the title (`none` takes it away), `--bx-card-header-align` how the head's parts line up, `--bx-card-header-gap` the space under the head in plain flow (it folds with the first part's margin), `--bx-card-title-weight` and `--bx-card-title-line-height` the title's type; none is declared anywhere, so a card without them is as before in every theme. With `flow` the body is a plain block, the meta's parts stand in the head itself (one may take the space left) and nothing is clipped; with `fill` as well the card takes the height and its `bx-card-grow` part does its own scrolling. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step closed with its PR merged on green CI (F-040-T03, FE-J of the 2026-12-28 audit). 2026-12-27: opened; first step F-101-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 

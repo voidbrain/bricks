@@ -1,1 +1,0 @@
-F-045-T03 added and implemented for NERV:F-216-T05: rowContent, a step's own content always shown on its row. bodyTemplate and handleTemplate of bx-step-card were no way there: its row size draws neither, and a row is one button, so a button of the host's cannot stand in it.
