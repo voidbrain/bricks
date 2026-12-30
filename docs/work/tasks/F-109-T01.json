@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-109-T01",
+  "parent": "F-109",
+  "title": "bx-document-view",
+  "goal": "bx-document-view",
+  "status": "implemented",
+  "acceptance": [
+    "bx-document-view shows one of the three, scrolls inside itself, hands every pressed link to the host and follows none; a page runs in a frame without the origin of the page around it; every theme, axe clean",
+    "2026-12-30, implemented: projects/bricks/components/document-view.ts; five unit tests, e2e/document-view.spec.ts with axe in base, eva, simple and plain (the frame's own page is not checked by axe). The host keeps the policy of a framed page; NERV's is src/file-page.ts. Left: a read by someone who did not build it, and Safari and Firefox"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-30",
+      "text": "Landed in a merge train",
+      "pr": 838,
+      "train": 839,
+      "commit": "47d6e71875639efa74a968513f62e7c5eabd5eaa"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 838,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

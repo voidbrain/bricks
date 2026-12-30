@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 66.25 h agent + 1 h owner across 63 open steps of 22 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 67.25 h agent + 1 h owner across 64 open steps of 23 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -873,6 +873,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="f-109"></a>[✨ F-109](#top)
+
+**A document of the host's shown as a page: formatted text, a picture, or an HTML page shut in a frame**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-109-T01 — bx-document-view (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | NERV:B-647-T06 shows a file that a link in a terminal leads to: Markdown it formatted itself, a picture, and an HTML drawing that must run and must not reach the page around it. Bricks has bx-code-view for a file's text and no part for its page. |
+| **Reproduce** | Look in the catalogue for a part that shows formatted text with its links, or a page in a frame: there is none. |
+| **Check** | bx-document-view shows one of the three, scrolls inside itself, hands every pressed link to the host and follows none; a page runs in a frame without the origin of the page around it; every theme, axe clean |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-109-t01"></a>F-109-T01 — bx-document-view | — | 0 h | 1 h | Implemented; verification pending | library | [PR #838](https://github.com/voidbrain/bricks/pull/838) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-109.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-109-T01: [PR #838](https://github.com/voidbrain/bricks/pull/838) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
 
 </details>
 
