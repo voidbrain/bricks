@@ -579,6 +579,14 @@ test.describe('bx-dock (F-056-T05)', () => {
       await expect(d.body('notes')).toBeVisible();
       expect(await d.body('notes').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
       await axe('docked');
+      // F-107-T01: the parts that stand in a panel without a frame of their own, on the dock's surface.
+      for (const id of ['landing', 'batch'])
+        await d.beside.getByRole('button', { name: `Open the ${id}` }).click();
+      await expect(d.panel('landing').locator('.bx-tp')).toBeVisible();
+      await expect(d.panel('batch').locator('.bx-gp')).toBeVisible();
+      await axe('landing and batch');
+      for (const name of ['Batch', 'Landing'])
+        await d.stage.getByRole('button', { name: `Close ${name}` }).click();
       await d.beside.getByRole('button', { name: /S-106/ }).first().click();
       await dragTo(page, d.title('planned'), 700, 300);
       await page.mouse.up();
