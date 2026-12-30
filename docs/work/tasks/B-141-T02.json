@@ -4,9 +4,11 @@
   "parent": "B-141",
   "title": "Owner decision: which additions to a contract schema keep its version",
   "goal": "Owner decision: which additions to a contract schema keep its version",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The question for the owner: \"May an optional field be added to an existing schema of the surface contract without a new version, always, or only to board version 2 while it is new? And may a check of an existing schema become stricter without a new version when it closes a gap?\" The answer is written here and in B-141."
+    "The question for the owner: \"May an optional field be added to an existing schema of the surface contract without a new version, always, or only to board version 2 while it is new? And may a check of an existing schema become stricter without a new version when it closes a gap?\" The answer is written here and in B-141.",
+    "2026-12-30, answered by the owner in chat: \"groups 1 and 2 ok\" (question 14 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md: \"May optional additions keep the version of a shared format, and a stricter check too when it closes a gap and the release says so?\"; recommended: yes). Yes to both parts. B-141-T01 writes the rule.",
+    "No test: it records the owner's answer and changes no code"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,9 +28,9 @@
     "size": "small",
     "estimate": "0.25 h owner",
     "basis": "Estimated 2026-12-28: one owner answer. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",

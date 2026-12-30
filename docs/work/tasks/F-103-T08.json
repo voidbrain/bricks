@@ -4,9 +4,10 @@
   "parent": "F-103",
   "title": "Owner: review docs/decisions/charts.md, docs/decisions/outside-libraries.md, docs/decisions/work-graph.md",
   "goal": "Owner: review docs/decisions/charts.md, docs/decisions/outside-libraries.md, docs/decisions/work-graph.md",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner reads docs/decisions/charts.md, docs/decisions/outside-libraries.md, docs/decisions/work-graph.md, written by F-103-T07 on branch coding/f-103-t07-b1da6fc7, and answers ok, changes or no in chat; the answer and its date go in F-103's Notes."
+    "The owner reads docs/decisions/charts.md, docs/decisions/outside-libraries.md, docs/decisions/work-graph.md, written by F-103-T07 on branch coding/f-103-t07-b1da6fc7, and answers ok, changes or no in chat; the answer and its date go in F-103's Notes.",
+    "2026-12-30, answered by the owner in chat: \"groups 1 and 2 ok\" (question 28 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md: \"May an outside library enter Bricks only apart, optional and loaded when needed?\"; recommended: yes). The three pages stand as written."
   ],
   "dependsOn": [
     "F-103-T07"
@@ -28,7 +29,7 @@
     "size": "small",
     "estimate": "0.25 h owner",
     "basis": "Added by NERV when the job ended. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "ownerHours": 0,
     "ownerKind": "decision"

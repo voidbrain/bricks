@@ -15,7 +15,8 @@
     "Landers that go while the now line is out of view never leave the river blank: the now line comes back into view.",
     "A past train's row starts with a chevron, right when closed and up when open, so a row at the river's very top shows that it opened.",
     "2026-12-26, read on main: the step stays open. Left: The owner watches the recordings of the past arriving late and of scrolling up, at 1440 and 390 px, and says whether they are right.",
-    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: in NERV's Workshop, open River and scroll up into the past, on the Mac and on the phone. Does the orange now line stay where it is until you move? Yes or no"
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: in NERV's Workshop, open River and scroll up into the past, on the Mac and on the phone. Does the orange now line stay where it is until you move? Yes or no",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/work/records/B-096.md"
   ],
   "dependsOn": [],
   "resources": [
@@ -63,5 +64,5 @@
   "areas": [
     "library"
   ],
-  "ownerLink": "docs/work/records/B-096.md"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser"
 }

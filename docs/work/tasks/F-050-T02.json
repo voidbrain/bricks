@@ -6,9 +6,12 @@
   "goal": "bx-trace is built from a draft the owner has seen",
   "status": "planned",
   "acceptance": [
-    "The owner looks at the draft page of PR #787 and answers its four questions (docs/work/records/F-050.md, Notes); the answers and their date go there. F-050-T01 builds after it."
+    "The owner looks at the draft page of PR #787 and answers its four questions (docs/work/records/F-050.md, Notes); the answers and their date go there. F-050-T01 builds after it.",
+    "2026-12-30, an agent goes first (F-050-T03): he is asked with pictures, not with a draft that nobody has opened"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-050-T03"
+  ],
   "resources": [
     "docs/work/records/F-050.md"
   ],
