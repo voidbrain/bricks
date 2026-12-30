@@ -43,6 +43,10 @@
     {
       "pr": 279,
       "note": "changelog line moved to 0.26.0"
+    },
+    {
+      "pr": 831,
+      "note": "closed its record"
     }
   ],
   "areas": [
