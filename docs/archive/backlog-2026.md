@@ -3527,7 +3527,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree.
 
 | | |
 |---|---|
@@ -3538,7 +3538,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree. 2026-12-12: opened; first step B-049-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-049-T01: river-lines.spec.ts:110-224 and catalogue.spec.ts (the B-049 geometry tests) hold every line off bands, cards and chips, inside the river and on its own track; the picture that was missing is 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png): the lines agree. 2026-12-12: opened; first step B-049-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
 
 **Estimates:** No remaining effort.
 
@@ -3563,7 +3563,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/icon-button.spec.ts, e2e/icon-button-tap.spec.ts. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902.
 
 | | |
 |---|---|
@@ -3574,7 +3574,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902. 2026-12-22: opened; first step B-094-T01. 2026-12-27: B-094-T01 implemented on branch `coding/b-094-t01-c26b6e0d`. Test: `projects/bricks/components/icon-button.spec.ts` ("a two-finger touch, which sends no click and no cancel…"), seen failing before the fix and passing after it; `e2e/icon-button-tap.spec.ts` does the same with two real touch points and runs in CI only. The flag is cleared when a mouse or pen arrives, not at the touch's end: the mouse events a browser sends after a tap come after that end and would open the tooltip before the click toggles it. Pen, recorded as accepted and tested: a pen hovers, so it works as the mouse does; a second tap leaves the tooltip open, and it closes when the pen leaves.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/icon-button.spec.ts, e2e/icon-button-tap.spec.ts. B-094-T01: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902. 2026-12-22: opened; first step B-094-T01. 2026-12-27: B-094-T01 implemented on branch `coding/b-094-t01-c26b6e0d`. Test: `projects/bricks/components/icon-button.spec.ts` ("a two-finger touch, which sends no click and no cancel…"), seen failing before the fix and passing after it; `e2e/icon-button-tap.spec.ts` does the same with two real touch points and runs in CI only. The flag is cleared when a mouse or pen arrives, not at the touch's end: the mouse events a browser sends after a tap come after that end and would open the tooltip before the click toggles it. Pen, recorded as accepted and tested: a pen hovers, so it works as the mouse does; a second tap leaves the tooltip open, and it closes when the pen leaves.
 
 **Estimates:** No remaining effort.
 
@@ -3599,7 +3599,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/surfaces/board-card.spec.ts, e2e/board-toolbar.spec.ts. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json.
 
 | | |
 |---|---|
@@ -3610,7 +3610,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json. 2026-12-22: opened; first step B-095-T01. 2026-12-27: B-095-T01 implemented on branch coding/b-095-t01-a4e4f4ef: the card's toolbar is a `bx-toolbar`, and the baseline counts no hand-built toolbar in board-card.ts. Test: e2e/board-toolbar.spec.ts (browser, not run yet: CI runs it) and projects/bricks/surfaces/board-card.spec.ts "moves between the toolbar buttons by ArrowRight, Home and End" (failed before the fix, passes with it).
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/surfaces/board-card.spec.ts, e2e/board-toolbar.spec.ts. B-095-T01: board-card.spec.ts:231 and e2e/board-toolbar.spec.ts, green in main run 52638419902; no board card is left in ui-baseline.json. 2026-12-22: opened; first step B-095-T01. 2026-12-27: B-095-T01 implemented on branch coding/b-095-t01-a4e4f4ef: the card's toolbar is a `bx-toolbar`, and the baseline counts no hand-built toolbar in board-card.ts. Test: e2e/board-toolbar.spec.ts (browser, not run yet: CI runs it) and projects/bricks/surfaces/board-card.spec.ts "moves between the toolbar buttons by ArrowRight, Home and End" (failed before the fix, passes with it).
 
 **Estimates:** No remaining effort.
 
@@ -3635,7 +3635,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/dialog.spec.ts, e2e/dialog-again.spec.ts. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902.
 
 | | |
 |---|---|
@@ -3646,7 +3646,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902. 2026-12-22: opened. Likely fix: `onClose()` does nothing while the native dialog is open. The focus return for the earlier opener then needs a look too.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/dialog.spec.ts, e2e/dialog-again.spec.ts. B-110-T01: dialog.spec.ts:93 and e2e/dialog-again.spec.ts, green in main run 52638419902. 2026-12-22: opened. Likely fix: `onClose()` does nothing while the native dialog is open. The focus return for the earlier opener then needs a look too.
 
 **Estimates:** No remaining effort.
 
@@ -3671,7 +3671,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too.
 
 | | |
 |---|---|
@@ -3682,7 +3682,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too. 2026-12-23: opened; first step B-120-T01. 2026-12-23, review of #649 (CHANGES at 2660ec91): with every dependency line on, the coloured lines ran through 6 of the 16 new arrowheads on the live-size plan. They now keep 12 px under a card with an arrowhead; all 30 lines are still drawn. #649 went into #650.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river-lines.spec.ts, e2e/catalogue.spec.ts. B-120-T01: river-lines.spec.ts:79 and catalogue.spec.ts:5385 hold the arrow at the earlier batch's lower edge; the arrows point up in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png too. 2026-12-23: opened; first step B-120-T01. 2026-12-23, review of #649 (CHANGES at 2660ec91): with every dependency line on, the coloured lines ran through 6 of the 16 new arrowheads on the live-size plan. They now keep 12 px under a card with an arrowhead; all 30 lines are still drawn. #649 went into #650.
 
 **Estimates:** No remaining effort.
 
@@ -3707,7 +3707,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: e2e/step-card-edge-forced-colors.spec.ts. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902.
 
 | | |
 |---|---|
@@ -3718,7 +3718,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902. 2026-12-23: opened; first step B-124-T01.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: e2e/step-card-edge-forced-colors.spec.ts. B-124-T01: e2e/step-card-edge-forced-colors.spec.ts, green in main run 52638419902. 2026-12-23: opened; first step B-124-T01.
 
 **Estimates:** No remaining effort.
 
@@ -3743,7 +3743,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout.spec.ts. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge.
 
 | | |
 |---|---|
@@ -3754,7 +3754,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge. 2026-12-24: opened; first step B-127-T01, planned. Searched first: no other step here covers it. 2026-12-28: B-127-T01 implemented on branch coding/b-127-t01-191e8ab5 (PR number added by NERV): `resizeShared` keeps `min(min, current size)` per window, so one below the minimum neither shrinks further nor leaves the area. Test commit first; the suite could not run in the job sandbox (`ng` cannot read `~/.angular-config.json`), so CI is the first run. 0 h remain.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout.spec.ts. B-127-T01: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge. 2026-12-24: opened; first step B-127-T01, planned. Searched first: no other step here covers it. 2026-12-28: B-127-T01 implemented on branch coding/b-127-t01-191e8ab5 (PR number added by NERV): `resizeShared` keeps `min(min, current size)` per window, so one below the minimum neither shrinks further nor leaves the area. Test commit first; the suite could not run in the job sandbox (`ng` cannot read `~/.angular-config.json`), so CI is the first run. 0 h remain.
 
 **Estimates:** No remaining effort.
 
@@ -3779,7 +3779,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-132-T01: combobox.spec.ts:323 and :334.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/combobox.spec.ts. B-132-T01: combobox.spec.ts:323 and :334.
 
 | | |
 |---|---|
@@ -3790,7 +3790,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-132-T01: combobox.spec.ts:323 and :334. 2026-12-24: opened; first step B-132-T01. 2026-12-28: B-132-T01 implemented on branch coding/job-b-132-t01-bba94679. The combobox now handles Enter itself, from its own filtered list and active index (`combobox.ts`), instead of the rendered listbox's. The test was committed first (`combobox.spec.ts`, two cases: a match, and no match); the sandbox could not run `ng test` (it cannot read `~/.angular-config.json`), so neither the red run nor the green run was seen here: CI is the first run.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/combobox.spec.ts. B-132-T01: combobox.spec.ts:323 and :334. 2026-12-24: opened; first step B-132-T01. 2026-12-28: B-132-T01 implemented on branch coding/job-b-132-t01-bba94679. The combobox now handles Enter itself, from its own filtered list and active index (`combobox.ts`), instead of the rendered listbox's. The test was committed first (`combobox.spec.ts`, two cases: a match, and no match); the sandbox could not run `ng test` (it cannot read `~/.angular-config.json`), so neither the red run nor the green run was seen here: CI is the first run.
 
 **Estimates:** No remaining effort.
 
@@ -3815,7 +3815,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/popover.spec.ts, e2e/popover.spec.ts. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902.
 
 | | |
 |---|---|
@@ -3826,7 +3826,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902. 2026-12-25: opened; first step B-133-T01.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/popover.spec.ts, e2e/popover.spec.ts. B-133-T02: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902. 2026-12-25: opened; first step B-133-T01.
 
 **Estimates:** No remaining effort.
 
@@ -3851,7 +3851,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/components-public-api.test.mjs. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning.
 
 | | |
 |---|---|
@@ -3862,7 +3862,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning. 2026-12-28: opened; first step B-136-T01. 2026-12-28: B-136-T01 implemented on branch coding/job-b-136-t01-4e97dbe9: tools/components-public-api.test.mjs fails on a named value re-export in components/public-api.ts (first commit, failing on river-needs and dock), then both became `export *`. The build budget was not run in the job sandbox (ng cannot load its config); the PR's CI build shows it.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/components-public-api.test.mjs. B-136-T01: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB; B-136-T02: angular.json has the limit at 12 kB with its reason above; the build in main run 52638419902 prints no style budget warning. 2026-12-28: opened; first step B-136-T01. 2026-12-28: B-136-T01 implemented on branch coding/job-b-136-t01-4e97dbe9: tools/components-public-api.test.mjs fails on a named value re-export in components/public-api.ts (first commit, failing on river-needs and dock), then both became `export *`. The build budget was not run in the job sandbox (ng cannot load its config); the PR's CI build shows it.
 
 **Estimates:** No remaining effort.
 
@@ -3887,7 +3887,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout-pointers.spec.ts. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits.
 
 | | |
 |---|---|
@@ -3898,7 +3898,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits. 2026-12-28: opened; first step B-137-T01.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/window-layout-pointers.spec.ts. B-137-T01: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits. 2026-12-28: opened; first step B-137-T01.
 
 **Estimates:** No remaining effort.
 
@@ -3923,7 +3923,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-139-T01: tools/browser-plan.test.mjs:133.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/browser-plan.test.mjs. B-139-T01: tools/browser-plan.test.mjs:133.
 
 | | |
 |---|---|
@@ -3934,7 +3934,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-139-T01: tools/browser-plan.test.mjs:133. 2026-12-28: opened; first step B-139-T01. 2026-12-28: B-139-T01 implemented on branch coding/b-139-t01-0678dd79, failing test first. On a pull request the plan job runs main's copy of the planner; when that copy is missing or fails, every browser job runs. A push still runs the copy it checked out. Test: tools/browser-plan.test.mjs, "a pull request is planned by main's copy of the planner, and runs everything without its answer". Nothing is left to check.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/browser-plan.test.mjs. B-139-T01: tools/browser-plan.test.mjs:133. 2026-12-28: opened; first step B-139-T01. 2026-12-28: B-139-T01 implemented on branch coding/b-139-t01-0678dd79, failing test first. On a pull request the plan job runs main's copy of the planner; when that copy is missing or fails, every browser job runs. A push still runs the copy it checked out. Test: tools/browser-plan.test.mjs, "a pull request is planned by main's copy of the planner, and runs everything without its answer". Nothing is left to check.
 
 **Estimates:** No remaining effort.
 
@@ -3959,7 +3959,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: e2e/card-fill-nested.spec.ts. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902.
 
 | | |
 |---|---|
@@ -3970,7 +3970,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902. 2026-12-28: opened; first step B-142-T01. NERV undoes the rule for its Workshop in `web/src/styles.css` ("Bricks' `fill` reaches the cards inside a filled card too"); that undo goes when NERV pins a build with this fix. `compact`, `quiet` and `stretch` name their parts the same way; they change only looks or room in an inner card, and changing them would change pages that have such cards, so they stay.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: e2e/card-fill-nested.spec.ts. B-142-T01: e2e/card-fill-nested.spec.ts, green in main run 52638419902. 2026-12-28: opened; first step B-142-T01. NERV undoes the rule for its Workshop in `web/src/styles.css` ("Bricks' `fill` reaches the cards inside a filled card too"); that undo goes when NERV pins a build with this fix. `compact`, `quiet` and `stretch` name their parts the same way; they change only looks or room in an inner card, and changing them would change pages that have such cards, so they stay.
 
 **Estimates:** No remaining effort.
 
@@ -4571,7 +4571,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P1 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river.spec.ts, e2e/catalogue.spec.ts. Review: APPROVE on #630 (B-105-T01); #746 (B-105-T02) had none on GitHub, its code and tests were read by this reader. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902.
 
 | | |
 |---|---|
@@ -4582,7 +4582,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902. 2026-12-22: opened; first step B-105-T01. 2026-12-28: B-105-T02 built on branch coding/b-105-t02-64bdfc10: a card is one keyboard stop and says where its lines go and why. Left: a look at the tip beside a card in a browser.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/components/river.spec.ts, e2e/catalogue.spec.ts. Review: APPROVE on #630 (B-105-T01); #746 (B-105-T02) had none on GitHub, its code and tests were read by this reader. B-105-T01: river.spec.ts:1062, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5385 is green in main run 52638419902; the line shows in 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-t07-en-dark-1440.png; B-105-T02: river.spec.ts:1305, run by this reader on 2026-12-30 at 97dacf11: green; catalogue.spec.ts:5732, the words beside the card too, is green in main run 52638419902. 2026-12-22: opened; first step B-105-T01. 2026-12-28: B-105-T02 built on branch coding/b-105-t02-64bdfc10: a card is one keyboard stop and says where its lines go and why. Left: a look at the tip beside a card in a browser.
 
 **Estimates:** No remaining effort.
 
@@ -4607,7 +4607,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P1 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/terminal/terminal.spec.ts, projects/bricks/terminal/typed-text.spec.ts, e2e/terminal-typing.spec.ts. Review: typed-text.ts read line by line on 2026-12-30 by a reader who did not build it, nothing found. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902.
 
 | | |
 |---|---|
@@ -4618,7 +4618,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902. 2026-12-29: opened with its repair, B-144-T01. Which part of the owner's Mac handled the keys was not found; the failure has the same form. The code read is `CompositionHelper._handleAnyTextareaChanges`. 2026-12-29: the owner found that Return with Shift sent the text (B-144-T02). The emulator gives it the same byte as Return; it now sends ESC and Return, as terminals set up for Claude Code do.
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: projects/bricks/terminal/terminal.spec.ts, projects/bricks/terminal/typed-text.spec.ts, e2e/terminal-typing.spec.ts. Review: typed-text.ts read line by line on 2026-12-30 by a reader who did not build it, nothing found. B-144-T01: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05; B-144-T02: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902. 2026-12-29: opened with its repair, B-144-T01. Which part of the owner's Mac handled the keys was not found; the failure has the same form. The code read is `CompositionHelper._handleAnyTextareaChanges`. 2026-12-29: the owner found that Return with Shift sent the text (B-144-T02). The emulator gives it the same byte as Return; it now sends ESC and Return, as terminals set up for Claude Code do.
 
 **Estimates:** No remaining effort.
 
