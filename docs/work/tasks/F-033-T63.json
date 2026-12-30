@@ -11,7 +11,8 @@
     "Its waiting batches take --bx-text-muted, with no opacity on the text; the lines that lead on to them are muted and thin, with no arrowhead and a pause sign. AA in every theme, light and dark.",
     "No line runs through a sign: it stands where the others leave it room, and is drawn over them all.",
     "A batch that runs there keeps its look, and so do the past, a blocked batch and the line of other work that waits on the queue.",
-    "2026-12-26, read on main: the step stays open. Left: The owner said yes to a picture (\"grey with a pause sign\"); neither it nor a side-by-side with it is named."
+    "2026-12-26, read on main: the step stays open. Left: The owner said yes to a picture (\"grey with a pause sign\"); neither it nor a side-by-side with it is named.",
+    "2026-12-30, read on main (PR #669): the second to fifth items hold: `RiverQueue.quiet` (river.ts:122, :822, :852, :1232, :2121), muted text, thin arrowless lines and a sign that no line crosses, checked in every theme, light and dark, with axe, in e2e/river-quiet-queue.spec.ts:21-100; running batches and the other work's line keep their look (:88-95). Left: a look at the quiet queue beside the owner's picture (\"grey with a pause sign\"); the picture is not in the records, so the step stays implemented."
   ],
   "dependsOn": [
     "F-098-T01"
@@ -42,6 +43,13 @@
       "pr": 669,
       "train": 671,
       "commit": "8616e519ee443541935582640611b46699646a9a"
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Landed in a merge train",
+      "pr": 822,
+      "train": 823,
+      "commit": "07ddb00ab5f25bf1d20ea7e391b6eb62f0fd55d6"
     }
   ],
   "validation": [
@@ -62,6 +70,10 @@
     {
       "pr": 669,
       "note": "recorded"
+    },
+    {
+      "pr": 822,
+      "note": "opened by NERV from coding/f-033-t63-fe084055"
     }
   ],
   "areas": [
