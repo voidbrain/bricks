@@ -33,17 +33,26 @@ export interface FoundLink extends TerminalLink {
   readonly end: Cell;
 }
 
-/** What a link of the program's own (OSC 8) leads to. */
+/** No path is longer, and what a program prints may be made to be slow to read. */
+const MAX_ADDRESS = 4096;
+
+/** What a link of the program's own (OSC 8) leads to: a web one as the browser reads it, so its host cannot hide. */
 export function linkOf(uri: string): TerminalLink {
-  const kind = /^https?:\/\//i.test(uri) ? 'web' : /^file:\/\//i.test(uri) ? 'file' : 'other';
-  return { kind, text: uri, targets: [kind === 'file' ? readTarget(uri) : { target: uri }] };
+  const text = uri.slice(0, MAX_ADDRESS);
+  const other: TerminalLink = { kind: 'other', text, targets: [{ target: text }] };
+  if (uri.length > MAX_ADDRESS) return other;
+  if (/^file:\/\//i.test(uri)) return { kind: 'file', text, targets: [readTarget(uri)] };
+  if (!/^https?:\/\//i.test(uri) || !URL.canParse(uri)) return other;
+  const { href } = new URL(uri);
+  return { kind: 'web', text: href, targets: [{ target: href }] };
 }
 
 const START = /(?<![\p{L}\p{N}_./~:<\\-])(?:https?:\/\/|file:\/\/|~\/|\/(?=[^\s/]))/giu;
-const BODY = /(?:\\ |[^\s"'`<>|\u2500-\u259f])+/uy;
+/** It ends at a `…`, which says that something is left out: with one it is no address. */
+const BODY = /(?:\\ |[^\s"'`<>|…\u2500-\u259f])+…?/uy;
 /** Drawn beside the text by a program that puts it in a box. */
 const EDGE_BEFORE = /^[\s|\u2500-\u259f]*/u;
-const EDGE_AFTER = /[\s|\u2500-\u259f]*$/u;
+const EDGE = /[\s|\u2500-\u259f]/u;
 const LINE = /(?::(\d+)(?:[:-]\d+)*|#L(\d+)(?:-L?\d+)?|\((\d+)(?:,\d+)?\))$/;
 /** A part of an address more likely than a word of the sentence. */
 const PART = /[/.\-_=&%?#~+\d]/;
@@ -67,20 +76,26 @@ function lineOf(rows: readonly LinkRow[], first: number, end: number): Line {
       text += char;
       for (let unit = 0; unit < char.length; unit++) cells.push({ row, col: rows[row]!.cols[i]! });
     });
-  const to = text.length - EDGE_AFTER.exec(text)![0].length;
+  let to = text.length;
+  while (to > 0 && EDGE.test(text[to - 1]!)) to--;
   return { text, cells, from: Math.min(to, EDGE_BEFORE.exec(text)![0].length), to };
 }
 
-/** Without the marks of the sentence around it. */
+const OPENS: Readonly<Record<string, string>> = { ')': '(', ']': '[', '}': '{' };
+
+/** Without the marks of the sentence around it. One way through it: a program may print it to be slow. */
 function trimmed(raw: string): string {
-  let text = raw;
-  for (let before = ''; before !== text;) {
-    before = text;
-    text = text.replace(/[.,;:!?*]+$/, '');
-    const pair = { ')': '(', ']': '[', '}': '{' }[text.at(-1) ?? ''];
-    if (pair && text.split(pair).length < text.split(text.at(-1)!).length) text = text.slice(0, -1);
+  const count: Record<string, number> = {};
+  for (const char of raw) if ('()[]{}'.includes(char)) count[char] = (count[char] ?? 0) + 1;
+  let end = raw.length;
+  for (; end > 0; end--) {
+    const last = raw[end - 1]!;
+    if ('.,;:!?*'.includes(last)) continue;
+    const opens = OPENS[last];
+    if (!opens || (count[opens] ?? 0) >= count[last]!) break;
+    count[last]!--;
   }
-  return text;
+  return raw.slice(0, end);
 }
 
 function readTarget(text: string): TerminalTarget {
@@ -151,7 +166,8 @@ function inParagraph(lines: readonly Line[], width: number, found: FoundLink[]):
         else if (web) break;
       }
       const readings = parts.map((_, n) => trimmed(parts.slice(0, n + 1).join('')));
-      const fits = web ? isWeb : isPath;
+      const fits = (text: string) =>
+        text.length <= MAX_ADDRESS && (web ? isWeb(text) : isPath(text));
       const own = readings
         .map((text, n) => ({ text, n }))
         .filter(({ text, n }) => fits(text) && (!web || n === shown - 1))

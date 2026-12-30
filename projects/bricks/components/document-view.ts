@@ -20,8 +20,8 @@ const decoded = (text: string): string => {
 /**
  * F-109-T01 (for 𖣂 NERV:B-647-T06): a document of the host's as a page, one of three. `html`: text the host formatted,
  * which Angular cleans (no script, no handler); it scrolls inside the view. `picture`: the source of an image. `page`: a
- * page of its own in a frame that may run scripts and has no origin, so it reads nothing of the page around it; what it
- * may load is for the policy it is served with. No link of the text is followed: `linkPressed` hands it to the host as
+ * page of its own in a frame that may do nothing: it runs no script, sends no form and has no origin. What it may load
+ * is for the policy it is served with; a script could not be kept from the network by one (WebRTC). No link of the text is followed: `linkPressed` hands it to the host as
  * it is written, but for one to a heading of the same text (`#the-second-part`), which is scrolled to.
  */
 @Component({
@@ -29,7 +29,7 @@ const decoded = (text: string): string => {
   template: `
     @if (page(); as src) {
       <iframe
-        sandbox="allow-scripts"
+        sandbox=""
         referrerpolicy="no-referrer"
         [title]="label()"
         [src]="src"
@@ -46,6 +46,7 @@ const decoded = (text: string): string => {
         [attr.aria-label]="label()"
         [innerHTML]="html()"
         (click)="press($event)"
+        (auxclick)="press($event)"
       ></div>
     }
   `,
@@ -158,6 +159,8 @@ export class BxDocumentView {
   private readonly text = viewChild<ElementRef<HTMLElement>>('text');
 
   protected press(event: MouseEvent): void {
+    // Of the other buttons only the middle one opens a link; the right one has its menu.
+    if (event.button > 1) return;
     const link = (event.target as Element).closest('a');
     if (!link) return;
     event.preventDefault();
