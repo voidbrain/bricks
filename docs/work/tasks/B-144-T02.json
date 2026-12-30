@@ -4,12 +4,13 @@
   "parent": "B-144",
   "title": "Return with Shift starts a new line in the terminal",
   "goal": "In a program that takes several lines, Return with Shift starts a new line instead of sending the text",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner of NERV, 2026-12-29: Shift and Return did not start a new line in NERV's web terminal",
     "Failing test first in projects/bricks/terminal/terminal.spec.ts: Return with Shift sends ESC and Return once; plain Return and a composition stay as they were",
     "e2e/terminal-typing.spec.ts presses it in Chrome: the text is not sent",
-    "2026-12-29, implemented (projects/bricks/terminal/typed-text.ts). Left: CI, a review by someone who did not build it, and the owner's own try"
+    "2026-12-29, implemented (projects/bricks/terminal/typed-text.ts). Left: CI, a review by someone who did not build it, and the owner's own try",
+    "2026-12-30, read on main by a reader who did not build it, closed: terminal.spec.ts:162, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:31 is green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,9 +39,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
@@ -53,6 +54,10 @@
     {
       "pr": 767,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ]
 }

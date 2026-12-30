@@ -4,10 +4,11 @@
   "parent": "B-137",
   "title": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
   "goal": "Failing test first: a drag listens to its own pointer only, and a cancel puts the window back",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Another pointer changes nothing during a drag; a cancelled drag puts the window back where it was; a lifted one still commits",
-    "2026-12-28, implemented: a drag keeps the id of its pointer; another pointer's move, lift or cancel does nothing, a second finger starts no drag, a cancel puts the windows back. A first press also ends a drag whose end was lost. window-layout-pointers.spec.ts, committed failing first; not tried on a touch screen"
+    "2026-12-28, implemented: a drag keeps the id of its pointer; another pointer's move, lift or cancel does nothing, a second finger starts no drag, a cancel puts the windows back. A first press also ends a drag whose end was lost. window-layout-pointers.spec.ts, committed failing first; not tried on a touch screen",
+    "2026-12-30, read on main by a reader who did not build it, closed: window-layout-pointers.spec.ts:56-99: another pointer changes nothing, a cancel puts the window back, a lift commits"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 738,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

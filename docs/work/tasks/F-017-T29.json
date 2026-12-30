@@ -14,9 +14,12 @@
     "2026-12-15, implemented in #433: tone on WorkGraphEdge and the shared dependency lines; unit and browser tests (axe in light and dark of every theme) committed failing first; catalogue Route map demo; no release",
     "2026-12-21, kept implemented (closing sweep): its edge-tones browser test failed on main 4 times (runs 49734115397, 49828228220, 50234085301, 50248441172: the decision line missing, not a timeout), cause unexplained; closes with 🧱 Bricks:B-072-T02",
     "2026-12-22, kept implemented (closing sweep): still waits for B-072-T02 (the decision line missing on CI, cause unexplained)",
-    "2026-12-26, read on main: the step stays open. Left: The step waits for B-072-T02 (why the decision line went missing on CI), which is still \"ready\", cause unexplained."
+    "2026-12-26, read on main: the step stays open. Left: The step waits for B-072-T02 (why the decision line went missing on CI), which is still \"ready\", cause unexplained.",
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: the cause of the decision line that went missing on CI: B-072-T02"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "B-072-T02"
+  ],
   "resources": [
     "projects/bricks/components/dependency-lines.ts",
     "projects/bricks/components/work-graph.ts",
@@ -37,10 +40,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
+    "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 2,
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
@@ -64,6 +67,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ]
 }

@@ -4,7 +4,7 @@
   "parent": "F-098",
   "title": "Select a line by click, tap or key in bx-river, bx-landing-board and bx-work-graph",
   "goal": "A line the reader clicked keeps its look and its words until they click elsewhere",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests first, in Chromium and WebKit: e2e/line-selection.spec.ts.",
     "One line at a time and one rule for every component (`lineSelection`); lines that share a way at the point clicked are selected together, as they are pointed at together.",
@@ -13,7 +13,8 @@
     "Deliberate change to B-106-T03: a line tapped keeps its words as the page scrolls; before, a scroll put them away.",
     "2026-12-26, read on main: the step stays open. Left: No test checks that lines sharing a way at the point clicked are selected together.",
     "2026-12-29, verified on main: every item holds (e2e/line-selection.spec.ts has the click, key, button, 10 px finger and work-graph tests) except the one left: neither e2e/line-selection.spec.ts nor river.spec.ts clicks where two lines share a way and expects both selected (river.spec.ts:1376 covers the pointer hover only). Reopened for that test.",
-    "2026-12-29: that test is in projects/bricks/components/river.spec.ts (\"lights the lines of the card or the line looked at\"): a click where two lines from one batch share a way selects both."
+    "2026-12-29: that test is in projects/bricks/components/river.spec.ts (\"lights the lines of the card or the line looked at\"): a click where two lines from one batch share a way selects both.",
+    "2026-12-30, read on main by a reader who did not build it, closed: river.spec.ts:1363 and e2e/line-selection.spec.ts:157, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -60,10 +61,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -78,6 +79,10 @@
     {
       "pr": 800,
       "note": "the missing test"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

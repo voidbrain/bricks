@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-batch-band: a waiting band counts its steps, and a line of its own before the note",
   "goal": "bx-batch-band: a waiting band counts its steps, and a line of its own before the note",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "2026-12-27, from 𖣂 NERV:F-181-T45 and F-238-T02: a waiting band said \"0/10 done\" where NERV's drawing (compact-1440.png) says \"14:00 · 6 steps\", and \"Steps finished\" shared the one note line with where the pull requests stand",
     "Unit tests failing first: a waiting band with nothing done says \"10 steps\" in the host's word, one begun, or queued and open with its fold saying it, keeps its count of steps done; `noteLead` draws a line of its own before the note, absent while the band is stacked unless `stackedNote`",
-    "2026-12-27, implemented: both in projects/bricks/components/batch-band.spec.ts, failing first; catalogue sample river-stacked-note, axe clean."
+    "2026-12-27, implemented: both in projects/bricks/components/batch-band.spec.ts, failing first; catalogue sample river-stacked-note, axe clean.",
+    "2026-12-30, read on main by a reader who did not build it, closed: batch-band.spec.ts:503 and :521, and catalogue.spec.ts:6465"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,9 +36,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain. 2026-12-29: PR #711 merged; verified on main: batch-band.spec.ts:504 (waiting band counts steps) and :522 (noteLead line, stackedNote), noteLead drawn at batch-band.ts:313, catalogue river-stacked-note with an axe check at e2e/catalogue.spec.ts:6486. Nothing is left to check.",
-    "reviewed": "2026-12-27",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain. 2026-12-29: PR #711 merged; verified on main: batch-band.spec.ts:504 (waiting band counts steps) and :522 (noteLead line, stackedNote), noteLead drawn at batch-band.ts:313, catalogue river-stacked-note with an axe check at e2e/catalogue.spec.ts:6486. Nothing is left to check. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
   },
@@ -50,6 +51,10 @@
     {
       "pr": 809,
       "note": "opened by NERV from coding/f-033-t70-a0f36ecb"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

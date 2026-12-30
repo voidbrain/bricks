@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end",
   "goal": "The river shows how batches and the steps around them depend on each other at a glance",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV owner 2026-12-09 in chat (NERV F-181-T08): \"I'd show lines too, you can scroll, and zoom out, right?\": lines always on, not only for the selection",
     "A spec committed failing first: with no selection bx-river draws every RiverLink thin (needs and waits, across queue columns, consecutive batches in a queue joined), the selected batch's lines stronger; lines keep the bx-work-graph-layout routing",
@@ -14,7 +14,8 @@
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: phone; UI against an approved mock/visual: no accepted screenshot comparison recorded",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the lines change with open #603 (new gutters, landing arrows); compare them with the mock on the release that carries it",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the mock is named, and the sweep's comparison on 0.41.0 is not recorded."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the mock is named, and the sweep's comparison on 0.41.0 is not recorded.",
+    "2026-12-30, read on main by a reader who did not build it, closed: river.spec.ts:1029 and :1168 hold the lines; since the owner's picture of 2026-12-22 they are all drawn by `allLines` (F-033-T55). Compared: 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-27-four-queues-en-dark-1440.png (beside compact-1440.png)"
   ],
   "dependsOn": [
     "F-033-T08"
@@ -44,10 +45,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-09",
-    "agentHours": 2.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
     "ownerHours": 0
@@ -71,6 +72,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

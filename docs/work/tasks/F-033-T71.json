@@ -4,12 +4,13 @@
   "parent": "F-033",
   "title": "bx-batch-band: a waiting band says its steps in a narrow column too",
   "goal": "bx-batch-band: a waiting band says its steps in a narrow column too",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "2026-12-27, from 𖣂 NERV:F-181-T45: with four queues beside a panel at 1440 px a band is 232 px wide, and a waiting one said \"0/10 · 10 h\" where NERV's drawing (compact-1440.png) says its steps: under 12.5rem the short count took no notice of F-033-T70",
     "A browser test failing first, in every layout theme: at 232 px a waiting band with nothing done says \"N steps\", its label whole; at 208 px, where the hours would no longer fit beside the words, it says \"0/N\" and the hours stay drawn (F-033-T54, F-033-T58, their tests unchanged)",
     "2026-12-27, implemented: e2e/batch-band-steps.spec.ts, failing first; the line between the two is 11rem of the head's own width. Where a wide font leaves no room at 232 px (monospace, two-digit counts) the steps stay and the hours go whole, as the drawing cuts them; the band's name says both.",
-    "2026-12-29, verified on main (PR #715 merged): the rule is projects/bricks/components/batch-band.ts:644-652 (container query under 11rem swaps the long count for the short one); e2e/batch-band-steps.spec.ts runs every LAYOUT_THEMES theme at 232 px (\"N steps\") and 208 px (\"0/N\"), checking the label whole, the hours drawn and the count inside. Nothing is left to check."
+    "2026-12-29, verified on main (PR #715 merged): the rule is projects/bricks/components/batch-band.ts:644-652 (container query under 11rem swaps the long count for the short one); e2e/batch-band-steps.spec.ts runs every LAYOUT_THEMES theme at 232 px (\"N steps\") and 208 px (\"0/N\"), checking the label whole, the hours drawn and the count inside. Nothing is left to check.",
+    "2026-12-30, read on main by a reader who did not build it, closed: e2e/batch-band-steps.spec.ts (every layout theme at 232 and 208 px), green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,9 +37,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
-    "basis": "Built 2026-12-27; CI and landing remain. Not a measurement.",
-    "reviewed": "2026-12-27",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-27; CI and landing remain. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
   },
@@ -51,6 +52,10 @@
     {
       "pr": 810,
       "note": "opened by NERV from coding/f-033-t71-4e27775f"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

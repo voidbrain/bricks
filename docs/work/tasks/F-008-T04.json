@@ -4,12 +4,13 @@
   "parent": "F-008",
   "title": "Theme grover: Grover's green look in light and dark",
   "goal": "Theme grover: Grover's green look in light and dark",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "styles/themes/grover.css holds Grover's own values (its apps/client/src/grover-theme.css) in light and dark; grover is in THEMES and VARIANT_THEMES with its accent, and bricks.css imports it",
     "Dark works as in hobo: data-bx-mode, and with mode auto it follows the device (F-025-T02)",
     "The catalogue shows it, and the browser suite passes axe WCAG 2.2 AA in both modes; checks committed failing first",
-    "The style guide's theme table and a changelog entry name it"
+    "The style guide's theme table and a changelog entry name it",
+    "2026-12-30, read on main by a reader who did not build it, closed: styles/themes/grover.css, imported by bricks.css; themes.spec.ts:24, :74 and :94; axe in light and dark in main run 52638419902; the style guide and the changelog name it"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,8 +33,8 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28.",
-    "reviewed": "2026-12-28",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -49,6 +50,10 @@
     {
       "pr": 795,
       "note": "opened by NERV from coding/f-008-t04-59b828f8"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

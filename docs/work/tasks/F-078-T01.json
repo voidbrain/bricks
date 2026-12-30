@@ -4,9 +4,10 @@
   "parent": "F-078",
   "title": "Trailing-actions slot on bx-sortable-list rows",
   "goal": "Trailing-actions slot on bx-sortable-list rows",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Each row can carry the host's trailing actions (a projected template with the row's item), outside the drag handle, keyboard reachable without moving the row, named for screen readers; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog"
+    "Each row can carry the host's trailing actions (a projected template with the row's item), outside the drag handle, keyboard reachable without moving the row, named for screen readers; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
+    "2026-12-30, read on main by a reader who did not build it, closed: sortable-list.spec.ts:369-405 and catalogue.spec.ts:11271, axe in every theme; the style guide and the changelog of 0.41.0 name it"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,9 +25,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. 2026-12-28: no work remains.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. 2026-12-28: no work remains. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -38,6 +39,10 @@
     {
       "pr": 753,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

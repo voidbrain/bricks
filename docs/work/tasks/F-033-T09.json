@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-batch-band: one icon per step, a dashed look for queued bands, and a stacked look with full step cards",
   "goal": "A batch card says at a glance which of its steps are done, running, to do, or the owner's",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): each batch is a card of steps, each step's kind or state as an icon; owner steps marked 🧑, an agent step that waits on an owner step with a smaller \"waits on you\" mark; the next batches wait dashed under the running one",
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): a stacked input shows the band's steps as full step cards (project icon, category colour on the leading edge, ID and title on one line, kind and state, hours and estimated start), done steps folded into one \"N done\" line that opens on click; every line stays on one line, cut with an ellipsis and the full text as the title",
@@ -15,7 +15,8 @@
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): its browser test loads all themes on one page and failed on main on 2026-12-21 (run 50784051438); closes when B-084 settles it",
     "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved River mock is named in the step.",
-    "2026-12-29, verified on main (PR #234, branch coding/job-f-033-t09-88ad7576): the state, owner and waitsOnOwner flags (batch-band.ts:38), the per-step icons, the dashed queued band with \"waiting\" in words, the stacked step cards with the \"N done\" fold, the kept bx-meter, and the Italian words through the labels input are each covered in projects/bricks/components/batch-band.spec.ts; the CHANGELOG names the band. Left, for the owner: a side-by-side picture of the band against the approved River mock (NERV docs/design/river-v2/mock2.html) is not recorded; the step stays implemented for that look."
+    "2026-12-29, verified on main (PR #234, branch coding/job-f-033-t09-88ad7576): the state, owner and waitsOnOwner flags (batch-band.ts:38), the per-step icons, the dashed queued band with \"waiting\" in words, the stacked step cards with the \"N done\" fold, the kept bx-meter, and the Italian words through the labels input are each covered in projects/bricks/components/batch-band.spec.ts; the CHANGELOG names the band. Left, for the owner: a side-by-side picture of the band against the approved River mock (NERV docs/design/river-v2/mock2.html) is not recorded; the step stays implemented for that look.",
+    "2026-12-30, read on main by a reader who did not build it, closed: batch-band.spec.ts, and catalogue.spec.ts in main run 52638419902; the open cards beside mock2-1440.png are 𖣂 NERV's docs/design/river-v2/side-by-side-2026-12-23-t45-en-dark-1440.png"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,10 +44,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-11",
-    "agentHours": 2.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 2.5,
     "ownerHours": 0
@@ -78,6 +79,10 @@
     {
       "pr": 788,
       "note": "opened by NERV from coding/f-033-t09-88ad7576"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

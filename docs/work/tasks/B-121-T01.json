@@ -4,14 +4,15 @@
   "parent": "B-121",
   "title": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
   "goal": "River returns as the approved drawing: whole words, +N in the row, the hand, not in a queue, fixed outside the queues",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Tests first. A step's \"carried from\" line has no project mark, as in the drawing, and wraps where it is still too long; so do the lander's words. \"+N\" stands in the row of three chips with four-digit numbers in a column 213 px wide, with a target of 24 px",
     "The sent-back icon is a raised hand of Bricks' own set",
     "`RiverReturn.outside`: the card says \"#1962 fixed outside the queues\" (new word `outside`), the chip keeps its plain red border, no line. With neither `to` nor `outside`: \"#1958 sent back · not in a queue\", dashed chip",
     "The NERV owner, 2026-12-23, after the picture river-outside-the-queues-mockup.png: \"\\\"not in a queue\\\" ok\". He said nothing about the \"fixed outside the queues\" line; the coordinator told him it is taken as fine as drawn",
     "Real screenshots at 1440 and 390 px beside the drawing before it lands",
-    "2026-12-26, read on main: the step stays open. Left: The real screenshots at 1440 and 390 px beside the drawing, asked for before landing, are not recorded."
+    "2026-12-26, read on main: the step stays open. Left: The real screenshots at 1440 and 390 px beside the drawing, asked for before landing, are not recorded.",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: the pictures at 1440 and 390 px beside the drawing, and the drawing itself (river-outside-the-queues-mockup.png), which is not in Git"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,16 +40,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 650,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

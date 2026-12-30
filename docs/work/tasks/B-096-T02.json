@@ -14,7 +14,8 @@
     "2026-12-23: implemented; e2e/river-past.spec.ts, 26 tests (13 at each width), committed failing first but for two, which showed an empty strip on a phone's first draw before that was fixed. Measured with 400 more trains and 100 more past batches: 49 ms to draw them at 1440 px, 180 ms at 390 px with the processor slowed four times, and scrolling at 17 and 32 ms a frame; so they are not drawn in steps. The owner has not seen the recordings yet.",
     "Landers that go while the now line is out of view never leave the river blank: the now line comes back into view.",
     "A past train's row starts with a chevron, right when closed and up when open, so a row at the river's very top shows that it opened.",
-    "2026-12-26, read on main: the step stays open. Left: The owner watches the recordings of the past arriving late and of scrolling up, at 1440 and 390 px, and says whether they are right."
+    "2026-12-26, read on main: the step stays open. Left: The owner watches the recordings of the past arriving late and of scrolling up, at 1440 and 390 px, and says whether they are right.",
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: in NERV's Workshop, open River and scroll up into the past, on the Mac and on the phone. Does the orange now line stay where it is until you move? Yes or no"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,20 +41,27 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2 h agent",
+    "size": "small",
+    "estimate": "0 h agent, 0.25 h owner",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 2
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
   },
   "category": "code",
   "prs": [
     {
       "pr": 658,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [
     "library"
-  ]
+  ],
+  "ownerLink": "docs/work/records/B-096.md"
 }

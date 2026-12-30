@@ -4,10 +4,11 @@
   "parent": "F-067",
   "title": "Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01",
   "goal": "F-067-T01 and F-067-T02 are in a released @voidbrain/bricks version",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "F-067 is in a published version: 0.35.0 (release PR #439, open 2026-12-16) carries bx-edit-table (F-067-T01) and bx-markdown-editor (F-067-T02) in its CHANGELOG; this step closes when that version is published on npm (release run success) and its number is written here, so Blueprints F-004-T01 can depend on it. Found 2026-12-16: no F-067 step carried the release.",
-    "2026-12-28, audit: 0.35.0, published on npm 2026-12-16 17:58 UTC, exports bx-edit-table and bx-markdown-editor (public-api.ts at v0.35.0); the step had stayed planned"
+    "2026-12-28, audit: 0.35.0, published on npm 2026-12-16 17:58 UTC, exports bx-edit-table and bx-markdown-editor (public-api.ts at v0.35.0); the step had stayed planned",
+    "2026-12-30, read on main by a reader who did not build it, closed: v0.35.0 is on npm and its public API exports bx-edit-table and bx-markdown-editor"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,16 +26,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-16",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 732,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

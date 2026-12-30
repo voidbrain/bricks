@@ -19,11 +19,12 @@
   "id": "F-103-T07",
   "title": "A decision page for outside libraries in Bricks",
   "goal": "A decision page for outside libraries in Bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Acceptance: one page says when an outside library may enter (own entry point, optional, loaded late), names the three that did and what was rejected; the charts and work graph pages link to it.",
     "Why: finding 1. The next request for a library has no rule to be measured against.",
-    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md"
+    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md",
+    "2026-12-30, read on main by a reader who did not build it, closed: docs/decisions/outside-libraries.md, linked from charts.md, work-graph.md and the index of decisions"
   ],
   "resources": [
     "src/**",
@@ -33,14 +34,18 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Built 2026-12-29 at agent speed.",
-    "reviewed": "2026-12-29",
+    "basis": "Built 2026-12-29 at agent speed. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "prs": [
     {
       "pr": 781,
       "note": "opened by NERV from coding/f-103-t07-b1da6fc7"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ]
 }

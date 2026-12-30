@@ -4,12 +4,13 @@
   "parent": "F-033",
   "title": "bx-river: the pool's head stays in view while the river scrolls sideways, and that it does is visible",
   "goal": "bx-river: the pool's head stays in view while the river scrolls sideways, and that it does is visible",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "2026-12-27, from 𖣂 NERV: with more queues than fit, the head of the steps in no batch was as wide as all the queues, so its Group by and its Flow and List switch left the view (with eight queues at 1440 px by up to 1159 px), and nothing showed that the river scrolls: scrollbars are drawn only under the pointer or with focus",
     "Failing browser test first: at both ends and in the middle of the sideways scroll every part of the head is in view; the side with more fades and the scrollbar stays drawn; a river whose queues fit shows neither",
     "2026-12-27, implemented: e2e/river-sideways.spec.ts failed first, then passed in every layout theme at 700 and 1000 px, axe clean.",
-    "2026-12-29, verified on main: e2e/river-sideways.spec.ts:13-64 loops every layout theme at 700 and 1000 px and checks every head part in view, data-more-left/right at start, middle and end, the scrollbar drawn, and axe; :66-83 checks a fitting river shows neither fade. Nothing is left to check."
+    "2026-12-29, verified on main: e2e/river-sideways.spec.ts:13-64 loops every layout theme at 700 and 1000 px and checks every head part in view, data-more-left/right at start, middle and end, the scrollbar drawn, and axe; :66-83 checks a fitting river shows neither fade. Nothing is left to check.",
+    "2026-12-30, read on main by a reader who did not build it, closed: e2e/river-sideways.spec.ts:15 and :66, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,9 +37,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain.",
-    "reviewed": "2026-12-27",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
   },
@@ -51,6 +52,10 @@
     {
       "pr": 808,
       "note": "opened by NERV from coding/f-033-t69-8531561c"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [
