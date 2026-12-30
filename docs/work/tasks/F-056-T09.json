@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-056-T09",
+  "parent": "F-056",
+  "title": "The panel being dragged lies over the drop place, not under it",
+  "goal": "The reader sees which panel is in their hand",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30, picture of NERV's River: while \"Unplanned\" is dragged, the dashed \"Drop here: Unplanned snaps back\" covers its title",
+    "Cause, read in the code: .bx-dock-drop has z-index 17 and a floating panel in front has 16. The panel being dragged goes over the drop place; the drop place stays over the other floating panels, so it can always be seen",
+    "Test: projects/bricks/components/dock.spec.ts, committed failing first: during a drag, what is painted at the title of the dragged panel is that panel, also when the drop place is under it",
+    "A picture of the drag in a dark and a light theme is looked at before it is called done"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/dock.ts",
+    "projects/bricks/components/dock.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
