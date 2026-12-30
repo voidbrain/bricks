@@ -4,14 +4,15 @@
   "parent": "F-033",
   "title": "River Landing train head as the mock: plain bold name, '· started', the zone head's train word lowercase",
   "goal": "River Landing train head as the mock: plain bold name, '· started', the zone head's train word lowercase",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-15 by 𖣂 NERV:F-181-T42 (NERV#1775, Bricks 0.34.0) beside NERV's approved mock docs/design/river-v2/mock2-1440.png: F-033-T27 left three differences that NERV cannot change through bx-river's inputs. (1) The zone head repeats the train's label ('Train #78 · 1 of 3 merged'); the mock writes it lowercase in the running line ('train #1478 · 1 of 3 merged'), and one label feeds both. (2) The train head draws the label in a bordered button with a solid accent bx-badge ('checks running') inside it; the mock has the name in plain bold text and no badge. (3) 'started 10:40' follows after the flex gap with no separator; the mock reads 'Train #1478 · started 22:10 · about 22:40'",
     "The zone head's train words come from a label input or the host's own text (English default 'train {label}'-style lowercase as the mock; Italian given by the host); the train head is the name in bold with no border or badge, still one button that emits trainOpen (B-055) with the checks state in its accessible name; started and the optional expected merge follow as muted '· started 22:10 · about 22:40'; the meter stays under it while trainMeter is on (owner 2026-12-11); spec committed failing first; axe clean in every theme; picture beside mock2-1440.png",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands",
     "2026-12-26, read on main: the step stays open. Left: The picture beside mock2-1440.png was never recorded; the part is replaced, so close it as superseded.",
-    "2026-12-30, read on main: the train head's plain bold name, the muted '·' before 'started', the lowercase zone word and the kept meter are in projects/bricks/components/river.ts (F-033-T32 comments) with their spec in river.spec.ts. The Landing zone it draws was replaced by the landing board of F-033-T49 (closed, #614), so the picture beside mock2-1440.png no longer applies; closed as superseded. Nothing is left to check."
+    "2026-12-30, read on main: the train head's plain bold name, the muted '·' before 'started', the lowercase zone word and the kept meter are in projects/bricks/components/river.ts (F-033-T32 comments) with their spec in river.spec.ts. The Landing zone it draws was replaced by the landing board of F-033-T49 (closed, #614), so the picture beside mock2-1440.png no longer applies; closed as superseded. Nothing is left to check.",
+    "2026-12-30, closed as superseded by F-033-T49: read again on main by a second reader. The Landing zone whose head this step draws gives its place to the landing board above the now line; the zone that stays for a host without a board has the plain bold name and the lowercase words, with their spec."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
