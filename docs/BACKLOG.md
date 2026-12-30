@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 58 h agent + 1.5 h owner across 64 open steps of 24 features and 16 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 58 h agent + 1.5 h owner across 65 open steps of 24 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1409,6 +1409,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-145"></a>[🐞 B-145](#top)
+
+**The quick check passes what CI then refuses**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-145-T01 — check:fast runs what CI's checks run (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | `npm run check:fast` left out five checks that CI runs: file sizes, conventions, the archive's summary, integrations and tooling. A change could pass here and fail on GitHub, where each round costs a whole run. |
+| **Reproduce** | 2026-12-30: #830 failed twice in CI on the size limit of `e2e/catalogue.spec.ts`, after `check:fast` had passed. |
+| **Check** | `tools/check-fast.test.mjs` compares the two lists: a check that CI runs by name is in `check:fast`, or stands in the test with the reason why a push cannot wait for it. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-145-t01"></a>B-145-T01 — check:fast runs what CI's checks run | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #832](https://github.com/voidbrain/bricks/pull/832) built |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-145.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-145-T01: [PR #832](https://github.com/voidbrain/bricks/pull/832) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
 
 </details>
 
