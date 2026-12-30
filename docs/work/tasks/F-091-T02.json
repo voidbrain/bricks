@@ -4,9 +4,10 @@
   "parent": "F-091",
   "title": "The release that carries F-091-T01 is named here",
   "goal": "nerv:B-468-T01 knows which version to take",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The first release after 0.41.0 has F-091-T01 in its changelog; its number is written here and in nerv:B-468-T01"
+    "The first release after 0.41.0 has F-091-T01 in its changelog; its number is written here and in nerv:B-468-T01",
+    "2026-12-30, closed, overtaken by F-094-T09: one release carries both and one step names it. The reader it was for is gone: nerv:B-468-T01 is closed on a build made before a release. What it asked for, F-091-T01 in that release's changelog, moved into F-094-T09"
   ],
   "dependsOn": [
     "F-094-T09"
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30. No actual: no job time was recorded for it.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "areas": [
@@ -39,6 +40,10 @@
     {
       "pr": 831,
       "note": "recorded"
+    },
+    {
+      "pr": 837,
+      "note": "read against newer work, closed"
     }
   ]
 }

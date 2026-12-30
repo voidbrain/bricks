@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 47 | 93 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 93 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7438,6 +7438,78 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-27 |
 | Verification | Pending |
 | Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### F-043
+
+**Blueprints adoption: what bricks ships for 🏗️ Blueprints**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: its four parts are on main and released (F-043-T01 to T05): bx-file-drop, bx-model-viewer and the wiring board, each with tests and axe green in CI, all in 0.41.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-10 in chat: "blueprints all yes", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator `docs/ideas/blueprints.md`, "Evaluation (F-027-T05, 2026-12-10)"). Every UI part of the blueprint page is built in bricks first: a drop zone, a 3D viewer for STL, 3MF and GLB, and pads, pad-to-pad wires and a tone per item on the board surface. bricks 0.20.0 has no file or 3D viewer, and its board surface (F-021-T07) has boxes, notes, groups and arrows but no pads or tones. This record owns bricks' side only. |
+| **Reproduce** | In the catalogue there is no file drop zone, no 3D model viewer, and a board surface box has no pads, no wire from pad to pad and no per-item tone. |
+| **Check** | `F-043-T01` `bx-file-drop`, `F-043-T02` `bx-model-viewer` (three.js, lazily loaded entry point) and the Wiring board `bx-wiring-board` (`F-043-T03` pads and pad-to-pad wires, `F-043-T04` tones), its own board on the F-054 board engine, each with tests and axe, in a released version. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: its four parts are on main and released (F-043-T01 to T05): bx-file-drop, bx-model-viewer and the wiring board, each with tests and axe green in CI, all in 0.41.0. 2026-12-28: F-043-T04 built on branch coding/f-043-t04-3f56503e, unit tests committed failing first: a `tone` (`ok`, `warn`, `danger`, `info`; `WIRING_TONES`) on a part, a pad or a wire of `bx-wiring-board`, in `wiringBoardSchema` and set by the `tone` operation (null takes it off); each has a sign and a word beside its theme colour, a legend, and a Set mark form in the Wiring list. A wire's kind (F-090-T02) and warning stay readable beside it. Assumptions, cheap to undo: these four names and their English words (Good, To check, Damaged, Good to know; `labels` changes them), and no tone on a note. Catalogue sample "Marks on parts, pads and wires"; the browser tests (tokens and signs in every theme and mode, axe) were written here and run only in the PR's CI. Left to check: those tests in CI, and a look at the sample, as no browser ran in this job. 2026-12-19: F-043-T02 implemented in [#536](https://github.com/voidbrain/bricks/pull/536): bx-model-viewer on three 0.187.0 (owner "Bricks:F-043-T02 yes"), its own lazily loaded entry point `@voidbrain/bricks/model-viewer`; no release yet. 2026-12-15: F-043-T03 implemented on queue/s4-1215: `bx-wiring-board` on the board engine (`applyBoardOps(props, ops, 'wiring')`, pads, pad-to-pad wires, a Wiring list); lands after #437. ([#442](https://github.com/voidbrain/bricks/pull/442)) 2026-12-15 ~22:00: owner in chat on the held branch queue/ba-1215 (board version 2 with pads, wires and tones beside main's F-054 board v2): "add pads and wires to main's version as a feature... but are they related? shouldn't be different boards? rename the wiring one". Decision: the wiring diagram becomes its own board component, bx-wiring-board ("Wiring board", working name), on the same board engine as main's F-054 board v2 (shared canvas, nodes, connectors, pan and zoom, one board-operations API family), not a second "version 2" of the sketch board. Replanned: F-043-T03 renamed "Wiring board: pads and pad-to-pad wires" (2 h), F-043-T04 tones (0.5 h), F-043-T05 splits queue/ba-1215 (1 h): its applyBoardOpsV2 is rebuilt on main's engine, and its other parts (bx-code-view, bx-model-viewer, ui-roles.json, the block bx-button) go out separately. queue/by-1215 merged queue/ba-1215 in (its F-080-T01 image item sits on ba's version 2). Consumers: 🏗️ Blueprints:F-005-T02 wiring view, FPVBuddy:F-027-T02 drone wiring. ([#437](https://github.com/voidbrain/bricks/pull/437)) 2026-12-10: opened at the owner's "blueprints all yes" with three planned steps from the evaluation's table "First records and steps": F-043-T01 (serves blueprints:F-004-T02), F-043-T02 (blueprints:F-004-T02) and F-043-T03 (blueprints:F-005-T02). Nothing started; no priority or order changed. 2026-12-14: F-043-T01 implemented in #350 (bx-file-drop), not yet merged or released. PR / evidence: Opened at the owner's decision, 2026-12-10; its PR is named in the steps; F-043-T01 [#350](https://github.com/voidbrain/bricks/pull/350) (implemented)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-091
+
+**bx-surface: the page may supply a recipe photo's image; the address check stays**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: F-091-T01 is on main with its test (surfaces.spec.ts), read by a reader who did not build it; the release that carries it is named by F-094-T09, which took F-091-T02 over.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV's recipe photos sit at `/api/photos/<id>`, which needs a bearer token, and an `img` request cannot send one, so the photo never loads (nerv:B-468). The page can fetch the photo itself and hold it as a `blob:` address, but `bx-surface` accepts only `/api/photos/<id>` and refuses the whole recipe card with any other address (review of nerv#2416). That check is right and stays. Searched first: F-013 (image-choice, with its own address pattern) and F-080 (board images) do not cover it. |
+| **Reproduce** | Give `bx-surface` a valid recipe surface whose photo address is `blob:…`: the card reads REJECTED. With `/api/photos/<id>` on a page that needs the token, the image stays broken. |
+| **Check** | F-091-T01's acceptance, in a released version. Nothing changes for a page that supplies no image. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: F-091-T01 is on main with its test (surfaces.spec.ts), read by a reader who did not build it; the release that carries it is named by F-094-T09, which took F-091-T02 over. 2026-12-22: opened from the review of nerv#2416; first step F-091-T01. P3: NERV has no normal way to reach a recipe card on its page today. nerv:B-468-T01 waits for it. 2026-12-26: F-091-T01 implemented on branch `coding/f-091-t01-77988fd1`: `photoSources`, an optional input of `bx-surface` and `bx-recipe-card`, maps a photo's address (`/api/photos/<id>`) to the image the page supplies. Keyed by address, not by the payload's photo `id`, because the address is what the page fetches. The contract is untouched. Test: `projects/bricks/surfaces/surfaces.spec.ts`, "bx-surface recipe photos supplied by the page". Still open: the browser and axe run in CI, and the release nerv:B-468-T01 needs. 2026-12-30: read against its Check with F-091-T01 closed. The Check asks for a released version, and 0.41.0, the newest, is older: F-091-T02.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
