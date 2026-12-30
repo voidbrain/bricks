@@ -13,6 +13,7 @@
     "2026-12-27, implemented on branch coding/b-106-t06-9a429a0e (#642 only recorded the step): `--bx-river-gap-lines` (46 px) is the least gap with every line on, only where the queues do not fit; a third line from a column further fits in it; `impliedNeeds`, `throughNeeds` and `RiverNeed` are exported. Gaps under 46 px place their lines as before",
     "2026-12-27, tests: unit tests for the third line and the exports; e2e/river-gap.spec.ts for four, five and six queues, not run in the job (no browser there): the PR's CI is its first run",
     "2026-12-27, known limit: when lines run both ways in one 46 px gap, 4 of 27 orders of three still leave the third without room, and its card says it in words; a sure fit for every order needs a wider gap",
+    "2026-12-30, verified on main (branch coding/b-106-t06-4b3f4313): `--bx-river-gap-lines` in projects/bricks/styles/tokens.css:256 and river-line-styles.ts:21; `RiverNeed`, `impliedNeeds`, `throughNeeds` exported in components/river-needs.ts; unit tests in river-gap.spec.ts and river-needs.spec.ts; e2e/river-gap.spec.ts exists. Left: NERV drops its copy in its own backlog (below), and the known limit above stays",
     "NERV's part, in NERV's own backlog: drop its `--bx-river-gap-min` rule and its copy `waitsThrough`"
   ],
   "dependsOn": [],
@@ -45,6 +46,10 @@
     {
       "pr": 719,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 815,
+      "note": "opened by NERV from coding/b-106-t06-4b3f4313"
     }
   ],
   "areas": [
