@@ -10,7 +10,8 @@
     "The zone head's train words come from a label input or the host's own text (English default 'train {label}'-style lowercase as the mock; Italian given by the host); the train head is the name in bold with no border or badge, still one button that emits trainOpen (B-055) with the checks state in its accessible name; started and the optional expected merge follow as muted '· started 22:10 · about 22:40'; the meter stays under it while trainMeter is on (owner 2026-12-11); spec committed failing first; axe clean in every theme; picture beside mock2-1440.png",
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands",
-    "2026-12-26, read on main: the step stays open. Left: The picture beside mock2-1440.png was never recorded; the part is replaced, so close it as superseded."
+    "2026-12-26, read on main: the step stays open. Left: The picture beside mock2-1440.png was never recorded; the part is replaced, so close it as superseded.",
+    "2026-12-30, read on main: the train head's plain bold name, the muted '·' before 'started', the lowercase zone word and the kept meter are in projects/bricks/components/river.ts (F-033-T32 comments) with their spec in river.spec.ts. The Landing zone it draws was replaced by the landing board of F-033-T49 (closed, #614), so the picture beside mock2-1440.png no longer applies; closed as superseded. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,10 @@
     {
       "pr": 611,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 817,
+      "note": "opened by NERV from coding/f-033-t32-49bcfd03"
     }
   ],
   "areas": [
