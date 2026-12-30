@@ -4,3 +4,4 @@
  * @voidbrain/bricks/styles/terminal.css.
  */
 export * from './terminal';
+export { type TerminalLink, type TerminalTarget } from './terminal-links';

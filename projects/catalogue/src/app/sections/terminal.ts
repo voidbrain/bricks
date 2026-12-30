@@ -1,6 +1,6 @@
-import { Component, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { BxButton } from '@voidbrain/bricks/components';
-import { BxTerminal } from '@voidbrain/bricks/terminal';
+import { BxTerminal, type TerminalLink } from '@voidbrain/bricks/terminal';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -44,6 +44,29 @@ import { CatalogueState } from '../catalogue-state';
         <span class="hint" role="status" data-testid="terminal-mark-answer">{{ answer() }}</span>
       </div>
     </div>
+    <p class="hint">
+      With <code>links</code> a path or a web address is underlined under the pointer, and Cmd (Ctrl
+      elsewhere) and a press gives it to the page, also where the program took the mouse. The page
+      lists those on the screen for the keyboard and for a phone.
+    </p>
+    <div data-testid="terminal-links">
+      <bx-terminal
+        #linked
+        links
+        linkHint="Cmd or Ctrl and a press opens it"
+        [label]="'Links (' + key() + ')'"
+        (key)="sent.set($event)"
+        (linkOpened)="opened.set($event)"
+      />
+      <div class="bx-cluster">
+        <bx-button size="sm" (click)="shown.set(linked.linksShown())">List the links</bx-button>
+        @for (link of shown(); track $index) {
+          <bx-button size="sm" variant="ghost" (click)="opened.set(link)">{{ link.text }}</bx-button>
+        }
+      </div>
+      <p class="hint" role="status" data-testid="terminal-link">{{ readings() }}</p>
+      <p class="hint" data-testid="terminal-link-sent">{{ sent() ? 'The program got a key' : '' }}</p>
+    </div>
   `,
 })
 export class CatTerminalSection {
@@ -54,12 +77,28 @@ export class CatTerminalSection {
   private readonly long = viewChild.required<BxTerminal>('long');
   /** F-037-T03: what the last press of a mark button came to, when there was nowhere to go. */
   protected readonly answer = signal('');
+  /** F-037-T04: an answer as an agent draws it on a whole screen of its own, its lines broken by itself. */
+  private readonly linked = viewChild.required<BxTerminal>('linked');
+  protected readonly opened = signal<TerminalLink | null>(null);
+  protected readonly shown = signal<readonly TerminalLink[]>([]);
+  protected readonly sent = signal('');
+  protected readonly readings = computed(() => {
+    const link = this.opened();
+    const each = link?.targets.map((t) => t.target + (t.line ? ` line ${t.line}` : ''));
+    return each ? `${link!.kind}: ${each.join(' or ')}` : '';
+  });
   private readonly terminalDemo = effect(() => {
     void this.short().write(
       'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
         '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
     );
     void this.questions(this.long());
+    void this.linked().write(
+      '\x1b[?1049h\x1b[?1000h\x1b[?1006h\x1b[H' +
+        'The plan is in /srv/relay/docs/plan.md:12.\r\n\r\n' +
+        'See https://example.org/relay/pull/3, then\r\n' +
+        'the \x1b]8;;https://example.org/relay/notes\x07notes\x1b]8;;\x07.\r\n',
+    );
   });
 
   private async questions(terminal: BxTerminal): Promise<void> {
