@@ -38,12 +38,17 @@ describe('bx-document-view', () => {
     expect(text.querySelector('h1')!.textContent).toBe('Plan');
     expect(text.querySelector('script')).toBeNull();
     expect(text.querySelector('[onerror]')).toBeNull();
-    expect([text.getAttribute('aria-label'), text.getAttribute('tabindex')]).toEqual(['The plan', '0']);
+    expect([text.getAttribute('aria-label'), text.getAttribute('tabindex')]).toEqual([
+      'The plan',
+      '0',
+    ]);
   });
 
   it('hands a pressed link to the host as it is written, and follows none', () => {
     const { host, el, draw } = setup();
-    host.html.set('<a href="../notes/a.md#L3"><b>Notes</b></a> <a href="https://example.org/">Site</a>');
+    host.html.set(
+      '<a href="../notes/a.md#L3"><b>Notes</b></a> <a href="https://example.org/">Site</a>',
+    );
     draw();
     for (const link of el.querySelectorAll('a')) {
       const press = new MouseEvent('click', { bubbles: true, cancelable: true });
