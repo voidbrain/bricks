@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-12 in chat, after reading Agno AgentOS: \"Their trace view ... a draft before? ... using Clay?\"",
-    "Built from the owner-reviewed Clay draft when Clay's own step F-006-T01 has one; until then this step draws it itself, as a catalogue page the owner reviews before the build (a master does not wait on a project that derives from it); a spec committed failing first: a tree of spans (id, parent, label, kind, start, end, model, tokensIn, tokensOut) draws as rows indented by depth with a bar on a shared time axis; folding a parent hides its children; the slowest step marked; a row's detail on select (output); keyboard (arrows, Enter), named for screen readers; 320 px stacks the bar under the label; every theme; axe; catalogue entry with invented data; style-guide line; CHANGELOG under Unreleased"
+    "Built from the owner-reviewed Clay draft when Clay's own step F-006-T01 has one; until then this step draws it itself, as a catalogue page the owner reviews before the build (a master does not wait on a project that derives from it); a spec committed failing first: a tree of spans (id, parent, label, kind, start, end, model, tokensIn, tokensOut) draws as rows indented by depth with a bar on a shared time axis; folding a parent hides its children; the slowest step marked; a row's detail on select (output); keyboard (arrows, Enter), named for screen readers; 320 px stacks the bar under the label; every theme; axe; catalogue entry with invented data; style-guide line; CHANGELOG under Unreleased",
+    "2026-12-30, taken over from clay:F-006-T01, which closes: the draft is the catalogue page of PR #787, so Clay draws no second one. From it: planner, tools, model calls and child processes can be told apart, 390 px is shown too, and the part takes the span shape NERV already records (nerv docs/design/F-211-trace.md and test/fixtures/trace-sample.json, invented: read there, not copied)"
   ],
   "dependsOn": [
     "F-050-T02"
@@ -35,7 +36,7 @@
     "size": "medium",
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
-    "reviewed": "2026-12-13",
+    "reviewed": "2026-12-30",
     "agentHours": 2,
     "baselineAgentHours": 3,
     "estimateAgentHours": 2,
@@ -48,6 +49,10 @@
     {
       "pr": 274,
       "note": "recorded"
+    },
+    {
+      "pr": 837,
+      "note": "read against newer work"
     }
   ],
   "category": "code"
