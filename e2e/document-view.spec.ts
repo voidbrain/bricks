@@ -17,9 +17,7 @@ for (const theme of ['base', 'eva', 'simple', 'plain'])
     await expect(text.getByRole('heading', { name: 'The last part' })).toBeInViewport();
     expect(await text.getByRole('document').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     const frame = page.frameLocator(`${at} [data-testid="document-page"] iframe`);
-    await expect(frame.locator('#says')).toHaveText(
-      'It runs, and the page around it is closed to it',
-    );
+    await expect(frame.locator('#says')).toHaveText('No script runs here');
     const axe = await new AxeBuilder({ page })
       .include(`${at} [data-testid="document-text"]`)
       .include(`${at} [data-testid="document-picture"]`)

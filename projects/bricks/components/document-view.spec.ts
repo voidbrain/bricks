@@ -58,6 +58,18 @@ describe('bx-document-view', () => {
     expect(host.pressed).toEqual(['../notes/a.md#L3', 'https://example.org/']);
   });
 
+  it('does the same for a middle press, which would open a tab', () => {
+    const { host, el, draw } = setup();
+    host.html.set('<a href="/coding">Notes</a>');
+    draw();
+    const press = (button: number) => {
+      const event = new MouseEvent('auxclick', { button, bubbles: true, cancelable: true });
+      el.querySelector('a')!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect([press(1), press(2), host.pressed]).toEqual([true, false, ['/coding']]);
+  });
+
   it('goes to the heading that a link inside the text names', () => {
     const { host, el, draw } = setup();
     host.html.set('<a href="#the-se%C3%A7ond-part">On</a><h2>The seçond: part</h2>');
@@ -76,12 +88,12 @@ describe('bx-document-view', () => {
     expect(el.querySelector('[role="document"]')).toBeNull();
   });
 
-  it('shuts a page in a frame that may run scripts and nothing else', () => {
+  it('shuts a page in a frame that may do nothing, not run a script either', () => {
     const { host, el, draw } = setup();
     host.page.set(host.safe.bypassSecurityTrustResourceUrl('about:blank'));
     draw();
     const frame = el.querySelector('iframe')!;
-    expect(frame.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(frame.getAttribute('sandbox')).toBe('');
     expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
     expect(frame.title).toBe('The plan');
   });

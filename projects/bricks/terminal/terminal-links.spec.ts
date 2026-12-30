@@ -137,4 +137,35 @@ describe('linkOf (F-037-T04)', () => {
     for (const uri of ['javascript:alert(1)', 'mailto:a@example.org', 'vscode://file/a'])
       expect(linkOf(uri)).toEqual({ kind: 'other', text: uri, targets: [{ target: uri }] });
   });
+
+  it('reads a whole screen made to be slow in no time', () => {
+    const slow = [
+      ')/…'.repeat(1000) + ')'.repeat(3000),
+      ')/…'.repeat(1000) + '.'.repeat(3000) + 'x',
+      '"/…'.repeat(2000),
+      '/a:1'.repeat(1500),
+      ' '.repeat(6000) + 'x',
+    ];
+    const from = performance.now();
+    for (const text of slow)
+      findLinks(
+        [{ chars: [...text], cols: [...text].map((_, i) => i % 250), wrapped: false }],
+        250,
+      );
+    linkOf(`file:///a${':1'.repeat(50_000)}x`);
+    expect(performance.now() - from).toBeLessThan(1500);
+  });
+
+  it('takes no address longer than a path can be', () => {
+    expect(linkOf(`file:///${'a'.repeat(5000)}`).kind).toBe('other');
+    expect(linkOf(`https://example.org/${'a'.repeat(5000)}`).text.length).toBe(4096);
+  });
+
+  it('names a web address as the browser reads it, so nothing in it hides where it leads', () => {
+    expect(linkOf('https://EXAMPLE.org/a\u202eb').targets).toEqual([
+      { target: 'https://example.org/a%E2%80%AEb' },
+    ]);
+    expect(linkOf('https://ex\u0430mple.org/').text).toBe('https://xn--exmple-4nf.org/');
+    expect(linkOf('https://').kind).toBe('other');
+  });
 });
