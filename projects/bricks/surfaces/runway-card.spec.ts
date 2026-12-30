@@ -161,4 +161,203 @@ describe('bx-surface runway (F-021-T01)', () => {
     expect(el.querySelector('bx-runway-card .bx-runway-card-project')).not.toBeNull();
     expect(el.querySelector('.bx-runway-card-idle h4')?.textContent?.trim()).toBe('Niente da fare');
   });
+
+  it('never makes blocks into buttons from a model surface (F-006-T36)', async () => {
+    const fixture = TestBed.createComponent(RendererHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('bx-runway-card button').length).toBe(0);
+  });
+});
+
+describe('runway surface validation (F-006-T36)', () => {
+  it('accepts optional unestimated counts and source problems while keeping older payloads valid', () => {
+    const extended = runway({
+      projects: [
+        { ...runway().props.projects[0], unestimated: 2 },
+        { ...runway().props.projects[1], unestimated: 0 },
+      ],
+      problems: [{ name: 'Atlas', text: 'Repository unavailable' }],
+    });
+    const r = validateSurfaceResult(extended);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.surface).toEqual(extended);
+
+    const emptyProblems = runway({ problems: [] });
+    const rEmpty = validateSurfaceResult(emptyProblems);
+    expect(rEmpty.ok).toBe(true);
+    expect(rEmpty.ok && rEmpty.surface).toEqual(emptyProblems);
+  });
+
+  it.each([
+    ['negative unestimated', { projects: [{ ...runway().props.projects[0], unestimated: -1 }] }],
+    ['fractional unestimated', { projects: [{ ...runway().props.projects[0], unestimated: 1.5 }] }],
+    ['unestimated as text', { projects: [{ ...runway().props.projects[0], unestimated: '2' }] }],
+    [
+      'unestimated over the limit',
+      { projects: [{ ...runway().props.projects[0], unestimated: 10001 }] },
+    ],
+    ['problems not a list', { problems: 'Atlas' }],
+    [
+      'too many problems',
+      { problems: Array.from({ length: 31 }, () => ({ name: 'Atlas', text: 'Failed' })) },
+    ],
+    ['a problem without a name', { problems: [{ text: 'Failed' }] }],
+    ['a problem with an empty name', { problems: [{ name: '', text: 'Failed' }] }],
+    ['a problem without text', { problems: [{ name: 'Atlas' }] }],
+    ['a problem with empty text', { problems: [{ name: 'Atlas', text: '' }] }],
+    ['a problem with an extra key', { problems: [{ name: 'Atlas', text: 'Failed', extra: true }] }],
+    [
+      'a problem with a forbidden key',
+      { problems: [{ name: 'Atlas', text: 'Failed', onclick: 'x' }] },
+    ],
+    ['openable in surface props', { openable: ['relay:F-002-T03'] }],
+    [
+      'openable on a block',
+      {
+        projects: [
+          {
+            ...runway().props.projects[0],
+            blocks: [{ kind: 'owner', id: 'relay:F-002-T03', openable: true }],
+          },
+        ],
+      },
+    ],
+  ])('rejects %s', (_, props) => {
+    expect(validateSurfaceResult(runway(props)).ok).toBe(false);
+  });
+});
+
+@Component({
+  imports: [BxRunwayCard],
+  template: `<bx-runway-card
+    [surface]="surface()"
+    [labels]="labels()"
+    [openable]="openable()"
+    (blockSelect)="selected.push($event)"
+  />`,
+})
+class InteractiveCardHost {
+  readonly surface = signal<unknown>(runway());
+  readonly labels = signal<Partial<RunwayLabels>>({});
+  readonly openable = signal<readonly string[]>([]);
+  readonly selected: string[] = [];
+}
+
+async function interactiveCard() {
+  const fixture = TestBed.createComponent(InteractiveCardHost);
+  await fixture.whenStable();
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
+
+describe('runway card facts (F-006-T36)', () => {
+  it('shows unestimated counts when positive and hides them when zero or absent', async () => {
+    const { fixture, el } = await interactiveCard();
+    expect(el.querySelector('.bx-runway-card-unestimated')).toBeNull();
+
+    fixture.componentInstance.surface.set(
+      runway({
+        projects: [
+          { ...runway().props.projects[0], unestimated: 2 },
+          { ...runway().props.projects[1], unestimated: 0 },
+        ],
+      }),
+    );
+    await fixture.whenStable();
+    const projects = [...el.querySelectorAll('.bx-runway-card-project')];
+    expect(projects[0]!.querySelector('.bx-runway-card-unestimated')?.textContent?.trim()).toBe(
+      '2 without an estimate',
+    );
+    expect(projects[1]!.querySelector('.bx-runway-card-unestimated')).toBeNull();
+  });
+
+  it('shows the lead-in before a project blocks list only when the page sets one', async () => {
+    const { fixture, el } = await interactiveCard();
+    expect(el.querySelector('.bx-runway-card-blocks-lead')).toBeNull();
+
+    fixture.componentInstance.labels.set({ blocksLead: 'then waits on:' });
+    await fixture.whenStable();
+    const projects = [...el.querySelectorAll('.bx-runway-card-project')];
+    expect(projects[0]!.querySelector('.bx-runway-card-blocks-lead')?.textContent?.trim()).toBe(
+      'then waits on:',
+    );
+    expect(projects[1]!.querySelector('.bx-runway-card-blocks-lead')).toBeNull();
+  });
+
+  it('renders only openable blocks as Bricks buttons and emits blockSelect on activation', async () => {
+    const { fixture, el } = await interactiveCard();
+    expect(el.querySelectorAll('bx-button').length).toBe(0);
+
+    fixture.componentInstance.openable.set(['relay:F-002-T03']);
+    await fixture.whenStable();
+    const blocks = [...el.querySelectorAll('.bx-runway-card-block')];
+    const openBtn = blocks[0]!.querySelector('bx-button button') as HTMLButtonElement | null;
+    expect(openBtn).not.toBeNull();
+    expect(openBtn!.type).toBe('button');
+    expect(openBtn!.textContent?.trim()).toBe('relay:F-002-T03');
+    expect(blocks[1]!.querySelector('bx-button')).toBeNull();
+    expect(blocks[1]!.querySelector('button')).toBeNull();
+    expect(blocks[1]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dependency cycle: relay:F-004',
+    );
+
+    openBtn!.click();
+    expect(fixture.componentInstance.selected).toEqual(['relay:F-002-T03']);
+  });
+
+  it('shows source problems when present, hides them when empty, and renders hostile text as text', async () => {
+    const { fixture, el } = await interactiveCard();
+    expect(el.querySelector('.bx-runway-card-problems')).toBeNull();
+
+    fixture.componentInstance.surface.set(runway({ problems: [] }));
+    await fixture.whenStable();
+    expect(el.querySelector('.bx-runway-card-problems')).toBeNull();
+
+    fixture.componentInstance.surface.set(
+      runway({
+        problems: [
+          { name: 'Atlas', text: 'Repository unavailable' },
+          { name: '<script>x</script>', text: '<img src=x onerror=alert(1)>' },
+        ],
+      }),
+    );
+    await fixture.whenStable();
+    const section = el.querySelector('.bx-runway-card-problems');
+    expect(section?.querySelector('h4')?.textContent?.trim()).toBe('Source problems');
+    expect(section?.textContent?.replace(/\s+/g, ' ')).toContain('Atlas: Repository unavailable');
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('script')).toBeNull();
+    expect(section?.textContent).toContain('<img src=x');
+  });
+
+  it('takes consumer labels for unestimated, blocksLead and problems', async () => {
+    const { fixture, el } = await interactiveCard();
+    fixture.componentInstance.surface.set(
+      runway({
+        projects: [{ ...runway().props.projects[0], unestimated: 3 }],
+        problems: [{ name: 'Atlas', text: 'Archivio non raggiungibile' }],
+      }),
+    );
+    fixture.componentInstance.labels.set({
+      unestimated: '{n} passi senza stima',
+      blocksLead: 'Bloccato da',
+      problems: 'Problemi sorgente',
+    });
+    await fixture.whenStable();
+    expect(el.querySelector('.bx-runway-card-unestimated')?.textContent?.trim()).toBe(
+      '3 passi senza stima',
+    );
+    expect(el.querySelector('.bx-runway-card-blocks-lead')?.textContent?.trim()).toBe(
+      'Bloccato da',
+    );
+    expect(el.querySelector('.bx-runway-card-problems h4')?.textContent?.trim()).toBe(
+      'Problemi sorgente',
+    );
+
+    fixture.componentInstance.labels.set({ unestimated: 'senza stima' });
+    await fixture.whenStable();
+    expect(el.querySelector('.bx-runway-card-unestimated')?.textContent?.trim()).toBe(
+      '3 senza stima',
+    );
+  });
 });
