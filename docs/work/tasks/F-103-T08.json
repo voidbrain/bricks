@@ -39,6 +39,10 @@
     {
       "pr": 781,
       "note": "opened by NERV from coding/f-103-t07-b1da6fc7"
+    },
+    {
+      "pr": 835,
+      "note": "the owner's answers of 2026-12-30"
     }
   ],
   "ownerLink": "docs/decisions/charts.md"
