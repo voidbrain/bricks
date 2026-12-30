@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-145",
+  "kind": "bug",
+  "title": "The quick check passes what CI then refuses",
+  "priority": "P3",
+  "opened": "2026-12-30",
+  "reviewed": "2026-12-30"
+}
