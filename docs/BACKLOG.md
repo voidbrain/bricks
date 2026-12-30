@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 58 h agent + 1.5 h owner across 65 open steps of 24 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 68 h agent + 1.5 h owner across 68 open steps of 25 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1157,6 +1157,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-107-T01: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded · F-107-T02: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded · F-107-T03: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### <a id="f-108"></a>[✨ F-108](#top)
+
+**Lines over months: bx-line-chart on a phone, and a line of states**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 10 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-108-T01 — bx-line-chart lays out in its measured width, with ticks at weeks or months (Planned).
+
+| | |
+|---|---|
+| **Issue** | Asked by 🛩️ FPVBuddy:F-025 (the owner, 2026-12-30, about its drawing of a battery over time: "yes, right as drawn, discharged red after one day"). `bx-line-chart` cannot draw it: it lays out at a fixed width of 800, so its text shrinks on a phone; its time axis has no ticks at weeks or months; its marks repeat after four lines; a line cannot change colour along the way; band names stand outside the plot. Bricks has no line over named states. |
+| **Reproduce** | `projects/bricks/components/line-chart.ts` on main: `VIEW_WIDTH = 800`, while `chart-base.ts` already measures the drawn width for other charts; `CHART_SHAPES` has four marks; a series has one `tone`. Show six lines over six months at 390 px. |
+| **Check** | Both charts of the drawing in FPVBuddy (`docs/design/F-025/battery-over-time.html`) can be made from Bricks parts with invented data, at 390 px and on a computer, with nothing drawn by hand in the app; every theme, axe clean, 320 px; existing uses of `bx-line-chart` keep their meaning |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-108-t01"></a>F-108-T01 — bx-line-chart lays out in its measured width, with ticks at weeks or months | — | 0 h | 3 h | Planned | — | [F-108-T02](#f-108-t02), [F-108-T03](#f-108-t03) | library | [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded |
+| 🟡 Medium | <a id="f-108-t02"></a>F-108-T02 — bx-line-chart tells six lines apart, and a line can change colour from a point on | — | 0 h | 3 h | Planned | [F-108-T01](#f-108-t01) | — | library | [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded |
+| 🟡 Medium | <a id="f-108-t03"></a>F-108-T03 — bx-state-line: one stepped line over named levels on the time axis | — | 0 h | 4 h | Planned | [F-108-T01](#f-108-t01) | — | library | [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 3 steps recorded) | 10 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-108.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-108-T01: [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded · F-108-T02: [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded · F-108-T03: [PR #836](https://github.com/voidbrain/bricks/pull/836) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-30 |

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-108-T03",
+  "parent": "F-108",
+  "title": "bx-state-line: one stepped line over named levels on the time axis",
+  "goal": "A reader sees which state a thing was in, since when and for how long",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first",
+    "One stepped line over named levels, on the same time axis as F-108-T01; each stretch has parts with a tone and a thickness, so colour is never the only sign",
+    "Pressing, pointing or the arrow keys say a stretch's state, start, end and length; a short stretch can be reached by touch; there is a data table",
+    "Every theme, axe clean, 320 px, a catalogue entry"
+  ],
+  "dependsOn": [
+    "F-108-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/state-line.ts",
+    "projects/bricks/components/state-line.spec.ts",
+    "projects/bricks/components/public-api.ts",
+    "projects/bricks/components/chart-base.ts",
+    "projects/catalogue/src/app/sections/charts.ts",
+    "e2e/**",
+    "docs/style-guide/entries/**",
+    "docs/decisions/charts.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "A new part on the chart base and the axis of F-108-T01. Estimated 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 836,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
