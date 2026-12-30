@@ -1,0 +1,54 @@
+{
+  "audit-baseline": {},
+  "axe-per-route": {},
+  "bounded-tests": {
+    "package.json": 1
+  },
+  "broad-claim": {
+    "docs/work/tasks/F-103-T06.json": 1,
+    "docs/work/tasks/F-108-T01.json": 1,
+    "docs/work/tasks/F-108-T02.json": 1,
+    "docs/work/tasks/F-108-T03.json": 1
+  },
+  "doc-length": {},
+  "doc-shipped-only": {
+    "README.md": 2
+  },
+  "effect-reads-first": {},
+  "full-marker": {
+    ".github/workflows/ci.yml": 3
+  },
+  "impact-page": {},
+  "length-unit": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {
+    "docs/audits/2026-12-02-full.md": 1,
+    "projects/bricks/terminal/terminal-links.spec.ts": 7
+  },
+  "page-after-code": {},
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {},
+  "record-size": {
+    "docs/work/records/B-084.md": 2233,
+    "docs/work/records/F-003.md": 426,
+    "docs/work/records/F-006.md": 4946,
+    "docs/work/records/F-017.md": 2067,
+    "docs/work/records/F-029.md": 386,
+    "docs/work/records/F-033.md": 1694
+  },
+  "root-service": {
+    "projects/catalogue/src/app/catalogue-state.ts": 1
+  },
+  "skill-source": {},
+  "step-area": {},
+  "template-forms": {},
+  "two-way-model": {
+    "projects/bricks/code-view/code-view.ts": 1,
+    "projects/bricks/components/river-pool.ts": 1,
+    "projects/bricks/components/step-card.ts": 1
+  }
+}

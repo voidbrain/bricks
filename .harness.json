@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.0.1",
+  "version": "18.3.0",
   "stacks": [
     "core",
     "angular"
@@ -99,12 +99,21 @@
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/shell-words.mjs": "core/tools/shell-words.mjs",
     "tools/procedures.mjs": "core/tools/procedures.mjs",
-    "tools/heavy.mjs": "core/tools/heavy.mjs"
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/due.mjs": "core/tools/due.mjs",
+    "tools/own-notes.mjs": "core/tools/own-notes.mjs",
+    "tools/landing-service.mjs": "core/tools/landing-service.mjs",
+    "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
+    "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
+    "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
+    "tools/behaviour-fixtures.mjs": "core/tools/behaviour-fixtures.mjs",
+    "tools/library-styles.mjs": "angular/tools/library-styles.mjs",
+    "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs"
   },
   "forked": {
     "tools/merge-when-green.mjs": {
       "from": "core/tools/merge-when-green.mjs",
-      "base": "14.15.0",
+      "base": "18.3.0",
       "why": "B-084-T28: a records-only PR lands in the code train that is ready with it (byKind): landed first, it leaves main with a tree no full run passed and main runs every browser job (F-159-T01 keeps the two kinds apart). Since B-084-T08 Bricks selects tests by group, so this holds at every verification.level: a train always runs everything. Back to copied once Harness lets a project choose this."
     }
   },
@@ -401,9 +410,9 @@
       "projects/"
     ],
     "uiReconciled": {
-      "version": "18.0.1",
+      "version": "18.3.0",
       "total": 0,
-      "previous": 2
+      "previous": 0
     },
     "tokenFiles": [
       "projects/bricks/styles/themes/accents.css",
