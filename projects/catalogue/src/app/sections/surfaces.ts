@@ -1,9 +1,11 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import {
   BxBoardCard,
   BxProposalCard,
+  BxRunwayCard,
   BxSurface,
   type BoardLabels,
+  type RunwayLabels,
 } from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
@@ -12,7 +14,7 @@ import { placeholder, RECIPE_PHOTO_SOURCES } from '../samples';
 /** The catalogue's "Surfaces" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-surfaces-section',
-  imports: [BxSurface, BxProposalCard, BxBoardCard],
+  imports: [BxSurface, BxProposalCard, BxBoardCard, BxRunwayCard],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Surfaces</h3>
@@ -53,6 +55,24 @@ import { placeholder, RECIPE_PHOTO_SOURCES } from '../samples';
           [surface]="orto()"
           [labels]="boardItalian"
           [imageUrlPattern]="s.imagePattern"
+        />
+      </div>
+      <div>
+        <h4>Runway card, openable blocks and problems</h4>
+        <bx-runway-card
+          [surface]="runway()"
+          [openable]="runwayOpenable"
+          (blockSelect)="runwaySelected.set($event)"
+        />
+        <p class="hint">selected block: {{ runwaySelected() || 'none yet' }}</p>
+      </div>
+      <div>
+        <h4>Runway card, Italian</h4>
+        <bx-runway-card
+          [surface]="autonomia()"
+          [labels]="runwayItalian"
+          [openable]="runwayOpenable"
+          (blockSelect)="runwaySelected.set($event)"
         />
       </div>
     </div>
@@ -193,5 +213,71 @@ export class CatSurfacesSection {
       "Le frecce spostano un elemento (Maiusc: di più), Alt con le frecce lo ridimensiona o sposta la fine di una linea, Spazio lo seleziona, C collega a questo l'elemento selezionato, Invio ne modifica l'etichetta, D la descrizione di un progetto, S lo stile di una linea, Canc o Backspace toglie un tratto, o un'immagine con le sue frecce, Esc annulla la selezione. Sulla lavagna, le frecce spostano la vista; con il Lazo attivo, un tratto attorno agli elementi li seleziona (Maiusc aggiunge). P prende la penna, che disegna a mano libera, E la gomma, che toglie i tratti che tocca; Control o Command con Z toglie il tuo ultimo tratto, Esc posa lo strumento. L'elenco Collegamenti sotto la lavagna imposta stile, colore e lati di ogni freccia, e toglie le immagini.",
     readOnlyInstructions: 'Sulla lavagna, le frecce spostano la vista.',
     invalid: 'Contenuto non valido',
+  };
+  /** F-006-T36: invented runway with unestimated steps, openable blocks and source problems. */
+  protected readonly runwayOpenable: readonly string[] = ['relay:F-002-T03'];
+  protected readonly runwaySelected = signal('');
+  protected readonly runway = computed(() => ({
+    version: 1,
+    component: 'nerv-runway-card',
+    props: {
+      title: `Agent runway with facts (${this.key()})`,
+      projects: [
+        {
+          name: 'Relay',
+          agentHours: 6.5,
+          atLeast: true,
+          unestimated: 2,
+          blocks: [
+            { kind: 'owner', id: 'relay:F-002-T03' },
+            { kind: 'cycle', id: 'relay:F-004' },
+          ],
+          unblockOwnerHours: 0.5,
+        },
+        { name: 'Garden', agentHours: 3, atLeast: false, blocks: [], unblockOwnerHours: null },
+      ],
+      idle: [{ name: 'Docs', reason: 'Every open step waits for the owner.' }],
+      problems: [{ name: 'Atlas', text: 'Repository unavailable on the local disk.' }],
+    },
+  }));
+  protected readonly autonomia = computed(() => ({
+    version: 1,
+    component: 'nerv-runway-card',
+    props: {
+      title: `Autonomia agenti (${this.key()})`,
+      projects: [
+        {
+          name: 'Relay',
+          agentHours: 6.5,
+          atLeast: true,
+          unestimated: 2,
+          blocks: [
+            { kind: 'owner', id: 'relay:F-002-T03' },
+            { kind: 'cycle', id: 'relay:F-004' },
+          ],
+          unblockOwnerHours: 0.5,
+        },
+      ],
+      idle: [{ name: 'Docs', reason: 'Ogni passo aperto attende il proprietario.' }],
+      problems: [{ name: 'Atlas', text: 'Archivio non raggiungibile su disco locale.' }],
+    },
+  }));
+  protected readonly runwayItalian: RunwayLabels = {
+    atLeast: 'almeno',
+    agentHours: 'h agente',
+    unestimated: '{n} senza stima',
+    blocksLead: 'Bloccato da',
+    ownerHoursUnblock: 'h del proprietario lo sbloccano',
+    idle: 'Niente da fare',
+    problems: 'Problemi sorgente',
+    empty: 'Nessun progetto',
+    invalid: 'Contenuto non valido',
+    kinds: {
+      owner: 'Passo del proprietario',
+      unknown: 'Prerequisito sconosciuto',
+      unavailable: 'Repository non disponibile',
+      cycle: 'Ciclo di dipendenze',
+      'record-blocked': 'Record bloccato',
+    },
   };
 }
