@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: opening a batch moves only what is below it in its own queue",
   "goal": "bx-river: opening a batch moves only what is below it in its own queue",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-26 in chat: \"why expanding a batch pushes down others?\". Read in river.ts: all queues share the rows of the start times, so a row is as tall as its tallest card and every later row of every queue moves down",
     "Failing browser test first: with three queues, opening a batch leaves the other queues' batches where they are while the space down to its own queue's next batch is enough; the start times on the rail still stand at their batches, and the lines follow",
@@ -13,7 +13,8 @@
     "2026-12-26: e2e/open-theme.ts allDrawn waits up to 30 s, not 5: in WebKit on CI the whole page was not drawn in time (line-selection.spec.ts, also on two branches earlier that day: runs 51971295195 and 51967666454).",
     "2026-12-29, verified on main (PR #694): e2e/river-opens-alone.spec.ts runs every theme in light and dark at 1440 px and base at 390 px, with axe; e2e/open-theme.ts waits 30 s (lines 30 and 40). The before and after picture for the owner is not in the repository and is left for the owner to look at; the step stays implemented for it.",
     "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: in NERV's River, open one batch. Do the batches of the other queues stay where they are? Yes or no",
-    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-033.md"
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-033.md",
+    "2026-12-30, closed: joined into B-096-T03, which asks the owner once for everything on that page or device. Built and tested in every theme (e2e/river-opens-alone.spec.ts); the owner has not said that he saw it"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,12 +41,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent, 0.25 h owner",
-    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement. 2026-12-26: built; CI and landing remain.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-26 at agent speed. Not a measurement. 2026-12-26: built; CI and landing remain. No actual: closed on records, no job was timed.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 3,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "code",
@@ -69,6 +70,10 @@
     {
       "pr": 835,
       "note": "the owner's answers of 2026-12-30"
+    },
+    {
+      "pr": 840,
+      "note": "joined and closed"
     }
   ],
   "areas": [
