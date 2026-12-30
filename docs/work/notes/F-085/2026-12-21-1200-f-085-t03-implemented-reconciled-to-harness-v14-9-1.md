@@ -1,1 +1,0 @@
-F-085-T03 implemented: reconciled to Harness v14.9.1 (from 14.8.2, with 14.9.0): eleven copied files re-copied, eleven adapted docs reconciled from the template diff (F-154-T01 closing rule wording, archive frozen), maintenance review recorded with a reconciliation sample. Nothing forked. Archive entry in docs/archive/reconciliation-2026.md.
