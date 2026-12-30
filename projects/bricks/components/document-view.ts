@@ -89,6 +89,29 @@ const decoded = (text: string): string => {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
+    /* The page around it may style plain elements for its own headings and notes. */
+    .bx-dv-text :is(p, li, td, th) {
+      color: inherit;
+    }
+    .bx-dv-text :is(h1, h2, h3, h4, h5, h6) {
+      margin: 1.2em 0 0.4em;
+      color: inherit;
+      font-size: 1em;
+      line-height: 1.25;
+      letter-spacing: normal;
+    }
+    .bx-dv-text h1 {
+      font-size: 1.6em;
+    }
+    .bx-dv-text h2 {
+      font-size: 1.3em;
+    }
+    .bx-dv-text h3 {
+      font-size: 1.1em;
+    }
+    .bx-dv-text > :first-child {
+      margin-block-start: 0;
+    }
     .bx-dv-text a {
       color: var(--bx-accent);
       text-decoration: underline;
