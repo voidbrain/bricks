@@ -57,6 +57,10 @@
     {
       "pr": 241,
       "note": "Queue A batch 22 reconcile"
+    },
+    {
+      "pr": 831,
+      "note": "closed its record"
     }
   ]
 }
