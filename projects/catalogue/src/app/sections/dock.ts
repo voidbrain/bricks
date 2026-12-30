@@ -153,8 +153,7 @@ const WIDE = '(min-width: 900px)';
                 docked
                 [heading]="id"
                 [meta]="['started 08:10', '4 h left']"
-                [steps]="queues[0]!.steps"
-                [actions]="[{ id: 'pause', label: 'Pause' }]"
+                [steps]="queues[0]!.steps.slice(0, 2)"
                 (stepOpen)="openStep($event)"
               />
             </ng-template>
