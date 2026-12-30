@@ -4,7 +4,7 @@
   "parent": "B-096",
   "title": "bx-river draws the whole past above the now line, which never moves because of it; no open button",
   "goal": "bx-river draws the whole past above the now line, which never moves because of it; no open button",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "No open or close button and no folded past: every past row the host gives is in the river above the now line, and the reader sees it by scrolling up. The head line with the count stands at the very top of the past and scrolls with it (the owner, 2026-12-23: \"move it to the very top of the past\").",
     "The now line in view moves by at most 1 px, at every painted frame, at 1440 and 390 px, because of the past or the landers: first draw, late arrival, a later load of older days, a train that lands, a reader who has scrolled, a reader at the very top, a drag or wheel scroll under way, focus in the past, an area with room to spare, max-height none. With the now line out of view, what the reader looks at stays.",
@@ -16,7 +16,8 @@
     "A past train's row starts with a chevron, right when closed and up when open, so a row at the river's very top shows that it opened.",
     "2026-12-26, read on main: the step stays open. Left: The owner watches the recordings of the past arriving late and of scrolling up, at 1440 and 390 px, and says whether they are right.",
     "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: in NERV's Workshop, open River and scroll up into the past, on the Mac and on the phone. Does the orange now line stay where it is until you move? Yes or no",
-    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/work/records/B-096.md"
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-browser; its result is recorded here from that one answer. The steps themselves: docs/work/records/B-096.md",
+    "2026-12-30, closed: joined into B-096-T03, which asks the owner once for everything on that page or device. Built, and tested in Chromium and WebKit (e2e/river-past.spec.ts); the owner has not seen the recordings"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,11 +44,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent, 0.25 h owner",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. No actual: closed on records, no job was timed.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "code",

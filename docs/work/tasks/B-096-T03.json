@@ -2,7 +2,7 @@
   "version": 1,
   "id": "B-096-T03",
   "parent": "B-096",
-  "title": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
+  "title": "Owner: scroll the River on the iPhone and the Mac, 10 minutes: does it ever jump away?",
   "goal": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
   "status": "implemented",
   "acceptance": [
@@ -19,7 +19,8 @@
     "2026-12-24, from the review of #664 at abe895c6: only fingers that began on the river count, so a thumb that rests beside it no longer leaves the river undrawn; a mouse drag whose release is lost ends (a move with no button, the capture lost, the window left); a line's words go as the river begins to scroll in WebKit too. Tests failing first, with made-up touch and pointer events. How to measure the Safari 18.5 figures: B-096.md.",
     "2026-12-26, read on main: the step stays open. Left: On a real iPhone, flick through the River while a train lands and see that it never jumps away.",
     "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: on your iPhone, open River and flick through it while a train lands. Does it ever jump away from where you were? Yes or no",
-    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/B-096.md"
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone; its result is recorded here from that one answer. The steps themselves: docs/work/records/B-096.md",
+    "2026-12-30, the one look at how the River moves; two others joined it. (1) On the iPhone, flick through it while a train lands: does it ever jump away? (2) On the Mac and the iPhone, scroll up into the past: does the orange line stay until you move? (B-096-T02) (3) Open one batch: do the other queues stay still? (F-033-T67)"
   ],
   "dependsOn": [],
   "resources": [
@@ -47,7 +48,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent, 0.25 h owner",
+    "estimate": "0.25 h owner",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
@@ -72,5 +73,17 @@
   "areas": [
     "library"
   ],
-  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-phone"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-river",
+  "relates": [
+    {
+      "step": "B-096-T02",
+      "kind": "supersedes",
+      "why": "looked at in the same sitting"
+    },
+    {
+      "step": "F-033-T67",
+      "kind": "supersedes",
+      "why": "looked at in the same sitting"
+    }
+  ]
 }
