@@ -10,7 +10,8 @@
     "Released in a published version named here",
     "NERV owner 2026-12-04, choosing Hobo's look: \"B\": the note and release carry the hobo theme; its dark mode joins the variant themes (data-bx-mode), following the device by default (F-025-T02); the visual shifts (focus ring 3 px, body 14 px, breakpoint 768 px) are listed for the owner to accept or tune",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The owner accepts or tunes Hobo's visual shifts: focus ring 3 px, body text 14 px, title 23 px, breakpoint 768 px, field ground."
+    "2026-12-26, read on main: the step stays open. Left: The owner accepts or tunes Hobo's visual shifts: focus ring 3 px, body text 14 px, title 23 px, breakpoint 768 px, field ground.",
+    "2026-12-30, read on main by a reader who did not build it: only the owner's word is missing. Question: with Bricks, Hobo gets a thicker focus ring (3 px), smaller text inside the parts (14 px), titles of 23 px, the phone layout below 768 px and slightly tinted fields. Is that fine? Yes, or name what to change"
   ],
   "dependsOn": [
     "F-007-T02",
@@ -36,16 +37,17 @@
     "A material scope or effort increase goes to the owner"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "3 h agent, 1 d",
+    "size": "small",
+    "estimate": "0 h agent, 0.25 h owner",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 3,
-    "ownerHours": 0,
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "ownerHours": 0.25,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
-    "days": 1,
-    "baselineDays": 1
+    "days": 0,
+    "baselineDays": 1,
+    "ownerKind": "decision"
   },
   "areas": [
     "adoption"
@@ -62,7 +64,12 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
-  "category": "docs"
+  "category": "docs",
+  "ownerLink": "docs/adoption/hobo.md"
 }

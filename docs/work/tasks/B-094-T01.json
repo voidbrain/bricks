@@ -4,10 +4,11 @@
   "parent": "B-094",
   "title": "Clear the tapping flag when the last touch ends; failing browser test first",
   "goal": "Clear the tapping flag when the last touch ends; failing browser test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A browser test with two touch points fails first, then passes: hover shows the tooltip after the touch ends; tap, long press and Escape behave as before. The pen case is tested or recorded as accepted.",
-    "2026-12-27, implemented: the unit test failed before the fix and passes after it; the pen case is tested and accepted (B-094, Notes). Remaining: the browser test in e2e/icon-button-tap.spec.ts was not run in the job (no browser there); the PR's CI runs it, with the fix. It was not seen failing without the fix."
+    "2026-12-27, implemented: the unit test failed before the fix and passes after it; the pen case is tested and accepted (B-094, Notes). Remaining: the browser test in e2e/icon-button-tap.spec.ts was not run in the job (no browser there); the PR's CI runs it, with the fix. It was not seen failing without the fix.",
+    "2026-12-30, read on main by a reader who did not build it, closed: icon-button.spec.ts:126 and :143, and e2e/icon-button-tap.spec.ts:8 with two touch points, green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed: reading the browser test's result in CI. Not a measurement.",
-    "reviewed": "2026-12-27",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed: reading the browser test's result in CI. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 701,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

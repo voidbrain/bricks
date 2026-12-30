@@ -13,7 +13,8 @@
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: The side-by-side pictures (light and dark, 390 and 1440), to be named in the PR, are not named or saved anywhere.",
-    "2026-12-27, read on main by a reader who did not build it, kept implemented. The pictures are now compared and saved: docs/design/F-090-T03/side-by-side-1440-2026-12-27.png, side-by-side-1440-dark-2026-12-27.png and side-by-side-390-picked-2026-12-27.png (approved left, built right in the blueprint theme): same parts, lanes, legend and words. A dark 390 px picture was not approved, so there is nothing to compare it with. Left, a check that fails: e2e/wiring-drawing.spec.ts, \"zoomed in, the view follows the wire, part or pad the keyboard is on\" failed in 6 of 10 runs on a busy Mac (load about 35): the first wire reached with Tab stays out of view (\"Receiver 5V to Flight controller 5V: plus is out of view\"). Repeat: npm run build, then npx playwright test wiring-drawing.spec.ts -g F-090-T03 --workers=1 --repeat-each=3. Whether the board or the test is at fault is not known."
+    "2026-12-27, read on main by a reader who did not build it, kept implemented. The pictures are now compared and saved: docs/design/F-090-T03/side-by-side-1440-2026-12-27.png, side-by-side-1440-dark-2026-12-27.png and side-by-side-390-picked-2026-12-27.png (approved left, built right in the blueprint theme): same parts, lanes, legend and words. A dark 390 px picture was not approved, so there is nothing to compare it with. Left, a check that fails: e2e/wiring-drawing.spec.ts, \"zoomed in, the view follows the wire, part or pad the keyboard is on\" failed in 6 of 10 runs on a busy Mac (load about 35): the first wire reached with Tab stays out of view (\"Receiver 5V to Flight controller 5V: plus is out of view\"). Repeat: npm run build, then npx playwright test wiring-drawing.spec.ts -g F-090-T03 --workers=1 --repeat-each=3. Whether the board or the test is at fault is not known.",
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: why \"zoomed in, the view follows the wire\" (e2e/wiring-drawing.spec.ts) failed 6 of 10 times on a busy Mac on 2026-12-27; it is green in every main run since, so the board or the test may still be at fault"
   ],
   "dependsOn": [
     "F-090-T02"
@@ -42,11 +43,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2.5 h agent",
+    "size": "small",
+    "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 2.5
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5
   },
   "category": "code",
   "prs": [
@@ -61,6 +62,10 @@
     {
       "pr": 720,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -4,11 +4,12 @@
   "parent": "B-127",
   "title": "bx-window-layout: a window below the minimum size stays in the area while its edge is dragged (failing test first)",
   "goal": "bx-window-layout: a window below the minimum size stays in the area while its edge is dragged (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: four windows of 250 px side by side in an area of 1000 px, minimum 320 px; the left edge of the first dragged either way never puts it below 0, and at the drop no window overlaps another.",
     "The same for the right, top and bottom edges, and for a neighbour below the minimum that shares the edge.",
-    "Windows at or above the minimum resize as before."
+    "Windows at or above the minimum resize as before.",
+    "2026-12-30, read on main by a reader who did not build it, closed: window-layout.spec.ts:64-119: windows below the least size stay inside the area and never overlap, on every edge"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,16 +39,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 734,
       "note": "opened by NERV from coding/b-127-t01-191e8ab5"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "River Landing as the mock: a compact train box, its merged count at the right of the zone head",
   "goal": "River Landing as the mock: a compact train box, its merged count at the right of the zone head",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-14 by 𖣂 NERV:F-181-T33 (Queue A batch 58) comparing NERV's River with mock2-1440.png: the mock's Landing zone head reads \"Landing … train #1478 · 1 of 3 merged\" with the count at its right end, and the train is one compact box: \"Train #1478 · started 22:10 · about 22:40\" over one row of PR chips. bx-river draws the train's head with a status badge, a meter and \"1 of 3 merged\" on its own line under it, and the chips on a third line",
     "The zone head carries the landing train's number and merged count at its right; the train box is two rows (head with started and the host's optional expected time, then the chips), no separate meter line unless the host keeps it (an input, on by default: the owner kept the meters on 2026-12-11, NERV:F-181-T16); English by default, every word an input; spec committed failing first; axe clean; picture beside the mock",
@@ -12,7 +12,8 @@
     "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
     "2026-12-22, kept implemented (closing sweep): the River landing part it draws is replaced by open #603 (F-033-T49 to T53, layout approved by the owner 2026-12-22); superseded or closed when it lands",
     "2026-12-26, read on main: the step stays open. Left: Nobody recorded it as superseded by F-033-T49, and the picture beside the mock is not named.",
-    "2026-12-29, verified on main (branch coding/job-f-033-t27-5811887e): the zone head with the train and its merged count at its right is `bx-rv-landing-head` and `bx-rv-landing-count` (projects/bricks/components/river.ts:793-795); the two-row train box with started and expected time, the meter as an input, English by default and every word an input are covered by the specs at projects/bricks/components/river.spec.ts:826 and :847. F-033-T49 (closed) made a host's `bx-landing-board` stand in place of this zone, which stays the fallback without one, so T27 is not superseded. Left to a look: the picture beside the mock (mock2-1440.png) is not recorded; the step stays implemented for it, 0.5 h agent."
+    "2026-12-29, verified on main (branch coding/job-f-033-t27-5811887e): the zone head with the train and its merged count at its right is `bx-rv-landing-head` and `bx-rv-landing-count` (projects/bricks/components/river.ts:793-795); the two-row train box with started and expected time, the meter as an input, English by default and every word an input are covered by the specs at projects/bricks/components/river.spec.ts:826 and :847. F-033-T49 (closed) made a host's `bx-landing-board` stand in place of this zone, which stays the fallback without one, so T27 is not superseded. Left to a look: the picture beside the mock (mock2-1440.png) is not recorded; the step stays implemented for it, 0.5 h agent.",
+    "2026-12-30, read on main by a reader who did not build it, closed as superseded: F-033-T49 (closed): its landing board stands in place of this zone; the zone that stays for a host without a board has its spec, river.spec.ts:825-847"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -69,6 +70,10 @@
     {
       "pr": 804,
       "note": "opened by NERV from coding/f-033-t27-5811887e"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

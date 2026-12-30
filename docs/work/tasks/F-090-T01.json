@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: names above the parts, a board that fits the phone and its drawing's height, a heading level, and page scrolling by finger",
   "goal": "The drawing reads at 390 and 1440 px without cut names or empty space",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each point has a test committed failing first. A part's name stands above its box, never over a pad or its label; the box holds only pads",
     "A read-only board takes the height of its drawing at the width it is given, so the drawing is neither cut nor padded with empty space; at 390 px every pad label stays readable without sideways page scrolling. An editable board keeps its height unless the host asks",
@@ -12,7 +12,8 @@
     "A read-only board lets a finger scroll the page over it; an editable board keeps its own drag",
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings is saved or named in the step."
+    "2026-12-26, read on main: the step stays open. Left: No side-by-side picture with the approved wiring drawings is saved or named in the step.",
+    "2026-12-30, read on main by a reader who did not build it, closed: wiring-board.spec.ts:222 and :231, e2e/wiring-drawing.spec.ts:28 and :73; the picture beside the approved drawing is docs/design/F-090-T03/side-by-side-1440-2026-12-27.png: names above the parts, the same height and labels"
   ],
   "dependsOn": [],
   "resources": [
@@ -48,10 +49,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -66,6 +67,10 @@
     {
       "pr": 777,
       "note": "opened by NERV from coding/f-090-t01-ed41619f"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

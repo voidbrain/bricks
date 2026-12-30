@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board, diagram look: small cards say what they are in the middle, in their own colour, readable when the board is fitted",
   "goal": "Board, diagram look: small cards say what they are in the middle, in their own colour, readable when the board is fitted",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Owner 2026-12-22 (chat, via the coordinator), on the drawing: 'blocks should be smaller'; 'shared parts panel?'; 'say what proj do'. The meaning of a colour stays in the legend (F-054-T06): no words on lines, none in arrow colours on cards",
     "Owner 2026-12-22 (chat, via the coordinator), on version 8 of the drawing: 'nerv ecosystem i would approve.' The approved picture: docs/design/board-diagram/approved-2026-12-22.png",
@@ -13,7 +13,8 @@
     "Screenshots at 1440 and 390 px beside the drawing",
     "The style guide's `bx-board-card` row and series token row say the colours, the legend and the diagram look (in since 2026-12-22, with #621)",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
-    "2026-12-26, read on main: the step stays open. Left: The screenshots at 1440 and 390 px beside the approved drawing are not saved or named."
+    "2026-12-26, read on main: the step stays open. Left: The screenshots at 1440 and 390 px beside the approved drawing are not saved or named.",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: the pictures at 1440 and 390 px beside docs/design/board-diagram/approved-2026-12-22.png"
   ],
   "dependsOn": [
     "F-054-T07"
@@ -43,11 +44,11 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 2
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5
   },
   "category": "code",
   "prs": [
@@ -58,6 +59,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

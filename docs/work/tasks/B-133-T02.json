@@ -26,11 +26,12 @@
   "parent": "B-133",
   "title": "An open panel stays inside the screen when its opener moves",
   "goal": "What changes the page around an open panel, such as another language, does not push it off the screen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-29 in NERV's page header at 390 px: after a change of language the open Display menu stood 3 px outside the start edge, because the panel was placed again only when the window changed size",
     "Failing test first in projects/bricks/components/popover.spec.ts: the opener moves, the panel follows; closed, nothing is measured",
-    "2026-12-29, implemented for every bx-popover (projects/bricks/components/popover.ts). Left: CI and a review by someone who did not build it"
+    "2026-12-29, implemented for every bx-popover (projects/bricks/components/popover.ts). Left: CI and a review by someone who did not build it",
+    "2026-12-30, read on main by a reader who did not build it, closed: popover.spec.ts:164, and the popover tests of the catalogue in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,9 +40,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -49,6 +50,10 @@
     {
       "pr": 768,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ]
 }

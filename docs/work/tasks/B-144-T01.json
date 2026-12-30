@@ -4,11 +4,12 @@
   "parent": "B-144",
   "title": "Failing tests first: the terminal reads each change of its hidden field itself, once",
   "goal": "What is typed in a terminal goes out once, whoever handles the key",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing tests first in projects/bricks/terminal/terminal.spec.ts: fast keys, a correction, an automatic replacement; a composition and an ordinary key stay right",
     "e2e/terminal-typing.spec.ts types in Chrome through the emulator's own keys, the system's text input, an insert without a key and a composition",
-    "2026-12-29, implemented (projects/bricks/terminal/typed-text.ts). Left: CI, a review by someone who did not build it, and the owner's own typing"
+    "2026-12-29, implemented (projects/bricks/terminal/typed-text.ts). Left: CI, a review by someone who did not build it, and the owner's own typing",
+    "2026-12-30, read on main by a reader who did not build it, closed: terminal.spec.ts:98-137 and typed-text.spec.ts, run by this reader on 2026-12-30 at 97dacf11: green; e2e/terminal-typing.spec.ts:5 is green in main run 52638419902. The owner's own try in NERV is NERV:B-647-T05"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
@@ -43,6 +44,10 @@
     {
       "pr": 765,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ]
 }

@@ -4,9 +4,10 @@
   "parent": "B-136",
   "title": "Failing test first: public-api.ts re-exports no value by name; the catalogue's first load is under 500 kB again",
   "goal": "Failing test first: public-api.ts re-exports no value by name; the catalogue's first load is under 500 kB again",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "npm run build prints no budget warning, and a test fails when public-api.ts gets a named re-export of values"
+    "npm run build prints no budget warning, and a test fails when public-api.ts gets a named re-export of values",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/components-public-api.test.mjs:11 refuses a value re-exported by name; the build in main run 52638419902 prints no budget warning, with the first load's limit at 500 kB"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,8 +26,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28.",
-    "reviewed": "2026-12-28",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Implemented 2026-12-28. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -38,6 +39,10 @@
     {
       "pr": 753,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

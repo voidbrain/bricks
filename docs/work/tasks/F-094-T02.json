@@ -4,7 +4,7 @@
   "parent": "F-094",
   "title": "A picture of the page's own in an option, the tool palette and the icon button",
   "goal": "A project's own drawings stand where Bricks' icons stand",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Needed by 🏚️ OpenBando: request R1 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-060-T03 (tool palette and tooltips) and F-060-T04 (21 pick menus with tool drawings)",
     "An option of `bx-select` or `bx-listbox` can show a picture of the page's own before its words, also in the closed control. If one of the two cannot do it in every browser, the style guide says which part to use",
@@ -12,7 +12,8 @@
     "One way for all of them (a template or an inline SVG component), never an HTML string; the picture is hidden from screen readers and the words name the control; it takes the text colour and Bricks' icon size",
     "An icon name works as today and stays checked by type",
     "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
-    "2026-12-28, implemented on coding/job-f-094-t02-9490edab: `bx-picture` (picture.ts) in `bx-icon-button`, `bx-tool-palette` and `bx-listbox`; picture.spec.ts failing first (typecheck failed on `picture`); `bx-select` cannot do it (a native option draws no markup in every browser), so the style guide names `bx-listbox`, which is the popup list only, the host draws its closed control. Not run in the job's sandbox: the Angular unit tests (`ng` could not read its workspace config), axe in every theme and 320 px (browser, CI only); the catalogue example is unlooked at."
+    "2026-12-28, implemented on coding/job-f-094-t02-9490edab: `bx-picture` (picture.ts) in `bx-icon-button`, `bx-tool-palette` and `bx-listbox`; picture.spec.ts failing first (typecheck failed on `picture`); `bx-select` cannot do it (a native option draws no markup in every browser), so the style guide names `bx-listbox`, which is the popup list only, the host draws its closed control. Not run in the job's sandbox: the Angular unit tests (`ng` could not read its workspace config), axe in every theme and 320 px (browser, CI only); the catalogue example is unlooked at.",
+    "2026-12-30, read on main by a reader who did not build it, closed: picture.spec.ts:8"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Built 2026-12-28; unit tests, browser checks and CI remain.",
-    "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Built 2026-12-28; unit tests, browser checks and CI remain. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -47,6 +48,10 @@
     {
       "pr": 753,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

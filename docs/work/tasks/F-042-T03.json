@@ -4,9 +4,10 @@
   "parent": "F-042",
   "title": "A chart's category icon takes a colour, so it reads in the dark theme",
   "goal": "A chart's category icon takes a colour, so it reads in the dark theme",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Found by 𖣂 NERV:F-181-T52 (#2090): the chart draws a category's icon text (a project's icon under a column) with no colour, so NERV sets it with ::ng-deep on svg text.icon to read in the dark theme. A failing spec first: the icon text draws in currentColor or a colour the consumer passes (emoji keep their own); readable in every theme with axe; NERV then drops its rule in web/src/summary-panel.ts"
+    "Found by 𖣂 NERV:F-181-T52 (#2090): the chart draws a category's icon text (a project's icon under a column) with no colour, so NERV sets it with ::ng-deep on svg text.icon to read in the dark theme. A failing spec first: the icon text draws in currentColor or a colour the consumer passes (emoji keep their own); readable in every theme with axe; NERV then drops its rule in web/src/summary-panel.ts",
+    "2026-12-30, read on main by a reader who did not build it, closed: the icons on the axis take --bx-chart-fg (since 51bcbe19), and catalogue.spec.ts:11113-11149 asks for that colour and its contrast on every icon in every theme, dark too; green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-19",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 546,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

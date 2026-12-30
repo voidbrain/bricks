@@ -4,9 +4,10 @@
   "parent": "B-132",
   "title": "Failing test first, then Enter chooses from the field's own filtered list",
   "goal": "Failing test first, then Enter chooses from the field's own filtered list",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Enter right after typing always takes the first enabled option for the words typed, without a render between, and never one that no longer matches"
+    "Enter right after typing always takes the first enabled option for the words typed, without a render between, and never one that no longer matches",
+    "2026-12-30, read on main by a reader who did not build it, closed: combobox.spec.ts:323 and :334"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent remaining",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Implemented 2026-12-28; the unit run is left to CI.",
-    "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Implemented 2026-12-28; the unit run is left to CI. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -49,6 +50,10 @@
     {
       "pr": 735,
       "note": "opened by NERV from coding/b-132-t01-bba94679"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [

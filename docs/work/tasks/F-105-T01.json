@@ -4,12 +4,13 @@
   "parent": "F-105",
   "title": "Places for a status and controls in bx-app-header",
   "goal": "NERV's one header is built on Bricks' instead of by hand",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV's owner, 2026-12-29: \"dont duplicate things, use bricks, dont repeat\"",
     "Failing test first in projects/bricks/components/app-header.spec.ts: the status after the brand, the controls after the links, none in the nav",
     "A header without content is as before; axe clean in the catalogue in every theme; style guide and changelog",
-    "2026-12-29, implemented (projects/bricks/components/app-header.ts). Left: CI, a review by someone who did not build it, and NERV's use of it (nerv:F-245-T04)"
+    "2026-12-29, implemented (projects/bricks/components/app-header.ts). Left: CI, a review by someone who did not build it, and NERV's use of it (nerv:F-245-T04)",
+    "2026-12-30, read on main by a reader who did not build it, closed: app-header.spec.ts:117 and catalogue.spec.ts (F-064-T02), green in main run 52638419902"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,9 +45,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
@@ -58,6 +59,10 @@
     {
       "pr": 768,
       "note": "built"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "category": "code"

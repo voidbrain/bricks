@@ -4,10 +4,11 @@
   "parent": "F-043",
   "title": "Wiring board: a tone per part, pad or wire",
   "goal": "bx-wiring-board marks a part, a pad or a wire in a tone from the theme tokens, such as red for a damaged part",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-15 ~22:00 in chat: \"add pads and wires to main's version as a feature... but are they related? shouldn't be different boards? rename the wiring one\": the tones of the old F-043-T03 move to this step on the Wiring board (bx-wiring-board)",
-    "A tone per part, pad or wire from the theme tokens (never a literal colour), validated by the wiring board's schema and set by its operations (same ops family as the sketch board); tone is never the only cue (a label or pattern says it too); unit tests, a browser test with axe in every theme in light and dark, catalogue sample, style guide line, changelog fragment"
+    "A tone per part, pad or wire from the theme tokens (never a literal colour), validated by the wiring board's schema and set by its operations (same ops family as the sketch board); tone is never the only cue (a label or pattern says it too); unit tests, a browser test with axe in every theme in light and dark, catalogue sample, style guide line, changelog fragment",
+    "2026-12-30, read on main by a reader who did not build it, closed: wiring.spec.ts:204 and :240, wiring-board.spec.ts:314 and :359, e2e/wiring-drawing.spec.ts:158 and :436, green in main run 52638419902"
   ],
   "dependsOn": [
     "F-043-T03"
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. 2026-12-28: built; what remains is the browser tests in the PR's CI.",
-    "reviewed": "2026-12-28",
-    "agentHours": 0.25,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. 2026-12-28: built; what remains is the browser tests in the PR's CI. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 0.5
   },
   "category": "code",
@@ -42,6 +43,10 @@
     {
       "pr": 753,
       "note": "recorded"
+    },
+    {
+      "pr": 828,
+      "note": "read on main"
     }
   ],
   "areas": [
