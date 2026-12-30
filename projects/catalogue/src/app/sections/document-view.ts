@@ -4,7 +4,7 @@ import { BxDocumentView } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
 const PICTURE = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80"><rect width="240" height="80" fill="#246"/><circle cx="120" cy="40" r="24" fill="#fff"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80"><rect width="240" height="80" fill="navy"/><circle cx="120" cy="40" r="24" fill="white"/></svg>',
 )}`;
 const PAGE = `<!doctype html><h1>Rules map</h1><p id="says">It does not run</p><script>
 let says = 'It runs';
