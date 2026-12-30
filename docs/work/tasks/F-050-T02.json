@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-050-T02",
+  "parent": "F-050",
+  "title": "Owner decision: is the draft page of bx-trace right, and what should change?",
+  "goal": "bx-trace is built from a draft the owner has seen",
+  "status": "planned",
+  "acceptance": [
+    "The owner looks at the draft page of PR #787 and answers its four questions (docs/work/records/F-050.md, Notes); the answers and their date go there. F-050-T01 builds after it."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-050.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "One question. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 827
+    }
+  ],
+  "areas": [
+    "library"
+  ],
+  "ownerLink": "docs/work/records/F-050.md"
+}
