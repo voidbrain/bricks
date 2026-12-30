@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-107-T01",
+  "parent": "F-107",
+  "title": "docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll",
+  "goal": "docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll",
+  "status": "planned",
+  "acceptance": [
+    "With docked, bx-group-panel and bx-train-panel draw no frame, title or Close and leave Escape to the dock; without it nothing changes. The dock's ring goes round the whole bar and a scrolling panel keeps its scroll; every theme, axe clean"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
