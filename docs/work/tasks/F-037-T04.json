@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-037-T04",
+  "parent": "F-037",
+  "title": "bx-terminal finds the paths and web addresses in its output, and says which one is pressed",
+  "goal": "A document named in a terminal is one press away",
+  "status": "in-progress",
+  "acceptance": [
+    "Owner 2026-12-29, in NERV: \"links still not working here\"; 2026-12-30: \"still cant open links from here\" (NERV:B-647-T06)",
+    "With `links`, a full path, one from ~/, a file: address, a web address and a link the program names itself (OSC 8) are underlined under the pointer; Cmd (Ctrl elsewhere) and a press gives one to linkOpened and nothing of that press to a program that took the mouse; a press without the key stays the program's",
+    "The marks of a sentence are left out, a line number is read apart; an address over several rows is one, wrapped by the emulator or broken by the program itself; where a path may end in more than one place each reading is given, the longest first, and the host takes the first that is there",
+    "linksShown() gives those on the screen, for a list that opens them by keyboard and on a phone. Nothing is opened in here",
+    "Specs and a browser test committed failing first; the catalogue shows it; a changelog fragment"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/terminal/**",
+    "projects/bricks/styles/**",
+    "projects/catalogue/src/app/sections/terminal.ts",
+    "e2e/terminal-links.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-037.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [],
+  "category": "code"
+}
