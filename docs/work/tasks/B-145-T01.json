@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-145-T01",
+  "parent": "B-145",
+  "title": "check:fast runs what CI's checks run",
+  "goal": "A change that passes check:fast is not refused by a check CI runs by name",
+  "status": "implemented",
+  "acceptance": [
+    "A check that CI runs by name and check:fast leaves out fails, unless the test names the reason. Test: tools/check-fast.test.mjs",
+    "An exception that excuses nothing fails too. Test: tools/check-fast.test.mjs",
+    "2026-12-30, implemented: failing test first, then the five checks in check:fast. 0 h remain"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package.json",
+    "tools/check-fast.test.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
