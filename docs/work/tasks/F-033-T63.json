@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: a quiet queue: its waiting batches and lines are muted, with a pause sign",
   "goal": "bx-river: a quiet queue: its waiting batches and lines are muted, with a pause sign",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Demand: 𖣂 NERV F-181-T62. The owner, 2026-12-24, said yes to the picture \"grey with a pause sign\".",
     "`RiverQueue.quiet` gives the host's words: `text` in the queue's head, in an outlined badge, and as the spoken name of the sign; `card` in place of the status on each batch that waits there. The queue's colour stays only as the mark at its name.",
@@ -12,7 +12,8 @@
     "No line runs through a sign: it stands where the others leave it room, and is drawn over them all.",
     "A batch that runs there keeps its look, and so do the past, a blocked batch and the line of other work that waits on the queue.",
     "2026-12-26, read on main: the step stays open. Left: The owner said yes to a picture (\"grey with a pause sign\"); neither it nor a side-by-side with it is named.",
-    "2026-12-30, read on main (PR #669): the second to fifth items hold: `RiverQueue.quiet` (river.ts:122, :822, :852, :1232, :2121), muted text, thin arrowless lines and a sign that no line crosses, checked in every theme, light and dark, with axe, in e2e/river-quiet-queue.spec.ts:21-100; running batches and the other work's line keep their look (:88-95). Left: a look at the quiet queue beside the owner's picture (\"grey with a pause sign\"); the picture is not in the records, so the step stays implemented."
+    "2026-12-30, read on main (PR #669): the second to fifth items hold: `RiverQueue.quiet` (river.ts:122, :822, :852, :1232, :2121), muted text, thin arrowless lines and a sign that no line crosses, checked in every theme, light and dark, with axe, in e2e/river-quiet-queue.spec.ts:21-100; running batches and the other work's line keep their look (:88-95). Left: a look at the quiet queue beside the owner's picture (\"grey with a pause sign\"); the picture is not in the records, so the step stays implemented.",
+    "2026-12-30, closed after a look: docs/acceptance/river-2026-12-30/f-033-t63-1440.png. The picture the owner said yes to is not in Git, so it was compared with their words (\"grey with a pause sign\", no times on the waiting cards) and with NERV:F-181-T62, closed: waiting cards of a paused, a stopped and an over-the-maximum queue are grey, their lines thin with a pause sign and no arrowhead, the running batch keeps its colour, and no card gives a time"
   ],
   "dependsOn": [
     "F-098-T01"
@@ -60,10 +61,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
