@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "Stacked batch band and step card as the mock, second look: no meter or note, running outlines, kind edges, the owner's face",
   "goal": "A stacked river band and its step cards look like NERV's approved mock mock2-1440.png (B·7, B·8)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-14 in chat on NERV#1681's River: the step cards 'are really not the same' as the approved mock docs/design/river-v2/mock2-1440.png (NERV). Differences in Bricks: a stacked band (B·7) still draws its meter and its note under the head; the running band and its step now have no accent outline; a card's edge ignores the band's category colour (bx-step-card sets --bx-sc-tone on its own box, so bx-batch-band's edge never wins); no violet slot for an owner check's edge; no owner face before the ID",
     "A stacked band draws its head on one line and no meter or note (the folded band keeps both, owner 2026-12-11); a running band's frame and its step now's card are outlined in the accent, the card's coloured edge kept; a queued band stays dashed; a card's edge takes its step's category colour, and WorkGraphAreaColor gains series-violet outside the area cycle; a StepCardItem with owner true shows the face icon before its mark in the two-line row. Specs first; catalogue River mock sample as the mock; e2e and axe in every theme; a screenshot beside the mock",
@@ -15,7 +15,8 @@
     "2026-12-22, kept implemented (closing sweep): seen beside the mock in this sweep: the step running now has no accent outline and the band's head is cut on NERV's page (𖣂 NERV:F-181-T45); the compact River step after #603 redraws both",
     "2026-12-23, changed on purpose by F-033-T59: a stacked band keeps its progress bar. The owner saw that Stack all removes the bars and agreed to keep the bar in both views. The rest of this step holds: no note unless `stackedNote`, no step icons while the cards show.",
     "2026-12-26, read on main: the step stays open. Left: No side-by-side picture after the compact look is named; the last sweep saw no accent outline on NERV's page.",
-    "2026-12-30, verified on main: the code and specs are there (series-violet in tokens, data-edge-pattern, stackedNote in river/batch-band/step-card and their specs; e2e 'river as the mock, second look' in e2e/catalogue.spec.ts). Left, a look only: a side-by-side picture of NERV's River after the compact look beside mock2-1440.png, with the running step's accent outline. Kept implemented until the owner sees it."
+    "2026-12-30, verified on main: the code and specs are there (series-violet in tokens, data-edge-pattern, stackedNote in river/batch-band/step-card and their specs; e2e 'river as the mock, second look' in e2e/catalogue.spec.ts). Left, a look only: a side-by-side picture of NERV's River after the compact look beside mock2-1440.png, with the running step's accent outline. Kept implemented until the owner sees it.",
+    "2026-12-30, closed after the look that was missing: docs/acceptance/river-2026-12-30/f-033-t30-1440.png (this catalogue, base theme, dark) beside NERV's docs/design/river-v2/mock2-1440.png. The same: a stacked head on one line, the running band and its step now outlined in the accent, card edges blue, green, violet and blue by kind, a face before the owner's step, bare circles for what is to do. Different on purpose: the bar stays in a stacked band (owner 2026-12-23, F-033-T59), an icon in place of the emoji. NERV's own page of 2026-12-23 (side-by-side-2026-12-23-t45-en-dark-1440.png) shows the running step's outline too"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,10 +43,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -64,6 +65,10 @@
     {
       "pr": 816,
       "note": "opened by NERV from coding/f-033-t30-e0fd9606"
+    },
+    {
+      "pr": 826,
+      "note": "read and closed"
     }
   ],
   "areas": [
