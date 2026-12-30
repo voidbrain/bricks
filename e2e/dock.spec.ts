@@ -472,6 +472,80 @@ test.describe('bx-dock (F-056-T05)', () => {
     await expect(d.body('calendar')).toBeHidden();
   });
 
+  test('an opened batch and landing have one title, one frame and one Close (F-107-T01)', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    for (const [id, name, inside] of [
+      ['batch', 'Batch', '.bx-gp'],
+      ['landing', 'Landing', '.bx-tp'],
+    ] as const) {
+      await d.beside.getByRole('button', { name: `Open the ${id}` }).click();
+      const panel = d.panel(id);
+      const content = panel.locator(inside);
+      await expect(content).toBeVisible();
+      await expect(panel.getByRole('heading', { level: 2 })).toHaveCount(0);
+      await expect(panel.getByRole('region')).toHaveCount(0);
+      await expect(panel.getByRole('button', { name: /close/i })).toHaveCount(1);
+      expect(
+        await content.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.borderTopWidth, s.paddingTop, s.backgroundColor];
+        }),
+        id,
+      ).toEqual(['0px', '0px', 'rgba(0, 0, 0, 0)']);
+      // One scroll: the dock's body holds it, the part inside is as tall as what it shows.
+      expect(
+        await content.evaluate(
+          (el) =>
+            [el, ...el.querySelectorAll('ul')].filter(
+              (x) => getComputedStyle(x).overflowY !== 'visible',
+            ).length,
+        ),
+        id,
+      ).toBe(0);
+      await panel.getByRole('button', { name: `Close ${name}` }).focus();
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+  });
+
+  test('the focus ring goes round the whole bar, not through its words (F-107-T01)', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.panel('calendar').locator('.bx-dock-grip').focus();
+    await page.keyboard.press('Tab');
+    await expect(d.title('calendar')).toBeFocused();
+    const ring = await d.title('calendar').evaluate((el) => {
+      const own = getComputedStyle(el);
+      const bar = getComputedStyle(el, '::after');
+      const box = el.closest('.bx-dock-bar')!;
+      return {
+        own: own.outlineStyle,
+        bar: bar.outlineStyle,
+        wide: Math.abs(parseFloat(bar.width) - box.clientWidth) <= 1,
+        tall: Math.abs(parseFloat(bar.height) - box.clientHeight) <= 1,
+      };
+    });
+    expect(ring).toEqual({ own: 'none', bar: 'solid', wide: true, tall: true });
+  });
+
+  test('a wheel at the end of a panel leaves the page where it is (F-107-T01)', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.title('notes').click();
+    const body = d.body('notes');
+    await expect(body).toHaveAttribute('tabindex', '0');
+    await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const before = await page.evaluate(() => scrollY);
+    await body.hover();
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+
   test('the drop place is readable over the dragged panel', async ({ page }) => {
     const d = await open(page);
     const calendar = await box(d.panel('calendar'));
@@ -505,6 +579,14 @@ test.describe('bx-dock (F-056-T05)', () => {
       await expect(d.body('notes')).toBeVisible();
       expect(await d.body('notes').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
       await axe('docked');
+      // F-107-T01: the parts that stand in a panel without a frame of their own, on the dock's surface.
+      for (const id of ['landing', 'batch'])
+        await d.beside.getByRole('button', { name: `Open the ${id}` }).click();
+      await expect(d.panel('landing').locator('.bx-tp')).toBeVisible();
+      await expect(d.panel('batch').locator('.bx-gp')).toBeVisible();
+      await axe('landing and batch');
+      for (const name of ['Batch', 'Landing'])
+        await d.stage.getByRole('button', { name: `Close ${name}` }).click();
       await d.beside.getByRole('button', { name: /S-106/ }).first().click();
       await dragTo(page, d.title('planned'), 700, 300);
       await page.mouse.up();

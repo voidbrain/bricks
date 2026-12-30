@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, booleanAttribute, computed, input, output } from '@angular/core';
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
 import {
@@ -62,27 +62,39 @@ let nextTrainPanelId = 0;
  * tab with its state icon and word, and the batches it carried; its CI jobs by name, a failed one linking to its run,
  * and its reruns, when the train has them (B-126). The close button and Escape emit `closed`; the host
  * then hides the panel and calls `bx-river`'s `focusTrain` to put focus back on the train's head.
+ * F-107-T01: `docked`, it stands in a `bx-dock` panel, whose bar has the title and Close and whose body scrolls.
  */
 @Component({
   selector: 'bx-train-panel',
   imports: [BxIcon, BxIconButton],
   host: { '(keydown.escape)': 'onEscape($event)' },
   template: `
-    <section class="bx-tp" role="region" [attr.aria-labelledby]="headingId">
-      <header class="bx-tp-head">
-        <div class="bx-tp-titles">
-          @if (project()) {
-            <p class="bx-tp-project">{{ project() }}</p>
+    <section
+      class="bx-tp"
+      [class.bx-tp-docked]="docked()"
+      [attr.role]="docked() ? null : 'region'"
+      [attr.aria-labelledby]="docked() ? null : headingId"
+    >
+      @if (!docked() || project()) {
+        <header class="bx-tp-head">
+          <div class="bx-tp-titles">
+            @if (project()) {
+              <p class="bx-tp-project">{{ project() }}</p>
+            }
+            @if (!docked()) {
+              <h2 class="bx-tp-title" [id]="headingId">{{ train().label }}</h2>
+            }
+          </div>
+          @if (!docked()) {
+            <bx-icon-button
+              icon="close"
+              tipSide="start"
+              [label]="words().close"
+              (pressed)="closed.emit()"
+            />
           }
-          <h2 class="bx-tp-title" [id]="headingId">{{ train().label }}</h2>
-        </div>
-        <bx-icon-button
-          icon="close"
-          tipSide="start"
-          [label]="words().close"
-          (pressed)="closed.emit()"
-        />
-      </header>
+        </header>
+      }
       <div class="bx-tp-facts">
         <div>
           <span class="bx-tp-fact">{{ words().checks }}</span>&ngsp;
@@ -258,6 +270,14 @@ let nextTrainPanelId = 0;
       display: grid;
       gap: var(--bx-space-2);
     }
+    .bx-tp-docked {
+      max-block-size: none;
+      padding: 0;
+      overflow-y: visible;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
   `,
 })
 export class BxTrainPanel {
@@ -267,6 +287,12 @@ export class BxTrainPanel {
   /** The batches the train carried. */
   readonly batches = input<readonly RiverBatch[]>([]);
   readonly labels = input<Partial<TrainPanelLabels>>({});
+
+  /**
+   * F-107-T01: it stands in a `bx-dock` panel: no title, frame, scroll or Close of its own, and Escape is the dock's.
+   * The project stays when given: leave it out when the dock's bar already says it.
+   */
+  readonly docked = input(false, { transform: booleanAttribute });
 
   readonly closed = output<void>();
 
@@ -287,8 +313,8 @@ export class BxTrainPanel {
     return riverPrWord(pr, this.words().states, this.words().checksOf);
   }
 
-  /** Escape closes the panel, unless something inside it already handled the key. */
+  /** Escape closes the panel, unless something inside it already handled the key or a dock closes it. */
   protected onEscape(event: Event): void {
-    if (!event.defaultPrevented) this.closed.emit();
+    if (!event.defaultPrevented && !this.docked()) this.closed.emit();
   }
 }

@@ -218,3 +218,31 @@ describe('BxTrainPanel (F-033-T37)', () => {
     ).toBe('Chiudi');
   });
 });
+
+// NERV:F-261: the dock's bar already names the panel, frames it and closes it.
+describe('BxTrainPanel in a dock (F-107-T01)', () => {
+  it('docked, it draws no title, no Close and no region of its own; the project, facts and PRs stay', () => {
+    const { el } = make({ docked: true });
+    expect(el.querySelector('h2')).toBeNull();
+    expect(el.querySelector('[role="region"]')).toBeNull();
+    expect(el.querySelector('[aria-labelledby]')).toBeNull();
+    expect(el.querySelector('bx-icon-button')).toBeNull();
+    expect(el.textContent).not.toContain('Train #1478');
+    expect(flat(el.querySelector('.bx-tp-project'))).toBe('📡 Relay');
+    expect(el.querySelectorAll('.bx-tp-facts > div')).toHaveLength(3);
+    expect(el.querySelectorAll('.bx-tp-pr')).toHaveLength(3);
+  });
+
+  it('docked with no project, it draws no empty head', () => {
+    const { el } = make({ docked: true, project: '' });
+    expect(el.querySelector('.bx-tp-head')).toBeNull();
+  });
+
+  it('docked, it leaves Escape to the dock: nothing closes twice', () => {
+    const { el, closed } = make({ docked: true });
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    el.querySelector('ul')!.dispatchEvent(key);
+    expect(closed()).toBe(0);
+    expect(key.defaultPrevented).toBe(false);
+  });
+});
