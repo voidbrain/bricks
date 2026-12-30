@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 153.5 h agent + 0.25 h owner across 155 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 153.5 h agent + 0.5 h owner across 156 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3400,47 +3400,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-050"></a>[✨ F-050](#top)
-
-**bx-trace: a run's steps as a tree and a waterfall**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS: "Their trace view ... a draft before? ... using Clay?". NERV will show each coding job and Misato turn as a trace (nerv:F-211): nested steps on a time axis with model, tokens and duration. Bricks has no part for it; the view is drafted in 🗿 Clay first (clay:F-006). |
-| **Reproduce** | catalogue: no trace part. |
-| **Check** | F-050-T01: a spec committed failing first. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-050-t01"></a>F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft | 2 h | 0 h | 2 h | Planned | library | [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-050.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-050-T01: [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
 ### <a id="f-095"></a>[✨ F-095](#top)
 
 **bx-window-layout: snap lines while dragging, and a place in the title bar**
@@ -3771,6 +3730,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### <a id="f-050"></a>[✨ F-050](#top)
+
+**bx-trace: a run's steps as a tree and a waterfall**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/F-050.md) F-050-T02 — Owner decision: is the draft page of bx-trace right, and what should change? (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS: "Their trace view ... a draft before? ... using Clay?". NERV will show each coding job and Misato turn as a trace (nerv:F-211): nested steps on a time axis with model, tokens and duration. Bricks has no part for it; the view is drafted in 🗿 Clay first (clay:F-006). |
+| **Reproduce** | catalogue: no trace part. |
+| **Check** | F-050-T01: a spec committed failing first. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-050-t02"></a>F-050-T02 — Owner decision: is the draft page of bx-trace right, and what should change? | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-050-T01](#f-050-t01) | library | [🤔](work/records/F-050.md) | [PR #827](https://github.com/voidbrain/bricks/pull/827) |
+| 🟡 Medium | <a id="f-050-t01"></a>F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft | 2 h | 0 h | 2 h | Planned | [F-050-T02](#f-050-t02) | — | library | ⏳ 🤖 | [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded |
+| 🟡 Medium | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-050.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-050-T01: [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded · F-050-T02: [PR #827](https://github.com/voidbrain/bricks/pull/827). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
 
 </details>
 
