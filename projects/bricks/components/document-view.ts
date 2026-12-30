@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, input, output, viewChild, ViewEncapsulation } from '@angular/core';
 import type { SafeResourceUrl } from '@angular/platform-browser';
 
 /** What a heading is called in a link to it: "The second: part" is `#the-second-part`. */
@@ -49,21 +49,23 @@ const decoded = (text: string): string => {
       ></div>
     }
   `,
+  // The host's formatted text carries no mark of this component, so its styles reach it by the names below.
+  encapsulation: ViewEncapsulation.None,
   styles: `
-    :host {
+    bx-document-view {
       display: flex;
       flex-direction: column;
       min-block-size: 0;
       min-inline-size: 0;
       color: var(--bx-text);
     }
-    iframe {
+    bx-document-view > iframe {
       flex: 1;
       min-block-size: 0;
       inline-size: 100%;
       border: 0;
       /* A page that sets no ground of its own is written for a light one. */
-      background: white;
+      background: Canvas;
       color-scheme: light;
     }
     .bx-dv-picture,
@@ -74,7 +76,7 @@ const decoded = (text: string): string => {
       overscroll-behavior: contain;
       padding: var(--bx-space-3) var(--bx-space-4);
     }
-    img {
+    .bx-dv-picture > img {
       display: block;
       max-inline-size: 100%;
       margin: auto;
@@ -87,31 +89,31 @@ const decoded = (text: string): string => {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
-    .bx-dv-text ::ng-deep a {
+    .bx-dv-text a {
       color: var(--bx-accent);
       text-decoration: underline;
     }
-    .bx-dv-text ::ng-deep a:focus-visible {
+    .bx-dv-text a:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .bx-dv-text ::ng-deep :is(pre, code) {
+    .bx-dv-text :is(pre, code) {
       font-family: var(--bx-font-mono);
       font-size: 0.92em;
     }
-    .bx-dv-text ::ng-deep pre {
+    .bx-dv-text pre {
       overflow-x: auto;
       padding: var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
       overflow-wrap: normal;
     }
-    .bx-dv-text ::ng-deep table {
+    .bx-dv-text table {
       display: block;
       overflow-x: auto;
       border-collapse: collapse;
     }
-    .bx-dv-text ::ng-deep :is(th, td) {
+    .bx-dv-text :is(th, td) {
       padding: var(--bx-space-1) var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-border);
       text-align: start;
