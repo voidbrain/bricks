@@ -115,9 +115,17 @@ export interface RunwayProject {
   agentHours: number;
   /** Some steps have no estimate, so the hours are a lower bound. */
   atLeast: boolean;
+  /** Open steps without an estimate in the runway (F-006-T36). */
+  unestimated?: number;
   blocks: { kind: RunwayBlockKind; id: string }[];
   /** Owner hours that unblock the next layer; null when none would. */
   unblockOwnerHours: number | null;
+}
+
+/** A source problem reported with a runway (F-006-T36): the source name and why it failed. */
+export interface RunwayProblem {
+  name: string;
+  text: string;
 }
 
 export interface RunwaySurface {
@@ -128,6 +136,8 @@ export interface RunwaySurface {
     projects: RunwayProject[];
     /** Projects with nothing to do, and why. */
     idle: { name: string; reason: string }[];
+    /** Sources that could not be read, and why (F-006-T36). */
+    problems?: RunwayProblem[];
   };
 }
 
@@ -636,6 +646,7 @@ export const runwaySurfaceSchema = {
               name,
               agentHours: hours,
               atLeast: { type: 'boolean' },
+              unestimated: { type: 'integer', minimum: 0, maximum: 10000 },
               blocks: {
                 type: 'array',
                 maxItems: 20,
@@ -661,6 +672,16 @@ export const runwaySurfaceSchema = {
             required: ['name', 'reason'],
             additionalProperties: false,
             properties: { name, reason: { type: 'string', minLength: 1, maxLength: 300 } },
+          },
+        },
+        problems: {
+          type: 'array',
+          maxItems: 30,
+          items: {
+            type: 'object',
+            required: ['name', 'text'],
+            additionalProperties: false,
+            properties: { name, text: { type: 'string', minLength: 1, maxLength: 300 } },
           },
         },
       },
@@ -1211,23 +1232,31 @@ function unique(ids: readonly string[], what: string): void {
     throw new PropsError(`Invalid surface props: each ${what} must be unique.`);
 }
 
+function whole(v: unknown, what: string, max: number): number {
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > max)
+    throw new PropsError(`Invalid surface props: ${what} must be an integer from 0 to ${max}.`);
+  return v;
+}
+
 function runwayProps(p: unknown): RunwaySurface['props'] {
-  const props = fields(p, 'runway', ['title', 'projects', 'idle']);
+  const props = fields(p, 'runway', ['title', 'projects', 'idle'], ['problems']);
   return {
     title: text(props['title'], 'title', 1, 120),
     projects: list(props['projects'], 'projects', 0, 30).map((raw) => {
-      const project = fields(raw, 'project', [
-        'name',
-        'agentHours',
-        'atLeast',
-        'blocks',
-        'unblockOwnerHours',
-      ]);
+      const project = fields(
+        raw,
+        'project',
+        ['name', 'agentHours', 'atLeast', 'blocks', 'unblockOwnerHours'],
+        ['unestimated'],
+      );
       const unblock = project['unblockOwnerHours'];
       return {
         name: text(project['name'], 'project name', 1, 80),
         agentHours: count(project['agentHours'], 'agentHours', 100000),
         atLeast: flag(project['atLeast'], 'atLeast'),
+        ...('unestimated' in project
+          ? { unestimated: whole(project['unestimated'], 'unestimated', 10000) }
+          : {}),
         blocks: list(project['blocks'], 'blocks', 0, 20).map((rawBlock) => {
           const block = fields(rawBlock, 'block', ['kind', 'id']);
           return {
@@ -1245,6 +1274,17 @@ function runwayProps(p: unknown): RunwaySurface['props'] {
         reason: text(idle['reason'], 'idle reason', 1, 300),
       };
     }),
+    ...('problems' in props
+      ? {
+          problems: list(props['problems'], 'problems', 0, 30).map((raw) => {
+            const problem = fields(raw, 'problem', ['name', 'text']);
+            return {
+              name: text(problem['name'], 'problem name', 1, 80),
+              text: text(problem['text'], 'problem text', 1, 300),
+            };
+          }),
+        }
+      : {}),
   };
 }
 

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "parent": "F-006",
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "areas": [
+    "library"
+  ],
+  "id": "F-006-T36",
+  "title": "The runway card shows what NERV's own panel shows: steps without an estimate, blocks one can open, source problems",
+  "goal": "NERV's runway panel can use Bricks' card and drop its own list (NERV F-164-T31)",
+  "status": "implemented",
+  "acceptance": [
+    "Demand: NERV's runway panel (its F-164-T31) draws its own list because `bx-runway-card` misses three facts, found 2026-12-30",
+    "The surface takes an optional number of steps without an estimate per project and an optional list of source problems (name and text); older surfaces stay valid",
+    "The page names the block ids one can open: these are buttons that emit the id, the others stay text; a model's answer can never make one a button",
+    "The words before the blocks can be set; Italian comes from the page, as the other words",
+    "Failing tests first; axe, keyboard, catalogue in every theme, style guide line and changelog fragment. Test: projects/bricks/surfaces/runway-card.spec.ts"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/surfaces/runway-card.ts",
+    "projects/bricks/contract/surface.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/**"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code"
+}
