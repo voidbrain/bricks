@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 153.5 h agent + 0.5 h owner across 156 open steps of 39 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 158.5 h agent + 0.5 h owner across 159 open steps of 40 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3612,6 +3612,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-107"></a>[✨ F-107](#top)
+
+**Group and train panels can stand in a dock without their own frame, title and Close**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-107-T01 — docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | NERV:F-261 puts its opened batch and landing in bx-dock. The dock's bar already gives the panel a title, a frame and a Close button; bx-group-panel and bx-train-panel draw their own again inside it, so a reader sees two titles, two frames and two Close buttons. The bar's focus ring is drawn on the title's text, not round the bar, and a wheel at the end of a panel's scroll moves the page behind it. |
+| **Reproduce** | Put a bx-group-panel in an ng-template bxDockPanel with closable: two buttons close it and its title is there twice. Tab to a dock title: the ring crosses the words. |
+| **Check** | With docked, bx-group-panel and bx-train-panel draw no frame, title or Close and leave Escape to the dock; without it nothing changes. The dock's ring goes round the whole bar and a scrolling panel keeps its scroll; every theme, axe clean |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll | — | 0 h | 2 h | Implemented; verification pending | library | [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded |
+| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — bx-calendar's own view and week controls can stand in the dock's bar | — | 0 h | 2 h | Planned | library | [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded |
+| 🟢 Small | <a id="f-107-t03"></a>F-107-T03 — bx-dock's gutter is the page's gap: 14 px where the page has 14 | — | 0 h | 1 h | Planned | library | [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5 h | 0 of 3 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-107.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-107-T01: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded · F-107-T02: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded · F-107-T03: [PR #825](https://github.com/voidbrain/bricks/pull/825) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
 
 </details>
 
