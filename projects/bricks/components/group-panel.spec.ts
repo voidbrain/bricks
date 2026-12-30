@@ -242,3 +242,33 @@ describe('BxGroupPanel row content (F-045-T03)', () => {
     expect([...el.querySelectorAll('li')].map((li) => li.children.length)).toEqual([1, 1]);
   });
 });
+
+// NERV:F-261: the dock's bar already names the panel, frames it and closes it.
+describe('BxGroupPanel in a dock (F-107-T01)', () => {
+  it('docked, it draws no title, no Close and no region of its own; the kind, meta, actions and steps stay', () => {
+    const { el, events } = make({ docked: true });
+    expect(el.querySelector('h2')).toBeNull();
+    expect(el.querySelector('[role="region"]')).toBeNull();
+    expect(el.querySelector('[aria-labelledby]')).toBeNull();
+    expect(el.querySelector('.bx-gp-head bx-icon-button')).toBeNull();
+    expect(el.textContent).not.toContain('Batch A·2');
+    expect(el.querySelector('.bx-gp-kind')?.textContent?.trim()).toBe('Batch');
+    expect(el.querySelectorAll('.bx-gp-meta > span')).toHaveLength(3);
+    expect(el.querySelectorAll('.bx-gp-actions button')).toHaveLength(2);
+    (el.querySelector('bx-step-card button') as HTMLButtonElement).click();
+    expect(events).toEqual(['step:S-1']);
+  });
+
+  it('docked with no kind and no meta, it draws no empty head', () => {
+    const { el } = make({ docked: true, kind: '', meta: [] });
+    expect(el.querySelector('.bx-gp-head')).toBeNull();
+  });
+
+  it('docked, it leaves Escape to the dock: nothing closes twice', () => {
+    const { el, events } = make({ docked: true });
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    el.querySelector('ul')!.dispatchEvent(key);
+    expect(events).toEqual([]);
+    expect(key.defaultPrevented).toBe(false);
+  });
+});
