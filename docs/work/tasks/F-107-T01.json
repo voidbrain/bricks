@@ -4,9 +4,10 @@
   "parent": "F-107",
   "title": "docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll",
   "goal": "docked on bx-group-panel and bx-train-panel; the dock's focus ring round its bar; a panel keeps its scroll",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "With docked, bx-group-panel and bx-train-panel draw no frame, title or Close and leave Escape to the dock; without it nothing changes. The dock's ring goes round the whole bar and a scrolling panel keeps its scroll; every theme, axe clean"
+    "With docked, bx-group-panel and bx-train-panel draw no frame, title or Close and leave Escape to the dock; without it nothing changes. The dock's ring goes round the whole bar and a scrolling panel keeps its scroll; every theme, axe clean",
+    "2026-12-30, implemented: docked on both panels, the ring on the bar, overscroll contained in a panel that scrolls. Failing specs first (6 of 25), then 50 of 50 unit tests of the panels and the dock; e2e/dock.spec.ts 24 of 24, with axe on a docked batch and landing in base, eva, simple, blueprint and grover; the 20 group and train panel browser tests unchanged and green. Measured in NERV's River: test/workshop-river-dock.browser.mjs refuses a second title, frame, region or Close in a panel"
   ],
   "dependsOn": [],
   "resources": [
