@@ -4,14 +4,15 @@
   "parent": "F-033",
   "title": "bx-river and bx-landing-board on a phone: one repository by tabs, trains above the lander, the now line, then the queue tabs",
   "goal": "bx-river and bx-landing-board on a phone: one repository by tabs, trains above the lander, the now line, then the queue tabs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Phone drawing the owner approved 2026-12-22 (for 𖣂 NERV:F-238-T04): under 480 px the landing board stands in place of the Landing zone and shows one repository at a time through tabs, a ✗ on a tab whose train failed; its trains above its lander, the queues that feed it in words under the card, the now line, then the queue tabs and that queue's batches, all as wide as the screen; without a board the phone is as before. Spec failing first; browser test at 390 px in every theme: order from the top, widths, no sideways scroll, axe; a screenshot compared with the drawing",
     "2026-12-22: implemented; specs committed failing first (f63b8964).",
     "2026-12-22: reviewed (CHANGES on #603); fixed on #603, specs failing first (e2320c33): both rows of tabs name their panel; a failed train is said in words; the river is not rebuilt as the last lander leaves, so focus stays (the queue tabs then keep their place under the now line); \"fed by\" wraps; the PRs of a second train are folded",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: The screenshot compared with the phone drawing, which the step asks for, is not named or kept.",
-    "2026-12-30, read on main: implemented. Every item is on main in e2e/catalogue.spec.ts:7623-7676 (390 px in every theme: no Landing zone, one repository per lander tab with a ✗ on the failed train, order from the top trains, lander, \"fed by\", now line, queue tabs, batches; widths; no sideways scroll; axe) and the specs failing first are in the history (f63b8964, e2320c33). Left for a person: the screenshot compared with the owner's phone drawing is not kept in the repository, and no job can run a browser; the step stays implemented for that look. Nothing else is left."
+    "2026-12-30, read on main: implemented. Every item is on main in e2e/catalogue.spec.ts:7623-7676 (390 px in every theme: no Landing zone, one repository per lander tab with a ✗ on the failed train, order from the top trains, lander, \"fed by\", now line, queue tabs, batches; widths; no sideways scroll; axe) and the specs failing first are in the history (f63b8964, e2320c33). Left for a person: the screenshot compared with the owner's phone drawing is not kept in the repository, and no job can run a browser; the step stays implemented for that look. Nothing else is left.",
+    "2026-12-30, closed after the look that was missing: docs/acceptance/river-2026-12-30/f-033-t51-390.png beside NERV's docs/design/river-v2/river-phone.png. The same order and widths: one repository by tabs, a cross on the tab whose train failed, trains above the lander, the queues that feed it in words, the now line, the queue tabs, then that queue's batch. Longer names in the sample put the third tab on a second row; nothing is cut"
   ],
   "dependsOn": [
     "F-033-T50"
@@ -40,10 +41,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
