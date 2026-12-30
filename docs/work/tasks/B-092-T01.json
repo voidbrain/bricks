@@ -4,10 +4,11 @@
   "parent": "B-092",
   "title": "Owner decision: dismiss Dependabot alerts 6 and 7 as not used, or wait for a monaco-editor release with dompurify 3.5",
   "goal": "Owner decision: dismiss Dependabot alerts 6 and 7 as not used, or wait for a monaco-editor release with dompurify 3.5",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Either monaco-editor moves to a release whose dompurify is >= 3.5.0 (npm audit --omit=dev clean, alerts closed by Dependabot), or the owner dismisses alerts 6 and 7 as vulnerable code not used, with the grep evidence in the dismissal; the outcome is written in this record",
-    "2026-12-29: B-092-T02 replaces the old copy in every build and in the lock file, so GitHub may close both alerts by itself after it lands; then nothing is left to decide here"
+    "2026-12-29: B-092-T02 replaces the old copy in every build and in the lock file, so GitHub may close both alerts by itself after it lands; then nothing is left to decide here",
+    "2026-12-30: GitHub closed both by itself. tools/editor-library.test.mjs keeps the old copy out of every build"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "basis": "Estimated 2026-12-21: an owner decision on two Dependabot alerts (dismissing one is ask-first). Not a measurement.",
     "reviewed": "2026-12-21",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
@@ -46,5 +47,11 @@
   ],
   "areas": [
     "maintenance"
+  ],
+  "history": [
+    {
+      "date": "2026-12-30",
+      "text": "Closed: nothing is left to decide. GitHub marked alerts 6 and 7 as fixed on 2026-12-29 at 14:05 UTC, after B-092-T02 replaced the old copy; neither was dismissed."
+    }
   ]
 }
