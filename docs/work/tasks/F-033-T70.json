@@ -18,6 +18,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 809,
+      "train": 814,
+      "commit": "ec52c3fe78a03b326b9a5aa33f9025994d2f545d"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -27,7 +36,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain.",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. 2026-12-27: built; CI and landing remain. 2026-12-29: PR #711 merged; verified on main: batch-band.spec.ts:504 (waiting band counts steps) and :522 (noteLead line, stackedNote), noteLead drawn at batch-band.ts:313, catalogue river-stacked-note with an axe check at e2e/catalogue.spec.ts:6486. Nothing is left to check.",
     "reviewed": "2026-12-27",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -37,6 +46,10 @@
     {
       "pr": 711,
       "note": "implemented"
+    },
+    {
+      "pr": 809,
+      "note": "opened by NERV from coding/f-033-t70-a0f36ecb"
     }
   ],
   "areas": [

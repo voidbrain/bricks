@@ -8,7 +8,8 @@
   "acceptance": [
     "2026-12-27, from 𖣂 NERV: with more queues than fit, the head of the steps in no batch was as wide as all the queues, so its Group by and its Flow and List switch left the view (with eight queues at 1440 px by up to 1159 px), and nothing showed that the river scrolls: scrollbars are drawn only under the pointer or with focus",
     "Failing browser test first: at both ends and in the middle of the sideways scroll every part of the head is in view; the side with more fades and the scrollbar stays drawn; a river whose queues fit shows neither",
-    "2026-12-27, implemented: e2e/river-sideways.spec.ts failed first, then passed in every layout theme at 700 and 1000 px, axe clean."
+    "2026-12-27, implemented: e2e/river-sideways.spec.ts failed first, then passed in every layout theme at 700 and 1000 px, axe clean.",
+    "2026-12-29, verified on main: e2e/river-sideways.spec.ts:13-64 loops every layout theme at 700 and 1000 px and checks every head part in view, data-more-left/right at start, middle and end, the scrollbar drawn, and axe; :66-83 checks a fitting river shows neither fade. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -18,6 +19,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 808,
+      "train": 814,
+      "commit": "027c90c26f1ac42e6d1bf03e4668a11f951dd796"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -37,6 +47,10 @@
     {
       "pr": 709,
       "note": "implemented"
+    },
+    {
+      "pr": 808,
+      "note": "opened by NERV from coding/f-033-t69-8531561c"
     }
   ],
   "areas": [

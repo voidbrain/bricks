@@ -8,7 +8,8 @@
   "acceptance": [
     "2026-12-27, from 𖣂 NERV:F-181-T45: with four queues beside a panel at 1440 px a band is 232 px wide, and a waiting one said \"0/10 · 10 h\" where NERV's drawing (compact-1440.png) says its steps: under 12.5rem the short count took no notice of F-033-T70",
     "A browser test failing first, in every layout theme: at 232 px a waiting band with nothing done says \"N steps\", its label whole; at 208 px, where the hours would no longer fit beside the words, it says \"0/N\" and the hours stay drawn (F-033-T54, F-033-T58, their tests unchanged)",
-    "2026-12-27, implemented: e2e/batch-band-steps.spec.ts, failing first; the line between the two is 11rem of the head's own width. Where a wide font leaves no room at 232 px (monospace, two-digit counts) the steps stay and the hours go whole, as the drawing cuts them; the band's name says both."
+    "2026-12-27, implemented: e2e/batch-band-steps.spec.ts, failing first; the line between the two is 11rem of the head's own width. Where a wide font leaves no room at 232 px (monospace, two-digit counts) the steps stay and the hours go whole, as the drawing cuts them; the band's name says both.",
+    "2026-12-29, verified on main (PR #715 merged): the rule is projects/bricks/components/batch-band.ts:644-652 (container query under 11rem swaps the long count for the short one); e2e/batch-band-steps.spec.ts runs every LAYOUT_THEMES theme at 232 px (\"N steps\") and 208 px (\"0/N\"), checking the label whole, the hours drawn and the count inside. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -18,6 +19,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Landed in a merge train",
+      "pr": 810,
+      "train": 814,
+      "commit": "856e1f23ce6c75bf87ad00723b311f54fa5790cd"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -37,6 +47,10 @@
     {
       "pr": 715,
       "note": "recorded"
+    },
+    {
+      "pr": 810,
+      "note": "opened by NERV from coding/f-033-t71-4e27775f"
     }
   ],
   "areas": [
