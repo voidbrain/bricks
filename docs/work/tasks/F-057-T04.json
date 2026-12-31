@@ -4,12 +4,13 @@
   "parent": "F-057",
   "title": "Bricks 0.42.0 is prepared, landed and tagged",
   "goal": "The release waits only for the approval on GitHub",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "After the yes of F-057-T03, steps 2 to 4 of \"A release\" in docs/agents/releases.md: the release pull request moves every fragment of changelog/unreleased under 0.42.0 with a one-line summary, its body names the approval, what ships, what breaks and who waits",
     "The two breaking changes say how to move: the labels pastOpen and pastClose of bx-river, the input openCards and the label more of bx-batch-band",
     "It lands on green CI; main is green on the merge commit; the tag v0.42.0 stands on it. An agent that may not push a tag stops and names it for the owner",
-    "The page for F-057-T05 is written with the link to the waiting run"
+    "The page for F-057-T05 is written with the link to the waiting run",
+    "2026-12-31, 2026-12-31: #857 is on main; the tag v0.42.0 stands on dd650cb3, one test repair (#860) after it, where main was green. Release run 52992864779 passed on its second attempt: on the first one page-width test ran out of its 120 seconds and nothing was published (repair: B-084-T31, #861)"
   ],
   "dependsOn": [
     "F-057-T03"
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "No actual: done inside a longer session, not measured apart.",
     "reviewed": "2026-12-31",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
