@@ -44,6 +44,10 @@
     {
       "pr": 855,
       "note": "recorded"
+    },
+    {
+      "pr": 857,
+      "note": "The release pull request"
     }
   ]
 }

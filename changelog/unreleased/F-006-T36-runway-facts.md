@@ -1,2 +1,0 @@
-### Added
-- `nerv-runway-card` and `bx-runway-card` (F-006-T36, for 𖣂 NERV:F-164-T31): each project takes an optional `unestimated` count of steps without an estimate and the surface an optional `problems` list (`{ name, text }`) of source problems; older surfaces stay valid. `bx-runway-card` adds input `openable` (block ids rendered as small ghost `bx-button`s, all others staying text; never set from a surface payload or `bx-surface`) and output `blockSelect` (emitting the block id), and `RunwayLabels` adds `unestimated`, `blocksLead` and `problems`.

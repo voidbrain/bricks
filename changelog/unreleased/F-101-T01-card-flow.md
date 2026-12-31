@@ -1,2 +1,0 @@
-### Added
-- `bx-card` input `flow` (F-101-T01, for 𖣂 NERV:F-178-T08): the body is a plain block, the meta's parts stand in the head itself and the card clips nothing; with `fill` its `bx-card-grow` part does its own scrolling. `--bx-card-header-line`, `--bx-card-header-align`, `--bx-card-title-weight` and `--bx-card-title-line-height` change the head, and in plain flow `--bx-card-header-gap` sets the space under it. A card without them is as before.
