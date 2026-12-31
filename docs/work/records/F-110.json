@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-110",
+  "kind": "feature",
+  "title": "bx-app-header has a place for the page's title",
+  "priority": "P3",
+  "opened": "2026-12-31",
+  "reviewed": "2026-12-31"
+}
