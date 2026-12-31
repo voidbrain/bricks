@@ -262,6 +262,7 @@ const killedAtAnyPoint = async (t, lateMs) => {
       return options.run(command, args, cwd);
     };
     await assert.rejects(install({ ...options, run }), /killed/);
+    await mac.ended; // B-147: still ending, the old server can answer for the one that start() has only just begun
     rmSync(base, { recursive: true });
     renameSync(disk, base);
     seen.push(/versions\/2+\//.test(plist()) ? 'new' : 'old');
