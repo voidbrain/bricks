@@ -4,12 +4,13 @@
   "parent": "F-057",
   "title": "bx-usage-meter: a bar or ring against its limit, a state word and a sparkline",
   "goal": "One compact tile per host metric (CPU, GPU, memory, disk) for NERV's host usage panel",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-usage-meter: label, value, limit and unit; appearance bar (bx-meter) or ring (bx-ring-meter); high and full thresholds (defaults 75 % and 90 % of the limit) give the state ok, high or full, said in words the host can translate and shown with the existing ok, warn and danger tone tokens, never colour alone; an optional detail line (e.g. 'swap 1.2 GB', 'pressure: warn'); an optional bx-sparkline of the recent samples; an unknown value (null) shows 'not available' with an empty meter",
     "Unit and browser tests (state at each threshold, unknown value, ring and bar), axe clean in every theme, a catalogue demo with CPU, GPU, memory and disk examples; released together with F-057-T01",
     "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: a release: the meter is only in changelog/unreleased, and the step asks for it released. Tests: usage-meter.spec.ts:53-144 and e2e/usage-meter.spec.ts",
-    "2026-12-31, the release has its steps now: F-057-T03 (the owner's yes), F-057-T04 (prepared and tagged), F-057-T05 (approved on GitHub). This step waits for the last one, then an agent reads the version on npm and closes it."
+    "2026-12-31, the release has its steps now: F-057-T03 (the owner's yes), F-057-T04 (prepared and tagged), F-057-T05 (approved on GitHub). This step waits for the last one, then an agent reads the version on npm and closes it.",
+    "2026-12-31, 2026-12-31: released in 0.42.0 with bx-sparkline (npm, run 52992864779). Test: projects/bricks/components/usage-meter.spec.ts and e2e/usage-meter.spec.ts. Closed"
   ],
   "dependsOn": [
     "F-057-T01",
@@ -37,7 +38,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Reassessed 2026-12-26 after implementation (2 h estimated 2026-12-13): the PR's CI, the next release and the closure remain. Not a measurement. 2026-12-31: nothing to build; it only waits for the release.",
+    "basis": "No actual: read and closed inside a longer session. Reassessed 2026-12-26 after implementation (2 h estimated 2026-12-13): the PR's CI, the next release and the closure remain. Not a measurement. 2026-12-31: nothing to build; it only waits for the release.",
     "reviewed": "2026-12-31",
     "agentHours": 0
   },

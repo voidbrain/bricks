@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 50 | 96 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 51 | 96 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7656,6 +7656,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-057
+
+**bx-usage-meter: a value against its limit, with a sparkline of the last minutes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: Closed 2026-12-31. bx-sparkline and bx-usage-meter are in 0.42.0 on npm (release run 52992864779, approved by the owner). Test: projects/bricks/components/usage-meter.spec.ts, e2e/usage-meter.spec.ts. The release itself: #857, tag v0.42.0 on dd650cb3.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~23:45 (via the coordinator): 'can we show cpu, gpu, memory and disk usage in nerv?'. Bricks first: 𖣂 NERV's host usage panel (NERV:F-215) needs one compact usage meter per metric. Bricks already has bx-meter (bar, threshold mark, tones ok, warn, danger, info, accent), bx-ring-meter (ring, threshold tick) and bx-stat, and bx-line-chart for full charts; there is no sparkline and no part that puts a meter, its limit, a state word and a recent trend together. |
+| **Reproduce** | Search on main 7b73b4b: projects/bricks/components has meter.ts, ring-meter.ts, stat.ts, line-chart.ts and no sparkline; no record or step mentions a sparkline or usage meter. |
+| **Check** | bx-sparkline and bx-usage-meter are in a release: a usage meter shows a value against its limit as a bar (bx-meter) or a ring (bx-ring-meter), the state in words (ok, high, full) and in colour tokens, and a sparkline of the recent samples; axe clean in every theme; catalogue demos; NERV:F-215-T03 can use it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: Closed 2026-12-31. bx-sparkline and bx-usage-meter are in 0.42.0 on npm (release run 52992864779, approved by the owner). Test: projects/bricks/components/usage-meter.spec.ts, e2e/usage-meter.spec.ts. The release itself: #857, tag v0.42.0 on dd650cb3. 2026-12-13 (bricks#323): opened from NERV:F-215 (host usage panel); first step F-057-T01 (bx-sparkline), then F-057-T02 (bx-usage-meter). Extends bx-meter and bx-ring-meter instead of a new meter. <a id="decision-release"></a>2026-12-31, F-057-T03, a question for the owner: may Bricks 0.42.0 go out? The last release is 0.41.0 of 2026-12-23. Since then 98 notes of changes wait in `changelog/unreleased`: mostly the River, windows, terminals, touch and the keyboard, and new parts such as the usage meter. - **Yes (recommended).** An agent prepares and tags it (F-057-T04). You then approve the publishing once on GitHub (F-057-T05). Two changes break something, both in the River: the labels `pastOpen` and `pastClose`, and the "+ N more" fold of a stacked band. The notes say how to move. - **Not yet.** Say what must be in it first. NERV and Blueprints go on with builds between releases; the other projects stay on 0.41.0. Reply in chat: `bricks approved`, or `F-057-T03: not yet, <what is missing>`.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
