@@ -1,2 +1,0 @@
-### Added
-- `bx-work-graph` Tree groups (F-017-T35, for 𖣂 NERV:F-235-T01): a node's `group` puts it under a group row with its name and step count; with `movable` the row's buttons move the whole group (`groupMove`). `rowDrag` gives each open Tree row a handle that carries it before another step or onto a group, by pointer or by keyboard (Space, arrows, Space, Escape), and emits `rowMove` (`id`, `group`, `before`); the host reorders. New words in `labels`. Without `group` and `rowDrag` the Tree is as before: nothing breaks.

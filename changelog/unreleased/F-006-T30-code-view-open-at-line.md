@@ -1,2 +1,0 @@
-### Added
-- `bx-code-view` `line`, `column` and `labels` (`CodeViewLabels`; F-006-T30): open a file or the new side of a diff (side by side and inline) with that line centered in view and marked with `--bx-code-cursor`, announced to screen readers in the host's words (English by default) without taking keyboard focus. A line past the end shows the last one, zero, a negative or a fraction is ignored, a new value moves there, and the same value given again keeps the reader's scroll. A text that comes after its line, or another file at the same line, is gone to as well.
