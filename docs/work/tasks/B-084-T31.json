@@ -8,7 +8,8 @@
   "acceptance": [
     "Measured 2026-12-31: with every theme on the page the test took 79 to 110 s of its 120 s in eight green runs, and ran out of it in the 0.42.0 release run (52992864779)",
     "Every theme is still checked at 320, 390 and 1440 px, one theme a page; each test stays under 60 s on CI",
-    "2026-12-31, Implemented: one test per theme, about 1.6 s each on the Mac; the time on CI is still to be read. The next slowest on the whole page is the accessibility test of the page around the theme sections, 83.5 s of 120"
+    "2026-12-31, Implemented: one test per theme, about 1.6 s each on the Mac; the time on CI is still to be read. The next slowest on the whole page is the accessibility test of the page around the theme sections, 83.5 s of 120",
+    "2026-12-31, Kept repaired by e2e/catalogue.spec.ts (one test per theme) and by tools/test-times.mjs, which lists each test over half its limit"
   ],
   "dependsOn": [],
   "resources": [
