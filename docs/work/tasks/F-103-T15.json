@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-103-T15",
   "parent": "F-103",
-  "title": "Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day",
+  "title": "Bricks takes harness 18.6.0, and its own copy of the lander is merged with the new one",
   "goal": "This project runs harness 18.6.0",
   "status": "implemented",
   "acceptance": [
