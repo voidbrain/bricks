@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 74 h agent + 0.5 h owner across 67 open steps of 23 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 80.5 h agent + 0.5 h owner across 71 open steps of 25 features and 18 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1208,6 +1208,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-111"></a>[✨ F-111](#top)
+
+**A picture with a caption that opens large**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog (Planned).
+
+| | |
+|---|---|
+| **Issue** | Bricks has no part for a photo or drawing in a page with its caption. bx-picture draws an icon, bx-photo-strip takes photos in, bx-image-choice-card is a choice. Blueprints builds figure, img and figcaption by hand in its page and its gallery: 8 of the 9 hand-built parts it has left. |
+| **Reproduce** | Look in the catalogue for a part that shows an image with alt text and a caption, and shows it large on request: there is none. |
+| **Check** | The part is in the catalogue in every theme with axe clean, and Blueprints can replace its three kinds of hand-built part with it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-111-t01"></a>F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog | — | 0 h | 4 h | Planned | library |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-111.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
+
+</details>
+
+---
+
 ### <a id="f-107"></a>[✨ F-107](#top)
 
 **Group and train panels can stand in a dock without their own frame, title and Close**
@@ -1289,6 +1330,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-30 |
 | Verification | Pending |
 | Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### <a id="b-146"></a>[🐞 B-146](#top)
+
+**bx-app-header without links draws an empty navigation**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | [F-110-T01](#f-110-t01) | 🤖 | — | — |
+
+💻 **→** Next: B-146-T01 — Failing test first: no nav in bx-app-header without links (Planned).
+
+| | |
+|---|---|
+| **Issue** | The template of bx-app-header draws nav and ul whatever links holds. With an empty list a screen reader meets a navigation called Main navigation with nothing in it. Found on 2026-12-31 by reading projects/bricks/components/app-header.ts, not in a running app. |
+| **Reproduce** | Give bx-app-header an empty list of links: nav.bx-app-header-nav with an empty ul is in the page. |
+| **Check** | Without links there is no nav; with one link it is as before. Failing test first in projects/bricks/components/app-header.spec.ts. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Failing test first: no nav in bx-app-header without links | — | 0 h | 0.5 h | Planned | — | [F-110-T01](#f-110-t01) | library |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-146.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 
@@ -1989,6 +2071,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-110"></a>[✨ F-110](#top)
+
+**bx-app-header has a place for the page's title**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [B-146-T01](#b-146-t01) | — | ⏳ | — | — |
+
+💻 **→** Next: F-110-T01 — A place for the page's title in bx-app-header, shown with bx-language-switch (Planned).
+
+| | |
+|---|---|
+| **Issue** | bx-app-header holds a brand link, a status, links and the host's controls. An app without a menu, whose header says the name of the page shown and lets the reader choose the language, has no place for that name, so it builds a header of its own (FPVBuddy:F-117-T23). The language switch is there already: bx-language-switch can stand among the controls after the links, but no example shows it. |
+| **Reproduce** | Build a header with the page's title and a language switch from bx-app-header: the title fits only in the brand link or in the place for a status. |
+| **Check** | The title has a place of its own in the header, the catalogue shows it together with bx-language-switch, and FPVBuddy can drop its own header element. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-110-t01"></a>F-110-T01 — A place for the page's title in bx-app-header, shown with bx-language-switch | — | 0 h | 2 h | Planned | [B-146-T01](#b-146-t01) | — | library |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-110.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
+
+</details>
+
+---
+
 ### <a id="f-056"></a>[✨ F-056](#top)
 
 **Editor parts: a floating panel, a drawing tool palette and a theme switch**
@@ -2069,7 +2192,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-103-t12"></a>F-103-T12 — Harness 18.2.0 and 18.3.0: written instructions are counted, the lander can ask first, the switches have their own job | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | 🤖 | [PR #843](https://github.com/voidbrain/bricks/pull/843) built |
 | 🟢 Small | <a id="f-103-t13"></a>F-103-T13 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | 🤖 | [PR #845](https://github.com/voidbrain/bricks/pull/845) built; [PR #846](https://github.com/voidbrain/bricks/pull/846) correction |
 | 🟡 Medium | <a id="f-103-t14"></a>F-103-T14 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | 🤖 | — |
-| 🔴 Large | **Total** | — | 0 h (0 of 14 steps recorded) | 7.25 h | 10 of 14 completed | | | |
+| 🟢 Small | <a id="f-103-t15"></a>F-103-T15 — Bricks takes harness 18.6.0, and its own copy of the lander is merged with the new one | — | 0 h | 0 h | Implemented; verification pending | maintenance | 🤖 | [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 15 steps recorded) | 7.25 h | 10 of 15 completed | | | |
 
 <details><summary>Done steps (10)</summary>
 
@@ -2091,16 +2215,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-103.md)
+[Full notes & evidence](work/records/F-103.md) · [Notes](work/notes/F-103/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work, closed · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T05: [PR #784](https://github.com/voidbrain/bricks/pull/784) built; [PR #786](https://github.com/voidbrain/bricks/pull/786) the queue's records joined; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T07: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T08: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #835](https://github.com/voidbrain/bricks/pull/835) the owner's answers of 2026-12-30 · F-103-T09: [PR #783](https://github.com/voidbrain/bricks/pull/783) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T10: [PR #785](https://github.com/voidbrain/bricks/pull/785) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T11: [PR #812](https://github.com/voidbrain/bricks/pull/812) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T12: [PR #843](https://github.com/voidbrain/bricks/pull/843) built · F-103-T13: [PR #845](https://github.com/voidbrain/bricks/pull/845) built; [PR #846](https://github.com/voidbrain/bricks/pull/846) correction. — |
+| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work, closed · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T05: [PR #784](https://github.com/voidbrain/bricks/pull/784) built; [PR #786](https://github.com/voidbrain/bricks/pull/786) the queue's records joined; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T07: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T08: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #835](https://github.com/voidbrain/bricks/pull/835) the owner's answers of 2026-12-30 · F-103-T09: [PR #783](https://github.com/voidbrain/bricks/pull/783) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T10: [PR #785](https://github.com/voidbrain/bricks/pull/785) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T11: [PR #812](https://github.com/voidbrain/bricks/pull/812) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T12: [PR #843](https://github.com/voidbrain/bricks/pull/843) built · F-103-T13: [PR #845](https://github.com/voidbrain/bricks/pull/845) built; [PR #846](https://github.com/voidbrain/bricks/pull/846) correction · F-103-T15: [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
 | Verification | Pending |
-| Reviewed | 2026-12-28 |
+| Reviewed | 2026-12-31 |
 
 </details>
 
