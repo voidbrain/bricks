@@ -38,7 +38,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 852,
+      "note": "opened"
+    }
+  ],
   "areas": [
     "library"
   ]
