@@ -72,7 +72,7 @@ async function scratch(t) {
     if (args[0] === 'bootout') {
       const { child, lateMs } = mac;
       if (child) mac.ended = new Promise((done) => child.once('exit', done));
-      if (lateMs) setTimeout(() => child?.kill(), lateMs);
+      if (lateMs) globalThis.setTimeout(() => child?.kill(), lateMs);
       else child?.kill();
       mac.child = undefined;
       return { status: 0, stdout: '' };
