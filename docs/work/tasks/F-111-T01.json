@@ -4,13 +4,14 @@
   "parent": "F-111",
   "title": "A picture part with alt text, caption and a large view, built on bx-dialog",
   "goal": "A picture part with alt text, caption and a large view, built on bx-dialog",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The part shows an image with the alt text the host must give, and a caption that belongs to it (figure and figcaption). Unit test committed failing first",
     "A press, or Enter, opens the picture large with its caption, in bx-dialog; Escape closes it and the focus goes back to the picture. A host can leave the large view out",
     "A row or grid of them works as a gallery, so that Blueprints needs no gallery of its own; whether the large view then goes to the next picture is decided in the design first",
     "An address of an image goes through the same check as in the other parts (B-140); a picture that does not load shows its alt text",
-    "In the catalogue in every theme, axe clean, usable at 320 px; style guide and changelog"
+    "In the catalogue in every theme, axe clean, usable at 320 px; style guide and changelog",
+    "2026-12-31, implemented, failing test first (figure.spec.ts): bx-figure and bx-figure-group with one large view; the design keeps previous and next of Blueprints' gallery when there is more than one picture. Two parts, because the large view of several belongs to what holds them. Pictures of the catalogue: docs/design/F-111-T01/"
   ],
   "dependsOn": [],
   "resources": [
@@ -23,6 +24,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 852,
+      "train": 864,
+      "commit": "4ee6275c3a0f0754763492e68ae12372e5728a9e"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -31,13 +41,18 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 4
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 852,
+      "note": "opened"
+    }
+  ],
   "areas": [
     "library"
   ]

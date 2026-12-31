@@ -30,6 +30,7 @@ import { CatFileDropSection } from './sections/file-drop';
 import { CatFileButtonSection } from './sections/file-button';
 import { CatWiringBoardSection } from './sections/wiring-board';
 import { CatPhotoStripSection } from './sections/photo-strip';
+import { CatFigureSection } from './sections/figure';
 import { CatEditableTableSection } from './sections/editable-table';
 import { CatMarkdownEditorSection } from './sections/markdown-editor';
 import { CatDateTimeAndCheckboxSection } from './sections/date-time-and-checkbox';
@@ -132,6 +133,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatFileButtonSection,
     CatWiringBoardSection,
     CatPhotoStripSection,
+    CatFigureSection,
     CatEditableTableSection,
     CatMarkdownEditorSection,
     CatDateTimeAndCheckboxSection,
@@ -318,6 +320,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (when drawn('photo-strip')) {
         <cat-photo-strip-section />
+      }
+      @defer (when drawn('figure')) {
+        <cat-figure-section />
       }
       @defer (when drawn('editable-table')) {
         <cat-editable-table-section />
