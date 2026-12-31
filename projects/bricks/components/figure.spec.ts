@@ -3,10 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { BxFigure, BxFigureGroup, type FigureLabels, type FigureSize } from './figure';
 
-// jsdom has no showModal and close on <dialog>; the browser suite checks the real ones.
+// jsdom has no showModal, show and close on <dialog>; the browser suite checks the real ones. The specs share one
+// jsdom, and the first that gives them gives them to all: all three, as in dialog.spec.ts.
 const proto = HTMLDialogElement.prototype;
 if (typeof proto.showModal !== 'function') {
   proto.showModal = function (this: HTMLDialogElement): void {
+    this.setAttribute('open', '');
+  };
+  proto.show = function (this: HTMLDialogElement): void {
     this.setAttribute('open', '');
   };
   proto.close = function (this: HTMLDialogElement): void {
@@ -19,6 +23,9 @@ if (typeof proto.showModal !== 'function') {
 // Nor does jsdom write an image's loading to its attribute, as browsers do.
 if (!('loading' in HTMLImageElement.prototype)) {
   Object.defineProperty(HTMLImageElement.prototype, 'loading', {
+    get(this: HTMLImageElement) {
+      return this.getAttribute('loading') ?? 'eager';
+    },
     set(this: HTMLImageElement, value: string) {
       this.setAttribute('loading', value);
     },
