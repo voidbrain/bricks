@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 77 h agent + 0.5 h owner across 63 open steps of 24 features and 15 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 77.75 h agent + 0.65 h owner across 66 open steps of 24 features and 15 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -676,13 +676,65 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-057"></a>[✨ F-057](#top)
+
+**bx-usage-meter: a value against its limit, with a sparkline of the last minutes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.15 h owner | — | [F-094-T09](#f-094-t09) | 🤖 | ⏳ 🧑‍🔧 | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/F-057.md#decision-release) F-057-T03 — Owner: one answer, 5 minutes: may Bricks 0.42.0 go out? (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~23:45 (via the coordinator): 'can we show cpu, gpu, memory and disk usage in nerv?'. Bricks first: 𖣂 NERV's host usage panel (NERV:F-215) needs one compact usage meter per metric. Bricks already has bx-meter (bar, threshold mark, tones ok, warn, danger, info, accent), bx-ring-meter (ring, threshold tick) and bx-stat, and bx-line-chart for full charts; there is no sparkline and no part that puts a meter, its limit, a state word and a recent trend together. |
+| **Reproduce** | Search on main 7b73b4b: projects/bricks/components has meter.ts, ring-meter.ts, stat.ts, line-chart.ts and no sparkline; no record or step mentions a sparkline or usage meter. |
+| **Check** | bx-sparkline and bx-usage-meter are in a release: a usage meter shows a value against its limit as a bar (bx-meter) or a ring (bx-ring-meter), the state in words (ok, high, full) and in colour tokens, and a sparkline of the recent samples; axe clean in every theme; catalogue demos; NERV:F-215-T03 can use it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-057-t03"></a>F-057-T03 — Owner: one answer, 5 minutes: may Bricks 0.42.0 go out? | — | 0 h | 0 h agent + 0.1 h owner | Planned | — | [F-057-T04](#f-057-t04) | library | [🤔](work/records/F-057.md#decision-release) | [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded |
+| 🟢 Small | <a id="f-057-t04"></a>F-057-T04 — Bricks 0.42.0 is prepared, landed and tagged | — | 0 h | 1 h | Planned | [F-057-T03](#f-057-t03) | [F-057-T05](#f-057-t05) | library | ⏳ 🤖 | [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded |
+| 🟢 Small | <a id="f-057-t05"></a>F-057-T05 — Owner: approve the publishing of Bricks 0.42.0 on GitHub, 3 minutes | — | 0 h | 0 h agent + 0.05 h owner | Planned | [F-057-T04](#f-057-t04) | [F-057-T02](#f-057-t02), [F-094-T09](#f-094-t09) | library | ⏳ 🧑‍🔧 | [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded |
+| 🟢 Small | <a id="f-057-t02"></a>F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline | — | 0 h | 0 h | Implemented; verification pending | [F-057-T05](#f-057-t05) | — | library | 🤖 | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release |
+| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 1 h agent + 0.15 h owner | 1 of 5 completed | | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-057-t01"></a>F-057-T01 — bx-sparkline: a small trend line of recent samples, no axes | — | 0 h | Completed | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-057.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-057-T01: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-057-T02: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release · F-057-T03: [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded · F-057-T04: [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded · F-057-T05: [PR #855](https://github.com/voidbrain/bricks/pull/855) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
 ### <a id="f-094"></a>[✨ F-094](#top)
 
 **Seven gaps for OpenBando: button colours, own pictures, compact fields, segmented control, range, file button, menu parts**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | [F-057-T05](#f-057-t05) | — | ⏳ | — | — |
 
 💻 **→** Next: F-094-T09 — The release that carries F-094 is named here and on OpenBando's page (Planned).
 
@@ -694,10 +746,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-094-t09"></a>F-094-T09 — The release that carries F-094 is named here and on OpenBando's page | — | 0 h | 0.25 h | Planned | library | [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work |
-| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0.25 h | 8 of 9 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-094-t09"></a>F-094-T09 — The release that carries F-094 is named here and on OpenBando's page | — | 0 h | 0.25 h | Planned | [F-057-T05](#f-057-t05) | — | library | [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release |
+| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0.25 h | 8 of 9 completed | | | | |
 
 <details><summary>Done steps (8)</summary>
 
@@ -721,7 +773,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #753](https://github.com/voidbrain/bricks/pull/753) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #754](https://github.com/voidbrain/bricks/pull/754) opened by NERV from coding/f-094-t04-7add77be; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented · F-094-T08: [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T09: [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work. — |
+| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #753](https://github.com/voidbrain/bricks/pull/753) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #754](https://github.com/voidbrain/bricks/pull/754) opened by NERV from coding/f-094-t04-7add77be; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented · F-094-T08: [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T09: [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1617,55 +1669,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-057"></a>[✨ F-057](#top)
-
-**bx-usage-meter: a value against its limit, with a sparkline of the last minutes**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-13 ~23:45 (via the coordinator): 'can we show cpu, gpu, memory and disk usage in nerv?'. Bricks first: 𖣂 NERV's host usage panel (NERV:F-215) needs one compact usage meter per metric. Bricks already has bx-meter (bar, threshold mark, tones ok, warn, danger, info, accent), bx-ring-meter (ring, threshold tick) and bx-stat, and bx-line-chart for full charts; there is no sparkline and no part that puts a meter, its limit, a state word and a recent trend together. |
-| **Reproduce** | Search on main 7b73b4b: projects/bricks/components has meter.ts, ring-meter.ts, stat.ts, line-chart.ts and no sparkline; no record or step mentions a sparkline or usage meter. |
-| **Check** | bx-sparkline and bx-usage-meter are in a release: a usage meter shows a value against its limit as a bar (bx-meter) or a ring (bx-ring-meter), the state in words (ok, high, full) and in colour tokens, and a sparkline of the recent samples; axe clean in every theme; catalogue demos; NERV:F-215-T03 can use it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-057-t02"></a>F-057-T02 — bx-usage-meter: a bar or ring against its limit, a state word and a sparkline | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-057-t01"></a>F-057-T01 — bx-sparkline: a small trend line of recent samples, no axes | — | 0 h | Completed | [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-057.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-057-T01: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #416](https://github.com/voidbrain/bricks/pull/416) implementation; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · F-057-T02: [PR #323](https://github.com/voidbrain/bricks/pull/323) recorded; [PR #755](https://github.com/voidbrain/bricks/pull/755) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Grover adoption: what bricks ships for Grover**
@@ -2025,7 +2028,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-103-t06"></a>F-103-T06 — Try Angular Aria on one part | — | 0 h | 4 h | Planned | maintenance | 🤖 | — |
 | 🟡 Medium | <a id="f-103-t14"></a>F-103-T14 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | 🤖 | — |
-| 🟢 Small | <a id="f-103-t15"></a>F-103-T15 — Bricks takes harness 18.6.0, and its own copy of the lander is merged with the new one | — | 0 h | 0 h | Implemented; verification pending | maintenance | 🤖 | [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded |
+| 🟢 Small | <a id="f-103-t15"></a>F-103-T15 — Bricks takes harness 18.6.0, and its own copy of the lander is merged with the new one | — | 0 h | 0 h | Implemented; verification pending | maintenance | 🤖 | [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded; [PR #855](https://github.com/voidbrain/bricks/pull/855) the weekly run is still to be started |
 | 🔴 Large | **Total** | — | 0 h (0 of 15 steps recorded) | 7 h | 12 of 15 completed | | | |
 
 <details><summary>Done steps (12)</summary>
@@ -2054,7 +2057,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work, closed · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T05: [PR #784](https://github.com/voidbrain/bricks/pull/784) built; [PR #786](https://github.com/voidbrain/bricks/pull/786) the queue's records joined; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T07: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T08: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #835](https://github.com/voidbrain/bricks/pull/835) the owner's answers of 2026-12-30 · F-103-T09: [PR #783](https://github.com/voidbrain/bricks/pull/783) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T10: [PR #785](https://github.com/voidbrain/bricks/pull/785) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T11: [PR #812](https://github.com/voidbrain/bricks/pull/812) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T12: [PR #843](https://github.com/voidbrain/bricks/pull/843) built; [PR #853](https://github.com/voidbrain/bricks/pull/853) read on main · F-103-T13: [PR #845](https://github.com/voidbrain/bricks/pull/845) built; [PR #846](https://github.com/voidbrain/bricks/pull/846) correction; [PR #853](https://github.com/voidbrain/bricks/pull/853) read on main · F-103-T15: [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded. — |
+| PR / evidence | Steps: F-103-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #749](https://github.com/voidbrain/bricks/pull/749) implemented; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T02: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work, closed · F-103-T03: [PR #772](https://github.com/voidbrain/bricks/pull/772) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T04: [PR #772](https://github.com/voidbrain/bricks/pull/772) step planned; [PR #780](https://github.com/voidbrain/bricks/pull/780) opened by NERV from coding/f-103-t04-b014cc4f; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T05: [PR #784](https://github.com/voidbrain/bricks/pull/784) built; [PR #786](https://github.com/voidbrain/bricks/pull/786) the queue's records joined; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T07: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T08: [PR #781](https://github.com/voidbrain/bricks/pull/781) opened by NERV from coding/f-103-t07-b1da6fc7; [PR #835](https://github.com/voidbrain/bricks/pull/835) the owner's answers of 2026-12-30 · F-103-T09: [PR #783](https://github.com/voidbrain/bricks/pull/783) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T10: [PR #785](https://github.com/voidbrain/bricks/pull/785) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T11: [PR #812](https://github.com/voidbrain/bricks/pull/812) built; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-103-T12: [PR #843](https://github.com/voidbrain/bricks/pull/843) built; [PR #853](https://github.com/voidbrain/bricks/pull/853) read on main · F-103-T13: [PR #845](https://github.com/voidbrain/bricks/pull/845) built; [PR #846](https://github.com/voidbrain/bricks/pull/846) correction; [PR #853](https://github.com/voidbrain/bricks/pull/853) read on main · F-103-T15: [PR #851](https://github.com/voidbrain/bricks/pull/851) recorded; [PR #855](https://github.com/voidbrain/bricks/pull/855) the weekly run is still to be started. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
