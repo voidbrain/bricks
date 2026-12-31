@@ -1,2 +1,0 @@
-### Added
-- `bx-code-view` `selectionChange` and `selectionBar` (`CodeSelection`; F-096-T01): the selected lines, whole, with their first and last number and, in a diff, a new or a deleted file, the side; null when none are selected any more. A template of the page stands beside them, inside the view and never over them; Tab goes from the code to it and Escape back. On a phone a tap on a line number selects the line, and one on another number extends to it. `labels.selectedLines` names the bar.

@@ -1,2 +1,0 @@
-### Added
-- `bx-terminal` (F-037-T04, for 𖣂 NERV:B-647-T06): with `links` (off by default) full paths, `~/` paths, `file:` and web addresses and the links a program names itself are underlined under the pointer; Cmd (Ctrl elsewhere) and a press emits `linkOpened` and keeps that press from the program. A path that the program broke over several rows comes with each reading in `targets`, the longest first. `linksShown()` gives the ones on the screen, for a list by keyboard or on a phone; `linkHint` is the tooltip's second line. Nothing is opened by Bricks: the host decides.

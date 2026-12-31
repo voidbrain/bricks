@@ -1,3 +1,0 @@
-### Added
-- `bx-git-graph` `menu`, `menuRequest` and `focus()` (F-006-T31, for 𖣂 NERV:F-174-T34): with `menu` on, a right click, Shift+F10, the menu key and a long touch press select the commit and emit `menuRequest` (`GitGraphMenuRequest`: the hash, the chip it was asked on or null, and x and y for a `bx-menu` `point`); the page calls `focus()` when its menu closes. Off by default, so the browser's own menu shows as before.
-- `bx-git-graph` `[(marked)]`: one commit marked as the first side of a comparison, drawn with a `⇄`, an accent line and the hidden word `labels.marked` ("compare from"), kept while the selection moves or the row is scrolled away. `GitGraphLabels` gains `marked`; nothing breaks for a host that passes `labels` partially.

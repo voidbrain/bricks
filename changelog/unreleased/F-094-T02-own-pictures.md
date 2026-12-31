@@ -1,2 +1,0 @@
-### Added
-- `bx-tool-palette`, `bx-icon-button` and `bx-listbox` (F-094-T02, for 🏚️ OpenBando F-060-T03 and F-060-T04): a tool, a button or an option takes a `picture` (a template holding an inline SVG) in place of an icon name, in the text colour and the icon size, hidden from screen readers. `bx-icon-button`'s `icon` is now optional. `bx-select` cannot show a picture (a native option draws no markup in every browser): use `bx-listbox`. Without the new input nothing changes.
