@@ -252,7 +252,7 @@ describe('BxFigure (F-111-T01)', () => {
     ['its pattern becomes narrower', (host) => host.pattern.set(/^\/other\//)],
     ['the host leaves the large view out', (host) => host.enlarge.set(false)],
   ])('closes the large view when %s, and asks for nothing', async (_, change) => {
-    const { el, host, fixture, press, dialog } = await setup(OneHost);
+    const { host, fixture, press, dialog } = await setup(OneHost);
     await press('Open larger: A lantern from the front');
     const asked: (string | null)[] = [];
     const watch = new MutationObserver((all) =>
