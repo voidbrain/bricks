@@ -4,13 +4,17 @@
   "parent": "B-092",
   "title": "The editor's inner copy of the library is replaced by the fixed version before every build",
   "goal": "What the pages load is the fixed version, without waiting for the editor to bring it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A script puts the project's own version in the place of the copy inside the editor; build, start, test and coverage run it first, and it stops when either file has another form",
     "The build is refused when a built file carries another version, or when none can be seen; tools/editor-library.test.mjs shows each case",
     "The script is in the package (tools/editor-library.mjs), so that a project that shows the editor uses it instead of a copy",
     "The override alone was refused on 2026-12-22 because the old code would still run: here the build itself is read",
-    "It goes when a monaco-editor release brings 3.5.0 or newer by itself"
+    "It goes when a monaco-editor release brings 3.5.0 or newer by itself",
+    "2026-12-31, read on main by a reader who did not build it, closed: #773 is merged. tools/editor-library.test.mjs run here, 4 of 4: the copy is replaced, a copy of another form stops the build, a build with the old version, both or none is refused, and every command that loads the editor replaces it first. The build made here ends with \"The build carries only DOMPurify 3.5.1\", and the script is in the built package (dist/bricks/tools/editor-library.mjs).",
+    "Proof seen: 2026-12-31, a catalogue built from main on the Mac holds DOMPurify 3.5.1 alone, read out of the built files by the script; GitHub shows no open alert for it",
+    "Looked for elsewhere: the lock files of 13 projects for monaco-editor; 1 other found, NERV, whose build and dev commands run the same script from the package",
+    "Kept away by: the check in npm run build (editor-library.mjs --check) and tools/editor-library.test.mjs, which CI runs"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,9 +33,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-29.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "category": "code",
@@ -39,6 +43,10 @@
     {
       "pr": 773,
       "note": "built"
+    },
+    {
+      "pr": 853,
+      "note": "read on main"
     }
   ],
   "areas": [

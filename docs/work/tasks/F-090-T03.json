@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: each wire in its own lane, and a wire picked and named in words, also read-only",
   "goal": "One wire among forty can be followed and named",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Tests committed failing first. Wires that run side by side keep their own lane, at least 5 px apart at 390 px, and do not run through a part's box or over a pad label; the same board always gives the same lanes. Reuse the routes of the sketch board where they fit",
     "A wire is picked by pointer, finger or keyboard, also on a read-only board: the picked one stands out, the others fade, and its two pads, parts and kind are said in words above the board, under the legend, as in the approved picture; picking it again or Escape lets go",
@@ -14,7 +14,8 @@
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: The side-by-side pictures (light and dark, 390 and 1440), to be named in the PR, are not named or saved anywhere.",
     "2026-12-27, read on main by a reader who did not build it, kept implemented. The pictures are now compared and saved: docs/design/F-090-T03/side-by-side-1440-2026-12-27.png, side-by-side-1440-dark-2026-12-27.png and side-by-side-390-picked-2026-12-27.png (approved left, built right in the blueprint theme): same parts, lanes, legend and words. A dark 390 px picture was not approved, so there is nothing to compare it with. Left, a check that fails: e2e/wiring-drawing.spec.ts, \"zoomed in, the view follows the wire, part or pad the keyboard is on\" failed in 6 of 10 runs on a busy Mac (load about 35): the first wire reached with Tab stays out of view (\"Receiver 5V to Flight controller 5V: plus is out of view\"). Repeat: npm run build, then npx playwright test wiring-drawing.spec.ts -g F-090-T03 --workers=1 --repeat-each=3. Whether the board or the test is at fault is not known.",
-    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: why \"zoomed in, the view follows the wire\" (e2e/wiring-drawing.spec.ts) failed 6 of 10 times on a busy Mac on 2026-12-27; it is green in every main run since, so the board or the test may still be at fault"
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: why \"zoomed in, the view follows the wire\" (e2e/wiring-drawing.spec.ts) failed 6 of 10 times on a busy Mac on 2026-12-27; it is green in every main run since, so the board or the test may still be at fault",
+    "2026-12-31, read on main by a reader who did not build it, back to planned. Missing: a view that follows the wire each time. Run here on a build of main, e2e/wiring-drawing.spec.ts \"zoomed in, the view follows the wire, part or pad the keyboard is on\" failed in 1 of 5 runs, with one worker and a load of about 6: \"Video sender GND to Flight controller GND: ground is out of view\". So it is not only a busy Mac (6 of 10 on 2026-12-27). To do: find whether the board or the test is at fault, and repair it with a test that fails each time. The rest of the acceptance holds."
   ],
   "dependsOn": [
     "F-090-T02"
@@ -45,8 +46,8 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Read 2026-12-31: 0.5 h for what is missing.",
+    "reviewed": "2026-12-31",
     "agentHours": 0.5
   },
   "category": "code",
@@ -65,6 +66,10 @@
     },
     {
       "pr": 828,
+      "note": "read on main"
+    },
+    {
+      "pr": 853,
       "note": "read on main"
     }
   ],

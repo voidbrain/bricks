@@ -4,10 +4,14 @@
   "parent": "B-125",
   "title": "The test run removes the temporary folders it makes",
   "goal": "The test run removes the temporary folders it makes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once.",
-    "2026-12-28, implemented: failing test first (tools/test-tmp.test.mjs), then `npm run test:tools` gives each test file's process its own temporary folder and removes it at exit (tools/test-tmp.mjs). 0 h remain. Nothing is left to check."
+    "2026-12-28, implemented: failing test first (tools/test-tmp.test.mjs), then `npm run test:tools` gives each test file's process its own temporary folder and removes it at exit (tools/test-tmp.mjs). 0 h remain. Nothing is left to check.",
+    "2026-12-31, read on main by a reader who did not build it, closed: #760 is merged. tools/test-tmp.test.mjs run here: the temporary folder is as it was after a run, also when a test fails; npm run test:tools loads tools/test-tmp.mjs, and CI runs it (main run 52934679778).",
+    "Proof seen: 2026-12-31, on the Mac: a run with a test that fails on purpose left no folder in the temporary folder",
+    "Looked for elsewhere: the tests of 13 projects that make a temporary folder; found 15 files in NERV, 4 in Coordinator, 2 in Blueprints, 2 in the Harness and 1 in Gauntlet with no removal of their own; the first four run their tests in a folder that goes away, Gauntlet does not (test/mesh-appearance.test.ts)",
+    "Kept away by: the check tools/test-tmp.test.mjs, which fails when a folder is left"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,9 +40,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
@@ -52,6 +56,10 @@
     {
       "pr": 760,
       "note": "opened by NERV from coding/b-125-t01-2e3e4386"
+    },
+    {
+      "pr": 853,
+      "note": "read on main"
     }
   ],
   "areas": [

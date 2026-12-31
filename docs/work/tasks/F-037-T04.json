@@ -4,14 +4,15 @@
   "parent": "F-037",
   "title": "bx-terminal finds the paths and web addresses in its output, and says which one is pressed",
   "goal": "A document named in a terminal is one press away",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-29, in NERV: \"links still not working here\"; 2026-12-30: \"still cant open links from here\" (NERV:B-647-T06)",
     "With `links`, a full path, one from ~/, a file: address, a web address and a link the program names itself (OSC 8) are underlined under the pointer; Cmd (Ctrl elsewhere) and a press gives one to linkOpened and nothing of that press to a program that took the mouse; a press without the key stays the program's",
     "The marks of a sentence are left out, a line number is read apart; an address over several rows is one, wrapped by the emulator or broken by the program itself; where a path may end in more than one place each reading is given, the longest first, and the host takes the first that is there",
     "linksShown() gives those on the screen, for a list that opens them by keyboard and on a phone. Nothing is opened in here",
     "Specs and a browser test committed failing first; the catalogue shows it; a changelog fragment",
-    "2026-12-30, implemented: projects/bricks/terminal/terminal-links.ts (reading the rows) and BxTerminal (`links`, `linkHint`, `linkOpened`, `linksShown()`). The rows of the broken-address specs are those of a recording of Claude Code 2.1.358 on its own full screen, 80 columns, with invented text. Limits: a path with spaces is found whole only in quotes or with the spaces escaped; a path of one part (/tmp) is left alone, since /help looks the same; while a host draws the terminal scaled down, the pointer is not exact. Left: CI, a read by someone who did not build it, the owner's try in NERV"
+    "2026-12-30, implemented: projects/bricks/terminal/terminal-links.ts (reading the rows) and BxTerminal (`links`, `linkHint`, `linkOpened`, `linksShown()`). The rows of the broken-address specs are those of a recording of Claude Code 2.1.358 on its own full screen, 80 columns, with invented text. Limits: a path with spaces is found whole only in quotes or with the spaces escaped; a path of one part (/tmp) is left alone, since /help looks the same; while a host draws the terminal scaled down, the pointer is not exact. Left: CI, a read by someone who did not build it, the owner's try in NERV",
+    "2026-12-31, read on main by a reader who did not build it, closed: #838 is merged. Read: projects/bricks/terminal/terminal-links.ts and its specs (a sentence, a line number, quotes, wrapped and broken rows, a hostile screen, javascript: refused); e2e/terminal-links.spec.ts run here, 3 of 3; main run 52753721060 is green with every browser job. The owner tried it in NERV on 2026-12-30: \"link works\" (nerv:B-647-T06)."
   ],
   "dependsOn": [],
   "resources": [
@@ -50,10 +51,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -62,6 +63,10 @@
     {
       "pr": 838,
       "note": "implemented"
+    },
+    {
+      "pr": 853,
+      "note": "read on main"
     }
   ],
   "category": "code"
