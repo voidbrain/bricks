@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-111-T02",
+  "parent": "F-111",
+  "title": "The picture part keeps the focus, fits a narrow page and names itself the same way everywhere",
+  "goal": "What the review of the picture part left open is settled in the catalogue",
+  "status": "planned",
+  "acceptance": [
+    "Found by the review of #852: when the enlarged view closes, the focus goes back to the picture that was pressed, in every way it can close",
+    "At 320 px wide the box around a picture is as tall as the picture, with no empty space",
+    "In a group, the label a screen reader hears is the one that is shown",
+    "A failing browser test first for each; looked at in every theme"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
