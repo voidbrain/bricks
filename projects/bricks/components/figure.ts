@@ -54,15 +54,18 @@ const LABELS: FigureLabels = {
     '[attr.role]': "group ? 'listitem' : null",
   },
   template: `
+    <!-- loading comes before src, and as a property: Angular sets [attr.…] after every property. -->
     <figure [attr.role]="caption() ? null : 'presentation'">
       @if (failed()) {
-        <div class="bx-figure-failed" tabindex="-1">
-          @if (alt()) {
+        @if (text()) {
+          <div class="bx-figure-failed" tabindex="-1">
             <span>{{ words().failed }}</span>
-            <span class="bx-figure-alt">{{ alt() }}</span>
-          }
-        </div>
-      } @else if (enlarge()) {
+            @if (alt()) {
+              <span class="bx-figure-alt">{{ alt() }}</span>
+            }
+          </div>
+        }
+      } @else if (opens()) {
         <bx-button
           variant="ghost"
           [block]="size() === 'full'"
@@ -71,9 +74,9 @@ const LABELS: FigureLabels = {
         >
           <span class="bx-figure-frame">
             <img
+              [loading]="size() === 'full' ? 'eager' : 'lazy'"
               [src]="src()"
               [alt]="alt()"
-              [attr.loading]="size() === 'full' ? null : 'lazy'"
               (error)="fail()"
             />
             @if (size() === 'full') {
@@ -83,9 +86,9 @@ const LABELS: FigureLabels = {
         </bx-button>
       } @else {
         <img
+          [loading]="size() === 'full' ? 'eager' : 'lazy'"
           [src]="src()"
           [alt]="alt()"
-          [attr.loading]="size() === 'full' ? null : 'lazy'"
           (error)="fail()"
         />
       }
@@ -181,7 +184,7 @@ export class BxFigure {
   readonly alt = input.required<string>();
   readonly caption = input('');
   readonly size = input<FigureSize>('full');
-  /** A press opens the picture large. */
+  /** A press opens the picture large; a picture with neither alt text nor caption never opens. */
   readonly enlarge = input(true, { transform: booleanAttribute });
   /** The addresses it may ask for; by default paths of the page's own origin, as in the surface contract. */
   readonly imageUrlPattern = input(DEFAULT_IMAGE_URL_PATTERN);
@@ -201,6 +204,9 @@ export class BxFigure {
     () => this.broken() || !imageUrlAllowed(this.src(), this.imageUrlPattern()),
   );
 
+  /** A press opens it large: the host wants that, it is there to see, and it has words to name the button. */
+  readonly opens = computed(() => this.enlarge() && !this.failed() && this.text() !== '');
+
   protected readonly alone: readonly BxFigure[] = [this];
   protected readonly large = signal<BxFigure | null>(null);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -210,9 +216,11 @@ export class BxFigure {
     this.broken.set(true);
   }
 
-  /** Puts the focus on the picture's button, or on what stands in its place. */
-  focus(): void {
-    this.element.querySelector<HTMLElement>('button, .bx-figure-failed')?.focus();
+  /** Puts the focus on the picture's button, or on what stands in its place; false when neither can take it. */
+  focus(): boolean {
+    const target = this.element.querySelector<HTMLElement>('button, .bx-figure-failed');
+    target?.focus();
+    return target !== null && target === target.ownerDocument.activeElement;
   }
 
   protected openLarge(): void {
@@ -232,7 +240,7 @@ export class BxFigure {
   template: `
     <div class="bx-figure-list" role="list" [attr.aria-label]="label() || null"><ng-content /></div>
     @if (large()) {
-      <bx-figure-view [figures]="shown()" [labels]="words()" [(current)]="large" />
+      <bx-figure-view [figures]="figures()" [labels]="words()" [(current)]="large" />
     }
   `,
   styles: `
@@ -252,10 +260,7 @@ export class BxFigureGroup {
   readonly labels = input<Partial<FigureLabels>>({});
 
   protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
-  private readonly figures = contentChildren(BxFigure, { descendants: true });
-  protected readonly shown = computed(() =>
-    this.figures().filter((f) => f.enlarge() && !f.failed()),
-  );
+  protected readonly figures = contentChildren(BxFigure, { descendants: true });
   /** The picture open in the large view. */
   readonly large = signal<BxFigure | null>(null);
 }

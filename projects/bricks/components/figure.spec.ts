@@ -16,6 +16,15 @@ if (typeof proto.showModal !== 'function') {
   };
 }
 
+// Nor does jsdom write an image's loading to its attribute, as browsers do.
+if (!('loading' in HTMLImageElement.prototype)) {
+  Object.defineProperty(HTMLImageElement.prototype, 'loading', {
+    set(this: HTMLImageElement, value: string) {
+      this.setAttribute('loading', value);
+    },
+  });
+}
+
 interface Picture {
   src: string;
   alt: string;

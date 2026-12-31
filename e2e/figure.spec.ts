@@ -34,6 +34,25 @@ test.describe('bx-figure and bx-figure-group (F-111-T01)', () => {
     await expect(opener).toBeFocused();
   });
 
+  test('goes on when the open picture fails, closes after the last, and keeps the focus in the page', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base', 'figure');
+    const demo = page.getByTestId('figure');
+    await demo.getByRole('button').first().click();
+    const large = page.getByRole('dialog').locator('img');
+    for (const alt of [
+      'A lantern from the front, with its flame lit',
+      'The lantern from the side',
+      'The lantern from above',
+    ]) {
+      await expect(large).toHaveAttribute('alt', alt);
+      await large.dispatchEvent('error');
+    }
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(demo.locator('.bx-figure-failed').first()).toBeFocused();
+  });
+
   for (const theme of LAYOUT_THEMES) {
     test(`fits a 320 px screen and is axe clean, closed and large, in ${theme}`, async ({
       page,
