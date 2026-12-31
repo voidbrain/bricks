@@ -4,10 +4,11 @@
   "parent": "F-102",
   "title": "Level bars: a step's level as small bars on the step card, the batch band and the river's pool chips",
   "goal": "Level bars: a step's level as small bars on the step card, the batch band and the river's pool chips",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`bx-level-bars` draws `level` (`BxLevel`: `value`, `max` 3 unless given, `label` in the host's words) as small rising bars, the first `value` filled and the rest outlined in the colour of the text around them, with the words for screen readers and on hover; `silent` leaves the words to the text beside it. `StepCardItem.level` shows it in the full, row, two-line, block and box sizes after the category icon and says it in the card's name (the bar size has no room and leaves it out); `BatchBandItem.level` is a line of its own under the head, bars and words, so the head's room stays as it is, and the zoomed-out band says it in its name; `RiverPoolStep.level` shows it on the pool's chip. Without a level nothing changes. Tokens only, no new one. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change",
-    "2026-12-28, implemented, failing tests first (level-bars.spec.ts, e2e/level-bars.spec.ts: six themes at 1440 and 320 px, axe)"
+    "2026-12-28, implemented, failing tests first (level-bars.spec.ts, e2e/level-bars.spec.ts: six themes at 1440 and 320 px, axe)",
+    "2026-12-31, read on main by a reader who did not build it, closed: #733 is merged. projects/bricks/components/level-bars.spec.ts holds each size of the card, the band open and zoomed out, the pool chip and a card without a level; e2e/level-bars.spec.ts run here in six themes at 1440 and 320 px with axe, green; the style guide entry and the changelog fragment are there. Main run 52879723211 is green with every browser job."
   ],
   "dependsOn": [],
   "resources": [
@@ -40,8 +41,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "category": "code",
@@ -49,6 +50,10 @@
     {
       "pr": 733,
       "note": "recorded"
+    },
+    {
+      "pr": 853,
+      "note": "read on main"
     }
   ],
   "areas": [

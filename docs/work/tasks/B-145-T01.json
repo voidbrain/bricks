@@ -4,11 +4,15 @@
   "parent": "B-145",
   "title": "check:fast runs what CI's checks run",
   "goal": "A change that passes check:fast is not refused by a check CI runs by name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A check that CI runs by name and check:fast leaves out fails, unless the test names the reason. Test: tools/check-fast.test.mjs",
     "An exception that excuses nothing fails too. Test: tools/check-fast.test.mjs",
-    "2026-12-30, implemented: failing test first, then the five checks in check:fast. 0 h remain"
+    "2026-12-30, implemented: failing test first, then the five checks in check:fast. 0 h remain",
+    "2026-12-31, read on main by a reader who did not build it, closed: #832 is merged. tools/check-fast.test.mjs run here: every check that CI runs by name is in check:fast or has its reason in the test, and a reason that excuses nothing fails.",
+    "Proof seen: 2026-12-31, the list of checks in .github/workflows/ci.yml read beside check:fast in package.json: file sizes, conventions, the summary of the archive, integrations and tooling are in both",
+    "Looked for elsewhere: check:fast and the workflows of 13 projects; found the comparison in 8 of them since harness 18.6.0 (check:fast-parts), the other 5 take it with that release",
+    "Kept away by: the check tools/check-fast.test.mjs, run by npm run test:tools in CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,9 +31,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
@@ -42,6 +46,10 @@
     {
       "pr": 832,
       "note": "built"
+    },
+    {
+      "pr": 853,
+      "note": "read on main"
     }
   ]
 }
