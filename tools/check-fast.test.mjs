@@ -10,7 +10,6 @@ const root = join(import.meta.dirname, '..');
 /** Checks of CI that a push cannot wait for, and why. */
 const ONLY_IN_CI = {
   'check:freshness': 'asks other computers and takes 15 seconds; a session starts with it',
-  'check:overlap': 'compares with the other open pull requests',
   'check:pr-record': 'needs the pull request, which is opened after the push',
 };
 
