@@ -32,7 +32,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 861,
+      "note": "one theme a page"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
