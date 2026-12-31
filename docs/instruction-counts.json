@@ -15,11 +15,36 @@
     "README.md": 2
   },
   "effect-reads-first": {},
+  "fixed-wait": {
+    "e2e/catalogue.spec.ts": 27,
+    "e2e/disclosure-second-press.spec.ts": 1,
+    "e2e/dock.spec.ts": 1,
+    "e2e/line-selection.spec.ts": 2,
+    "e2e/message-log.spec.ts": 2,
+    "e2e/river-end.spec.ts": 6,
+    "e2e/river-follows.spec.ts": 1,
+    "e2e/river-opens-alone.spec.ts": 1,
+    "e2e/river-past-scroll.spec.ts": 23,
+    "e2e/river-past.spec.ts": 7,
+    "e2e/river-quiet-queue.spec.ts": 1,
+    "e2e/terminal-typing.spec.ts": 2,
+    "e2e/timeline-scrollbar.spec.ts": 1,
+    "projects/bricks/code-view/code-view.spec.ts": 2,
+    "projects/bricks/components/toast.spec.ts": 1,
+    "projects/bricks/model-viewer/model-viewer.spec.ts": 1,
+    "projects/bricks/terminal/terminal.spec.ts": 1,
+    "tools/app-serve.test.mjs": 2
+  },
   "full-marker": {
     ".github/workflows/ci.yml": 3
   },
   "impact-page": {},
   "length-unit": {},
+  "lost-error": {
+    "projects/bricks/code-view/code-view.ts": 1,
+    "projects/catalogue/src/app/app-ping.ts": 1,
+    "tools/merge-when-green.mjs": 1
+  },
   "mock-named": {},
   "mock-owner-check": {},
   "one-run-per-head": {},
@@ -29,6 +54,18 @@
     "projects/bricks/terminal/terminal-links.spec.ts": 7
   },
   "page-after-code": {},
+  "page-names-exist": {
+    "AGENTS.md": 3,
+    "docs/STYLE-GUIDE.md": 2,
+    "docs/agents/angular-checks.md": 2,
+    "docs/agents/angular.md": 2,
+    "docs/backlog/closure.md": 1,
+    "docs/backlog/documentation.md": 5,
+    "docs/backlog/ordering.md": 2,
+    "docs/backlog/records-json.md": 1,
+    "docs/backlog/step-fields.md": 1
+  },
+  "pages-checked": {},
   "planner-step": {},
   "printed-token": {},
   "record-links": {},
@@ -42,6 +79,9 @@
   },
   "root-service": {
     "projects/catalogue/src/app/catalogue-state.ts": 1
+  },
+  "routes-read": {
+    "projects/catalogue/src/main.ts": 1
   },
   "skill-source": {},
   "step-area": {},
