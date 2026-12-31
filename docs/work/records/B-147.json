@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-147",
+  "kind": "bug",
+  "title": "The installer's test does not wait for the old server to end",
+  "priority": "P3",
+  "opened": "2026-12-31",
+  "reviewed": "2026-12-31"
+}
