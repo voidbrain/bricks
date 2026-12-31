@@ -284,6 +284,9 @@ test('an install killed at any point leaves the version before in place, and it 
 // B-147: a busy machine tells the old server late that it must end; until then it still answers on the port.
 test('an install killed at any point: the same when the old server ends late', (t) =>
   killedAtAnyPoint(t, 50));
+// B-147: told to end before it listens, a server still takes the port; launchd lists it until it has ended.
+test('an install killed at any point: the same when a server ends long after it was told', (t) =>
+  killedAtAnyPoint(t, 300));
 
 test('a first install killed before it answers can be made again', async (t) => {
   const { mac, options, get, base } = await scratch(t);
