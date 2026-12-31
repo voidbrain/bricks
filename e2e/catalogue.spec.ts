@@ -3298,8 +3298,9 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  // B-084-T31: one theme a page: with every theme on it one test took 80 to 110 of its 120 s.
-  for (const theme of THEMES)
+  // B-084-T31: one theme a page: with every theme on it one test took 80 to 110 of its 120 s. The variant preview has
+  // its own page. The 320 px checks of a component's test run on its section alone (B-084-T30).
+  for (const theme of [...THEMES, 'variant'])
     test(`the page in ${theme} fits 320, 390 and 1440 px without horizontal scroll @one-theme`, async ({
       page,
     }) => {
@@ -3313,20 +3314,6 @@ test.describe('catalogue', () => {
         expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
       }
     });
-
-  // B-084-T03: the tests above have every theme's section at each width; the variant preview has its own page. The 320 px
-  // checks of a component's test run on its section alone (B-084-T30).
-  test('the variant preview fits a 320 px phone without horizontal scroll @one-theme', async ({
-    page,
-  }) => {
-    await openTheme(page, 'variant');
-    await allDrawn(page); // half drawn, the page is wider or narrower for a moment
-    await page.setViewportSize({ width: 320, height: 800 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
 
   // B-016-T01: emulated encapsulation keeps a component's styles in, not a host's global styles out; NERV's global
   // .panel framed bx-tabs' panel (NERV B-291). Every class inside a Bricks template carries the bx- prefix.
