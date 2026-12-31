@@ -71,10 +71,15 @@ async function scratch(t) {
     if (args[0] === 'print') return { status: mac.child ? 0 : 113, stdout: '' };
     if (args[0] === 'bootout') {
       const { child, lateMs } = mac;
-      if (child) mac.ended = new Promise((done) => child.once('exit', done));
-      if (lateMs) globalThis.setTimeout(() => child?.kill(), lateMs);
-      else child?.kill();
-      mac.child = undefined;
+      const gone = () => {
+        if (mac.child === child) mac.child = undefined;
+      };
+      if (!child || child.exitCode !== null || child.signalCode !== null) gone();
+      else {
+        mac.ended = new Promise((done) => child.once('exit', done)).then(gone);
+        if (lateMs) globalThis.setTimeout(() => child.kill(), lateMs);
+        else child.kill();
+      }
       return { status: 0, stdout: '' };
     }
     const plist = readFileSync(args[2], 'utf8');

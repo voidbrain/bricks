@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "The test that kills an install while the old server ends late passes, and fails without the wait",
-    "2026-12-31, implemented: the killed install waits for the old server's exit. The late test failed alone in CI first (5db4a716, job 163995652352: port used by another program; 156 others passed)"
+    "2026-12-31, implemented: the killed install waits for the old server's exit. The late test failed alone in CI first (5db4a716, job 163995652352: port used by another program; 156 others passed)",
+    "2026-12-31, It came back on main (f28d0c31, job 164057859358): the stand-in listed a server as gone while it still ran, and one told to end before it listens took the port from the next. It now lists a server until it has ended, as launchd does. The new test failed 2 of 3 times before and passed 12 of 12 after, 4 at a time"
   ],
   "dependsOn": [],
   "resources": [
