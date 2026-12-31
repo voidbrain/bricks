@@ -412,11 +412,11 @@ const IMAGE_URL_CHARACTERS = /^(?!.*\s)[!-[\]-~\u00a1-\uffff]+$/;
 const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
 
 /**
- * B-101: the one check of every image address in a surface. Whatever the pattern: no space, backslash or control
+ * B-101: the one check of every image address, in a surface and in `bx-figure` (F-111-T01). Whatever the pattern: no space, backslash or control
  * character, and an address without a scheme stays on the page's own origin. The page's address is not needed for
  * that: a path keeps the origin of any page it is resolved against, and `//host` or `/\host` keeps none.
  */
-function imageUrlAllowed(url: string, pattern: RegExp): boolean {
+export function imageUrlAllowed(url: string, pattern: RegExp): boolean {
   // B-140: a pattern with the g or y flag keeps its place between calls; start each check at the beginning.
   pattern.lastIndex = 0;
   if (!IMAGE_URL_CHARACTERS.test(url) || !pattern.test(url)) return false;
