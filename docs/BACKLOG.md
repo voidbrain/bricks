@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 77.75 h agent + 0.55 h owner across 67 open steps of 24 features and 16 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 75.75 h agent + 0.55 h owner across 68 open steps of 24 features and 16 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1227,9 +1227,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog (Planned).
+💻 **→** Next: F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1239,19 +1239,20 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-111-t01"></a>F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog | — | 0 h | 4 h | Planned | library |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-111-t01"></a>F-111-T01 — A picture part with alt text, caption and a large view, built on bx-dialog | — | 0 h | 0 h | Implemented; verification pending | library | [PR #852](https://github.com/voidbrain/bricks/pull/852) opened |
+| 🟡 Medium | <a id="f-111-t02"></a>F-111-T02 — The picture part keeps the focus, fits a narrow page and names itself the same way everywhere | — | 0 h | 2 h | Planned | library | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-111.md)
+[Full notes & evidence](work/records/F-111.md) · [Notes](work/notes/F-111/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-111-T01: [PR #852](https://github.com/voidbrain/bricks/pull/852) opened. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
