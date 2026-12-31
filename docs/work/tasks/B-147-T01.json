@@ -4,9 +4,10 @@
   "parent": "B-147",
   "title": "The test waits for the old server to end after a killed install",
   "goal": "The test waits for the old server to end after a killed install",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The test that kills an install while the old server ends late passes, and fails without the wait"
+    "The test that kills an install while the old server ends late passes, and fails without the wait",
+    "2026-12-31, implemented: the killed install waits for the old server's exit. The late test failed alone in CI first (5db4a716, job 163995652352: port used by another program; 156 others passed)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
