@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 93 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 94 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7510,6 +7510,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### B-143
+
+**bx-disclosure loses a second press that comes before the redraw**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: PR #759 merged; acceptance confirmed on main in disclosure.ts, e2e/disclosure-second-press.spec.ts and small.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | `bx-disclosure` binds `[open]="open()"` on its native details element and copies the browser's state back on `toggle`. Between that and the next drawing a second press is lost: the drawing sets the fold back to what the first press left. A person needs a very fast double press, and pressing again helps. A page that is busy, or a test that presses twice, meets it more easily. |
+| **Reproduce** | Measured 2026-12-28 in 𖣂 NERV with `@voidbrain/bricks` 0.41.0, in a page that forces the order. The disclosure is open; the summary is pressed, and pressed again inside the first `toggle` event, after the component's own handler and before the drawing. Expected: open again. Seen: closed. Not a fault, but close to it: with both presses in one turn, before any `toggle`, the disclosure stays open, which is right, and the host gets no `openChange`, because nothing changed. |
+| **Check** | After two presses, also with the second inside the first `toggle`, the fold on the page, `open()` and the last `openChange` agree and show the last press. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: PR #759 merged; acceptance confirmed on main in disclosure.ts, e2e/disclosure-second-press.spec.ts and small.spec.ts. 2026-12-31: 2026-12-31: B-143-T01 verified on main and closed. disclosure.ts:75-92 writes the fold only for what the host asks (the effect, known guard) and onToggle copies the browser's state to open(); e2e/disclosure-second-press.spec.ts covers a second press inside the toggle event and in one turn, with the told text matching the fold; small.spec.ts:164-195 covers the second press before the drawing, host-set open, and a content redraw keeping the fold. The browser test runs in CI only. Nothing is left to check. 2026-12-28: opened; first step B-143-T01. Found while repairing a test that failed on GitHub's machines; that those machines met exactly this order was not seen. 2026-12-28: B-143-T01 implemented on branch records/disclosure-second-press ([#759](https://github.com/voidbrain/bricks/pull/759)), failing tests first. The fold is no longer bound: what the browser told is never written back, and the component writes only what the host asks for. The order of "Reproduce" is a browser test, `e2e/disclosure-second-press.spec.ts`; the catalogue's sample now says what its host was told. Left: merge on green CI, and a release for the projects that use it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
