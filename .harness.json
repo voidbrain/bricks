@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.3.0",
+  "version": "18.5.0",
   "stacks": [
     "core",
     "angular"
@@ -108,12 +108,22 @@
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/behaviour-fixtures.mjs": "core/tools/behaviour-fixtures.mjs",
     "tools/library-styles.mjs": "angular/tools/library-styles.mjs",
-    "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs"
+    "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs",
+    "tools/inside-only.mjs": "core/tools/inside-only.mjs",
+    "tools/job-folder.mjs": "core/tools/job-folder.mjs",
+    "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
+    "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
+    "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
+    "tools/finished-steps.mjs": "core/tools/finished-steps.mjs",
+    "docs/agents/repairs.md": "core/docs/agents/repairs.md",
+    "tools/page-check.mjs": "angular/tools/page-check.mjs",
+    "tools/page-probes.mjs": "angular/tools/page-probes.mjs",
+    "tools/page-settings.mjs": "angular/tools/page-settings.mjs"
   },
   "forked": {
     "tools/merge-when-green.mjs": {
       "from": "core/tools/merge-when-green.mjs",
-      "base": "18.3.0",
+      "base": "18.5.0",
       "why": "B-084-T28: a records-only PR lands in the code train that is ready with it (byKind): landed first, it leaves main with a tree no full run passed and main runs every browser job (F-159-T01 keeps the two kinds apart). Since B-084-T08 Bricks selects tests by group, so this holds at every verification.level: a train always runs everything. Back to copied once Harness lets a project choose this."
     }
   },
@@ -410,7 +420,7 @@
       "projects/"
     ],
     "uiReconciled": {
-      "version": "18.3.0",
+      "version": "18.5.0",
       "total": 0,
       "previous": 0
     },
@@ -489,6 +499,11 @@
         "count": 1,
         "reason": "An invented address: the code tested here must know the private ranges"
       }
+    ]
+  },
+  "guard": {
+    "repositories": [
+      "~/Projects/NERV"
     ]
   }
 }
