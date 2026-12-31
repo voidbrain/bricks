@@ -273,6 +273,7 @@ The solution's list: consuming projects point here and record their local except
 | Floating panel | `bx-floating-panel` | `storageKey`, `resizable`, `[(minimized)]` | — |
 | Side panels | `bx-dock` with `bxDockPanel` templates | `closable`, `fill`, `folded`, `storageKey`; docked or floating | — |
 | Dialog or popup | `bx-dialog`, `bx-menu` | — | — |
+| Picture with a caption | `bx-figure`, `bx-figure-group` | `size` `full`, `md`, `sm`; `enlarge` | — |
 | Row in a list | `bx-list-row`, `bx-status-row` (with a status) | — | — |
 | Table | `bx-data-table` | sortable columns | — |
 | Chart | `bx-chart-frame` with `bx-line-chart`, `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-sunburst-chart` | — | — |
