@@ -249,7 +249,7 @@ describe('BxFigure (F-111-T01)', () => {
     const watch = new MutationObserver((all) =>
       all.forEach((m) => asked.push((m.target as Element).getAttribute('src'))),
     );
-    watch.observe(el, { subtree: true, attributeFilter: ['src'] });
+    watch.observe(dialog()!, { subtree: true, attributeFilter: ['src'] });
     change(host);
     await fixture.whenStable();
     watch.disconnect();
@@ -391,12 +391,12 @@ describe('BxFigureGroup (F-111-T01)', () => {
   it('goes around to the first when the last one is removed while open, and keeps its place otherwise', async () => {
     const { host, fixture, press, said } = await setup(GroupHost);
     await press(open(2));
-    host.pictures.set([PICTURES[1]!, PICTURES[2]!]);
-    await fixture.whenStable();
-    expect(said()).toBe('A lantern from above 2 of 2');
     host.pictures.set([PICTURES[0]!, PICTURES[1]!]);
     await fixture.whenStable();
     expect(said()).toBe('The front 1 of 2');
+    host.pictures.set([PICTURES[2]!, PICTURES[0]!, PICTURES[1]!]);
+    await fixture.whenStable();
+    expect(said()).toBe('The front 2 of 3');
   });
 
   it('closes when every picture is removed while one is open', async () => {
