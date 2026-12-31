@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 93 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 50 | 96 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7510,6 +7510,152 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### B-092
+
+**Dependabot alerts 6 and 7 (dompurify 3.4.17, SAFE_FOR_TEMPLATES bypass) have no fix: monaco-editor 0.58.0 pins and vendors the vulnerable copy**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-092-T02 is on main (#773): what the builds load is DOMPurify 3.5.1, seen in a build of main on 2026-12-31. Test: tools/editor-library.test.mjs. GitHub closed both alerts (B-092-T01).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-P): npm audit --omit=dev exit 1, 1 high and 1 moderate (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j), both dompurify <= 3.4.18 through monaco-editor 0.58.0 (the latest stable; its package.json pins dompurify 3.4.17 exactly, and its ESM build vendors the same copy at esm/vs/base/browser/dompurify/dompurify.js). Dependabot opened alerts 6 and 7 on 2026-12-19 and its security update run 50525673896 failed: no fixable version while monaco pins it. Both advisories need SAFE_FOR_TEMPLATES; in the installed monaco ESM tree the option is named only inside the vendored dompurify.js itself, so no Monaco call site sets it (a grep, not a proof). monaco-editor is an optional peer of @voidbrain/bricks (code-view entry point, F-006-T11); consumers install their own copy. |
+| **Reproduce** | npm audit --omit=dev; gh api repos/voidbrain/bricks/dependabot/alerts; grep -rln SAFE_FOR_TEMPLATES node_modules/monaco-editor/esm |
+| **Check** | Either monaco-editor moves to a release whose dompurify is >= 3.5.0 (npm audit --omit=dev clean, alerts closed by Dependabot), or the owner dismisses alerts 6 and 7 as vulnerable code not used, with the grep evidence in the dismissal; the outcome is written in this record |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-092-T02 is on main (#773): what the builds load is DOMPurify 3.5.1, seen in a build of main on 2026-12-31. Test: tools/editor-library.test.mjs. GitHub closed both alerts (B-092-T01). 2026-12-21: opened; first step B-092-T01. The owner's choice (dismissing an alert is ask-first): - A, dismiss both as not used. Paste: `for n in 6 7; do gh api -X PATCH repos/voidbrain/bricks/dependabot/alerts/$n -f state=dismissed -f dismissed_reason=not_used -f dismissed_comment="monaco-editor 0.58.0 vendors dompurify 3.4.17; no Monaco call site sets SAFE_FOR_TEMPLATES (B-092)"; done`. Expected: `gh api repos/voidbrain/bricks/dependabot/alerts --jq '[.[]|select(.state=="open")]|length'` prints `0`. - B, wait for a monaco-editor release whose dompurify is 3.5.0 or newer. Check: `npm view monaco-editor@latest dependencies.dompurify` (on 2026-12-21 latest 0.58.0 and next 0.59.0-dev-20261220 both say `3.4.17`). 2026-12-22, checked again in the installed Monaco 0.58.0 (the owner's choice above is still open): - Raising the npm package does not help. Nothing in Monaco imports `dompurify`; it runs its own copy, `esm/vs/base/browser/dompurify/dompurify.js`, which says 3.4.17. An npm override to 3.5.0 or newer would close both alerts while the old code still runs. - The option is not used. Every call goes through `doSanitizeHtml` in `domSanitize.js`, whose settings are a fixed set without `SAFE_FOR_TEMPLATES`. One of its two outputs is text that can be parsed again, which matters only with that option. Bricks calls no sanitizer itself. - No Monaco release has the fix: latest 0.58.0 and next 0.59.0-dev-20261222 both name 3.4.17. DOMPurify's newest is 3.5.2. - On their main, the lock files of NERV, Blueprints, FPVBuddy, Clay, Hobo, Grover, OpenBando and Coordinator hold neither Monaco nor DOMPurify. The Bricks package names Monaco as an optional peer. Audit 2026-12-21: [PR #553](https://github.com/voidbrain/bricks/pull/553) 2026-12-29: what the builds of this repository load is DOMPurify 3.5.1 (B-092-T02). The npm override alone would have hidden the notices, as written above; `projects/bricks/tools/editor-library.mjs` also replaces the copy inside Monaco before each build, and the build fails when a built file carries another version. A project that shows the editor needs both: the override, and this script before its own build.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### B-125
+
+**The tests leave their temporary folders on the Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-125-T01 is on main (#760): a test run leaves no folder of ours, also when a test fails, seen on 2026-12-31. Test: tools/test-tmp.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | `tools/check-licences.test.mjs` (line 20) and `tools/release-publish-retry.test.mjs` (line 65) make a folder per case and never remove it. On 2026-12-23 the owner's Mac held 8,373 `bricks-licences-` and 3,317 `bricks-publish-` folders, all older than two days; every scan of its temporary folder is slow. |
+| **Reproduce** | Count the folders named above in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-125-T01 is on main (#760): a test run leaves no folder of ours, also when a test fails, seen on 2026-12-31. Test: tools/test-tmp.test.mjs. 2026-12-23: opened; first step B-125-T01. 2026-12-28: B-125-T01 implemented on branch coding/b-125-t01-2e3e4386, failing test first. Test: `tools/test-tmp.test.mjs`. `npm run test:tools` now loads `tools/test-tmp.mjs`, which gives each test file's process one temporary folder and removes it at exit. A test file run alone needs the same flag: `node --import ./tools/test-tmp.mjs --test tools/<name>.test.mjs`. `package.json` changes for this project only. The folders already on the Mac are not touched. Nothing is left to check.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-145
+
+**The quick check passes what CI then refuses**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-145-T01 is on main (#832): check:fast and the checks of CI are compared, seen on 2026-12-31. Test: tools/check-fast.test.mjs.
+
+| | |
+|---|---|
+| **Issue** | `npm run check:fast` left out five checks that CI runs: file sizes, conventions, the archive's summary, integrations and tooling. A change could pass here and fail on GitHub, where each round costs a whole run. |
+| **Reproduce** | 2026-12-30: #830 failed twice in CI on the size limit of `e2e/catalogue.spec.ts`, after `check:fast` had passed. |
+| **Check** | `tools/check-fast.test.mjs` compares the two lists: a check that CI runs by name is in `check:fast`, or stands in the test with the reason why a push cannot wait for it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-145-T01 is on main (#832): check:fast and the checks of CI are compared, seen on 2026-12-31. Test: tools/check-fast.test.mjs. 2026-12-30: opened and built, failing test first. The five take about ten seconds together. The same comparison for every project belongs in the harness (project-harness F-173).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### F-102
+
+**Level bars: a step's level as small bars on the step card, the batch band and the river's pool chips**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: F-102-T01 is on main (#733) with its unit and browser tests, six themes at 1440 and 320 px, run on 2026-12-31.
+
+| | |
+|---|---|
+| **Issue** | Demand: 𖣂 NERV:F-185-T25: a step has a model tier (small, middle, strong), and the owner asked to see it as a level or an icon on every step card, chip and panel, with the batch's own on its head. `bx-step-card`, `bx-batch-band` and the river's pool chips have no place for a level, so NERV's River says it in words and its treemap tiles and pool chips do not show it. Searched Bricks' records, steps and open PRs 2026-12-28: none covers it; `bx-meter` and `bx-ring-meter` show a measured value, not a level of three |
+| **Reproduce** | Give a step card, a batch or a pool step a level: there is no field for it and nothing is drawn |
+| **Check** | `bx-level-bars` draws `level` (`BxLevel`: `value`, `max` 3 unless given, `label` in the host's words) as small rising bars, the first `value` filled and the rest outlined in the colour of the text around them, with the words for screen readers and on hover; `silent` leaves the words to the text beside it. `StepCardItem.level` shows it in the full, row, two-line, block and box sizes after the category icon and says it in the card's name (the bar size has no room and leaves it out); `BatchBandItem.level` is a line of its own under the head, bars and words, so the head's room stays as it is, and the zoomed-out band says it in its name; `RiverPoolStep.level` shows it on the pool's chip. Without a level nothing changes. Tokens only, no new one. Failing tests first; every theme, axe, 320 px; catalogue, style guide and changelog in the same change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: F-102-T01 is on main (#733) with its unit and browser tests, six themes at 1440 and 320 px, run on 2026-12-31. 2026-12-28: opened; first step F-102-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
