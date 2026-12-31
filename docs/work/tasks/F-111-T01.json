@@ -11,7 +11,7 @@
     "A row or grid of them works as a gallery, so that Blueprints needs no gallery of its own; whether the large view then goes to the next picture is decided in the design first",
     "An address of an image goes through the same check as in the other parts (B-140); a picture that does not load shows its alt text",
     "In the catalogue in every theme, axe clean, usable at 320 px; style guide and changelog",
-    "2026-12-31, implemented, failing test first (figure.spec.ts): bx-figure and bx-figure-group with one large view; the design keeps previous and next of Blueprints' gallery when there is more than one picture. Two parts, because the large view of several belongs to what holds them. Pictures of the catalogue: docs/design/F-111-T01"
+    "2026-12-31, implemented, failing test first (figure.spec.ts): bx-figure and bx-figure-group with one large view; the design keeps previous and next of Blueprints' gallery when there is more than one picture. Two parts, because the large view of several belongs to what holds them. Pictures of the catalogue: docs/design/F-111-T01/"
   ],
   "dependsOn": [],
   "resources": [

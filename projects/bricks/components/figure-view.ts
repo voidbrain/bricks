@@ -7,7 +7,7 @@ const SWIPE_PX = 48;
 const SWIPE_RATIO = 1.5;
 
 /**
- * The large view of `bx-figure` and `bx-figure-group`, drawn only while it is open: one picture with its caption in a
+ * F-111-T01: not placed by a page: the large view of `bx-figure` and `bx-figure-group`, drawn only while it is open: one picture with its caption in a
  * `bx-dialog`, and with more than one the previous and the next by button, arrow key or touch swipe, around both
  * ends. When the open picture does not load it goes on to the next one, or closes when none is left.
  */

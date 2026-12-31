@@ -143,7 +143,7 @@ describe('BxFigure (F-111-T01)', () => {
   it('opens large with its caption, closes, and gives the focus back to the picture', async () => {
     const { el, names, press, dialog, large, said } = await setup(OneHost);
     expect(names()).toEqual(['Open larger: A lantern from the front']);
-    expect(dialog()).toBeNull();
+    expect(el.querySelector('bx-figure-view')).toBeNull();
     const opener = await press('Open larger: A lantern from the front');
     expect(dialog()!.open).toBe(true);
     expect(large()!.alt).toBe('A lantern from the front');
