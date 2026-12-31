@@ -311,3 +311,7 @@ Every merge commit on main at `36f34f8` was compared with the records, the steps
 ## 2026-12-28 — main `36f34f8`
 
 Reconcile for F-040-T02: 73 PRs merged since `339c5ba`, from #643 to #759, each named by a record or a step. Their CI results were not read here (no GitHub access in the job); F-040-T02 keeps that open.
+
+## 2026-12-31 — merge train #847
+
+Merge train #847: #833, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
