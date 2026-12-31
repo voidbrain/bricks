@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 93 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 94 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7510,6 +7510,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### B-140
+
+**An image address pattern with the g or y flag accepts and refuses the same address in turn**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: contract/surface.ts:419-427 resets lastIndex; contract/surface.spec.ts:297-306 tests g and y patterns (PR #739, train #752).
+
+| | |
+|---|---|
+| **Issue** | imageUrlPattern, the option a consumer passes to the surface contract, is used with RegExp.test, which keeps its place between calls when the pattern has the g or y flag. The same valid board is then accepted, refused, accepted, refused. |
+| **Reproduce** | Probe on 5e5151f9: validateSurfaceResult four times with one board with one image and a pattern with the g flag gives true, false, true, false. contract/surface.ts, imageUrlAllowed. |
+| **Check** | A pattern with the g or y flag gives the same answer every time |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: contract/surface.ts:419-427 resets lastIndex; contract/surface.spec.ts:297-306 tests g and y patterns (PR #739, train #752). 2026-12-31: 2026-12-31: B-140-T01 verified on main: contract/surface.ts:419-427 resets lastIndex around both pattern tests; contract/surface.spec.ts:297-306 checks g and y patterns give true four times. Nothing is left to check. 2026-12-28: opened; first step B-140-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
