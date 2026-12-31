@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-057-T03",
+  "parent": "F-057",
+  "title": "Owner: one answer, 5 minutes: may Bricks 0.42.0 go out?",
+  "goal": "The next release after 0.41.0 is approved, or it is said what it waits for",
+  "status": "planned",
+  "acceptance": [
+    "The question stands in docs/work/records/F-057.md#decision-release; an agent never releases on its own (docs/agents/releases.md)",
+    "The answer is written here with its date: yes, or what has to be in it first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-057.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.1 h owner",
+    "basis": "Estimated 2026-12-31 at the owner's own speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "ownerHours": 0.1,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "areas": [
+    "library"
+  ],
+  "ownerLink": "docs/work/records/F-057.md#decision-release",
+  "prs": [
+    {
+      "pr": 855,
+      "note": "recorded"
+    }
+  ]
+}
