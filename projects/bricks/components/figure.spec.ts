@@ -56,7 +56,7 @@ class OneHost {
   imports: [BxFigure, BxFigureGroup],
   template: `
     <bx-figure-group label="Pictures" [labels]="labels()">
-      @for (p of pictures(); track p.src) {
+      @for (p of pictures(); track p.alt) {
         <bx-figure
           [src]="p.src"
           [alt]="p.alt"
@@ -201,6 +201,61 @@ describe('BxFigure (F-111-T01)', () => {
     await fixture.whenStable();
     await fail(el.querySelector('img')!);
     expect(el.textContent.trim()).toBe('');
+    expect(el.querySelector('.bx-figure-failed')).toBeNull();
+    host.caption.set('The front');
+    await fixture.whenStable();
+    expect(el.querySelector('.bx-figure-failed')!.textContent.trim()).toBe('Picture not shown');
+  });
+
+  it('has no button to open a picture that has neither alt text nor caption', async () => {
+    const { el, host, fixture } = await setup(OneHost);
+    host.alt.set('');
+    await fixture.whenStable();
+    expect(el.querySelector('button')!.getAttribute('aria-label')).toBe('Open larger: The front');
+    host.caption.set('');
+    await fixture.whenStable();
+    expect(el.querySelector('button')).toBeNull();
+    expect(el.querySelector('img')).not.toBeNull();
+  });
+
+  it('sets how a thumbnail loads before its address, or the browser asks for it at once', async () => {
+    const { el, host, fixture } = await setup(OneHost);
+    const order = () => el.querySelector('img')!.getAttributeNames();
+    for (const enlarge of [true, false]) {
+      host.size.set('full');
+      host.enlarge.set(enlarge);
+      await fixture.whenStable();
+      host.src.set('//refused.example/a.png');
+      await fixture.whenStable();
+      host.size.set('md');
+      host.src.set(PICTURES[0]!.src);
+      await fixture.whenStable();
+      expect(order().indexOf('loading')).toBeGreaterThanOrEqual(0);
+      expect(order().indexOf('loading')).toBeLessThan(order().indexOf('src'));
+    }
+  });
+
+  it.each<[string, (host: OneHost) => void]>([
+    [
+      'its address becomes a refused one',
+      (host) => host.src.set('https://elsewhere.example/a.png'),
+    ],
+    ['its pattern becomes narrower', (host) => host.pattern.set(/^\/other\//)],
+    ['the host leaves the large view out', (host) => host.enlarge.set(false)],
+  ])('closes the large view when %s, and asks for nothing', async (_, change) => {
+    const { el, host, fixture, press, dialog } = await setup(OneHost);
+    await press('Open larger: A lantern from the front');
+    const asked: (string | null)[] = [];
+    const watch = new MutationObserver((all) =>
+      all.forEach((m) => asked.push((m.target as Element).getAttribute('src'))),
+    );
+    watch.observe(el, { subtree: true, attributeFilter: ['src'] });
+    change(host);
+    await fixture.whenStable();
+    watch.disconnect();
+    expect(asked).toEqual([]);
+    expect(dialog()).toBeNull();
+    if (host.enlarge()) expect(document.activeElement?.className).toBe('bx-figure-failed');
   });
 
   it("takes the host's words", async () => {
@@ -301,6 +356,55 @@ describe('BxFigureGroup (F-111-T01)', () => {
     expect(el.querySelectorAll('.bx-figure-failed')).toHaveLength(3);
     // The button that opened it is gone: the focus goes to what stands in its place.
     expect(document.activeElement).toBe(el.querySelector('.bx-figure-failed'));
+  });
+
+  it.each<[string, (host: GroupHost, el: HTMLElement) => void]>([
+    ['is removed', (host) => host.pictures.set([PICTURES[0]!, PICTURES[2]!])],
+    ['no longer opens', (host) => host.fixed.set(PICTURES[1]!.src)],
+    [
+      'gets a refused address',
+      (host) =>
+        host.pictures.set([
+          PICTURES[0]!,
+          { ...PICTURES[1]!, src: '//elsewhere.example/a.png' },
+          PICTURES[2]!,
+        ]),
+    ],
+    [
+      'fails first in the page',
+      (_, el) => el.querySelectorAll('img')[1]!.dispatchEvent(new Event('error')),
+    ],
+  ])('goes on to the next picture when the open one %s', async (_, change) => {
+    const { el, host, fixture, press, dialog, large, said } = await setup(GroupHost);
+    await press(open(1));
+    change(host, el);
+    await fixture.whenStable();
+    expect(dialog()!.open).toBe(true);
+    expect(large()!.getAttribute('src')).toBe(PICTURES[2]!.src);
+    expect(said()).toBe('A lantern from above 2 of 2');
+    await press('Close');
+    expect(dialog()).toBeNull();
+    // The pressed picture's own place, or the last one seen when nothing there takes the focus.
+    expect(el.contains(document.activeElement)).toBe(true);
+  });
+
+  it('goes around to the first when the last one is removed while open, and keeps its place otherwise', async () => {
+    const { host, fixture, press, said } = await setup(GroupHost);
+    await press(open(2));
+    host.pictures.set([PICTURES[1]!, PICTURES[2]!]);
+    await fixture.whenStable();
+    expect(said()).toBe('A lantern from above 2 of 2');
+    host.pictures.set([PICTURES[0]!, PICTURES[1]!]);
+    await fixture.whenStable();
+    expect(said()).toBe('The front 1 of 2');
+  });
+
+  it('closes when every picture is removed while one is open', async () => {
+    const { host, fixture, press, dialog } = await setup(GroupHost);
+    await press(open(0));
+    host.pictures.set([]);
+    await fixture.whenStable();
+    expect(dialog()).toBeNull();
   });
 
   it('leaves out of the large view a picture that does not open', async () => {
