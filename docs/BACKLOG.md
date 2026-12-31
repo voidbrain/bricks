@@ -1578,7 +1578,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — The test waits for the old server to end after a killed install | — | 0 h | 0 h | Implemented; verification pending | library | [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded |
+| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — The test waits for the old server to end after a killed install | — | 0 h | 0 h | Implemented; verification pending | library | [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded; [PR #860](https://github.com/voidbrain/bricks/pull/860) the stand-in lists a server until it has ended |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
@@ -1588,7 +1588,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-147-T01: [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded. — |
+| PR / evidence | Steps: B-147-T01: [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded; [PR #860](https://github.com/voidbrain/bricks/pull/860) the stand-in lists a server until it has ended. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |

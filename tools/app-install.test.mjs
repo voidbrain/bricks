@@ -71,10 +71,15 @@ async function scratch(t) {
     if (args[0] === 'print') return { status: mac.child ? 0 : 113, stdout: '' };
     if (args[0] === 'bootout') {
       const { child, lateMs } = mac;
-      if (child) mac.ended = new Promise((done) => child.once('exit', done));
-      if (lateMs) globalThis.setTimeout(() => child?.kill(), lateMs);
-      else child?.kill();
-      mac.child = undefined;
+      const gone = () => {
+        if (mac.child === child) mac.child = undefined;
+      };
+      if (!child || child.exitCode !== null || child.signalCode !== null) gone();
+      else {
+        mac.ended = new Promise((done) => child.once('exit', done)).then(gone);
+        if (lateMs) globalThis.setTimeout(() => child.kill(), lateMs);
+        else child.kill();
+      }
       return { status: 0, stdout: '' };
     }
     const plist = readFileSync(args[2], 'utf8');
@@ -284,6 +289,9 @@ test('an install killed at any point leaves the version before in place, and it 
 // B-147: a busy machine tells the old server late that it must end; until then it still answers on the port.
 test('an install killed at any point: the same when the old server ends late', (t) =>
   killedAtAnyPoint(t, 50));
+// B-147: told to end before it listens, a server still takes the port; launchd lists it until it has ended.
+test('an install killed at any point: the same when a server ends long after it was told', (t) =>
+  killedAtAnyPoint(t, 300));
 
 test('a first install killed before it answers can be made again', async (t) => {
   const { mac, options, get, base } = await scratch(t);
