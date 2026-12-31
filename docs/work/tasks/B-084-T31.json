@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-084-T31",
+  "parent": "B-084",
+  "title": "The page-width test opens one theme per page",
+  "goal": "No browser test runs near its limit",
+  "status": "implemented",
+  "acceptance": [
+    "Measured 2026-12-31: with every theme on the page the test took 79 to 110 s of its 120 s in eight green runs, and ran out of it in the 0.42.0 release run (52992864779)",
+    "Every theme is still checked at 320, 390 and 1440 px, one theme a page; each test stays under 60 s on CI",
+    "2026-12-31, Implemented: one test per theme, about 1.6 s each on the Mac; the time on CI is still to be read. The next slowest on the whole page is the accessibility test of the page around the theme sections, 83.5 s of 120"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-31. Left: CI.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

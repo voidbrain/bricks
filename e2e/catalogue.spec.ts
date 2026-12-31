@@ -3298,19 +3298,23 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  // B-084-T25: for every theme, as tests that open one theme check only that one.
-  test('the whole page fits 320, 390 and 1440 px without horizontal scroll', async ({ page }) => {
-    await openAll(page);
-    for (const width of [320, 390, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
-    }
-  });
+  // B-084-T31: one theme a page: with every theme on it one test took 80 to 110 of its 120 s.
+  for (const theme of THEMES)
+    test(`the page in ${theme} fits 320, 390 and 1440 px without horizontal scroll @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      await allDrawn(page); // half drawn, the page is wider or narrower for a moment
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+      }
+    });
 
-  // B-084-T03: the test above has every theme's section at each width; the variant preview has its own page. The 320 px
+  // B-084-T03: the tests above have every theme's section at each width; the variant preview has its own page. The 320 px
   // checks of a component's test run on its section alone (B-084-T30).
   test('the variant preview fits a 320 px phone without horizontal scroll @one-theme', async ({
     page,
