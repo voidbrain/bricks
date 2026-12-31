@@ -4,10 +4,11 @@
   "parent": "F-057",
   "title": "Owner: one answer, 5 minutes: may Bricks 0.42.0 go out?",
   "goal": "The next release after 0.41.0 is approved, or it is said what it waits for",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The question stands in docs/work/records/F-057.md#decision-release; an agent never releases on its own (docs/agents/releases.md)",
-    "The answer is written here with its date: yes, or what has to be in it first"
+    "The answer is written here with its date: yes, or what has to be in it first",
+    "2026-12-31, The owner: \"publish bricks\". Yes to 0.42.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "basis": "Estimated 2026-12-31 at the owner's own speed. Not a measurement.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
-    "ownerHours": 0.1,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
