@@ -56,6 +56,8 @@ async function scratch(t) {
     dirty: '',
     builds: 0,
     child: undefined,
+    ended: undefined,
+    lateMs: 0,
     calls: [],
   };
   const strings = (xml) =>
@@ -68,7 +70,10 @@ async function scratch(t) {
     if (command !== 'launchctl') return { status: 0, stdout: '' };
     if (args[0] === 'print') return { status: mac.child ? 0 : 113, stdout: '' };
     if (args[0] === 'bootout') {
-      mac.child?.kill();
+      const { child, lateMs } = mac;
+      if (child) mac.ended = new Promise((done) => child.once('exit', done));
+      if (lateMs) globalThis.setTimeout(() => child?.kill(), lateMs);
+      else child?.kill();
       mac.child = undefined;
       return { status: 0, stdout: '' };
     }
@@ -236,8 +241,9 @@ test('an update that does not answer leaves the version before running', async (
 });
 
 // What is on the disk when an install is killed: the launchd file may only name a version that has answered.
-test('an install killed at any point leaves the version before in place, and it starts', async (t) => {
+const killedAtAnyPoint = async (t, lateMs) => {
   const { dir, repo, mac, options, get, base, plist } = await scratch(t);
+  mac.lateMs = lateMs;
   await install(options);
   const [old, agent] = [(await health(get)).version, plist()];
   mac.commit = SECOND;
@@ -256,6 +262,7 @@ test('an install killed at any point leaves the version before in place, and it 
       return options.run(command, args, cwd);
     };
     await assert.rejects(install({ ...options, run }), /killed/);
+    await mac.ended; // B-147: still ending, the old server can answer for the one that start() has only just begun
     rmSync(base, { recursive: true });
     renameSync(disk, base);
     seen.push(/versions\/2+\//.test(plist()) ? 'new' : 'old');
@@ -271,7 +278,12 @@ test('an install killed at any point leaves the version before in place, and it 
   await install(options);
   assert.equal((await health(get)).version, '1.3.0');
   assert.deepEqual(readdirSync(base).sort(), ['agent.plist', 'app', 'logs', 'versions']);
-});
+};
+test('an install killed at any point leaves the version before in place, and it starts', (t) =>
+  killedAtAnyPoint(t, 0));
+// B-147: a busy machine tells the old server late that it must end; until then it still answers on the port.
+test('an install killed at any point: the same when the old server ends late', (t) =>
+  killedAtAnyPoint(t, 50));
 
 test('a first install killed before it answers can be made again', async (t) => {
   const { mac, options, get, base } = await scratch(t);

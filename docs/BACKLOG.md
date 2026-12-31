@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 77.75 h agent + 0.65 h owner across 66 open steps of 24 features and 15 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 77.75 h agent + 0.65 h owner across 67 open steps of 24 features and 16 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1553,6 +1553,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-147"></a>[🐞 B-147](#top)
+
+**The installer's test does not wait for the old server to end**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-147-T01 — The test waits for the old server to end after a killed install (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | tools/app-install.test.mjs, 'an install killed at any point', failed verify on #852 with ECONNREFUSED on its own port. The stand-in for launchctl sends the old server a SIGTERM and says at once that it is gone; the killed install never waits for its end, and the test starts the app again straight away. The old server, not yet ended, can answer the health question of the start, over a connection kept open, after its port is already free: start then says the app runs, while the new server does not listen yet, and the next request is refused. |
+| **Reproduce** | Send the SIGTERM 1 to 4 ms late, with a health answer 2 or 5 ms slow, then start and ask for the health: 2026-12-31, of 480 starts 35 said yes and the next request got ECONNREFUSED, 93 said the port is used by another program. Waiting for the old server's end first: 160 of 160 right. CI: job 163944273731, run of 1f41b052. |
+| **Check** | The test that kills an install while the old server ends late passes, and fails without the wait |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — The test waits for the old server to end after a killed install | — | 0 h | 0 h | Implemented; verification pending | library | [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-147.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-147-T01: [PR #856](https://github.com/voidbrain/bricks/pull/856) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 
