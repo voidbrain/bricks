@@ -4,10 +4,11 @@
   "parent": "B-146",
   "title": "Failing test first: no nav in bx-app-header without links",
   "goal": "Failing test first: no nav in bx-app-header without links",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "With an empty list of links there is no nav and no list; with one link the header is as before. Test: projects/bricks/components/app-header.spec.ts, committed failing first",
-    "2027-01-01, the spec run by hand on this branch: 7 pass; with the old app-header.ts the new one fails (the empty nav is there), 6 pass. Left: CI"
+    "2027-01-01, the spec run by hand on this branch: 7 pass; with the old app-header.ts the new one fails (the empty nav is there), 6 pass. Left: CI",
+    "2027-01-01, closed: merged on green CI (#865, train #870), in the 0.43.0 release"
   ],
   "dependsOn": [],
   "resources": [
