@@ -88,6 +88,7 @@ const RED: LandingLander = {
       why: 'not landed · keeper on it',
       state: 'sent-back',
       opens: true,
+      failedChecks: ['lint'],
     },
   ],
   trains: [

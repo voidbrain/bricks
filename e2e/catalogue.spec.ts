@@ -6895,11 +6895,36 @@ test.describe('catalogue', () => {
     const opens = river.locator('.bx-lb-opens');
     expect((await opens.boundingBox())!.height).toBeGreaterThanOrEqual(24);
     await opens.press('Enter');
+    // Its ring lies inside it: the words' box cuts what is outside.
+    const ring = await opens.evaluate((b) => {
+      const c = getComputedStyle(b);
+      return {
+        style: c.outlineStyle,
+        out: parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth),
+      };
+    });
+    expect(ring.style).toBe('solid');
+    expect(ring.out).toBeLessThanOrEqual(0);
+    // A failed check after it stands on the same line of text.
+    const tops = await opens.evaluate((b) => {
+      const top = (e: Element) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        return [...r.getClientRects()].at(-1)!.bottom;
+      };
+      return [
+        top(b.querySelector(':scope > [aria-hidden]')!),
+        top(b.parentElement!.querySelector('.bx-lb-checked')!),
+      ];
+    });
+    expect(Math.abs(tops[0]! - tops[1]!)).toBeLessThan(1);
     await expect(
       page.locator('section[data-bx-theme="base"] [role="status"]', { hasText: 'Opened: #972' }),
     ).toBeVisible();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
+      // The phone layout, one repository at a time, comes a moment after the resize.
+      await expect(river.locator('.bx-lb-from')).toHaveCount(width === 390 ? 1 : 3);
       const rows = river.locator('.bx-lb-row');
       await expect(rows.first()).toBeVisible();
       const cut = await rows.evaluateAll((els) =>
@@ -6924,8 +6949,6 @@ test.describe('catalogue', () => {
       expect(cut.length).toBeGreaterThan(2);
       expect(cut, String(width)).not.toContain(true);
     }
-    // The phone layout comes a moment after the resize: one repository, so one line of queues.
-    await expect(river.locator('.bx-lb-from')).toHaveCount(1);
     const from = await river.locator('.bx-lb-from').evaluate((p) => {
       p.textContent = 'fed by ' + 'a long queue name, '.repeat(8);
       const now = p.closest('.bx-rv')!.querySelector('.bx-rv-now')!.getBoundingClientRect();
