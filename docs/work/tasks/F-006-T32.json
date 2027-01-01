@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-disclosure: a host can give the open row its own ground and padding",
   "goal": "NERV's changed files use bx-disclosure instead of a fold of their own",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Asked by NERV F-178-T03 on 2026-12-23: in NERV's Changes tab (NERV F-216-T04, web/src/job-changes.ts) an open file's whole row, chevron included, has its own ground and padding. bx-disclosure has no token for either, so NERV keeps its own fold until then",
     "--bx-disclosure-* tokens for the summary line's ground and padding while open; with none set, it looks as today",
@@ -40,7 +40,7 @@
     "estimate": "0.25 h agent",
     "basis": "Built 2026-12-28; what remains is CI's browser checks. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -55,6 +55,10 @@
     {
       "pr": 828,
       "note": "read on main"
+    },
+    {
+      "pr": 881,
+      "note": "opened by NERV from coding/f-006-t32-3da433b0"
     }
   ],
   "areas": [
