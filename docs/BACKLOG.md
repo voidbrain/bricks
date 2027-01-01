@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 74.75 h agent + 0.55 h owner across 68 open steps of 24 features and 16 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 74.25 h agent + 0.5 h owner across 65 open steps of 23 features and 15 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -829,48 +829,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-112"></a>[✨ F-112](#top)
-
-**Bricks 0.43.0: what NERV's River needs, on npm**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 0.05 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-112-T01 — Bricks 0.43.0 is prepared, landed and tagged (Planned).
-
-| | |
-|---|---|
-| **Issue** | NERV pins a next build of bricks (1f5d0c2) since 2027-01-01 for the lines of pull requests that did not land; its own check allows that for three days. bx-figure waits for a release too. |
-| **Reproduce** | npm view @voidbrain/bricks version prints 0.42.0, which has no waitingOpen on bx-landing-board and no bx-figure. |
-| **Check** | npm view @voidbrain/bricks version prints 0.43.0, and NERV takes it from npm (nerv:F-178-T28). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Bricks 0.43.0 is prepared, landed and tagged | — | 0 h | 0.5 h | Planned | — | [F-112-T02](#f-112-t02) | library | 🤖 | [PR #871](https://github.com/voidbrain/bricks/pull/871) recorded |
-| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Owner: approve the publishing of Bricks 0.43.0 on GitHub, 3 minutes | — | 0 h | 0 h agent + 0.05 h owner | Planned | [F-112-T01](#f-112-t01) | — | library | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h agent + 0.05 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-112.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-112-T01: [PR #871](https://github.com/voidbrain/bricks/pull/871) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2027-01-01 |
-| Verification | Pending |
-| Reviewed | 2027-01-01 |
-
-</details>
-
----
-
 ### <a id="b-084"></a>[🐞 B-084](#top)
 
 **Browser catalogue shards time out under load: 9 different tests failed across 4 PRs on 2026-12-18**
@@ -1292,47 +1250,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-30 |
 | Verification | Pending |
 | Reviewed | 2026-12-30 |
-
-</details>
-
----
-
-### <a id="b-146"></a>[🐞 B-146](#top)
-
-**bx-app-header without links draws an empty navigation**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | [F-110-T01](#f-110-t01) | 🤖 | — | — |
-
-💻 **→** Next: B-146-T01 — Failing test first: no nav in bx-app-header without links (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The template of bx-app-header draws nav and ul whatever links holds. With an empty list a screen reader meets a navigation called Main navigation with nothing in it. Found on 2026-12-31 by reading projects/bricks/components/app-header.ts, not in a running app. |
-| **Reproduce** | Give bx-app-header an empty list of links: nav.bx-app-header-nav with an empty ul is in the page. |
-| **Check** | Without links there is no nav; with one link it is as before. Failing test first in projects/bricks/components/app-header.spec.ts. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Failing test first: no nav in bx-app-header without links | — | 0 h | 0 h | Implemented; verification pending | — | [F-110-T01](#f-110-t01) | library | [PR #865](https://github.com/voidbrain/bricks/pull/865) opened by NERV from coding/b-146-t01-3f001eea |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-146.md) · [Notes](work/notes/B-146/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-146-T01: [PR #865](https://github.com/voidbrain/bricks/pull/865) opened by NERV from coding/b-146-t01-3f001eea. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-31 |
-| Verification | Pending |
-| Reviewed | 2026-12-31 |
 
 </details>
 
@@ -1949,7 +1866,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [B-146-T01](#b-146-t01) | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-110-T01 — A place for the page's title in bx-app-header, shown with bx-language-switch (Planned).
 
@@ -1961,10 +1878,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-110-t01"></a>F-110-T01 — A place for the page's title in bx-app-header, shown with bx-language-switch | — | 0 h | 2 h | Planned | [B-146-T01](#b-146-t01) | — | library |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-110-t01"></a>F-110-T01 — A place for the page's title in bx-app-header, shown with bx-language-switch | — | 0 h | 2 h | Planned | library |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
