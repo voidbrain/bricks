@@ -1,6 +1,7 @@
 import { Component, signal, viewChild, type TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { VARIANT_THEMES } from '@voidbrain/bricks/themes';
 import { BxDock, BxDockPanel, type DockLabels } from './dock';
 
 // F-056-T05 (owner 2026-12-22, for 𖣂 NERV's River page): one column of panels; jsdom has no layout, so what depends on
@@ -304,6 +305,34 @@ describe('bx-dock (F-056-T05)', () => {
     expect(title('run').title).toBe('Run · 4 agents');
     expect(title('planned').title).toBe('Planned');
   });
+
+  // F-056-T09 (owner 2026-12-30, NERV's River): the dashed drop place covered the panel being dragged back.
+  it.each(VARIANT_THEMES)(
+    'the dragged panel lies over the drop place, which lies over other floating panels (%s)',
+    async (theme) => {
+      document.documentElement.setAttribute('data-bx-theme', theme);
+      try {
+        const { act, el, panel } = await render();
+        const z = (node: Element) => Number(getComputedStyle(node).zIndex);
+        const bar = panel('planned').querySelector<HTMLElement>('.bx-dock-bar')!;
+        const pointer = (type: string, x: number, y: number) =>
+          act(() => {
+            const e = new MouseEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true });
+            Object.defineProperty(e, 'pointerId', { value: 1 });
+            bar.dispatchEvent(e);
+          });
+        await pointer('pointerdown', 0, 0);
+        await pointer('pointermove', 20, 20);
+        const drop = el.querySelector('.bx-dock-drop')!;
+        expect(drop).not.toBeNull();
+        expect(z(panel('planned'))).toBeGreaterThan(z(drop));
+        // Other floating panels (15, the front one 16) stay under the drop place, as before.
+        expect(z(drop)).toBeGreaterThan(16);
+      } finally {
+        document.documentElement.removeAttribute('data-bx-theme');
+      }
+    },
+  );
 
   it('the arrow-key hints describe the titles and are not read on their own', async () => {
     const { title } = await render();
