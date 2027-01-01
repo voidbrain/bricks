@@ -55,6 +55,7 @@ export * from './search-popover';
 export * from './filter-chip';
 export * from './popover';
 export * from './landing-board';
+export type { LandingBoardLabels } from './landing-board-labels';
 export * from './river';
 export * from './river-needs';
 export type { RiverReturn, RiverReturnEnd } from './river-returns';
