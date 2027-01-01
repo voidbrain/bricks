@@ -19,7 +19,7 @@
   "id": "F-040-T03",
   "title": "Close the finished records",
   "goal": "check:work lists no finished record",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "check:work lists no finished record.",
     "Finding FE-J of docs/audits/2026-12-28-full.md."
@@ -35,8 +35,11 @@
     "size": "small",
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-29. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
   },
   "prs": [
     {
