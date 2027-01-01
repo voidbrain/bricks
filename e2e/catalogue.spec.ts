@@ -6891,6 +6891,13 @@ test.describe('catalogue', () => {
   }) => {
     await openTheme(page, 'base', 'river-landing-board');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
+    // F-033-T72: a PR's words that open its details: a 24 px target, by keyboard too.
+    const opens = river.locator('.bx-lb-opens');
+    expect((await opens.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    await opens.press('Enter');
+    await expect(
+      page.locator('section[data-bx-theme="base"] [role="status"]', { hasText: 'Opened: #972' }),
+    ).toBeVisible();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       const rows = river.locator('.bx-lb-row');
@@ -6917,6 +6924,8 @@ test.describe('catalogue', () => {
       expect(cut.length).toBeGreaterThan(2);
       expect(cut, String(width)).not.toContain(true);
     }
+    // The phone layout comes a moment after the resize: one repository, so one line of queues.
+    await expect(river.locator('.bx-lb-from')).toHaveCount(1);
     const from = await river.locator('.bx-lb-from').evaluate((p) => {
       p.textContent = 'fed by ' + 'a long queue name, '.repeat(8);
       const now = p.closest('.bx-rv')!.querySelector('.bx-rv-now')!.getBoundingClientRect();
