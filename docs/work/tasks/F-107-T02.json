@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "bx-calendar's own view and week controls can stand in the dock's bar",
   "goal": "A calendar in a dock panel has one bar",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For NERV:F-261: the dock's bar takes a control (bxDockPanel control), and the calendar still draws its own bar with the view and week controls under it. Read bx-calendar first and write here which of its controls the bar can hold at 320 px",
     "Failing tests first; every theme, axe clean, 320 px; without the new input nothing changes; catalogue, style guide and changelog in the same change"
@@ -37,13 +37,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 825,
       "note": "recorded"
+    },
+    {
+      "pr": 885,
+      "note": "opened by NERV from coding/f-107-t02-e9dff12b"
     }
   ],
   "areas": [
