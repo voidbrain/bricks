@@ -8,6 +8,18 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.43.0] - 2027-01-01
+
+The landing board opens the details of a pull request that waits, and there is a new part for pictures with a caption and a large view. Nothing breaks.
+
+### Added
+- `bx-landing-board` (F-033-T72, for 𖣂 NERV): a waiting PR with `opens` has its words as a button that emits `waitingOpen`, and a lander's `waitingWord` says its count in the host's words.
+- `bx-figure` and `bx-figure-group` (F-111-T01, for 🏗️ Blueprints): a picture with the alt text the host must give, a caption (figure and figcaption), three sizes and a large view in `bx-dialog`; `[enlarge]="false"` leaves the large view out. In a group the large view steps through the pictures by button, arrow key or touch swipe, says "2 of 5" and skips those that did not load. `labels` (`FigureLabels`), English by default.
+- `imageUrlAllowed` of `@voidbrain/bricks/contract`, the check of every image address, is exported.
+
+### Fixed
+- `bx-app-header` draws no `nav` and no list when `links` is empty, so a screen reader no longer meets an empty navigation; with one link or more the header is as before. In a header without links that shows a status and controls, the status now stands midway in the free room, where it stood a third along (B-146-T01).
+
 ## [0.42.0] - 2026-12-31
 
 The River shows all of its past and its reasons, windows, terminals and code views gain what NERV's desktop needs, touch and the keyboard are steadier, and there are new parts such as the usage meter, the document view and the theme `grover`. Two things break: the labels `pastOpen` and `pastClose` of `bx-river` are gone, and `bx-batch-band` has no input `openCards` and no label `more`.
