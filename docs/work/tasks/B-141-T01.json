@@ -4,9 +4,10 @@
   "parent": "B-141",
   "title": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
   "goal": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs"
+    "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs",
+    "No test: the fault was in the words of two pages, which no test reads"
   ],
   "dependsOn": [
     "B-141-T02"
@@ -31,7 +32,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
