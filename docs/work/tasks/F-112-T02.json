@@ -4,10 +4,11 @@
   "parent": "F-112",
   "title": "Owner: approve the publishing of Bricks 0.43.0 on GitHub, 3 minutes",
   "goal": "Bricks 0.43.0 is on npm",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "They open the release run that F-112-T01 names and approve the environment \"npm\". Expected: the run ends green",
-    "`npm view @voidbrain/bricks version` prints 0.43.0"
+    "`npm view @voidbrain/bricks version` prints 0.43.0",
+    "2027-01-01: the owner approved the environment npm; run 53203961550 ended green, and registry.npmjs.org shows 0.43.0 as the latest version since 23:03"
   ],
   "dependsOn": [
     "F-112-T01"
@@ -27,15 +28,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.05 h owner",
-    "basis": "Estimated 2027-01-01 at the owner's own speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "No actual: the owner's approval on GitHub, no agent work.",
     "reviewed": "2027-01-01",
     "agentHours": 0,
-    "ownerHours": 0.05,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 877,
+      "note": "closed"
+    }
+  ],
   "areas": [
     "library"
   ]

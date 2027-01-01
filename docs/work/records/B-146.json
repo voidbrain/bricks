@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-146",
-  "kind": "bug",
-  "title": "bx-app-header without links draws an empty navigation",
-  "priority": "P3",
-  "opened": "2026-12-31",
-  "reviewed": "2026-12-31"
-}

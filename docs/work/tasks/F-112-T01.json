@@ -4,13 +4,14 @@
   "parent": "F-112",
   "title": "Bricks 0.43.0 is prepared, landed and tagged",
   "goal": "The release waits only for the approval on GitHub",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The owner said ok on 2027-01-01 to preparing, landing and tagging 0.43.0",
     "Steps 2 to 4 of \"A release\" in docs/agents/releases.md: every fragment of changelog/unreleased under 0.43.0 with a one-line summary; the pull request says what ships, what does not and who waits",
     "Nothing breaks in it; B-146-T01 (#865) goes in when it is on main first",
     "It lands on green CI; main is green on the merge commit; the tag v0.43.0 stands on it",
-    "NERV's check refuses its next build of 1f5d0c2 from 2027-01-04 in the evening: the tag is out before"
+    "NERV's check refuses its next build of 1f5d0c2 from 2027-01-04 in the evening: the tag is out before",
+    "2027-01-01: #871 is on main; the tag v0.43.0 stands on d011f183, where main was green. Release run 53203961550. Two stops before: the branch stood on #865 before that had landed, and docs/adoption/app-shell.md still named 0.42.0 (now in docs/agents/releases.md)"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,16 +31,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "No actual: done inside a longer session, not measured apart.",
     "reviewed": "2027-01-01",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 871,
       "note": "recorded"
+    },
+    {
+      "pr": 877,
+      "note": "closed"
     }
   ],
   "areas": [
