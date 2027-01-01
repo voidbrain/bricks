@@ -4,7 +4,7 @@
   "parent": "B-146",
   "title": "Failing test first: no nav in bx-app-header without links",
   "goal": "Failing test first: no nav in bx-app-header without links",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "With an empty list of links there is no nav and no list; with one link the header is as before. Test: projects/bricks/components/app-header.spec.ts, committed failing first"
   ],
@@ -28,7 +28,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
