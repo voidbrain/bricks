@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-112-T01",
+  "parent": "F-112",
+  "title": "Bricks 0.43.0 is prepared, landed and tagged",
+  "goal": "The release waits only for the approval on GitHub",
+  "status": "planned",
+  "acceptance": [
+    "The owner said ok on 2027-01-01 to preparing, landing and tagging 0.43.0",
+    "Steps 2 to 4 of \"A release\" in docs/agents/releases.md: every fragment of changelog/unreleased under 0.43.0 with a one-line summary; the pull request says what ships, what does not and who waits",
+    "Nothing breaks in it; B-146-T01 (#865) goes in when it is on main first",
+    "It lands on green CI; main is green on the merge commit; the tag v0.43.0 stands on it",
+    "NERV's check refuses its next build of 1f5d0c2 from 2027-01-04 in the evening: the tag is out before"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/package.json",
+    "CHANGELOG.md",
+    "changelog/unreleased/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
