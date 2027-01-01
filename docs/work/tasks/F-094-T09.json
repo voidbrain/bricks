@@ -6,7 +6,7 @@
   "goal": "OpenBando knows which version has the parts it asked for",
   "status": "planned",
   "acceptance": [
-    "The first release after 0.41.0 has F-094-T02 to T08 and F-091-T01 in its changelog; its number is written here (the release itself follows docs/agents/areas.md and the owner approves its publishing)",
+    "The first release after 0.41.0 has F-094-T02 to T08 and F-091-T01 in its changelog; its number is written here (the release itself follows docs/agents/areas.md and the owner approves its publishing). Done 2027-01-02: it is 0.42.0.",
     "OpenBando's docs/agents/areas/bricks.md names that version at the requests R1 to R4 and R6 to R8, or a step there does (openbando:F-060)",
     "2026-12-31, the release that this step names is made in F-057-T03 to F-057-T05; it waits for the last one."
   ],
