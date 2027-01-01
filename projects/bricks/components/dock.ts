@@ -172,8 +172,23 @@ let nextDockId = 0;
                 <span class="bx-dock-control"><ng-container [ngTemplateOutlet]="control" /></span>
               }
               <bx-icon [name]="row.open ? 'chevron-down' : 'chevron-right'" />
+              <bx-icon-button
+                data-dock-action="minimise"
+                [icon]="row.open ? 'minus' : 'plus'"
+                size="sm"
+                [label]="say(row.open ? 'fold' : 'unfold', row)"
+                (pressed)="toggle(row)"
+              />
+              <bx-icon-button
+                [attr.data-dock-action]="row.floating ? 'attach' : 'detach'"
+                [icon]="row.floating ? 'maximize' : 'restore'"
+                size="sm"
+                [label]="say(row.floating ? 'attach' : 'detach', row)"
+                (pressed)="detach(row)"
+              />
               @if (row.panel.closable()) {
                 <bx-icon-button
+                  data-dock-action="close"
                   icon="close"
                   size="sm"
                   [label]="say('close', row)"
@@ -711,6 +726,12 @@ export class BxDock {
     if (this.drag.endsDrag()) return;
     if (!row.open) this.front.set(row.id);
     this.arrange({ folded: { ...this.arrangement().folded, [row.id]: row.open } });
+  }
+
+  /** The detach button: the menu's float and dock, from the bar. */
+  protected detach(row: DockRow): void {
+    if (row.floating) this.putIn(row, this.below(row.id));
+    else this.floatBeside(row);
   }
 
   protected close(row: DockRow): void {
