@@ -113,6 +113,29 @@ class PlacesHost {
   readonly links = [{ id: 'log', label: 'Log', href: '/log' }];
 }
 
+@Component({
+  imports: [BxAppHeader],
+  template: `<bx-app-header [brand]="brand" [links]="links()" />`,
+})
+class LinksHost {
+  readonly brand = BRAND;
+  readonly links = signal<readonly AppHeaderLink[]>([]);
+}
+
+describe('bx-app-header without links (B-146)', () => {
+  it('draws no nav and no list when the links are empty, and the nav with one link', () => {
+    const fixture = TestBed.createComponent(LinksHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('nav')).toBeNull();
+    expect(el.querySelector('ul')).toBeNull();
+    fixture.componentInstance.links.set([LINKS[0]]);
+    fixture.detectChanges();
+    expect(el.querySelector('nav')!.getAttribute('aria-label')).toBe('Main navigation');
+    expect(el.querySelectorAll('nav li').length).toBe(1);
+  });
+});
+
 describe('bx-app-header places (F-105)', () => {
   it("shows the host's status after the brand and its controls after the links, inside the banner", async () => {
     const fixture = TestBed.createComponent(PlacesHost);

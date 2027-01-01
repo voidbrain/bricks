@@ -27,22 +27,24 @@ export interface AppHeaderLink {
         >{{ brand().label }}</a
       >
       <ng-content select="[bxAppHeaderStatus]" />
-      <nav class="bx-app-header-nav" [attr.aria-label]="label()">
-        <ul class="bx-app-header-links">
-          @for (link of links(); track link.id) {
-            <li>
-              <a
-                class="bx-app-header-link"
-                part="link"
-                [href]="link.href"
-                [attr.aria-current]="current() === link.id ? 'page' : null"
-                (click)="select($event, link)"
-                >{{ link.label }}</a
-              >
-            </li>
-          }
-        </ul>
-      </nav>
+      @if (links().length > 0) {
+        <nav class="bx-app-header-nav" [attr.aria-label]="label()">
+          <ul class="bx-app-header-links">
+            @for (link of links(); track link.id) {
+              <li>
+                <a
+                  class="bx-app-header-link"
+                  part="link"
+                  [href]="link.href"
+                  [attr.aria-current]="current() === link.id ? 'page' : null"
+                  (click)="select($event, link)"
+                  >{{ link.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </nav>
+      }
       <ng-content />
     </header>
   `,

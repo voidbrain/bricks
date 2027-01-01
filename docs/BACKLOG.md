@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 74.75 h agent + 0.5 h owner across 66 open steps of 23 features and 16 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 74.25 h agent + 0.5 h owner across 66 open steps of 23 features and 16 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1261,9 +1261,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | [F-110-T01](#f-110-t01) | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | [F-110-T01](#f-110-t01) | 🤖 | — | — |
 
-💻 **→** Next: B-146-T01 — Failing test first: no nav in bx-app-header without links (Planned).
+💻 **→** Next: B-146-T01 — Failing test first: no nav in bx-app-header without links (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1273,19 +1273,19 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Failing test first: no nav in bx-app-header without links | — | 0 h | 0.5 h | Planned | — | [F-110-T01](#f-110-t01) | library |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Failing test first: no nav in bx-app-header without links | — | 0 h | 0 h | Implemented; verification pending | — | [F-110-T01](#f-110-t01) | library | [PR #865](https://github.com/voidbrain/bricks/pull/865) opened by NERV from coding/b-146-t01-3f001eea |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-146.md)
+[Full notes & evidence](work/records/B-146.md) · [Notes](work/notes/B-146/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-146-T01: [PR #865](https://github.com/voidbrain/bricks/pull/865) opened by NERV from coding/b-146-t01-3f001eea. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
