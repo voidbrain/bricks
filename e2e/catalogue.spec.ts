@@ -6893,6 +6893,8 @@ test.describe('catalogue', () => {
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
+      // The phone layout, one repository at a time, comes a moment after the resize.
+      await expect(river.locator('.bx-lb-from')).toHaveCount(width === 390 ? 1 : 3);
       const rows = river.locator('.bx-lb-row');
       await expect(rows.first()).toBeVisible();
       const cut = await rows.evaluateAll((els) =>
