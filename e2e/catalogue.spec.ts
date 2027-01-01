@@ -11571,6 +11571,37 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('bx-tool-palette fits in a bx-floating-panel: the whole strip inside the panel and its area, a tool chosen there, axe (F-056-T02) @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'eva', 'tool-palette');
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const stage = section.getByTestId('tool-palette-panel-stage');
+    const panel = stage.locator('bx-floating-panel');
+    const strip = panel.getByRole('radiogroup', { name: 'Panel tools', exact: true });
+    await panel.scrollIntoViewIfNeeded();
+    const [p, s, g] = await Promise.all([
+      panel.evaluate((el) => el.getBoundingClientRect().toJSON()),
+      stage.evaluate((el) => el.getBoundingClientRect().toJSON()),
+      strip.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    // The strip sits inside the panel, and the panel inside its area.
+    expect(g.left).toBeGreaterThanOrEqual(p.left);
+    expect(g.right).toBeLessThanOrEqual(p.right);
+    expect(g.bottom).toBeLessThanOrEqual(p.bottom);
+    expect(p.bottom).toBeLessThanOrEqual(s.bottom);
+    expect(p.right).toBeLessThanOrEqual(s.right);
+    await expect(strip).toHaveAttribute('aria-orientation', 'vertical');
+    await strip.getByRole('radio', { name: 'Ellipse' }).click();
+    await expect(strip.getByRole('radio', { name: 'Ellipse' })).toBeChecked();
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: ellipse');
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"] [data-testid="tool-palette-panel"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('bx-tool-palette tooltip: a vertical strip at the end of a clipping container shows it inside, at the strip start (F-056-T02)', async ({
     page,
   }) => {
