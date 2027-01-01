@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "bx-dock's gutter is the page's gap: 14 px where the page has 14",
   "goal": "The width handle stands in the page's own gap",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For NERV:F-261: the gutter that holds the width handle is a fixed 16 px (--bx-space-4) and the River's gaps are 14 px, so NERV pulls the dock back with a -2 px margin. The gutter reads a token of the dock; its default stays 16 px",
     "Failing tests first; the handle stays as easy to grab as today; every theme, axe clean, 320 px; without the new input nothing changes; catalogue, style guide and changelog in the same change; then NERV drops its margin"
@@ -44,6 +44,10 @@
     {
       "pr": 825,
       "note": "recorded"
+    },
+    {
+      "pr": 873,
+      "note": "opened by NERV from coding/f-107-t03-77be4d94"
     }
   ],
   "areas": [

@@ -85,6 +85,16 @@ describe('bx-dock (F-056-T05)', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
+  // F-107-T03: jsdom computes no layout or var(), so the styles' text is what can be checked here; the browser suite
+  // measures the handle.
+  it('reads the gutter from --bx-dock-gutter, 16 px (--bx-space-4) without it, for the padding and the handle', () => {
+    const css = ((BxDock as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('');
+    const gutter = 'var(--bx-dock-gutter, var(--bx-space-4))';
+    expect(css).toContain(`padding-inline-start: ${gutter}`);
+    expect(css).toContain(`inset-inline-start: calc(-1 * ${gutter})`);
+    expect(css).toContain(`inline-size: ${gutter}`);
+  });
+
   it('draws each panel with its title, summary and state, in the order given', async () => {
     const { names, title, body, panel, el } = await render();
     expect(names()).toEqual(['run', 'calendar', 'planned']);
