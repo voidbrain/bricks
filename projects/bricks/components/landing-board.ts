@@ -53,7 +53,7 @@ export interface LandingWaiting {
   readonly href?: string;
   /** F-033-T50: the checks that failed, by name, said after `why`. */
   readonly failedChecks?: readonly LandingCheck[];
-  /** F-033-T72: `why` is a button that emits `waitingOpen`. */
+  /** F-033-T72: `why` is a button that emits `waitingOpen`, where the card is stacked; a compact card has chips. */
   readonly opens?: boolean;
 }
 
@@ -597,6 +597,9 @@ function path(
     .bx-lb-head:has(.bx-lb-stack) {
       align-items: center;
     }
+    .bx-lb-split:has(> .bx-lb-opens) {
+      align-items: baseline;
+    }
     .bx-lb-checks,
     .bx-lb-why {
       overflow: hidden;
@@ -825,6 +828,10 @@ function path(
     :is(.bx-lb-train-open, .bx-lb-opens, .bx-lb-more, .bx-lb-stack):focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
+    }
+    /* Inside: the words' box cuts what is outside. */
+    .bx-lb-opens:focus-visible {
+      outline-offset: calc(-1 * var(--bx-focus-width));
     }
     :is(.bx-lb-row, .bx-lb-chip)[data-state='passed'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-ok);

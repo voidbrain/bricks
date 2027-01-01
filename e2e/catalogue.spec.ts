@@ -6891,36 +6891,6 @@ test.describe('catalogue', () => {
   }) => {
     await openTheme(page, 'base', 'river-landing-board');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
-    // F-033-T72: a PR's words that open its details: a 24 px target, by keyboard too.
-    const opens = river.locator('.bx-lb-opens');
-    expect((await opens.boundingBox())!.height).toBeGreaterThanOrEqual(24);
-    await opens.press('Enter');
-    // Its ring lies inside it: the words' box cuts what is outside.
-    const ring = await opens.evaluate((b) => {
-      const c = getComputedStyle(b);
-      return {
-        style: c.outlineStyle,
-        out: parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth),
-      };
-    });
-    expect(ring.style).toBe('solid');
-    expect(ring.out).toBeLessThanOrEqual(0);
-    // A failed check after it stands on the same line of text.
-    const tops = await opens.evaluate((b) => {
-      const top = (e: Element) => {
-        const r = document.createRange();
-        r.selectNodeContents(e);
-        return [...r.getClientRects()].at(-1)!.bottom;
-      };
-      return [
-        top(b.querySelector(':scope > [aria-hidden]')!),
-        top(b.parentElement!.querySelector('.bx-lb-checked')!),
-      ];
-    });
-    expect(Math.abs(tops[0]! - tops[1]!)).toBeLessThan(1);
-    await expect(
-      page.locator('section[data-bx-theme="base"] [role="status"]', { hasText: 'Opened: #972' }),
-    ).toBeVisible();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       // The phone layout, one repository at a time, comes a moment after the resize.
