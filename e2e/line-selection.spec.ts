@@ -247,6 +247,40 @@ test('a finger 10 px beside a line selects it, and one on a card is the card’s
   await expect(river.locator(PRESSED)).toHaveCount(0);
 });
 
+/** B-106-T03: each line has 12 px to point at: 6 px either side of its way still reaches the line. */
+const reachFromSides = (line: Locator) =>
+  line.evaluate(async (g: SVGGElement) => {
+    const way = g.querySelector<SVGPathElement>('.bx-wg-edge, .bx-rv-return-line, [data-arrow]')!;
+    way.scrollIntoView({ block: 'center' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const total = way.getTotalLength();
+    const m = way.getScreenCTM()!;
+    for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]) {
+      const a = way.getPointAtLength(total * part).matrixTransform(m);
+      const b = way.getPointAtLength(total * part + 1).matrixTransform(m);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / len;
+      const ny = (b.x - a.x) / len;
+      if (!g.contains(document.elementFromPoint(a.x, a.y))) continue;
+      return [6, -6].map((d) => g.contains(document.elementFromPoint(a.x + nx * d, a.y + ny * d)));
+    }
+    throw new Error('The line is under something everywhere.');
+  });
+
+test('a return line and a landing arrow have 12 px to point at: 6 px either side of its way still reaches it (B-106-T03)', async ({
+  page,
+}) => {
+  const river = await open(page);
+  await page.locator(`${SECTION} [data-return-lines]`).click();
+  await expect(river.locator('.bx-rv-return')).toHaveCount(3);
+  const lines = [
+    ...(await river.locator('.bx-rv-return').all()),
+    ...(await river.locator('.bx-lb-arrows [data-line]').all()),
+  ];
+  expect(lines.length).toBeGreaterThan(3);
+  for (const line of lines) expect(await reachFromSides(line)).toEqual([true, true]);
+});
+
 test('in the work graph too: a line clicked stays selected until a click elsewhere or Escape', async ({
   page,
 }) => {
