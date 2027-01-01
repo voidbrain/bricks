@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "The dragged panel lies over the drop place, not under it",
   "goal": "The reader sees what they are moving, also over the place where it will land",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen by the owner on 2026-12-30 in NERV's River: while Unplanned was dragged back, the dashed place \"Drop here: Unplanned snaps back\" covered the panel and its title. Cause, read in dock.ts: .bx-dock-drop has z-index 17, the dragged panel 15 or 16",
     "While a panel is dragged it lies over the drop place, and the drop place stays over the other floating panels, as today. Its words stay readable: they are not under the dragged panel where there is room beside or above it",
@@ -30,7 +30,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

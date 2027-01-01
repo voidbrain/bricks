@@ -123,6 +123,7 @@ let nextDockId = 0;
             [class.bx-dock-open]="row.open"
             [class.bx-dock-floating]="row.over"
             [class.bx-dock-front]="row.id === front()"
+            [class.bx-dock-lifted]="row.id === lifted()?.id"
             [class.bx-dock-fill]="row.fill"
             [class.bx-dock-sized]="row.basis !== null"
             [attr.data-panel]="row.id"
@@ -296,6 +297,10 @@ let nextDockId = 0;
     .bx-dock-floating.bx-dock-front {
       z-index: 16;
     }
+    /* The panel in the hand lies over the drop place (17), which lies over the other floating panels. */
+    .bx-dock-floating.bx-dock-lifted {
+      z-index: 18;
+    }
     .bx-dock-menu {
       --bx-combobox-popover-z: 17;
     }
@@ -455,7 +460,7 @@ let nextDockId = 0;
       inline-size: var(--bx-space-2);
       cursor: col-resize;
     }
-    /* Over the dragged panel, so its words are always readable. */
+    /* Over the other floating panels, under the one being dragged. */
     .bx-dock-drop {
       position: relative;
       z-index: 17;
