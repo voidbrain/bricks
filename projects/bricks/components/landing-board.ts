@@ -20,6 +20,7 @@ import { isLink } from './edit-table';
 import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
+import { LANDING_BOARD_LABELS, type LandingBoardLabels } from './landing-board-labels';
 import { LANE_FIRST, LANE_STEP, landingArrows, type QueuePlace } from './landing-arrows';
 import { lineNodes, linePath, RETURN_LANE, type LinePoint } from './river-returns';
 import { BxMeter, type MeterTone } from './meter';
@@ -52,6 +53,8 @@ export interface LandingWaiting {
   readonly href?: string;
   /** F-033-T50: the checks that failed, by name, said after `why`. */
   readonly failedChecks?: readonly LandingCheck[];
+  /** F-033-T72: `why` is a button that emits `waitingOpen`. */
+  readonly opens?: boolean;
 }
 
 /** One PR of a train on the board (F-033-T49): a `RiverPrCell` that can say where it comes from. */
@@ -89,75 +92,9 @@ export interface LandingLander {
   readonly queueReasons?: Readonly<Record<string, string>>;
   /** B-106-T03: what its PRs wait for on the way to the train ("#1941 waits for its checks, 9 of 14"). */
   readonly trainReason?: string;
+  /** F-033-T72: in place of how many PRs wait, the host's words ("6 need work"). */
+  readonly waitingWord?: string;
 }
-
-/** The board's own words (English by default); every other word comes from the host's data. */
-export interface LandingBoardLabels {
-  readonly board: string;
-  readonly landers: string;
-  readonly trains: string;
-  /** Before a lander's queues: "fed by". */
-  readonly fedBy: string;
-  /** Names a lander's list of PRs. */
-  readonly waitingOn: string;
-  /** How many PRs a lander waits on, `{count}` filled in. */
-  readonly waitingCount: string;
-  /** The button under a long list: how many more there are (`{count}` filled in), and once open. */
-  readonly more: string;
-  readonly less: string;
-  /** After it, how many of the hidden PRs failed or were sent back (`{count}` filled in): one, or more. */
-  readonly needsWork: string;
-  readonly needWork: string;
-  /** On a phone, the folded PRs of a second train: how many, then where from. */
-  readonly prCount: string;
-  readonly prsCount: string;
-  readonly from: string;
-  readonly states: Partial<Record<RiverCheckState, string>>;
-  readonly checksOf: string;
-  /** Before the names of failed checks; on a PR's row said to a screen reader only. */
-  readonly failedChecks: string;
-  /** How many checks of a train failed, `{count}` filled in: one, or more. */
-  readonly checkFailed: string;
-  readonly checksFailed: string;
-  /** Said after a PR's or a run's link, which opens in a new tab. */
-  readonly newTab: string;
-  /** Said after a train's label on the button that opens its details. */
-  readonly details: string;
-  /** F-033-T54: names a card's Stack button, before the card's name. */
-  readonly stack: string;
-  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or none has it. */
-  readonly fixedIn: string;
-  /** B-121: neither: somebody fixes it, but no batch the river draws. */
-  readonly outside: string;
-  readonly nobody: string;
-}
-
-const DEFAULT_LABELS: LandingBoardLabels = {
-  board: 'Landing board',
-  landers: 'Landers',
-  trains: 'Trains',
-  fedBy: 'fed by',
-  waitingOn: 'Waiting on',
-  waitingCount: '{count} waiting',
-  more: '+{count} more',
-  less: 'show fewer',
-  needsWork: '{count} needs work',
-  needWork: '{count} need work',
-  prCount: '{count} PR',
-  prsCount: '{count} PRs',
-  from: 'from',
-  states: { passed: 'passed', running: 'running', waiting: 'waiting', failed: 'failed' },
-  checksOf: 'checks {done} of {total}',
-  failedChecks: 'failed checks:',
-  checkFailed: '{count} check failed',
-  checksFailed: '{count} checks failed',
-  newTab: 'opens in a new tab',
-  details: 'details',
-  stack: 'Stack',
-  fixedIn: '{what} fixed in {batch}',
-  outside: '{what} fixed outside the queues',
-  nobody: '{what} sent back · not in a queue',
-};
 
 const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
   passed: 'ok',
@@ -340,7 +277,7 @@ function path(
                   {{ l.repository }}
                 </p>
                 @if (l.waiting.length) {
-                  &ngsp;<span class="bx-lb-meta">{{ waitingWord(l.waiting.length) }}</span>
+                  &ngsp;<span class="bx-lb-meta">{{ l.waitingWord ?? waitingWord(l.waiting.length) }}</span>
                 }
                 <ng-container *ngTemplateOutlet="stack; context: { $implicit: l.id, name: l.repository }" />
               </div>
@@ -372,7 +309,14 @@ function path(
  *ngTemplateOutlet="prLabel; context: { $implicit: w }"
  />&ngsp;<span class="bx-lb-origin" [attr.title]="w.from">{{ w.from }}</span
                       >&ngsp;<span class="bx-lb-word bx-lb-split" [attr.title]="reason(w.why, w)">
-                        <span class="bx-lb-why">{{ w.why }}</span>
+                        @if (w.opens) {
+                          <button type="button" class="bx-lb-why bx-lb-opens" (click)="waitingOpen.emit({ lander: l, waiting: w })">
+                            <span class="bx-sr-only">{{ w.label }}&ngsp;</span>{{ w.why }}<span aria-hidden="true"> ›</span
+                            ><span class="bx-sr-only">&ngsp;{{ words().details }}</span>
+                          </button>
+                        } @else {
+                          <span class="bx-lb-why">{{ w.why }}</span>
+                        }
                         @if (w.failedChecks?.length) {
                           &ngsp;<span class="bx-lb-checked"
                             >· <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container
@@ -853,24 +797,32 @@ function path(
     .bx-lb-list:has(a) {
       gap: 0;
     }
-    .bx-lb-train-open {
+    .bx-lb-opens {
+      min-inline-size: 24px;
+    }
+    :is(.bx-lb-train-open, .bx-lb-opens) {
       min-block-size: 24px;
       padding: 0;
       border: none;
       background: none;
       color: var(--bx-text);
       font: inherit;
-      font-weight: var(--bx-font-weight-bold);
       cursor: pointer;
     }
-    :is(.bx-lb-train-open, .bx-lb-more):hover {
+    .bx-lb-train-open {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-lb-opens {
+      color: inherit;
+    }
+    :is(.bx-lb-train-open, .bx-lb-opens, .bx-lb-more):hover {
       text-decoration: underline;
     }
     /* F-098: Chromium draws its own box around a clicked line too; the mark is for the keyboard. */
     [data-line]:focus:not(:focus-visible) {
       outline: none;
     }
-    :is(.bx-lb-train-open, .bx-lb-more, .bx-lb-stack):focus-visible {
+    :is(.bx-lb-train-open, .bx-lb-opens, .bx-lb-more, .bx-lb-stack):focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
@@ -992,6 +944,11 @@ export class BxLandingBoard {
   readonly stackToggle = output<string>();
   /** A train's button was pressed: the host shows its details, such as a `bx-train-panel`. */
   readonly trainOpen = output<LandingTrain>();
+  /** F-033-T72: the words of a PR that `opens` were pressed: the host shows what it knows of it. */
+  readonly waitingOpen = output<{
+    readonly lander: LandingLander;
+    readonly waiting: LandingWaiting;
+  }>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly river = inject(BxRiver, { optional: true });
@@ -999,7 +956,7 @@ export class BxLandingBoard {
   protected readonly arrows = signal<readonly DrawnArrow[]>([]);
 
   protected readonly words = computed<LandingBoardLabels>(() => ({
-    ...DEFAULT_LABELS,
+    ...LANDING_BOARD_LABELS,
     ...this.labels(),
   }));
   private readonly riverQueues = computed(

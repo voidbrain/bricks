@@ -85,8 +85,9 @@ const RED: LandingLander = {
       label: '#972',
       href: 'https://git.example.test/pull/972',
       from: 'Queue B',
-      why: 'sent back',
+      why: 'not landed · keeper on it',
       state: 'sent-back',
+      opens: true,
     },
   ],
   trains: [
@@ -254,9 +255,12 @@ const GREEN: LandingLander = {
         [landers]="landers"
         trainDetails
         (trainOpen)="openTrain.set($event)"
+        (waitingOpen)="openPr.set($event.waiting.label)"
       />
     </bx-river>
     <p class="hint">A train's name opens its panel; Close and Escape put focus back on the name.</p>
+    <!-- F-033-T72: a PR that did not land leads to what the host knows of it. -->
+    <p class="hint" role="status">A PR's words open its details where the host says so. Opened: {{ openPr() || 'none' }}.</p>
     <div class="train-panel-demo" data-testid="river-landing-board-panel">
       @if (openTrain(); as t) {
         <bx-train-panel [train]="t" (closed)="openTrain.set(null); board.focusTrain(t.id)" />
@@ -448,6 +452,7 @@ export class CatRiverLandingBoardSection {
     ...(this.lateLanders() ? [...RED.trains.slice(this.lateLands() ? 1 : 0), ...BLUE.trains] : []),
   ]);
   protected readonly openTrain = signal<LandingTrain | null>(null);
+  protected readonly openPr = signal('');
   /** The river's own trains: the landed one is the past; the others show in its Landing zone on a phone. */
   protected readonly trains: readonly RiverTrain[] = [
     {

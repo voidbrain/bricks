@@ -632,26 +632,6 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     el.remove();
   });
 
-  it("opens a waiting PR by its words where the host asks for it, and says the count in the host's words", () => {
-    const waiting = [
-      { label: '#9', why: 'not landed · keeper on it', state: 'failed', opens: true },
-      { label: '#8', why: 'in review' },
-    ] as const;
-    const f = make({
-      landers: [{ ...landers[0]!, trains: [], waiting, waitingWord: '1 needs work' }],
-    });
-    const el: HTMLElement = f.nativeElement;
-    const opened: string[][] = [];
-    f.componentInstance.waitingOpen.subscribe((o) => opened.push([o.lander.id, o.waiting.label]));
-    const buttons = [...el.querySelectorAll('button')];
-    expect(buttons.map((b) => [b.type, words(b)])).toEqual([
-      ['button', '#9 not landed · keeper on it details'],
-    ]);
-    expect(words(el.querySelector('[data-row="landers"] .bx-lb-meta'))).toBe('1 needs work');
-    buttons[0]!.click();
-    expect(opened).toEqual([['red', '#9']]);
-  });
-
   it('has nothing focusable when the host asks for no links and no details', () => {
     const el: HTMLElement = make({ landers }).nativeElement;
     expect(el.querySelector('a, button, [tabindex]')).toBeNull();

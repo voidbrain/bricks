@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-033-T72",
+  "parent": "F-033",
+  "title": "bx-landing-board: a waiting PR's words open its details, and a lander's count can be the host's",
+  "goal": "A pull request that did not land leads from the River to what the host knows of it",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV F-191-T30, whose picture the owner approved on 2027-01-01",
+    "A waiting PR with `opens` has its `why` as a button with the PR's number in its name, at least 24 px, that emits `waitingOpen` with the lander and the PR; without it nothing changes",
+    "A lander's `waitingWord` stands in place of the count",
+    "Test: projects/bricks/components/landing-board-opens.spec.ts, committed failing first; the catalogue shows it and its axe run covers it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/landing-board.ts",
+    "projects/bricks/components/landing-board-labels.ts",
+    "projects/bricks/components/public-api.ts",
+    "projects/catalogue/src/app/sections/river-landing-board.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
