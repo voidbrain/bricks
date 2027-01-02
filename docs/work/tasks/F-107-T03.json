@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "For NERV:F-261: the gutter that holds the width handle is a fixed 16 px (--bx-space-4) and the River's gaps are 14 px, so NERV pulls the dock back with a -2 px margin. The gutter reads a token of the dock; its default stays 16 px",
-    "Failing tests first; the handle stays as easy to grab as today; every theme, axe clean, 320 px; without the new input nothing changes; catalogue, style guide and changelog in the same change; then NERV drops its margin"
+    "Failing tests first; the handle stays as easy to grab as today; every theme, axe clean, 320 px; without the new input nothing changes; catalogue, style guide and changelog in the same change; then NERV drops its margin",
+    "2027-01-02, seen in Chromium on a Mac: the handle is 16 px wide, and 14 px with --bx-dock-gutter at 14px; it ends where the panels begin, and the panels stay 320 px. That test (e2e/dock-gutter.spec.ts) takes the place of one that compared the styles' text, which Angular rewrites. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,7 +38,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
