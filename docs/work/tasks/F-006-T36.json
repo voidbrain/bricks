@@ -23,7 +23,8 @@
     "The surface takes an optional number of steps without an estimate per project and an optional list of source problems (name and text); older surfaces stay valid",
     "The page names the block ids one can open: these are buttons that emit the id, the others stay text; a model's answer can never make one a button",
     "The words before the blocks can be set; Italian comes from the page, as the other words",
-    "Failing tests first; axe, keyboard, catalogue in every theme, style guide line and changelog fragment. Test: projects/bricks/surfaces/runway-card.spec.ts"
+    "Failing tests first; axe, keyboard, catalogue in every theme, style guide line and changelog fragment. Test: projects/bricks/surfaces/runway-card.spec.ts",
+    "2026-12-30, verified on main (PR #830): optional `unestimated` and `problems` (projects/bricks/surfaces/runway-card.ts:13-33, 70, 116), tests in runway-card.spec.ts (\"runway card facts (F-006-T36)\", line 253; validation keeps older payloads, line 173); openable blocks are buttons only from the page's `openable` input (runway-card.ts:202-207; model surface test line 165); words settable incl. `blocksLead` (spec line 333); e2e/runway-card.spec.ts, catalogue sample in projects/catalogue/src/app/sections/surfaces.ts, style guide line and changelog/unreleased/F-006-T36-runway-facts.md exist. Not run here: browser and axe tests run in CI only. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -44,6 +45,10 @@
     {
       "pr": 830,
       "note": "built"
+    },
+    {
+      "pr": 842,
+      "note": "opened by NERV from coding/f-006-t36-98527a85"
     }
   ]
 }
