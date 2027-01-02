@@ -6,8 +6,6 @@ The project is **bricks** 🧱, the shared Angular UI library for the voidbrain 
 
 Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
 
-- Contract versions (owner, 2026-12-30): an optional field or operation added to a schema of the genUI contract keeps its version; so does a stricter check that closes a gap, when the changelog entry of its release says so. Any other change to an existing schema or its validation is a new version.
-
 ### Style guide
 
 - Before any UI change (templates, styles, user-facing text) read the style guide with `npm run new -- style-guide`: it prints [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) with the component entries kept one per file in `docs/style-guide/entries/`; its voice, tokens, type and spacing; `var(--…)` tokens, never a new literal colour. A new token or shared component updates it in the same change.

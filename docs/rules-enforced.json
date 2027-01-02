@@ -200,11 +200,6 @@
       "by": "text",
       "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
     },
-    "596311c2": {
-      "rule": "Contract versions (owner, 2026-12-30): an optional field or operation added to a",
-      "by": "judgement",
-      "who": "the independent reviewer of the pull request"
-    },
     "927e67ab": {
       "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
       "by": "judgement",

@@ -4,10 +4,11 @@
   "parent": "B-141",
   "title": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
   "goal": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
-  "status": "ready",
+  "status": "planned",
   "acceptance": [
     "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs",
-    "No test: the fault was in the words of two pages, which no test reads"
+    "No test: the fault was in the words of two pages, which no test reads",
+    "2027-01-02: docs/agents/areas.md says both (#892). Left: whether AGENTS.md repeats it, which waits for a behaviour run, and closing it"
   ],
   "dependsOn": [
     "B-141-T02"
