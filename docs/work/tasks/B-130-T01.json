@@ -4,12 +4,13 @@
   "parent": "B-130",
   "title": "bx-message-log keeps its end in view as its own height changes",
   "goal": "The newest message stays in view when something below takes room from the log",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing browser test first, at 390 px",
     "At the end, the log stays at the end as its height changes; `follow` off, or a reader who scrolled up: nothing moves",
     "2026-12-26, read on main: the step stays open. Left: No test checks that with follow off nothing moves when the log's height changes (the code does it).",
-    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test that with `follow` off nothing moves when the log's height changes"
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test that with `follow` off nothing moves when the log's height changes",
+    "2027-01-02, a session ran the draft in Chromium on a Mac: a log scrolled to its end in the same moment as its height changed stopped short (10 of 10 runs) and is repaired, test first (e2e/message-log.spec.ts). Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,7 +36,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-24: one observer and a browser test. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "prs": [
     {
@@ -45,6 +46,14 @@
     {
       "pr": 828,
       "note": "read on main"
+    },
+    {
+      "pr": 875,
+      "note": "opened by NERV from coding/b-130-t01-8c75f819"
+    },
+    {
+      "pr": 887,
+      "note": "recorded"
     }
   ],
   "category": "code",

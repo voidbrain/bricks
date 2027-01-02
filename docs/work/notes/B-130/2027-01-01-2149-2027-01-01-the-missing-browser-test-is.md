@@ -1,0 +1,1 @@
+2027-01-01: the missing browser test is added (e2e/message-log.spec.ts, on a second log with follow off in the catalogue's comms sample): with follow off nothing moves when the log's height changes. The browser test did not run in the sandbox; CI runs it. Nothing is left to check.

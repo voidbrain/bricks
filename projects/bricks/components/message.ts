@@ -135,6 +135,8 @@ export class BxMessageLog {
   private atEnd = true;
   /** B-130: the px hidden below at the last scroll: a new height moves only a reader at the very end. */
   private below = 0;
+  /** The height the reader's place was last judged by. */
+  private height = 0;
 
   constructor() {
     afterRenderEffect({
@@ -147,6 +149,7 @@ export class BxMessageLog {
     effect((onCleanup) => {
       if (typeof ResizeObserver === 'undefined' || !this.follow()) return;
       const observer = new ResizeObserver(() => {
+        this.height = this.host.clientHeight;
         if (this.below <= 1) this.scrollToEnd();
       });
       observer.observe(this.host);
@@ -163,7 +166,9 @@ export class BxMessageLog {
 
   protected onScroll(): void {
     const h = this.host;
-    this.below = h.scrollHeight - h.scrollTop - h.clientHeight;
+    // A scroll is told after the height has changed when both come at once: the end of either height is the end.
+    const height = Math.max(h.clientHeight, this.height);
+    this.below = Math.max(0, h.scrollHeight - h.scrollTop - height);
     this.atEnd = this.below <= 24;
   }
 }
