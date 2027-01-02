@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A chart that gets another width keeps its readout and its tab stop, and lets them go when its data change. Test: projects/bricks/components/chart.spec.ts, committed failing first",
-    "2027-01-02, implemented: a chart's choice follows what its items say (chartWords), not its layout. The chart tests of the browser passed 48 of 48, four rounds; on main two of them were red 5 of 10 times. Left: CI"
+    "2027-01-02, implemented: a chart's choice follows what its items say (chartWords), not its layout. The chart tests of the browser passed 48 of 48, four rounds; on main two of them were red 5 of 10 times. Left: CI",
+    "2027-01-02, joined in #892. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,7 +36,12 @@
     "actualSource": "stated"
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 892,
+      "note": "joined in the second batch of 2027-01-02"
+    }
+  ],
   "areas": [
     "library"
   ]

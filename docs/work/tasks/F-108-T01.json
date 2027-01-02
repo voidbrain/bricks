@@ -9,7 +9,8 @@
     "A spec committed failing first",
     "The chart lays out in its measured width (`chart-base.ts` already measures it), so its text keeps its size at 390 px",
     "On a time axis the ticks stand at weeks or months, in the locale's words",
-    "Every theme, axe clean, 320 px, a catalogue entry"
+    "Every theme, axe clean, 320 px, a catalogue entry",
+    "2027-01-02, joined in #892 and run in a browser"
   ],
   "dependsOn": [],
   "resources": [
@@ -47,6 +48,10 @@
     {
       "pr": 888,
       "note": "opened by NERV from coding/f-108-t01-eaad69f3"
+    },
+    {
+      "pr": 892,
+      "note": "joined in the second batch of 2027-01-02"
     }
   ],
   "areas": [
