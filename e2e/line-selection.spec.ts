@@ -247,27 +247,33 @@ test('a finger 10 px beside a line selects it, and one on a card is the card’s
   await expect(river.locator(PRESSED)).toHaveCount(0);
 });
 
-/** B-106-T03: each line has 12 px to point at: 6 px either side of its way still reaches the line. */
-const reachFromSides = (line: Locator) =>
+/**
+ * B-106-T03: a line has 12 px to point at: somewhere on its way, the way itself and 6 px either side of it reach the
+ * line. Arrows to one train share most of their way, so a line is looked for along all of it, its own start included.
+ */
+const reachable = (line: Locator) =>
   line.evaluate(async (g: SVGGElement) => {
     const way = g.querySelector<SVGPathElement>('.bx-wg-edge, .bx-rv-return-line, [data-arrow]')!;
     way.scrollIntoView({ block: 'center' });
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const total = way.getTotalLength();
     const m = way.getScreenCTM()!;
-    for (const part of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]) {
-      const a = way.getPointAtLength(total * part).matrixTransform(m);
-      const b = way.getPointAtLength(total * part + 1).matrixTransform(m);
+    for (let along = 1; along < total - 1; along += 2) {
+      const a = way.getPointAtLength(along).matrixTransform(m);
+      const b = way.getPointAtLength(along + 1).matrixTransform(m);
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       const nx = -(b.y - a.y) / len;
       const ny = (b.x - a.x) / len;
-      if (!g.contains(document.elementFromPoint(a.x, a.y))) continue;
-      return [6, -6].map((d) => g.contains(document.elementFromPoint(a.x + nx * d, a.y + ny * d)));
+      // 5.5 px: inside the 12 px, not on their edge.
+      const sides = [0, 5.5, -5.5].map((d) =>
+        g.contains(document.elementFromPoint(a.x + nx * d, a.y + ny * d)),
+      );
+      if (sides.every(Boolean)) return true;
     }
-    throw new Error('The line is under something everywhere.');
+    return false;
   });
 
-test('a return line and a landing arrow have 12 px to point at: 6 px either side of its way still reaches it (B-106-T03)', async ({
+test('a return line and a landing arrow have 12 px to point at: beside its way still reaches it (B-106-T03)', async ({
   page,
 }) => {
   const river = await open(page);
@@ -278,7 +284,8 @@ test('a return line and a landing arrow have 12 px to point at: 6 px either side
     ...(await river.locator('.bx-lb-arrows [data-line]').all()),
   ];
   expect(lines.length).toBeGreaterThan(3);
-  for (const line of lines) expect(await reachFromSides(line)).toEqual([true, true]);
+  for (const line of lines)
+    expect(await reachable(line), (await line.getAttribute('data-line')) ?? '').toBe(true);
 });
 
 test('in the work graph too: a line clicked stays selected until a click elsewhere or Escape', async ({

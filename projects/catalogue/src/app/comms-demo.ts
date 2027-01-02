@@ -44,7 +44,7 @@ const COMMANDS: readonly ComposerCommand[] = [
       </bx-message-log>
       <!-- B-130-T01: the same log with follow off; a change of its height moves nothing. -->
       <bx-message-log
-        [label]="'Still conversation (' + theme() + ')'"
+        [label]="'Messages, follow off (' + theme() + ')'"
         [follow]="false"
         data-testid="message-log-still"
       >

@@ -8,7 +8,7 @@ import { CatalogueState } from '../catalogue-state';
   selector: 'cat-form-field-section',
   imports: [BxFormField, BxInput, BxSelect],
   styles: [
-    ':host { display: contents; } .form-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bx-space-3); margin-block-start: var(--bx-space-3); }',
+    ':host { display: contents; } .form-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bx-space-3); max-inline-size: 26rem; margin-block-start: var(--bx-space-3); }',
     CATALOGUE_STYLES,
   ],
   template: `
