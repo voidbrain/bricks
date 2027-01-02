@@ -508,6 +508,25 @@
       }
     ]
   },
+  "pageCheck": {
+    "routes": [
+      "/"
+    ],
+    "languages": [
+      "en"
+    ],
+    "pairs": [
+      {
+        "text": "--bx-text",
+        "on": "--bx-surface"
+      },
+      {
+        "text": "--bx-text-muted",
+        "on": "--bx-surface"
+      }
+    ],
+    "except": []
+  },
   "guard": {
     "repositories": [
       "~/Projects/NERV"
