@@ -1,12 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
-import { BxIconButton, BxListbox, BxToolPalette } from '@voidbrain/bricks/components';
+import {
+  BxFloatingPanel,
+  BxIconButton,
+  BxListbox,
+  BxToolPalette,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Tool palette" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-tool-palette-section',
-  imports: [BxIconButton, BxListbox, BxToolPalette],
+  imports: [BxFloatingPanel, BxIconButton, BxListbox, BxToolPalette],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Tool palette</h3>
@@ -26,6 +31,17 @@ import { CatalogueState } from '../catalogue-state';
       />
     </div>
     <p class="hint" data-testid="tool-palette-value">Active tool: {{ s.demoTool() }}</p>
+    <h3>In a floating panel</h3>
+    <div class="panel-stage" style="block-size: 26rem" data-testid="tool-palette-panel-stage">
+      <bx-floating-panel heading="Tools" [x]="16" [y]="16" data-testid="tool-palette-panel">
+        <bx-tool-palette
+          label="Panel tools"
+          [tools]="s.demoTools()"
+          [(value)]="s.demoTool"
+          data-testid="tool-palette-in-panel"
+        />
+      </bx-floating-panel>
+    </div>
     <h3>A picture of the page's own (F-094-T02)</h3>
     <ng-template #wave
       ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
