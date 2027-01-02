@@ -13,6 +13,8 @@ export interface AppHeaderLink {
  * link emits `linkSelect` with the link and keeps the browser from following it, so the host routes; a modified or
  * middle click keeps the browser's own behaviour (a new tab). Bricks does no routing.
  * F-105: what the host marks `bxAppHeaderStatus` stands after the brand, its other content after the links.
+ * F-110-T01: what the host marks `bxAppHeaderTitle` (the page's title) stands right after the brand, before the links;
+ * the host chooses the element, a heading or not.
  */
 @Component({
   selector: 'bx-app-header',
@@ -26,6 +28,7 @@ export interface AppHeaderLink {
         (click)="select($event, brand())"
         >{{ brand().label }}</a
       >
+      <ng-content select="[bxAppHeaderTitle]" />
       <ng-content select="[bxAppHeaderStatus]" />
       @if (links().length > 0) {
         <nav class="bx-app-header-nav" [attr.aria-label]="label()">
