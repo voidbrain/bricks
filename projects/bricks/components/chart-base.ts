@@ -3,11 +3,8 @@ import {
   Component,
   type ElementRef,
   type Signal,
-  type WritableSignal,
-  computed,
   effect,
   input,
-  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -322,76 +319,6 @@ export function formatChartTime(ms: number, spanMs: number, zone: ChartTimeZone 
   return `${pad(month + 1)}-${pad(day)}`;
 }
 
-/** A time axis shorter than this keeps its start, middle and end labels (F-108-T01). */
-const TIME_TICKS_MIN_SPAN = 14 * 86_400_000;
-/** Up to this span the ticks stand at weeks, past it at months (F-108-T01). */
-const TIME_TICKS_WEEK_MAX_SPAN = 120 * 86_400_000;
-/** The room one dated tick label needs, in CSS pixels. */
-const TIME_TICK_ROOM = 56;
-
-export interface ChartTimeTick {
-  readonly at: number;
-  readonly text: string;
-}
-
-/**
- * F-108-T01: the dated ticks of a time axis over `[from, to]` (ms): at Mondays (`6 Dec`) over a few weeks, at the
- * first of each month (`Dec`, with the year on the first tick shown of a new one) over months, written in `locale`'s
- * words and read in `zone`. A span under two weeks has none (the chart keeps its start, middle and end labels).
- * Ticks are thinned to every n-th so they keep `TIME_TICK_ROOM` px each inside `plotWidth`.
- */
-export function chartTimeTicks(
-  from: number,
-  to: number,
-  plotWidth: number,
-  zone: ChartTimeZone = 'utc',
-  locale = 'en-GB',
-): ChartTimeTick[] {
-  const span = to - from;
-  if (!(span > TIME_TICKS_MIN_SPAN) || !Number.isFinite(span)) return [];
-  const utc = zone !== 'local';
-  const get = (d: Date) =>
-    utc
-      ? { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() }
-      : { y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), wd: d.getDay() };
-  const make = (y: number, m: number, d: number) =>
-    (utc ? new Date(Date.UTC(y, m, d)) : new Date(y, m, d)).getTime();
-  const weekly = span <= TIME_TICKS_WEEK_MAX_SPAN;
-  const start = get(new Date(from));
-  const ats: number[] = [];
-  if (weekly) {
-    const back = (start.wd + 6) % 7; // days since Monday
-    for (let i = 0; ; i++) {
-      const at = make(start.y, start.m, start.d - back + i * 7);
-      if (at > to) break;
-      if (at >= from) ats.push(at);
-    }
-  } else {
-    for (let i = 0; ; i++) {
-      const at = make(start.y, start.m + i, 1);
-      if (at > to) break;
-      if (at >= from) ats.push(at);
-    }
-  }
-  const zoneOption = utc ? { timeZone: 'UTC' } : {};
-  const write = (at: number, options: Intl.DateTimeFormatOptions) =>
-    new Date(at).toLocaleDateString(locale, { ...options, ...zoneOption });
-  const stride = Math.max(1, Math.ceil((ats.length * TIME_TICK_ROOM) / Math.max(1, plotWidth)));
-  const shown = ats.filter((_, i) => i % stride === 0);
-  const year = (at: number) => get(new Date(at)).y;
-  return shown.map((at, i) => ({
-    at,
-    text: weekly
-      ? write(at, { day: 'numeric', month: 'short' })
-      : write(
-          at,
-          i > 0 && year(at) !== year(shown[i - 1]!)
-            ? { month: 'short', year: 'numeric' }
-            : { month: 'short' },
-        ),
-  }));
-}
-
 /**
  * F-069-T01: a point's full date and time, `YYYY-MM-DD HH:mm`, in `zone` (UTC by default) whatever the span, read
  * with the same getters as `formatChartTime`.
@@ -425,56 +352,6 @@ export function stepChartIndex(key: string, current: number, count: number): num
       return count - 1;
     default:
       return null;
-  }
-}
-
-/**
- * What a chart's items say, as one text: it changes with the data and not with the layout, so the value being read
- * outlives a new width (B-149).
- */
-export function chartWords(
-  items: () => readonly { readonly ariaLabel: string }[] | undefined,
-): Signal<string> {
-  return computed(() => JSON.stringify(items()?.map((item) => item.ariaLabel) ?? []));
-}
-
-/**
- * Roving keyboard focus, focus and hover across a chart's focusable items, reset whenever `source` changes (a chart gives
- * its `chartWords`): one tab stop, arrows, Home and End move it; the readout follows focus, else hover.
- */
-export class ChartRoving {
-  readonly tabStop: WritableSignal<number>;
-  readonly focused: WritableSignal<number>;
-  readonly hovered: WritableSignal<number>;
-  readonly active: Signal<number>;
-
-  constructor(source: Signal<unknown>) {
-    this.tabStop = linkedSignal({ source, computation: () => 0 });
-    this.focused = linkedSignal({ source, computation: () => -1 });
-    this.hovered = linkedSignal({ source, computation: () => -1 });
-    this.active = computed(() => (this.focused() >= 0 ? this.focused() : this.hovered()));
-  }
-
-  focus(index: number): void {
-    this.tabStop.set(index);
-    this.focused.set(index);
-  }
-
-  blur(index: number): void {
-    if (this.focused() === index) this.focused.set(-1);
-  }
-
-  leave(index: number): void {
-    if (this.hovered() === index) this.hovered.set(-1);
-  }
-
-  /** Moves focus for an arrow, Home or End key and returns the index to focus, else `null`. */
-  move(event: KeyboardEvent, index: number, count: number): number | null {
-    const next = stepChartIndex(event.key, index, count);
-    if (next === null) return null;
-    event.preventDefault();
-    this.focus(next);
-    return next;
   }
 }
 

@@ -314,20 +314,6 @@ export class CatalogueState {
       ],
     },
   ];
-  /** F-108-T01: five months of readings, so the axis ticks stand at months. */
-  readonly monthSeries: readonly LineChartSeries[] = [
-    {
-      id: 'canopy-months',
-      name: 'Canopy',
-      points: [
-        { x: Date.UTC(2026, 6, 3), y: 26.4 },
-        { x: Date.UTC(2026, 7, 14), y: 27.9 },
-        { x: Date.UTC(2026, 8, 9), y: 24.2 },
-        { x: Date.UTC(2026, 9, 21), y: 20.5 },
-        { x: Date.UTC(2026, 10, 27), y: 17.8 },
-      ],
-    },
-  ];
   readonly lineSeries: readonly LineChartSeries[] = [
     {
       id: 'canopy',

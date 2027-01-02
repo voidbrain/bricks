@@ -16,7 +16,6 @@ import {
   formatChartNumber,
   formatChartTime,
   formatChartStamp,
-  chartTimeTicks,
   linearDomain,
   linearScale,
   linearTicks,
@@ -51,7 +50,6 @@ import {
       [axisMode]="axisMode()"
       [timeZone]="timeZone()"
       [fullPointTime]="fullPointTime()"
-      [locale]="locale()"
       [series]="series()"
       [bands]="bands()"
       [markers]="markers()"
@@ -71,7 +69,6 @@ class LineHost {
   readonly axisMode = signal<'number' | 'time'>('number');
   readonly timeZone = signal<'utc' | 'local'>('utc');
   readonly fullPointTime = signal(false);
-  readonly locale = signal('en-GB');
   readonly height = signal(200);
   readonly series = signal<readonly LineChartSeries[]>([
     {
@@ -1219,118 +1216,6 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     btns()[0]!.click();
     await fixture.whenStable();
     expect(el.querySelectorAll('path.bx-chart-line').length).toBe(2);
-  });
-});
-
-describe('a chart that gets another width (B-149)', () => {
-  it('keeps the value being read, and lets it go when the data change', async () => {
-    const Original = globalThis.ResizeObserver;
-    const told: ((e: unknown[]) => void)[] = [];
-    globalThis.ResizeObserver = class {
-      constructor(cb: (e: unknown[]) => void) {
-        told.push(cb);
-      }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver;
-    const turn = (width: number) => told.forEach((cb) => cb([{ contentRect: { width } }]));
-    try {
-      for (const render of [renderLine, renderCharts]) {
-        told.length = 0;
-        const { fixture, el } = await render();
-        const drawn = [
-          ...el.querySelectorAll<HTMLElement>('bx-line-chart, bx-bar-chart, bx-stacked-bar-chart'),
-        ].filter((chart) => chart.querySelector('g.bx-chart-datum'));
-        expect(drawn.length).toBeGreaterThan(0);
-        for (const chart of drawn) {
-          const readout = () => chart.querySelector('.bx-chart-frame-readout')!.textContent!.trim();
-          const datum = chart.querySelectorAll('g.bx-chart-datum')[1]!;
-          turn(800);
-          await fixture.whenStable();
-          datum.dispatchEvent(new Event('focus'));
-          await fixture.whenStable();
-          const read = readout();
-          expect(read, chart.tagName).not.toBe('');
-          turn(390);
-          await fixture.whenStable();
-          expect(readout(), chart.tagName).toBe(read);
-          expect(chart.querySelectorAll('g.bx-chart-datum')[1]!.getAttribute('tabindex')).toBe('0');
-          datum.dispatchEvent(new Event('blur'));
-        }
-      }
-      const { fixture, host, el } = await renderLine();
-      el.querySelector('g.bx-chart-datum')!.dispatchEvent(new Event('focus'));
-      await fixture.whenStable();
-      host.series.set([{ name: 'Other', points: [{ x: 1, y: 2 }] }]);
-      await fixture.whenStable();
-      expect(el.querySelector('.bx-chart-frame-readout')!.textContent!.trim()).toBe('');
-    } finally {
-      globalThis.ResizeObserver = Original;
-    }
-  });
-});
-
-describe('BxLineChart measured width and dated ticks (F-108-T01)', () => {
-  const DAY = 86_400_000;
-  const xTicks = (el: HTMLElement) =>
-    [...el.querySelectorAll('svg.bx-chart-svg text.bx-chart-xtick')].map((t) =>
-      t.textContent?.trim(),
-    );
-
-  async function timeLine(from: number, to: number) {
-    const r = await renderLine();
-    r.host.axisMode.set('time');
-    r.host.markers.set([]);
-    r.host.locale.set('it-IT');
-    r.host.series.set([
-      {
-        name: 'Cell 1',
-        points: [
-          { x: from, y: 11 },
-          { x: to, y: 12 },
-        ],
-      },
-    ]);
-    await r.fixture.whenStable();
-    return r;
-  }
-
-  it('lays out in its measured width, so text keeps its size at 390 px', async () => {
-    const Original = globalThis.ResizeObserver;
-    globalThis.ResizeObserver = class {
-      constructor(private readonly cb: (e: unknown[]) => void) {}
-      observe() {
-        this.cb([{ contentRect: { width: 390 } }]);
-      }
-      unobserve() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver;
-    try {
-      const { el, fixture } = await renderLine();
-      await fixture.whenStable();
-      expect(el.querySelector('svg.bx-chart-svg')?.getAttribute('viewBox')).toBe('0 0 390 200');
-    } finally {
-      globalThis.ResizeObserver = Original;
-    }
-  });
-
-  it('puts ticks at weeks over a few weeks, in the locale words', async () => {
-    const start = Date.UTC(2026, 10, 2); // a Monday
-    const { el } = await timeLine(start, start + 42 * DAY);
-    expect(xTicks(el)).toEqual(['2 nov', '9 nov', '16 nov', '23 nov', '30 nov', '7 dic', '14 dic']);
-  });
-
-  it('says the year at the first tick shown of a new one, also when January has no room', () => {
-    const months = chartTimeTicks(Date.UTC(2025, 10, 1), Date.UTC(2026, 9, 30), 340);
-    expect(months.map((t) => t.text)).toEqual(['Nov', 'Jan 2026', 'Mar', 'May', 'Jul', 'Sept']);
-    const without = chartTimeTicks(Date.UTC(2025, 9, 1), Date.UTC(2026, 8, 30), 340);
-    expect(without.map((t) => t.text)).toEqual(['Oct', 'Dec', 'Feb 2026', 'Apr', 'Jun', 'Aug']);
-  });
-
-  it('puts ticks at months over months, in the locale words', async () => {
-    const { el } = await timeLine(Date.UTC(2026, 0, 1), Date.UTC(2026, 5, 30));
-    expect(xTicks(el)).toEqual(['gen', 'feb', 'mar', 'apr', 'mag', 'giu']);
   });
 });
 

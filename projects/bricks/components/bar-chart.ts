@@ -14,8 +14,6 @@ import {
   type ChartTable,
   type ChartTone,
   CHART_BAR_MAX,
-  ChartRoving,
-  chartWords,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
@@ -28,6 +26,7 @@ import {
   niceLinearTicks,
   toChartOrientation,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 
 export interface BarChartDatum {
   readonly label: string;

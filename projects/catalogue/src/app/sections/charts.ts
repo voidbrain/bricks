@@ -7,6 +7,7 @@ import {
   BxLineChart,
   BxStackedBarChart,
   BxSunburstChart,
+  type LineChartSeries,
 } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
@@ -76,7 +77,7 @@ import { CatalogueState } from '../catalogue-state';
         unit="°C"
         axisMode="time"
         locale="it-IT"
-        [series]="s.monthSeries"
+        [series]="monthSeries"
         xHeader="Time"
         yHeader="Temperature"
       />
@@ -165,6 +166,21 @@ import { CatalogueState } from '../catalogue-state';
   `,
 })
 export class CatChartsSection {
+  /** F-108-T01: five months of readings, so the axis ticks stand at months. */
+  protected readonly monthSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-months',
+      name: 'Canopy',
+      points: [
+        { x: Date.UTC(2026, 6, 3), y: 26.4 },
+        { x: Date.UTC(2026, 7, 14), y: 27.9 },
+        { x: Date.UTC(2026, 8, 9), y: 24.2 },
+        { x: Date.UTC(2026, 9, 21), y: 20.5 },
+        { x: Date.UTC(2026, 10, 27), y: 17.8 },
+      ],
+    },
+  ];
+
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
 }

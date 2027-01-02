@@ -14,8 +14,6 @@ import {
   BxChartFrame,
   type ChartLegendItem,
   type ChartTable,
-  ChartRoving,
-  chartWords,
   type ChartTone,
   chartToneColor,
   formatChartNumber,
@@ -23,6 +21,7 @@ import {
   seriesTone,
   toggleChartKey,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 import { donutArc } from './donut-chart';
 
 /** One node of a sunburst tree: a parent's value is the sum of its children when it gives none. */

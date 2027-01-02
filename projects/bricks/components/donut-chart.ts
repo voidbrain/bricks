@@ -13,8 +13,6 @@ import {
   type ChartLegendItem,
   type ChartTable,
   type ChartTone,
-  ChartRoving,
-  chartWords,
   chartToneColor,
   formatChartNumber,
   formatChartShare,
@@ -22,6 +20,7 @@ import {
   seriesTone,
   toggleChartKey,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 
 export interface DonutChartSlice {
   readonly label: string;

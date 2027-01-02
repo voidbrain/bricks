@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-02T01:26:28.370Z",
+  "inputs": {
+    "AGENTS.md": "c33ce865440205e40ee6e33096681490459af80406fbd3e4e76bb1f2bed133b0",
+    "docs/agents/areas.md": "f988fd4919f0296365acc4e7b2bc156a7fceca9d29e0e6dd72a0f88c3bfdb170",
+    "docs/backlog/documentation.md": "623f72673a263ba541584ded6ef92a6b6ce88faad81c9adf6d12956a90899d72"
+  },
+  "measurements": {
+    "samples": 8,
+    "latestAt": "2026-12-31T08:38:46.539Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 2700000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 7,
+        "durationMs": {
+          "observed": 7,
+          "missing": 0,
+          "median": 314892
+        },
+        "conflicts": {
+          "observed": 5,
+          "missing": 2,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 2,
+          "missing": 5,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 2,
+          "missing": 5,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "Read in full 2027-01-02: AGENTS.md and docs/agents/areas.md now say which contract additions keep the version, in the owner's words of 2026-12-30 (B-141-T01); the axe line names the browser jobs that run it, as ci.yml does."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/documentation.md",
+      "evidence": "It names projects/bricks/contract/surface.ts, where the contract is, instead of the folder it left (K-047-T01)."
+    }
+  ]
+}

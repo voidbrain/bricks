@@ -31,8 +31,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-31. No actual: not timed.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: not measured. Closed 2027-01-02.",
     "reviewed": "2026-12-28",
     "agentHours": 0,
     "baselineAgentHours": 1,
@@ -46,10 +46,6 @@
     {
       "pr": 759,
       "note": "implemented"
-    },
-    {
-      "pr": 850,
-      "note": "opened by NERV from coding/b-143-t01-c34203d3"
     }
   ]
 }

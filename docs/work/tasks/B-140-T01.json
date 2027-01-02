@@ -35,7 +35,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-31. No actual: verification only, no time measured.",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: not measured. Closed 2027-01-02.",
     "reviewed": "2026-12-28",
     "agentHours": 0
   },
@@ -48,10 +48,6 @@
     {
       "pr": 739,
       "note": "opened by NERV from coding/b-140-t01-45327605"
-    },
-    {
-      "pr": 849,
-      "note": "opened by NERV from coding/b-140-t01-dc78fc00"
     }
   ],
   "areas": [

@@ -31,6 +31,8 @@ export * from './listbox';
 export * from './composer';
 export * from './chat';
 export * from './chart-base';
+export * from './chart-roving';
+export * from './chart-time-ticks';
 export * from './line-chart';
 export * from './bar-chart';
 export * from './stacked-bar-chart';

@@ -13,14 +13,10 @@ import {
 import {
   BxChartFrame,
   type ChartLegendItem,
-  type ChartShape,
   type ChartTable,
   type ChartTimeZone,
-  type ChartTone,
-  chartTimeTicks,
   chartToneColor,
   chartWidth,
-  chartWords,
   formatChartNumber,
   formatChartStamp,
   formatChartTime,
@@ -33,57 +29,29 @@ import {
   stepChartIndex,
   toggleChartKey,
 } from './chart-base';
+import { chartWords } from './chart-roving';
+import { chartTimeTicks, placeTimeTicks } from './chart-time-ticks';
+import type {
+  LineChartPoint,
+  LineChartSeries,
+  LineChartBand,
+  LineChartMarker,
+  LineChartSelection,
+  RenderedPoint,
+} from './line-chart-data';
 
-export interface LineChartPoint {
-  readonly x: number;
-  /** `null` is a missing value: the line breaks there, no marker, and the data table says `emptyText`. */
-  readonly y: number | null;
-  readonly label?: string;
-}
-
-export interface LineChartSeries {
-  readonly id?: string;
-  readonly name: string;
-  readonly points: readonly LineChartPoint[];
-  readonly tone?: ChartTone;
-}
-
-export interface LineChartBand {
-  readonly from?: number;
-  readonly to?: number;
-  readonly min: number;
-  readonly max: number;
-  readonly label?: string;
-  readonly tone?: ChartTone;
-}
-
-export interface LineChartMarker {
-  readonly at: number;
-  readonly label: string;
-}
-
-export interface LineChartSelection {
-  readonly series: string;
-  readonly x: number;
-  readonly y: number;
-}
+export type {
+  LineChartPoint,
+  LineChartSeries,
+  LineChartBand,
+  LineChartMarker,
+  LineChartSelection,
+} from './line-chart-data';
 
 /** A point with a value; a gap (`y: null`) is never drawn. */
 type ValuePoint = LineChartPoint & { readonly y: number };
 
 const hasValue = (p: LineChartPoint): p is ValuePoint => p.y !== null;
-
-interface RenderedPoint {
-  readonly flatIndex: number;
-  readonly seriesName: string;
-  readonly xVal: number;
-  readonly yVal: number;
-  readonly cx: number;
-  readonly cy: number;
-  readonly color: string;
-  readonly shape: ChartShape;
-  readonly ariaLabel: string;
-}
 
 const PAD = { l: 48, r: 16, t: 16, b: 28 };
 
@@ -546,19 +514,17 @@ export class BxLineChart {
       ? ` Markers: ${markers.map((mk) => mk.label).join(', ')}.`
       : '';
 
-    const xTicks =
+    const end = w - PAD.r;
+    const dated =
       this.axisMode() === 'time'
-        ? chartTimeTicks(x0, x1, w - PAD.l - PAD.r, this.timeZone(), this.locale()).map((t) => {
-            const x = Number(scaleX(t.at).toFixed(1));
-            return { ...t, x, anchor: x > w - PAD.r - 32 ? 'end' : 'middle' };
-          })
+        ? chartTimeTicks(x0, x1, end - PAD.l, this.timeZone(), this.locale())
         : [];
 
     return {
       w,
       h,
       xSpan,
-      xTicks,
+      xTicks: placeTimeTicks(dated, scaleX, end),
       lines,
       points,
       yTicks,
