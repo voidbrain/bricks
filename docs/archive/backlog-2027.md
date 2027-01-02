@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 1 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 4 |
 <!-- archive-recap:end -->
 
 <a id="archive-week-2026-12-28"></a>
@@ -118,6 +118,116 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+## Closed 2027-01-02
+
+### B-140
+
+**An image address pattern with the g or y flag accepts and refuses the same address in turn**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of the contract (patterns with the g and y flags answer the same four times) pass. Looked for elsewhere: every named pattern used with .test( or .exec( in 13 projects: none found with it; the three that keep their place set it themselves or read on with it. Test: projects/bricks/contract/surface.spec.ts. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR.
+
+| | |
+|---|---|
+| **Issue** | imageUrlPattern, the option a consumer passes to the surface contract, is used with RegExp.test, which keeps its place between calls when the pattern has the g or y flag. The same valid board is then accepted, refused, accepted, refused. |
+| **Reproduce** | Probe on 5e5151f9: validateSurfaceResult four times with one board with one image and a pattern with the g flag gives true, false, true, false. contract/surface.ts, imageUrlAllowed. |
+| **Check** | A pattern with the g or y flag gives the same answer every time |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of the contract (patterns with the g and y flags answer the same four times) pass. Looked for elsewhere: every named pattern used with .test( or .exec( in 13 projects: none found with it; the three that keep their place set it themselves or read on with it. Test: projects/bricks/contract/surface.spec.ts. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-140-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-143
+
+**bx-disclosure loses a second press that comes before the redraw**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser. Looked for elsewhere: every details element with a bound open in 13 projects: none found with it; one page of OpenBando binds it, one way, without copying the state back. Test: e2e/disclosure-second-press.spec.ts. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR.
+
+| | |
+|---|---|
+| **Issue** | `bx-disclosure` binds `[open]="open()"` on its native details element and copies the browser's state back on `toggle`. Between that and the next drawing a second press is lost: the drawing sets the fold back to what the first press left. A person needs a very fast double press, and pressing again helps. A page that is busy, or a test that presses twice, meets it more easily. |
+| **Reproduce** | Measured 2026-12-28 in 𖣂 NERV with `@voidbrain/bricks` 0.41.0, in a page that forces the order. The disclosure is open; the summary is pressed, and pressed again inside the first `toggle` event, after the component's own handler and before the drawing. Expected: open again. Seen: closed. Not a fault, but close to it: with both presses in one turn, before any `toggle`, the disclosure stays open, which is right, and the host gets no `openChange`, because nothing changed. |
+| **Check** | After two presses, also with the second inside the first `toggle`, the fold on the page, `open()` and the last `openChange` agree and show the last press. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser. Looked for elsewhere: every details element with a bound open in 13 projects: none found with it; one page of OpenBando binds it, one way, without copying the state back. Test: e2e/disclosure-second-press.spec.ts. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-143-T01. Found while repairing a test that failed on GitHub's machines; that those machines met exactly this order was not seen. 2026-12-28: B-143-T01 implemented on branch records/disclosure-second-press ([#759](https://github.com/voidbrain/bricks/pull/759)), failing tests first. The fold is no longer bound: what the browser told is never written back, and the component writes only what the host asks for. The order of "Reproduce" is a browser test, `e2e/disclosure-second-press.spec.ts`; the catalogue's sample now says what its host was told. Left: merge on green CI, and a release for the projects that use it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-149
+
+**A chart that gets another width forgets the value being read**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #892. Proof seen: 2027-01-02, the chart tests of the browser passed 48 of 48, where main was red 5 of 10 times. Looked for elsewhere: all 5 charts of the package, 2 found with it and repaired. Test: projects/bricks/components/chart-width.spec.ts. Kept away by: the unit test chart-width.spec.ts, run by the CI check of every PR.
+
+| | |
+|---|---|
+| **Issue** | The bar, stacked bar and line charts reset the chosen item whenever their layout is computed again, not only when their data change. A chart that gets another width while an item has the focus or the mouse shows nothing in its readout, and its tab stop goes back to the first item. |
+| **Reproduce** | Open the chart page, focus the first segment of a stacked bar chart and press the right arrow before the chart is measured: the readout is empty. 2026-12-31 code, browser test 'bar, stacked bar and donut charts': 3 of 5 runs red on main. |
+| **Check** | A chart that gets another width keeps its readout and its tab stop, and lets them go when its data change |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2027-01-02: PR #892. Proof seen: 2027-01-02, the chart tests of the browser passed 48 of 48, where main was red 5 of 10 times. Looked for elsewhere: all 5 charts of the package, 2 found with it and repaired. Test: projects/bricks/components/chart-width.spec.ts. Kept away by: the unit test chart-width.spec.ts, run by the CI check of every PR. 2027-01-02: opened; first step B-149-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-02 |
+| Verification | Pending |
+| Reviewed | 2027-01-02 |
 
 </details>
 
