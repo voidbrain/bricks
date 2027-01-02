@@ -730,6 +730,7 @@ export class BxDock {
 
   /** The detach button: the menu's float and dock, from the bar. */
   protected detach(row: DockRow): void {
+    this.keepPlace(row.id, `[data-dock-action="${row.floating ? 'attach' : 'detach'}"] button`);
     if (row.floating) this.putIn(row, this.below(row.id));
     else this.floatBeside(row);
   }

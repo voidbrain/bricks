@@ -87,7 +87,10 @@ describe('BxTopologyMap (F-075-T01)', () => {
       (BxTopologyMap as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []
     ).join('\n');
     const block = (selector: string) =>
-      new RegExp(`\\.bx-tm-link${selector}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+      // Angular adds its own attribute to each selector.
+      new RegExp(`\\.bx-tm-link${selector}(?:\\[_ngcontent[^\\]]*\\])?\\s*\\{([^}]*)\\}`).exec(
+        css,
+      )?.[1] ?? '';
     const base = block('');
     const read = (body: string, prop: string, fallback: string) =>
       new RegExp(`${prop}:\\s*([^;]+);`).exec(body)?.[1]?.trim() ?? fallback;
@@ -98,7 +101,7 @@ describe('BxTopologyMap (F-075-T01)', () => {
     const looks = [
       `${baseDash} / ${baseWidth}`,
       ...tones.map((tone) => {
-        const body = block(`\\[data-tone='${tone}'\\]`);
+        const body = block(`\\[data-tone=['"]?${tone}['"]?\\]`);
         expect(body, tone).not.toBe('');
         return `${read(body, 'stroke-dasharray', baseDash)} / ${read(body, 'stroke-width', baseWidth)}`;
       }),
