@@ -4,12 +4,13 @@
   "parent": "F-003",
   "title": "bx-form-field in a row: equal control height and controls aligned at the bottom",
   "goal": "bx-form-field in a row: equal control height and controls aligned at the bottom",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by 𖣂 NERV:F-181-T52 (#2090): in a row of bx-form-field (NERV's Summary area bar) a longer label wraps to more lines, so labels and controls do not line up, and a select draws a pixel taller than an input of the same style; NERV fixes both with ::ng-deep on the field, label and control. A failing spec first: an option (or the default in a row) makes each field fill the row's height with the label on top and the control at the bottom, and a select and an input share one control height; en and it at 390 and 1440 px, axe clean; NERV then drops its rules in web/src/summary-panel.ts",
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: No browser test has a wrapping or Italian label or checks that the controls of a row line up at the bottom.",
-    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test with a long Italian label that wraps, where the controls of the row still line up at the bottom"
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a test with a long Italian label that wraps, where the controls of the row still line up at the bottom",
+    "2027-01-02: the catalogue's row is 26rem wide at most, so the long label wraps at 1440 px as well; the test passes in Chromium on a Mac. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -53,6 +54,10 @@
     {
       "pr": 828,
       "note": "read on main"
+    },
+    {
+      "pr": 880,
+      "note": "opened by NERV from coding/f-003-t11-ebb2c0b9"
     }
   ],
   "areas": [

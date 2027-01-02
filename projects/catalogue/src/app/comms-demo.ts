@@ -42,6 +42,19 @@ const COMMANDS: readonly ComposerCommand[] = [
           </bx-message>
         }
       </bx-message-log>
+      <!-- B-130-T01: the same log with follow off; a change of its height moves nothing. -->
+      <bx-message-log
+        [label]="'Messages, follow off (' + theme() + ')'"
+        [follow]="false"
+        data-testid="message-log-still"
+      >
+        @for (m of messages(); track m.id) {
+          <bx-message [who]="m.who" [time]="m.time" [own]="m.who === 'You'">
+            <bx-avatar bx-message-avatar [name]="m.who" [decorative]="true" />
+            {{ m.text }}
+          </bx-message>
+        }
+      </bx-message-log>
       <bx-composer
         data-testid="composer"
         [label]="'Message the agent (' + theme() + ')'"

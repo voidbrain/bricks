@@ -7,7 +7,10 @@ import { CatalogueState } from '../catalogue-state';
 @Component({
   selector: 'cat-form-field-section',
   imports: [BxFormField, BxInput, BxSelect],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  styles: [
+    ':host { display: contents; } .form-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bx-space-3); max-inline-size: 26rem; margin-block-start: var(--bx-space-3); }',
+    CATALOGUE_STYLES,
+  ],
   template: `
     <h3>Form field</h3>
     <div class="controls" data-testid="form-fields">
@@ -18,6 +21,15 @@ import { CatalogueState } from '../catalogue-state';
         <bx-input value="bad-port" />
       </bx-form-field>
       <bx-form-field label="Channel" hint="The relay listens on this channel.">
+        <bx-select [options]="s.channelOptions" [(value)]="s.selectedChannel" />
+      </bx-form-field>
+    </div>
+    <!-- F-003-T11: two fields on one row, the first with a long Italian label that wraps. -->
+    <div class="form-field-pair" data-testid="form-fields-wrapping">
+      <bx-form-field label="Codice della stazione di rilevamento principale del distretto">
+        <bx-input placeholder="relay-01" />
+      </bx-form-field>
+      <bx-form-field label="Canale">
         <bx-select [options]="s.channelOptions" [(value)]="s.selectedChannel" />
       </bx-form-field>
     </div>
