@@ -10,6 +10,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
 | [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 51 | 96 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 49 | 94 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
@@ -7556,6 +7557,9 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 ### B-125
 
 **The tests leave their temporary folders on the Mac**
+### B-140
+
+**An image address pattern with the g or y flag accepts and refuses the same address in turn**
 
 | Signal | Priority | Status | Effort |
 |:---:|---|---|---|
@@ -7568,6 +7572,13 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | **Issue** | `tools/check-licences.test.mjs` (line 20) and `tools/release-publish-retry.test.mjs` (line 65) make a folder per case and never remove it. On 2026-12-23 the owner's Mac held 8,373 `bricks-licences-` and 3,317 `bricks-publish-` folders, all older than two days; every scan of its temporary folder is slow. |
 | **Reproduce** | Count the folders named above in the temporary folder, run the test file, count again. |
 | **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once. |
+💻 **→ Human action required: No**<br />Closed 2026-12-31: contract/surface.ts:419-427 resets lastIndex; contract/surface.spec.ts:297-306 tests g and y patterns (PR #739, train #752).
+
+| | |
+|---|---|
+| **Issue** | imageUrlPattern, the option a consumer passes to the surface contract, is used with RegExp.test, which keeps its place between calls when the pattern has the g or y flag. The same valid board is then accepted, refused, accepted, refused. |
+| **Reproduce** | Probe on 5e5151f9: validateSurfaceResult four times with one board with one image and a pattern with the g flag gives true, false, true, false. contract/surface.ts, imageUrlAllowed. |
+| **Check** | A pattern with the g or y flag gives the same answer every time |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -7645,6 +7656,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-31: F-102-T01 is on main (#733) with its unit and browser tests, six themes at 1440 and 320 px, run on 2026-12-31. 2026-12-28: opened; first step F-102-T01.
+**Next action / closure evidence:** Closed 2026-12-31: contract/surface.ts:419-427 resets lastIndex; contract/surface.spec.ts:297-306 tests g and y patterns (PR #739, train #752). 2026-12-31: 2026-12-31: B-140-T01 verified on main: contract/surface.ts:419-427 resets lastIndex around both pattern tests; contract/surface.spec.ts:297-306 checks g and y patterns give true four times. Nothing is left to check. 2026-12-28: opened; first step B-140-T01.
 
 **Estimates:** No remaining effort.
 
