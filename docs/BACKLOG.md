@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 60.9 h agent + 0.5 h owner across 66 open steps of 23 features and 16 other records. 3.75 h of actual effort recorded on 4 steps. Generated from the task files.
+**Remaining effort:** 60.85 h agent + 0.5 h owner across 63 open steps of 23 features and 13 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1337,47 +1337,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-140"></a>[🐞 B-140](#top)
-
-**An image address pattern with the g or y flag accepts and refuses the same address in turn**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-140-T01 — Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | imageUrlPattern, the option a consumer passes to the surface contract, is used with RegExp.test, which keeps its place between calls when the pattern has the g or y flag. The same valid board is then accepted, refused, accepted, refused. |
-| **Reproduce** | Probe on 5e5151f9: validateSurfaceResult four times with one board with one image and a pattern with the g flag gives true, false, true, false. contract/surface.ts, imageUrlAllowed. |
-| **Check** | A pattern with the g or y flag gives the same answer every time |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-140-t01"></a>B-140-T01 — Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex | — | 0 h | 0 h | Implemented; verification pending | library | [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #739](https://github.com/voidbrain/bricks/pull/739) opened by NERV from coding/b-140-t01-45327605 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-140.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-140-T01: [PR #732](https://github.com/voidbrain/bricks/pull/732) recorded; [PR #739](https://github.com/voidbrain/bricks/pull/739) opened by NERV from coding/b-140-t01-45327605. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="b-141"></a>[🐞 B-141](#top)
 
 **The contract rule and the area notes say less than what is done**
@@ -1427,47 +1386,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-143"></a>[🐞 B-143](#top)
-
-**bx-disclosure loses a second press that comes before the redraw**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-143-T01 — bx-disclosure follows the last press, however fast (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | `bx-disclosure` binds `[open]="open()"` on its native details element and copies the browser's state back on `toggle`. Between that and the next drawing a second press is lost: the drawing sets the fold back to what the first press left. A person needs a very fast double press, and pressing again helps. A page that is busy, or a test that presses twice, meets it more easily. |
-| **Reproduce** | Measured 2026-12-28 in 𖣂 NERV with `@voidbrain/bricks` 0.41.0, in a page that forces the order. The disclosure is open; the summary is pressed, and pressed again inside the first `toggle` event, after the component's own handler and before the drawing. Expected: open again. Seen: closed. Not a fault, but close to it: with both presses in one turn, before any `toggle`, the disclosure stays open, which is right, and the host gets no `openChange`, because nothing changed. |
-| **Check** | After two presses, also with the second inside the first `toggle`, the fold on the page, `open()` and the last `openChange` agree and show the last press. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-143-t01"></a>B-143-T01 — bx-disclosure follows the last press, however fast | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #759](https://github.com/voidbrain/bricks/pull/759) implemented |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-143.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-143-T01: [PR #759](https://github.com/voidbrain/bricks/pull/759) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="b-147"></a>[🐞 B-147](#top)
 
 **The installer's test does not wait for the old server to end**
@@ -1504,47 +1422,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-31 |
 | Verification | Pending |
 | Reviewed | 2026-12-31 |
-
-</details>
-
----
-
-### <a id="b-149"></a>[🐞 B-149](#top)
-
-**A chart that gets another width forgets the value being read**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.05 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-149-T01 — Charts keep the value being read when only their width changes (Ready).
-
-| | |
-|---|---|
-| **Issue** | The bar, stacked bar and line charts reset the chosen item whenever their layout is computed again, not only when their data change. A chart that gets another width while an item has the focus or the mouse shows nothing in its readout, and its tab stop goes back to the first item. |
-| **Reproduce** | Open the chart page, focus the first segment of a stacked bar chart and press the right arrow before the chart is measured: the readout is empty. 2026-12-31 code, browser test 'bar, stacked bar and donut charts': 3 of 5 runs red on main. |
-| **Check** | A chart that gets another width keeps its readout and its tab stop, and lets them go when its data change |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-149-t01"></a>B-149-T01 — Charts keep the value being read when only their width changes | — | 0.5 h so far (stated) | 0.05 h | Ready | library | [PR #892](https://github.com/voidbrain/bricks/pull/892) joined in the second batch of 2027-01-02 |
-| 🟢 Small | **Total** | — | 0.5 h | 0.05 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-149.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-149-T01: [PR #892](https://github.com/voidbrain/bricks/pull/892) joined in the second batch of 2027-01-02. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2027-01-02 |
-| Verification | Pending |
-| Reviewed | 2027-01-02 |
 
 </details>
 
