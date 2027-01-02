@@ -7560,6 +7560,9 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 ### B-140
 
 **An image address pattern with the g or y flag accepts and refuses the same address in turn**
+### B-143
+
+**bx-disclosure loses a second press that comes before the redraw**
 
 | Signal | Priority | Status | Effort |
 |:---:|---|---|---|
@@ -7579,6 +7582,13 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | **Issue** | imageUrlPattern, the option a consumer passes to the surface contract, is used with RegExp.test, which keeps its place between calls when the pattern has the g or y flag. The same valid board is then accepted, refused, accepted, refused. |
 | **Reproduce** | Probe on 5e5151f9: validateSurfaceResult four times with one board with one image and a pattern with the g flag gives true, false, true, false. contract/surface.ts, imageUrlAllowed. |
 | **Check** | A pattern with the g or y flag gives the same answer every time |
+💻 **→ Human action required: No**<br />Closed 2026-12-31: PR #759 merged; acceptance confirmed on main in disclosure.ts, e2e/disclosure-second-press.spec.ts and small.spec.ts.
+
+| | |
+|---|---|
+| **Issue** | `bx-disclosure` binds `[open]="open()"` on its native details element and copies the browser's state back on `toggle`. Between that and the next drawing a second press is lost: the drawing sets the fold back to what the first press left. A person needs a very fast double press, and pressing again helps. A page that is busy, or a test that presses twice, meets it more easily. |
+| **Reproduce** | Measured 2026-12-28 in 𖣂 NERV with `@voidbrain/bricks` 0.41.0, in a page that forces the order. The disclosure is open; the summary is pressed, and pressed again inside the first `toggle` event, after the component's own handler and before the drawing. Expected: open again. Seen: closed. Not a fault, but close to it: with both presses in one turn, before any `toggle`, the disclosure stays open, which is right, and the host gets no `openChange`, because nothing changed. |
+| **Check** | After two presses, also with the second inside the first `toggle`, the fold on the page, `open()` and the last `openChange` agree and show the last press. |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -7657,6 +7667,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 **Next action / closure evidence:** Closed 2026-12-31: F-102-T01 is on main (#733) with its unit and browser tests, six themes at 1440 and 320 px, run on 2026-12-31. 2026-12-28: opened; first step F-102-T01.
 **Next action / closure evidence:** Closed 2026-12-31: contract/surface.ts:419-427 resets lastIndex; contract/surface.spec.ts:297-306 tests g and y patterns (PR #739, train #752). 2026-12-31: 2026-12-31: B-140-T01 verified on main: contract/surface.ts:419-427 resets lastIndex around both pattern tests; contract/surface.spec.ts:297-306 checks g and y patterns give true four times. Nothing is left to check. 2026-12-28: opened; first step B-140-T01.
+**Next action / closure evidence:** Closed 2026-12-31: PR #759 merged; acceptance confirmed on main in disclosure.ts, e2e/disclosure-second-press.spec.ts and small.spec.ts. 2026-12-31: 2026-12-31: B-143-T01 verified on main and closed. disclosure.ts:75-92 writes the fold only for what the host asks (the effect, known guard) and onToggle copies the browser's state to open(); e2e/disclosure-second-press.spec.ts covers a second press inside the toggle event and in one turn, with the told text matching the fold; small.spec.ts:164-195 covers the second press before the drawing, host-set open, and a content redraw keeping the fold. The browser test runs in CI only. Nothing is left to check. 2026-12-28: opened; first step B-143-T01. Found while repairing a test that failed on GitHub's machines; that those machines met exactly this order was not seen. 2026-12-28: B-143-T01 implemented on branch records/disclosure-second-press ([#759](https://github.com/voidbrain/bricks/pull/759)), failing tests first. The fold is no longer bound: what the browser told is never written back, and the component writes only what the host asks for. The order of "Reproduce" is a browser test, `e2e/disclosure-second-press.spec.ts`; the catalogue's sample now says what its host was told. Left: merge on green CI, and a release for the projects that use it.
 
 **Estimates:** No remaining effort.
 

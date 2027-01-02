@@ -4,7 +4,7 @@
   "parent": "B-143",
   "title": "bx-disclosure follows the last press, however fast",
   "goal": "The fold, `open()` and what the host was told agree after every press",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Failing browser test first: a second press inside the first `toggle` event, as under \"Reproduce\" in the record; two presses in one turn stay right",
     "The fold on the page, `open()` and the last `openChange` agree and show the last press",
@@ -32,7 +32,7 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-31. No actual: not timed.",
     "reviewed": "2026-12-28",
     "agentHours": 0,
     "baselineAgentHours": 1,
@@ -46,6 +46,10 @@
     {
       "pr": 759,
       "note": "implemented"
+    },
+    {
+      "pr": 850,
+      "note": "opened by NERV from coding/b-143-t01-c34203d3"
     }
   ]
 }

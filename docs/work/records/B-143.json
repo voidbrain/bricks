@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-143",
-  "kind": "bug",
-  "title": "bx-disclosure loses a second press that comes before the redraw",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}
