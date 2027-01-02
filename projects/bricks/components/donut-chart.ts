@@ -13,7 +13,6 @@ import {
   type ChartLegendItem,
   type ChartTable,
   type ChartTone,
-  ChartRoving,
   chartToneColor,
   formatChartNumber,
   formatChartShare,
@@ -21,6 +20,7 @@ import {
   seriesTone,
   toggleChartKey,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 
 export interface DonutChartSlice {
   readonly label: string;
@@ -286,7 +286,7 @@ export class BxDonutChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.slices));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {

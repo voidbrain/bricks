@@ -467,8 +467,9 @@ test.describe('bx-dock (F-056-T05)', () => {
     await page.mouse.move(600, 300, { steps: 5 });
     await expect(d.panel('calendar')).not.toHaveClass(/bx-dock-floating/);
     await page.mouse.up();
-    const bar = await box(d.panel('calendar'));
-    await page.mouse.click(bar.x + bar.width - 12, bar.y + 14);
+    // The fold's own mark, between the control and the panel's buttons.
+    const mark = await box(d.panel('calendar').locator('.bx-dock-bar > bx-icon'));
+    await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
     await expect(d.body('calendar')).toBeHidden();
   });
 

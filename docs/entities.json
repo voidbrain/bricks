@@ -11,6 +11,12 @@
       ]
     },
     {
+      "id": "components-chart-roving",
+      "what": "The keyboard focus, focus and hover across a chart's items, kept while only its width changes",
+      "file": "projects/bricks/components/chart-roving.ts",
+      "names": ["ChartRoving"]
+    },
+    {
       "id": "components-chart-base",
       "what": "What projects/bricks/components/chart-base.ts defines for the pages that share it",
       "file": "projects/bricks/components/chart-base.ts",
@@ -19,7 +25,6 @@
         "ChartOrientation",
         "ChartTable",
         "ChartTone",
-        "ChartRoving",
         "ChartLegendItem"
       ]
     },

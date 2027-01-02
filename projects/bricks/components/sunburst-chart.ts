@@ -14,7 +14,6 @@ import {
   BxChartFrame,
   type ChartLegendItem,
   type ChartTable,
-  ChartRoving,
   type ChartTone,
   chartToneColor,
   formatChartNumber,
@@ -22,6 +21,7 @@ import {
   seriesTone,
   toggleChartKey,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 import { donutArc } from './donut-chart';
 
 /** One node of a sunburst tree: a parent's value is the sum of its children when it gives none. */
@@ -402,7 +402,7 @@ export class BxSunburstChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.arcs));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {

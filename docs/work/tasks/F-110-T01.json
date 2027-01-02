@@ -4,7 +4,7 @@
   "parent": "F-110",
   "title": "A place for the page's title in bx-app-header, shown with bx-language-switch",
   "goal": "A place for the page's title in bx-app-header, shown with bx-language-switch",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The page's title has a place of its own in the header, after the brand and before the links; whether it is a heading is for the host to say, and the style guide says which one to choose. Test: projects/bricks/components/app-header.spec.ts, committed failing first",
     "The catalogue shows a header with brand, title and bx-language-switch and without links, axe clean in every theme, and at 320 px nothing is cut",
@@ -34,10 +34,15 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 890,
+      "note": "opened by NERV from coding/f-110-t01-c4a653c2"
+    }
+  ],
   "areas": [
     "library"
   ]

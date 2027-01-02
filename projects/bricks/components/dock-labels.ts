@@ -15,6 +15,11 @@ export interface DockLabels {
   narrower: string;
   reset: string;
   close: string;
+  /** The panel's own buttons: fold / unfold, and float it over the page / put it back in the column. */
+  fold: string;
+  unfold: string;
+  detach: string;
+  attach: string;
   /** The names of the resize handles. */
   width: string;
   panelWidth: string;
@@ -49,6 +54,10 @@ export const ENGLISH: DockLabels = {
   narrower: 'Narrower',
   reset: 'Reset all panels',
   close: 'Close {panel}',
+  fold: 'Fold {panel}',
+  unfold: 'Unfold {panel}',
+  detach: 'Float {panel} over the page',
+  attach: 'Put {panel} back in the column',
   width: 'Column width',
   panelWidth: '{panel} width',
   panelHeight: '{panel} height',

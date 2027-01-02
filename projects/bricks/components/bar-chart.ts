@@ -14,7 +14,6 @@ import {
   type ChartTable,
   type ChartTone,
   CHART_BAR_MAX,
-  ChartRoving,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
@@ -27,6 +26,7 @@ import {
   niceLinearTicks,
   toChartOrientation,
 } from './chart-base';
+import { ChartRoving, chartWords } from './chart-roving';
 
 export interface BarChartDatum {
   readonly label: string;
@@ -392,7 +392,7 @@ export class BxBarChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.bars));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {
