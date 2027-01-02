@@ -82,6 +82,30 @@ describe('BxTopologyMap (F-075-T01)', () => {
     ]);
   });
 
+  it('gives every link tone its own dash and weight, so colour never carries the tone alone', () => {
+    const css = (
+      (BxTopologyMap as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []
+    ).join('\n');
+    const block = (selector: string) =>
+      new RegExp(`\\.bx-tm-link${selector}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+    const base = block('');
+    const read = (body: string, prop: string, fallback: string) =>
+      new RegExp(`${prop}:\\s*([^;]+);`).exec(body)?.[1]?.trim() ?? fallback;
+    const baseDash = read(base, 'stroke-dasharray', 'none');
+    const baseWidth = read(base, 'stroke-width', '');
+    expect(baseWidth).not.toBe('');
+    const tones = ['ok', 'warn', 'danger', 'info', 'neutral'];
+    const looks = [
+      `${baseDash} / ${baseWidth}`,
+      ...tones.map((tone) => {
+        const body = block(`\\[data-tone='${tone}'\\]`);
+        expect(body, tone).not.toBe('');
+        return `${read(body, 'stroke-dasharray', baseDash)} / ${read(body, 'stroke-width', baseWidth)}`;
+      }),
+    ];
+    expect(new Set(looks).size, looks.join(' | ')).toBe(looks.length);
+  });
+
   it('selects a node on click, marks it pressed and keeps one node in the tab order', () => {
     const { fixture, el } = make();
     const seen: (string | null)[] = [];
