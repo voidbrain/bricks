@@ -69,6 +69,17 @@ import { CatalogueState } from '../catalogue-state';
         xHeader="Time"
         yHeader="Temperature"
       />
+      <!-- F-108-T01: five months of readings; the ticks stand at months, in the Italian words. -->
+      <bx-line-chart
+        data-testid="line-chart-months"
+        [label]="'Probe readings over months (' + key() + ')'"
+        unit="°C"
+        axisMode="time"
+        locale="it-IT"
+        [series]="s.monthSeries"
+        xHeader="Time"
+        yHeader="Temperature"
+      />
       <bx-bar-chart
         [label]="'Flights per month (' + key() + ')'"
         unit="flights"

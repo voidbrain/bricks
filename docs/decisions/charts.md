@@ -25,6 +25,11 @@ Request from 🪴 Grover (grover:F-029): a time axis labelled in UTC reads "23:0
 - **The data is never shifted:** x values, bands, markers, the domain and `pointSelect` keep real epoch milliseconds; only the labels change zone.
 - **DST:** local labels use the Date local getters (`getHours`, `getMinutes`, `getMonth`, `getDate`), which the engine resolves through the host IANA time-zone database, so transitions read the viewer's wall clock. No `Intl.DateTimeFormat` is needed for the fixed `HH:mm` / `MM-DD` shapes. Unit tests build expectations with the same local getters (they hold in any machine zone) and pin `TZ=Europe/Rome` with `vi.stubEnv` for the transition case; the browser suite pins a Rome `timezoneId` context.
 
+## Line chart width and dated ticks (F-108-T01, 2026-12-31)
+
+- `bx-line-chart` lays out in the width `chartWidth` measures (as the bar charts do), so its text keeps the theme size at 390 px; 800 px only before the first measure.
+- On a time axis over two weeks the ticks stand at Mondays (up to 120 days) or the first of each month (longer), written with `Intl` in the new `locale` input (default `en-GB`) and read in `timeZone`. A shorter span keeps start, middle and end labels. Ticks thin to every n-th so each keeps 56 px.
+
 ## Column labels (F-019-T01, 2026-12-02)
 
 Request from 𖣂 nerv (owner queue item 0f): pair two charts side by side, which needs the bar and stacked bar charts in their vertical (column) shape with legible category names. The orientation input itself shipped with F-014-T04/T05; what was missing was rotation.

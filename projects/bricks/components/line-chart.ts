@@ -7,6 +7,7 @@ import {
   linkedSignal,
   numberAttribute,
   output,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import {
@@ -16,7 +17,9 @@ import {
   type ChartTable,
   type ChartTimeZone,
   type ChartTone,
+  chartTimeTicks,
   chartToneColor,
+  chartWidth,
   formatChartNumber,
   formatChartStamp,
   formatChartTime,
@@ -81,7 +84,6 @@ interface RenderedPoint {
   readonly ariaLabel: string;
 }
 
-const VIEW_WIDTH = 800;
 const PAD = { l: 48, r: 16, t: 16, b: 28 };
 
 let nextLineChartId = 0;
@@ -115,8 +117,9 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
     >
       @if (model(); as m) {
         <svg
+          #svgEl
           class="bx-chart-svg"
-          [attr.viewBox]="'0 0 ' + viewWidth + ' ' + m.h"
+          [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
           [attr.aria-describedby]="svgDescId"
@@ -155,7 +158,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
             <line
               class="bx-chart-grid"
               [attr.x1]="pad.l"
-              [attr.x2]="viewWidth - pad.r"
+              [attr.x2]="m.w - pad.r"
               [attr.y1]="t.y"
               [attr.y2]="t.y"
             />
@@ -241,20 +244,33 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
             </g>
           }
 
-          <text class="bx-chart-tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
-          @if (m.xMid) {
-            <text
-              class="bx-chart-tick"
-              [attr.x]="(pad.l + viewWidth - pad.r) / 2"
-              [attr.y]="m.h - 6"
-              text-anchor="middle"
-            >
-              {{ m.xMid }}
+          @if (m.xTicks.length) {
+            @for (t of m.xTicks; track t.at) {
+              <text
+                class="bx-chart-tick bx-chart-xtick"
+                [attr.x]="t.x"
+                [attr.y]="m.h - 6"
+                [attr.text-anchor]="t.anchor"
+              >
+                {{ t.text }}
+              </text>
+            }
+          } @else {
+            <text class="bx-chart-tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
+            @if (m.xMid) {
+              <text
+                class="bx-chart-tick"
+                [attr.x]="(pad.l + m.w - pad.r) / 2"
+                [attr.y]="m.h - 6"
+                text-anchor="middle"
+              >
+                {{ m.xMid }}
+              </text>
+            }
+            <text class="bx-chart-tick" [attr.x]="m.w - pad.r" [attr.y]="m.h - 6" text-anchor="end">
+              {{ m.xEnd }}
             </text>
           }
-          <text class="bx-chart-tick" [attr.x]="viewWidth - pad.r" [attr.y]="m.h - 6" text-anchor="end">
-            {{ m.xEnd }}
-          </text>
         </svg>
       }
     </bx-chart-frame>
@@ -336,6 +352,8 @@ export class BxLineChart {
    * time, `YYYY-MM-DD HH:mm` in `timeZone`, whatever the span; the axis ticks keep their short labels. Off by default.
    */
   readonly fullPointTime = input(false, { transform: booleanAttribute });
+  /** F-108-T01: the locale a time axis writes its week and month ticks in. */
+  readonly locale = input('en-GB');
   readonly series = input<readonly LineChartSeries[]>([]);
   readonly bands = input<readonly LineChartBand[]>([]);
   readonly markers = input<readonly LineChartMarker[]>([]);
@@ -351,12 +369,13 @@ export class BxLineChart {
 
   readonly pointSelect = output<LineChartSelection>();
 
-  protected readonly viewWidth = VIEW_WIDTH;
   protected readonly pad = PAD;
   private readonly uid = nextLineChartId++;
   protected readonly svgTitleId = `bx-line-title-${this.uid}`;
   protected readonly svgDescId = `bx-line-desc-${this.uid}`;
   private readonly datumEls = viewChildren<ElementRef<SVGGElement>>('datumEl');
+  private readonly svgEl = viewChild<ElementRef<SVGSVGElement>>('svgEl');
+  private readonly width = chartWidth(this.svgEl);
 
   private formatX(x: number, span: number): string {
     return this.axisMode() === 'time'
@@ -440,7 +459,8 @@ export class BxLineChart {
     });
     const yDom = yAxis.domain;
 
-    const scaleX = linearScale([x0, x1], [PAD.l, VIEW_WIDTH - PAD.r], true);
+    const w = this.width();
+    const scaleX = linearScale([x0, x1], [PAD.l, w - PAD.r], true);
     const scaleY = linearScale(yDom, [h - PAD.b, PAD.t]);
 
     const points: RenderedPoint[] = [];
@@ -525,9 +545,19 @@ export class BxLineChart {
       ? ` Markers: ${markers.map((mk) => mk.label).join(', ')}.`
       : '';
 
+    const xTicks =
+      this.axisMode() === 'time'
+        ? chartTimeTicks(x0, x1, w - PAD.l - PAD.r, this.timeZone(), this.locale()).map((t) => {
+            const x = Number(scaleX(t.at).toFixed(1));
+            return { ...t, x, anchor: x > w - PAD.r - 32 ? 'end' : 'middle' };
+          })
+        : [];
+
     return {
+      w,
       h,
       xSpan,
+      xTicks,
       lines,
       points,
       yTicks,
