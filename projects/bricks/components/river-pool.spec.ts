@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import type { RiverLabels } from './river';
-import { BxRiverPool, RIVER_GROUPS, type RiverGroupBy } from './river-pool';
+import { BxRiverPool, RIVER_GROUPS, type RiverGroupBy, type RiverPoolRow } from './river-pool';
 
 const words = {
   pool: 'Pool',
@@ -38,6 +38,62 @@ function make() {
   fixture.detectChanges();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
+
+const group = (id: string, open: boolean): RiverPoolRow => ({
+  group: { id, label: 'tomorrow ~23:00', count: 3 },
+  dayLine: false,
+  open,
+  name: `${id} name`,
+  summary: '3 steps',
+  milestones: [
+    {
+      milestone: { id: `m-${id}`, label: `Milestone ${id}`, group: id },
+      open: false,
+      name: '',
+      chips: null,
+    },
+  ],
+});
+
+@Component({
+  imports: [BxRiverPool],
+  template: `
+    <ng-template #chip let-step>{{ step.title }}</ng-template>
+    <ng-template #change></ng-template>
+    <bx-river-pool
+      [rows]="rows"
+      [words]="words"
+      [chip]="chip"
+      [change]="change"
+      [view]="view"
+    />
+  `,
+})
+class MilestoneHost {
+  protected readonly words = words;
+  protected readonly rows = [group('shut', false), group('ajar', true)];
+  view: 'flow' | 'list' = 'flow';
+}
+
+describe('BxRiverPool milestones (B-076)', () => {
+  for (const view of ['flow', 'list'] as const)
+    it(`draws no milestone row under a collapsed group, in the ${view}`, () => {
+      const fixture = TestBed.createComponent(MilestoneHost);
+      fixture.componentInstance.view = view;
+      fixture.detectChanges();
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).not.toContain('Milestone shut');
+      expect(text).toContain('Milestone ajar');
+    });
+
+  it('sizes the flow to its longest time label: one shared column, not a fixed 6rem', () => {
+    const fixture = TestBed.createComponent(MilestoneHost);
+    fixture.detectChanges();
+    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    expect(css).not.toMatch(/grid-template-columns:\s*6rem/);
+    expect(css).toMatch(/grid-template-columns:\s*max-content/);
+  });
+});
 
 describe('BxRiverPool', () => {
   it('offers the four groupings', () => {
