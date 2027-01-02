@@ -4,7 +4,7 @@
   "parent": "B-106",
   "title": "A line pointed at says why it is there",
   "goal": "A line pointed at says why it is there",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The owner of 𖣂 NERV, 2026-12-22: \"legend will not cover the future. minimize and dialog or skip or better, show on each line its one on hover\", then \"... but will be not legend but motivation\": no legend; beside the pointer one or two plain lines with the reason the host gives (RiverReturn.reason, a batch's needReasons and startReason, a lander's queueReasons and trainReason); with none, an input's words (\"no reason given\"), never an invented one",
     "The line stands out and the others step back; where lines share a way, each one's reason; the same on a line focused by keyboard, Escape puts it away; a line's name and its card say the reason to a screen reader; on a phone a tap on the line shows it, one beside it puts it away",
@@ -15,7 +15,8 @@
     "2026-12-23: ships in the 0.41.0 release (release PR in prs).",
     "2026-12-26, read on main: the step stays open. Left: No test asserts the 12 px to point at for the return lines and the landing arrows, promised for each line.",
     "2026-12-27, read on main by a reader who did not build it, kept implemented. The three tests in e2e/catalogue.spec.ts that hover, tap and focus a line pass, on every kind of line. Measured by hand in Chromium, each return line, landing arrow and dependency line has at least 12 px to point at on its own part. Left: a browser test that asserts those 12 px for the return lines and the landing arrows.",
-    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a browser test that a return line and a landing arrow have 12 px to point at"
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a browser test that a return line and a landing arrow have 12 px to point at",
+    "2027-01-02, seen in Chromium on a Mac: every return line and landing arrow can be pointed at somewhere on its own way, 5.5 px beside it too. Arrows to one train share most of their way, so the test looks along all of it. Left: CI"
   ],
   "dependsOn": [
     "B-106-T01"
@@ -38,7 +39,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -57,6 +58,10 @@
     {
       "pr": 828,
       "note": "read on main"
+    },
+    {
+      "pr": 879,
+      "note": "opened by NERV from coding/b-106-t03-18b4f95b"
     }
   ],
   "areas": [
