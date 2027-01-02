@@ -50,6 +50,7 @@ import {
       [axisMode]="axisMode()"
       [timeZone]="timeZone()"
       [fullPointTime]="fullPointTime()"
+      [locale]="locale()"
       [series]="series()"
       [bands]="bands()"
       [markers]="markers()"
@@ -69,6 +70,7 @@ class LineHost {
   readonly axisMode = signal<'number' | 'time'>('number');
   readonly timeZone = signal<'utc' | 'local'>('utc');
   readonly fullPointTime = signal(false);
+  readonly locale = signal('en-GB');
   readonly height = signal(200);
   readonly series = signal<readonly LineChartSeries[]>([
     {
@@ -1216,6 +1218,62 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     btns()[0]!.click();
     await fixture.whenStable();
     expect(el.querySelectorAll('path.bx-chart-line').length).toBe(2);
+  });
+});
+
+describe('BxLineChart measured width and dated ticks (F-108-T01)', () => {
+  const DAY = 86_400_000;
+  const xTicks = (el: HTMLElement) =>
+    [...el.querySelectorAll('svg.bx-chart-svg text.bx-chart-xtick')].map((t) =>
+      t.textContent?.trim(),
+    );
+
+  async function timeLine(from: number, to: number) {
+    const r = await renderLine();
+    r.host.axisMode.set('time');
+    r.host.markers.set([]);
+    r.host.locale.set('it-IT');
+    r.host.series.set([
+      {
+        name: 'Cell 1',
+        points: [
+          { x: from, y: 11 },
+          { x: to, y: 12 },
+        ],
+      },
+    ]);
+    await r.fixture.whenStable();
+    return r;
+  }
+
+  it('lays out in its measured width, so text keeps its size at 390 px', async () => {
+    const Original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(private readonly cb: (e: unknown[]) => void) {}
+      observe() {
+        this.cb([{ contentRect: { width: 390 } }]);
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { el, fixture } = await renderLine();
+      await fixture.whenStable();
+      expect(el.querySelector('svg.bx-chart-svg')?.getAttribute('viewBox')).toBe('0 0 390 200');
+    } finally {
+      globalThis.ResizeObserver = Original;
+    }
+  });
+
+  it('puts ticks at weeks over a few weeks, in the locale words', async () => {
+    const start = Date.UTC(2026, 10, 2); // a Monday
+    const { el } = await timeLine(start, start + 42 * DAY);
+    expect(xTicks(el)).toEqual(['2 nov', '9 nov', '16 nov', '23 nov', '30 nov', '7 dic', '14 dic']);
+  });
+
+  it('puts ticks at months over months, in the locale words', async () => {
+    const { el } = await timeLine(Date.UTC(2026, 0, 1), Date.UTC(2026, 5, 30));
+    expect(xTicks(el)).toEqual(['gen', 'feb', 'mar', 'apr', 'mag', 'giu']);
   });
 });
 
