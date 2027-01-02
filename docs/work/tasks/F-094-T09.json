@@ -4,7 +4,7 @@
   "parent": "F-094",
   "title": "The release that carries F-094 is named here and on OpenBando's page",
   "goal": "OpenBando knows which version has the parts it asked for",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The first release after 0.41.0 has F-094-T02 to T08 and F-091-T01 in its changelog; its number is written here (the release itself follows docs/agents/areas.md and the owner approves its publishing). Done 2027-01-02: it is 0.42.0.",
     "OpenBando's docs/agents/areas/bricks.md names that version at the requests R1 to R4 and R6 to R8, or a step there does (openbando:F-060)",
@@ -31,7 +31,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "areas": [
@@ -53,6 +53,10 @@
     {
       "pr": 886,
       "note": "opened by NERV from coding/f-094-t09-b0d8b391"
+    },
+    {
+      "pr": 897,
+      "note": "opened by NERV from coding/f-094-t09-923b132d"
     }
   ],
   "relates": [
