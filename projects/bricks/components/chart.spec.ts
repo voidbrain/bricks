@@ -16,6 +16,7 @@ import {
   formatChartNumber,
   formatChartTime,
   formatChartStamp,
+  chartTimeTicks,
   linearDomain,
   linearScale,
   linearTicks,
@@ -1269,6 +1270,13 @@ describe('BxLineChart measured width and dated ticks (F-108-T01)', () => {
     const start = Date.UTC(2026, 10, 2); // a Monday
     const { el } = await timeLine(start, start + 42 * DAY);
     expect(xTicks(el)).toEqual(['2 nov', '9 nov', '16 nov', '23 nov', '30 nov', '7 dic', '14 dic']);
+  });
+
+  it('says the year at the first tick shown of a new one, also when January has no room', () => {
+    const months = chartTimeTicks(Date.UTC(2025, 10, 1), Date.UTC(2026, 9, 30), 340);
+    expect(months.map((t) => t.text)).toEqual(['Nov', 'Jan 2026', 'Mar', 'May', 'Jul', 'Sept']);
+    const without = chartTimeTicks(Date.UTC(2025, 9, 1), Date.UTC(2026, 8, 30), 340);
+    expect(without.map((t) => t.text)).toEqual(['Oct', 'Dec', 'Feb 2026', 'Apr', 'Jun', 'Aug']);
   });
 
   it('puts ticks at months over months, in the locale words', async () => {
