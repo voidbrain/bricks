@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 69 h agent + 0.5 h owner across 65 open steps of 23 features and 15 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 67 h agent + 0.5 h owner across 65 open steps of 23 features and 15 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1574,9 +1574,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-008-T02 — Migration note for Grover and the release that carries it (Planned).
+💻 **→** Next: F-008-T02 — Migration note for Grover and the release that carries it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1588,8 +1588,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e |
-| 🟡 Medium | **Total** | 5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 2 h | 3 of 4 completed | | |
+| 🟢 Small | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 0 h | Implemented; verification pending | adoption | [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e; [PR #889](https://github.com/voidbrain/bricks/pull/889) opened by NERV from coding/f-008-t02-35a49666 |
+| 🟢 Small | **Total** | 5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 0 h | 3 of 4 completed | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -1604,11 +1604,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-008.md)
+[Full notes & evidence](work/records/F-008.md) · [Notes](work/notes/F-008/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T02: [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03 · F-008-T04: [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded; [PR #758](https://github.com/voidbrain/bricks/pull/758) implemented; [PR #795](https://github.com/voidbrain/bricks/pull/795) opened by NERV from coding/f-008-t04-59b828f8; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main. — |
+| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T02: [PR #199](https://github.com/voidbrain/bricks/pull/199); [PR #756](https://github.com/voidbrain/bricks/pull/756) opened by NERV from coding/f-008-t02-4b56203e; [PR #889](https://github.com/voidbrain/bricks/pull/889) opened by NERV from coding/f-008-t02-35a49666 · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03 · F-008-T04: [PR #756](https://github.com/voidbrain/bricks/pull/756) recorded; [PR #758](https://github.com/voidbrain/bricks/pull/758) implemented; [PR #795](https://github.com/voidbrain/bricks/pull/795) opened by NERV from coding/f-008-t04-59b828f8; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
