@@ -36,7 +36,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 0.25
+    "agentHours": 0.05
   },
   "areas": [
     "library"

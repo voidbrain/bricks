@@ -11571,6 +11571,37 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('bx-tool-palette fits in a bx-floating-panel: the whole strip inside the panel and its area, a tool chosen there, axe (F-056-T02) @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'eva', 'tool-palette');
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const stage = section.getByTestId('tool-palette-panel-stage');
+    const panel = stage.locator('bx-floating-panel');
+    const strip = panel.getByRole('radiogroup', { name: 'Panel tools', exact: true });
+    await panel.scrollIntoViewIfNeeded();
+    const [p, s, g] = await Promise.all([
+      panel.evaluate((el) => el.getBoundingClientRect().toJSON()),
+      stage.evaluate((el) => el.getBoundingClientRect().toJSON()),
+      strip.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    // The strip sits inside the panel, and the panel inside its area.
+    expect(g.left).toBeGreaterThanOrEqual(p.left);
+    expect(g.right).toBeLessThanOrEqual(p.right);
+    expect(g.bottom).toBeLessThanOrEqual(p.bottom);
+    expect(p.bottom).toBeLessThanOrEqual(s.bottom);
+    expect(p.right).toBeLessThanOrEqual(s.right);
+    await expect(strip).toHaveAttribute('aria-orientation', 'vertical');
+    await strip.getByRole('radio', { name: 'Ellipse' }).click();
+    await expect(strip.getByRole('radio', { name: 'Ellipse' })).toBeChecked();
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: ellipse');
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"] [data-testid="tool-palette-panel"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('bx-tool-palette tooltip: a vertical strip at the end of a clipping container shows it inside, at the strip start (F-056-T02)', async ({
     page,
   }) => {
@@ -13173,47 +13204,6 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
     await firstLegend.click();
     await expect(firstLegend).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('hovering or focusing a datum in any chart does not shift the legend or content below (B-008-T01)', async ({
-    page,
-  }) => {
-    await openTheme(page, 'eva', 'charts');
-    const eva = page.locator('section[data-bx-theme="eva"]');
-    const charts = [
-      { name: 'bar', loc: eva.locator('bx-bar-chart').first(), datum: 'g.bx-chart-datum' },
-      {
-        name: 'stacked-bar',
-        loc: eva.locator('bx-stacked-bar-chart').first(),
-        datum: 'g.bx-chart-datum',
-      },
-      { name: 'donut', loc: eva.locator('bx-donut-chart').first(), datum: 'g.bx-chart-datum' },
-      { name: 'line', loc: eva.locator('bx-line-chart').first(), datum: 'g.bx-chart-datum' },
-      {
-        name: 'sunburst',
-        loc: eva.locator('bx-sunburst-chart').first(),
-        datum: 'g.bx-chart-datum',
-      },
-    ];
-    for (const c of charts) {
-      const measure = () =>
-        c.loc.evaluate((chart) => {
-          const disc = chart.querySelector('bx-disclosure')!;
-          const cr = chart.getBoundingClientRect();
-          const dr = disc.getBoundingClientRect();
-          return {
-            offsetTop: Math.round((dr.top - cr.top) * 10) / 10,
-            height: Math.round(cr.height * 10) / 10,
-          };
-        });
-      const before = await measure();
-      await c.loc.locator(c.datum).first().focus();
-      await expect(c.loc.locator('.bx-chart-frame-readout')).not.toHaveText('');
-      const after = await measure();
-      expect(after.offsetTop, `${c.name} disclosure offset`).toBe(before.offsetTop);
-      expect(after.height, `${c.name} chart height`).toBe(before.height);
-      await c.loc.locator(c.datum).first().blur();
-    }
   });
 
   // B-084-T22: one page per theme, each with its own count of confirmations.

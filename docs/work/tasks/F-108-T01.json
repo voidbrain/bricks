@@ -4,12 +4,13 @@
   "parent": "F-108",
   "title": "bx-line-chart lays out in its measured width, with ticks at weeks or months",
   "goal": "Text keeps its size on a phone, and a line over months can be read by its dates",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec committed failing first",
     "The chart lays out in its measured width (`chart-base.ts` already measures it), so its text keeps its size at 390 px",
     "On a time axis the ticks stand at weeks or months, in the locale's words",
-    "Every theme, axe clean, 320 px, a catalogue entry"
+    "Every theme, axe clean, 320 px, a catalogue entry",
+    "2027-01-02, joined in #892 and run in a browser"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,13 +37,21 @@
     "estimate": "3 h agent",
     "basis": "The measured width exists in chart-base.ts and other charts use it; the ticks in the locale's words are new. Estimated 2026-12-30. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 836,
       "note": "recorded"
+    },
+    {
+      "pr": 888,
+      "note": "opened by NERV from coding/f-108-t01-eaad69f3"
+    },
+    {
+      "pr": 892,
+      "note": "joined in the second batch of 2027-01-02"
     }
   ],
   "areas": [

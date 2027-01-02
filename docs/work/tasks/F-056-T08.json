@@ -12,7 +12,8 @@
     "A panel that stands alone on a page, not in a column, can do the same: detached it lies over the page at a place the reader chooses and its room on the page closes; put back it returns to its place. Read first whether bx-dock, bx-floating-panel or a small part around them does this, and extend what exists; no third kind of panel",
     "Place, size and minimised state are kept by storageKey; an unreadable value gives the default. A detached panel is never outside the window. On a phone (below the dock's own limit) there is no detach button",
     "F-056-T07 (docking inside an area, for OpenBando) shares the same drop place and buttons where they fit",
-    "Failing specs first; every theme and mode, axe clean, keyboard only, 320 px; without the new inputs nothing changes for a page that uses the parts today, except the two buttons in bx-dock; catalogue example, style guide and changelog in the same change"
+    "Failing specs first; every theme and mode, axe clean, keyboard only, 320 px; without the new inputs nothing changes for a page that uses the parts today, except the two buttons in bx-dock; catalogue example, style guide and changelog in the same change",
+    "2027-01-02, joined in #892 and run in a browser"
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,14 @@
     {
       "pr": 841,
       "note": "recorded"
+    },
+    {
+      "pr": 883,
+      "note": "opened by NERV from coding/f-056-t08-85b7dce6"
+    },
+    {
+      "pr": 892,
+      "note": "joined in the second batch of 2027-01-02"
     }
   ],
   "areas": [

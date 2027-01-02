@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-149",
+  "kind": "bug",
+  "title": "A chart that gets another width forgets the value being read",
+  "priority": "P3",
+  "opened": "2027-01-02",
+  "reviewed": "2027-01-02"
+}

@@ -6,7 +6,9 @@
   "goal": "AGENTS.md says which contract additions keep the version, as the owner answers; areas.md names the browser jobs for axe",
   "status": "planned",
   "acceptance": [
-    "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs"
+    "The rule says which additions keep the version and how a stricter check is announced, and the axe line names the browser jobs",
+    "No test: the fault was in the words of two pages, which no test reads",
+    "2027-01-02: docs/agents/areas.md says both (#892). Left: whether AGENTS.md repeats it, which waits for a behaviour run, and closing it"
   ],
   "dependsOn": [
     "B-141-T02"
@@ -28,16 +30,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0.05 h agent: close it once it is on main",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "agentHours": 0.05
   },
   "category": "docs",
   "prs": [
     {
       "pr": 732,
       "note": "recorded"
+    },
+    {
+      "pr": 867,
+      "note": "opened by NERV from coding/b-141-t01-808123ca"
     }
   ],
   "areas": [

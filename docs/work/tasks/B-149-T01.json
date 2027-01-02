@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-149-T01",
+  "parent": "B-149",
+  "title": "Charts keep the value being read when only their width changes",
+  "goal": "Charts keep the value being read when only their width changes",
+  "status": "ready",
+  "acceptance": [
+    "A chart that gets another width keeps its readout and its tab stop, and lets them go when its data change. Test: projects/bricks/components/chart.spec.ts, committed failing first",
+    "2027-01-02, implemented: a chart's choice follows what its items say (chartWords), not its layout. The chart tests of the browser passed 48 of 48, four rounds; on main two of them were red 5 of 10 times. Left: CI",
+    "2027-01-02, joined in #892; the step is closed by a records change once it is on main"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/line-chart.ts",
+    "projects/bricks/components/stacked-bar-chart.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.05 h agent: close it once it is on main",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0.05,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 892,
+      "note": "joined in the second batch of 2027-01-02"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

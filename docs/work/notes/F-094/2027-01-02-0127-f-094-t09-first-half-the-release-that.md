@@ -1,0 +1,1 @@
+F-094-T09, first half: the release that carries F-094-T02 to T08 and F-091-T01 is 0.42.0 (2026-12-31, F-057-T04); its changelog has all eight entries. 0.43.0 (F-112) follows it. Left: OpenBando's docs/agents/areas/bricks.md names 0.42.0 at R1 to R4 and R6 to R8 (openbando:F-060); that page is in another repository, so the step stays planned until OpenBando writes it.

@@ -3,11 +3,8 @@ import {
   Component,
   type ElementRef,
   type Signal,
-  type WritableSignal,
-  computed,
   effect,
   input,
-  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -355,46 +352,6 @@ export function stepChartIndex(key: string, current: number, count: number): num
       return count - 1;
     default:
       return null;
-  }
-}
-
-/**
- * Roving keyboard focus, focus and hover across a chart's focusable items, reset whenever `source` (the chart's
- * model) changes: one tab stop, arrows, Home and End move it; the readout follows focus, else hover.
- */
-export class ChartRoving {
-  readonly tabStop: WritableSignal<number>;
-  readonly focused: WritableSignal<number>;
-  readonly hovered: WritableSignal<number>;
-  readonly active: Signal<number>;
-
-  constructor(source: Signal<unknown>) {
-    this.tabStop = linkedSignal({ source, computation: () => 0 });
-    this.focused = linkedSignal({ source, computation: () => -1 });
-    this.hovered = linkedSignal({ source, computation: () => -1 });
-    this.active = computed(() => (this.focused() >= 0 ? this.focused() : this.hovered()));
-  }
-
-  focus(index: number): void {
-    this.tabStop.set(index);
-    this.focused.set(index);
-  }
-
-  blur(index: number): void {
-    if (this.focused() === index) this.focused.set(-1);
-  }
-
-  leave(index: number): void {
-    if (this.hovered() === index) this.hovered.set(-1);
-  }
-
-  /** Moves focus for an arrow, Home or End key and returns the index to focus, else `null`. */
-  move(event: KeyboardEvent, index: number, count: number): number | null {
-    const next = stepChartIndex(event.key, index, count);
-    if (next === null) return null;
-    event.preventDefault();
-    this.focus(next);
-    return next;
   }
 }
 
