@@ -133,7 +133,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of contract/surface.spec.ts (patterns with the g and y flags answer the same four times) pass on main's code. Looked for elsewhere: every named pattern tested with .test( or .exec( in the 13 projects; the three that keep their place set it themselves or read on purpose. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR.
+💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of contract/surface.spec.ts (patterns with the g and y flags answer the same four times) pass on main's code. Looked for elsewhere: every named pattern tested with .test( or .exec( in the 13 projects; none found: the three that keep their place set it themselves or read on with it. Test: projects/bricks/contract/surface.spec.ts. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR.
 
 | | |
 |---|---|
@@ -144,7 +144,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of contract/surface.spec.ts (patterns with the g and y flags answer the same four times) pass on main's code. Looked for elsewhere: every named pattern tested with .test( or .exec( in the 13 projects; the three that keep their place set it themselves or read on purpose. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-140-T01.
+**Next action / closure evidence:** Closed 2027-01-02: PR #739, train #752. Proof seen: 2027-01-02, the unit tests of contract/surface.spec.ts (patterns with the g and y flags answer the same four times) pass on main's code. Looked for elsewhere: every named pattern tested with .test( or .exec( in the 13 projects; none found: the three that keep their place set it themselves or read on with it. Test: projects/bricks/contract/surface.spec.ts. Kept away by: the test in contract/surface.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-140-T01.
 
 **Estimates:** No remaining effort.
 
@@ -169,7 +169,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser against this build. Looked for elsewhere: every details element with a bound open in the 13 projects; one page of OpenBando binds it, one way, without copying the state back. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR.
+💻 **→ Human action required: No**<br />Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser against this build. Looked for elsewhere: every details element with a bound open in the 13 projects; none found: one page of OpenBando binds it, one way, without copying the state back. Test: e2e/disclosure-second-press.spec.ts. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR.
 
 | | |
 |---|---|
@@ -180,7 +180,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser against this build. Looked for elsewhere: every details element with a bound open in the 13 projects; one page of OpenBando binds it, one way, without copying the state back. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-143-T01. Found while repairing a test that failed on GitHub's machines; that those machines met exactly this order was not seen. 2026-12-28: B-143-T01 implemented on branch records/disclosure-second-press ([#759](https://github.com/voidbrain/bricks/pull/759)), failing tests first. The fold is no longer bound: what the browser told is never written back, and the component writes only what the host asks for. The order of "Reproduce" is a browser test, `e2e/disclosure-second-press.spec.ts`; the catalogue's sample now says what its host was told. Left: merge on green CI, and a release for the projects that use it.
+**Next action / closure evidence:** Closed 2027-01-02: PR #759. Proof seen: 2027-01-02, e2e/disclosure-second-press.spec.ts passes in a browser against this build. Looked for elsewhere: every details element with a bound open in the 13 projects; none found: one page of OpenBando binds it, one way, without copying the state back. Test: e2e/disclosure-second-press.spec.ts. Kept away by: the browser test e2e/disclosure-second-press.spec.ts, run by the CI check of every PR. 2026-12-28: opened; first step B-143-T01. Found while repairing a test that failed on GitHub's machines; that those machines met exactly this order was not seen. 2026-12-28: B-143-T01 implemented on branch records/disclosure-second-press ([#759](https://github.com/voidbrain/bricks/pull/759)), failing tests first. The fold is no longer bound: what the browser told is never written back, and the component writes only what the host asks for. The order of "Reproduce" is a browser test, `e2e/disclosure-second-press.spec.ts`; the catalogue's sample now says what its host was told. Left: merge on green CI, and a release for the projects that use it.
 
 **Estimates:** No remaining effort.
 

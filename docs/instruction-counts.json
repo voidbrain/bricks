@@ -19,7 +19,7 @@
     "e2e/disclosure-second-press.spec.ts": 1,
     "e2e/dock.spec.ts": 1,
     "e2e/line-selection.spec.ts": 2,
-    "e2e/message-log.spec.ts": 2,
+    "e2e/message-log.spec.ts": 1,
     "e2e/river-end.spec.ts": 6,
     "e2e/river-follows.spec.ts": 1,
     "e2e/river-opens-alone.spec.ts": 1,
