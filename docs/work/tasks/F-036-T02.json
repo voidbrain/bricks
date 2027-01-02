@@ -4,10 +4,11 @@
   "parent": "F-036",
   "title": "AGENTS.md and the documentation rule name the contract's new path, with a maintenance review",
   "goal": "The rule files point at projects/bricks/contract/ and the contract entry point",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by F-036-T01 (Queue A batch 19): the contract moved from projects/bricks/surfaces/surface.ts to projects/bricks/contract/surface.ts (PR #239); AGENTS.md (Architecture: the entry point list, the framework-free folders, the contract line) and docs/backlog/documentation.md still name the old path. The batch left them unchanged: they are maintenance-review inputs, and recording the review needs a timed workflow sample from the last 7 days (requireMeasurement), which a worktree agent cannot add without writing the primary checkout's .harness/friction.jsonl",
-    "AGENTS.md lists the contract entry point and contract/ as framework-free; the contract line and documentation.md name contract/surface.ts; node tools/maintenance.mjs check passes with a recorded review; the PR says Kind of change: wording fix"
+    "AGENTS.md lists the contract entry point and contract/ as framework-free; the contract line and documentation.md name contract/surface.ts; node tools/maintenance.mjs check passes with a recorded review; the PR says Kind of change: wording fix",
+    "2026-12-29 (Queue Q-05 batch 12, branch coding/f-036-t02-2ba8485e): AGENTS.md already lists the contract entry point, contract/ as framework-free and contract/surface.ts (an earlier change); docs/backlog/documentation.md now names projects/bricks/contract/surface.ts. node tools/maintenance.mjs check passes. The review file is not recorded: node tools/maintenance.mjs review failed with EPERM on the primary checkout's .harness/friction.jsonl (a worktree agent cannot read it); a person records it from the primary checkout with the outcome 'no-change, documentation.md names contract/surface.ts, AGENTS.md checked line by line'. The PR says Kind of change: wording fix"
   ],
   "dependsOn": [
     "F-036-T01"
@@ -45,6 +46,10 @@
     {
       "pr": 239,
       "note": "recorded"
+    },
+    {
+      "pr": 778,
+      "note": "opened by NERV from coding/f-036-t02-2ba8485e"
     }
   ],
   "category": "docs"
