@@ -4,7 +4,7 @@
   "parent": "B-140",
   "title": "Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex",
   "goal": "Failing test first: imageUrlAllowed does not depend on the pattern's lastIndex",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A pattern with the g or y flag gives the same answer every time",
     "2026-12-28, implemented, failing test first (surface.spec.ts, B-140), on branch coding/job-b-140-t01-45327605"
@@ -35,7 +35,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: not measured. Closed 2027-01-02.",
     "reviewed": "2026-12-28",
     "agentHours": 0
   },
