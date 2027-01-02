@@ -136,6 +136,47 @@ describe('bx-app-header without links (B-146)', () => {
   });
 });
 
+@Component({
+  imports: [BxAppHeader],
+  template: `
+    <bx-app-header [brand]="{ id: 'home', label: 'Relay', href: '/' }" [links]="links">
+      <span bxAppHeaderTitle>Settings</span>
+      <button type="button">Display</button>
+    </bx-app-header>
+  `,
+})
+class TitleHost {
+  readonly links = [{ id: 'log', label: 'Log', href: '/log' }];
+}
+
+describe('bx-app-header title (F-110-T01)', () => {
+  it("shows the host's title after the brand and before the links, and leaves the rest as before", async () => {
+    const fixture = TestBed.createComponent(TitleHost);
+    await fixture.whenStable();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('header')!;
+    expect([...bar.querySelectorAll('a, span, button')].map((e) => e.textContent?.trim())).toEqual([
+      'Relay',
+      'Settings',
+      'Log',
+      'Display',
+    ]);
+    expect(bar.querySelector('nav')!.textContent).not.toContain('Settings');
+  });
+
+  it('is as before when no title is given', async () => {
+    const fixture = TestBed.createComponent(PlacesHost);
+    await fixture.whenStable();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('header')!;
+    expect(bar.querySelector('[bxAppHeaderTitle]')).toBeNull();
+    expect([...bar.querySelectorAll('a, p, button')].map((e) => e.textContent?.trim())).toEqual([
+      'Relay',
+      'Live',
+      'Log',
+      'Display',
+    ]);
+  });
+});
+
 describe('bx-app-header places (F-105)', () => {
   it("shows the host's status after the brand and its controls after the links, inside the banner", async () => {
     const fixture = TestBed.createComponent(PlacesHost);
