@@ -97,7 +97,76 @@ describe('bx-dock (F-056-T05)', () => {
     expect(body('calendar').textContent!.trim()).toBe('Week body');
     const name = panel('calendar').getAttribute('aria-labelledby')!;
     expect(document.getElementById(name)!.textContent).toBe('Calendar');
-    expect(panel('calendar').querySelector('bx-icon-button')).toBeNull();
+    expect(panel('calendar').querySelector('[data-dock-action="close"]')).toBeNull();
+  });
+
+  // F-056-T08: each panel shows two buttons beside its close button; they do what the title and the menu do.
+  describe('minimise and detach buttons', () => {
+    const button = (p: HTMLElement, action: string) =>
+      p.querySelector<HTMLButtonElement>(`[data-dock-action="${action}"] button`)!;
+
+    it('every panel has a fold and a detach button, named by its heading; the close button stays where it was', async () => {
+      const { act, el, f, panel } = await render();
+      expect(button(panel('run'), 'minimise').getAttribute('aria-label')).toBe('Unfold Run');
+      expect(button(panel('calendar'), 'minimise').getAttribute('aria-label')).toBe(
+        'Fold Calendar',
+      );
+      expect(button(panel('calendar'), 'detach').getAttribute('aria-label')).toBe(
+        'Float Calendar over the page',
+      );
+      expect(panel('calendar').querySelector('[data-dock-action="close"]')).toBeNull();
+      await act(() => el.querySelector<HTMLElement>('#opener')!.click());
+      expect(f.componentInstance.step()).toBe('S-1');
+      expect(button(panel('step'), 'close')).not.toBeNull();
+    });
+
+    it('the fold button folds and unfolds like the title, is kept, and keeps the focus', async () => {
+      const { act, body, panel, title } = await render();
+      const fold = button(panel('calendar'), 'minimise');
+      fold.focus();
+      await act(() => fold.click());
+      expect(title('calendar').getAttribute('aria-expanded')).toBe('false');
+      expect(body('calendar').hidden).toBe(true);
+      expect(kept().folded).toEqual({ calendar: true });
+      expect(button(panel('calendar'), 'minimise').getAttribute('aria-label')).toBe(
+        'Unfold Calendar',
+      );
+      expect(document.activeElement).toBe(button(panel('calendar'), 'minimise'));
+      await act(() => button(panel('calendar'), 'minimise').click());
+      expect(body('calendar').hidden).toBe(false);
+    });
+
+    it('the detach button floats the panel and then puts it back, as the menu does, with the focus on it', async () => {
+      const { act, names, panel, said } = await render();
+      await act(() => button(panel('planned'), 'detach').click());
+      expect(panel('planned').classList).toContain('bx-dock-floating');
+      expect(Object.keys(kept().floats)).toEqual(['planned']);
+      expect(said()).toBe('Planned floats over the page.');
+      const back = button(panel('planned'), 'attach');
+      expect(back.getAttribute('aria-label')).toBe('Put Planned back in the column');
+      expect(document.activeElement).toBe(back);
+      await act(() => back.click());
+      expect(panel('planned').classList).not.toContain('bx-dock-floating');
+      expect(kept().floats).toEqual({});
+      expect(names()).toEqual(['run', 'calendar', 'planned']);
+    });
+
+    it('the labels a page gives name the buttons', async () => {
+      const { act, f, panel } = await render();
+      await act(() =>
+        f.componentInstance.labels.set({
+          fold: 'Riduci {panel}',
+          unfold: 'Apri {panel}',
+          detach: 'Stacca {panel}',
+          attach: 'Riattacca {panel}',
+        }),
+      );
+      expect(button(panel('calendar'), 'minimise').getAttribute('aria-label')).toBe(
+        'Riduci Calendar',
+      );
+      expect(button(panel('run'), 'minimise').getAttribute('aria-label')).toBe('Apri Run');
+      expect(button(panel('run'), 'detach').getAttribute('aria-label')).toBe('Stacca Run');
+    });
   });
 
   it('a click on the title folds a panel to its line and opens it again, and it is kept', async () => {
@@ -118,7 +187,9 @@ describe('bx-dock (F-056-T05)', () => {
     await act(() => opener.click());
     expect(names()).toEqual(['step', 'run', 'calendar', 'planned']);
     expect(document.activeElement).toBe(title('step'));
-    await act(() => panel('step').querySelector<HTMLElement>('bx-icon-button button')!.click());
+    await act(() =>
+      panel('step').querySelector<HTMLElement>('[data-dock-action="close"] button')!.click(),
+    );
     expect(f.componentInstance.step()).toBeNull();
     expect(names()).toEqual(['run', 'calendar', 'planned']);
     expect(document.activeElement).toBe(opener);
@@ -251,7 +322,9 @@ describe('bx-dock (F-056-T05)', () => {
     expect(title('step').textContent).toContain('S-2');
     expect(panel('step').classList).toContain('bx-dock-front');
     expect(document.activeElement).toBe(title('step'));
-    await act(() => panel('step').querySelector<HTMLElement>('bx-icon-button button')!.click());
+    await act(() =>
+      panel('step').querySelector<HTMLElement>('[data-dock-action="close"] button')!.click(),
+    );
     expect(document.activeElement).toBe(opener);
     // Closed: the app adds it in the same click, and it opens by itself.
     await act(() => {
