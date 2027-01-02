@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `36f34f87` ([log](archive/reconciliation-2026.md); every merged PR named, F-040-T02). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 60.85 h agent + 0.5 h owner across 63 open steps of 23 features and 13 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
+**Remaining effort:** 60.6 h agent + 0.5 h owner across 63 open steps of 23 features and 13 other records. 3.25 h of actual effort recorded on 3 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -682,9 +682,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-094-T09 — The release that carries F-094 is named here and on OpenBando's page (Planned).
+💻 **→** Next: F-094-T09 — The release that carries F-094 is named here and on OpenBando's page (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -696,8 +696,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-094-t09"></a>F-094-T09 — The release that carries F-094 is named here and on OpenBando's page | — | 0 h | 0.25 h | Planned | library | [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release; [PR #886](https://github.com/voidbrain/bricks/pull/886) opened by NERV from coding/f-094-t09-b0d8b391 |
-| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0.25 h | 8 of 9 completed | | |
+| 🟢 Small | <a id="f-094-t09"></a>F-094-T09 — The release that carries F-094 is named here and on OpenBando's page | — | 0 h | 0 h | Implemented; verification pending | library | [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release; [PR #886](https://github.com/voidbrain/bricks/pull/886) opened by NERV from coding/f-094-t09-b0d8b391; [PR #897](https://github.com/voidbrain/bricks/pull/897) opened by NERV from coding/f-094-t09-923b132d |
+| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0 h | 8 of 9 completed | | |
 
 <details><summary>Done steps (8)</summary>
 
@@ -721,7 +721,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #753](https://github.com/voidbrain/bricks/pull/753) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #754](https://github.com/voidbrain/bricks/pull/754) opened by NERV from coding/f-094-t04-7add77be; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented · F-094-T08: [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T09: [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release; [PR #886](https://github.com/voidbrain/bricks/pull/886) opened by NERV from coding/f-094-t09-b0d8b391. — |
+| PR / evidence | Steps: F-094-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-094-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #753](https://github.com/voidbrain/bricks/pull/753) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #679](https://github.com/voidbrain/bricks/pull/679) implemented · F-094-T04: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #754](https://github.com/voidbrain/bricks/pull/754) opened by NERV from coding/f-094-t04-7add77be; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T05: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #676](https://github.com/voidbrain/bricks/pull/676) implemented · F-094-T06: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #678](https://github.com/voidbrain/bricks/pull/678) implemented · F-094-T07: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #675](https://github.com/voidbrain/bricks/pull/675) implemented · F-094-T08: [PR #716](https://github.com/voidbrain/bricks/pull/716) recorded; [PR #828](https://github.com/voidbrain/bricks/pull/828) read on main · F-094-T09: [PR #831](https://github.com/voidbrain/bricks/pull/831) recorded; [PR #837](https://github.com/voidbrain/bricks/pull/837) read against newer work; [PR #855](https://github.com/voidbrain/bricks/pull/855) waits for the release; [PR #886](https://github.com/voidbrain/bricks/pull/886) opened by NERV from coding/f-094-t09-b0d8b391; [PR #897](https://github.com/voidbrain/bricks/pull/897) opened by NERV from coding/f-094-t09-923b132d. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
