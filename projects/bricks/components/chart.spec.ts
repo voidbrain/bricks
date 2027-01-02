@@ -1222,6 +1222,55 @@ describe('bar, stacked bar and donut pointer and focus', () => {
   });
 });
 
+describe('a chart that gets another width (B-149)', () => {
+  it('keeps the value being read, and lets it go when the data change', async () => {
+    const Original = globalThis.ResizeObserver;
+    const told: ((e: unknown[]) => void)[] = [];
+    globalThis.ResizeObserver = class {
+      constructor(cb: (e: unknown[]) => void) {
+        told.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    const turn = (width: number) => told.forEach((cb) => cb([{ contentRect: { width } }]));
+    try {
+      for (const render of [renderLine, renderCharts]) {
+        told.length = 0;
+        const { fixture, el } = await render();
+        const drawn = [
+          ...el.querySelectorAll<HTMLElement>('bx-line-chart, bx-bar-chart, bx-stacked-bar-chart'),
+        ].filter((chart) => chart.querySelector('g.bx-chart-datum'));
+        expect(drawn.length).toBeGreaterThan(0);
+        for (const chart of drawn) {
+          const readout = () => chart.querySelector('.bx-chart-frame-readout')!.textContent!.trim();
+          const datum = chart.querySelectorAll('g.bx-chart-datum')[1]!;
+          turn(800);
+          await fixture.whenStable();
+          datum.dispatchEvent(new Event('focus'));
+          await fixture.whenStable();
+          const read = readout();
+          expect(read, chart.tagName).not.toBe('');
+          turn(390);
+          await fixture.whenStable();
+          expect(readout(), chart.tagName).toBe(read);
+          expect(chart.querySelectorAll('g.bx-chart-datum')[1]!.getAttribute('tabindex')).toBe('0');
+          datum.dispatchEvent(new Event('blur'));
+        }
+      }
+      const { fixture, host, el } = await renderLine();
+      el.querySelector('g.bx-chart-datum')!.dispatchEvent(new Event('focus'));
+      await fixture.whenStable();
+      host.series.set([{ name: 'Other', points: [{ x: 1, y: 2 }] }]);
+      await fixture.whenStable();
+      expect(el.querySelector('.bx-chart-frame-readout')!.textContent!.trim()).toBe('');
+    } finally {
+      globalThis.ResizeObserver = Original;
+    }
+  });
+});
+
 describe('BxLineChart measured width and dated ticks (F-108-T01)', () => {
   const DAY = 86_400_000;
   const xTicks = (el: HTMLElement) =>
