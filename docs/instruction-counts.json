@@ -79,9 +79,7 @@
   "root-service": {
     "projects/catalogue/src/app/catalogue-state.ts": 1
   },
-  "routes-read": {
-    "projects/catalogue/src/main.ts": 1
-  },
+  "routes-read": {},
   "skill-source": {},
   "step-area": {},
   "template-forms": {},
