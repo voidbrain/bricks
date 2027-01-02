@@ -142,7 +142,7 @@ export interface RiverPoolRow {
               }
             </div>
           </div>
-          @for (m of g.milestones; track m.milestone.id) {
+          @for (m of milestonesOf(g); track m.milestone.id) {
             <div class="bx-rv-flow-row">
               <div class="bx-rv-flow-body">
                 @if (m.chips) {
@@ -213,7 +213,7 @@ export interface RiverPoolRow {
                 }
               </ul>
             }
-            @for (m of g.milestones; track m.milestone.id) {
+            @for (m of milestonesOf(g); track m.milestone.id) {
               <p class="bx-rv-milestone">
                 @if (m.chips) {
                   <button
@@ -413,18 +413,26 @@ export interface RiverPoolRow {
       border-radius: var(--bx-radius);
       min-inline-size: 0;
     }
+    /* B-076: one grid for every row, so the time column is as wide as the longest label, uncut, and the line sits in the next column. */
+    .bx-rv-flow {
+      grid-template-columns: max-content 1rem minmax(0, 1fr);
+      column-gap: var(--bx-space-1);
+      align-items: start;
+    }
     .bx-rv-flow::before {
       content: '';
       position: absolute;
-      inset-block: var(--bx-space-2);
-      inset-inline-start: calc(var(--bx-space-2) + 6.5rem + var(--bx-space-1));
+      grid-column: 2;
+      grid-row: 1 / -1;
+      inset-block: 0;
+      inset-inline-start: 50%;
       border-inline-start: var(--bx-line-width) solid var(--bx-border);
     }
     .bx-rv-flow-row {
-      display: grid;
-      grid-template-columns: 6rem 1rem minmax(0, 1fr);
-      gap: var(--bx-space-1);
-      align-items: start;
+      display: contents;
+    }
+    .bx-rv-flow > .bx-rv-flow-day {
+      grid-column: 1 / -1;
     }
     /* Beside the lane, never into it. */
     .bx-rv-flow-day > span {
@@ -513,6 +521,10 @@ export class BxRiverPool {
   }
   protected foldable(group: RiverPoolGroup): boolean {
     return group.count !== undefined || !!group.steps?.length;
+  }
+  /** B-076: a collapsed group hides its milestones with its steps. */
+  protected milestonesOf(row: RiverPoolRow): readonly RiverMilestoneRow[] {
+    return this.foldable(row.group) && (this.far() || !row.open) ? [] : row.milestones;
   }
   protected shown(group: RiverPoolGroup): readonly RiverPoolStep[] {
     const steps = group.steps ?? [];
