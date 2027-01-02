@@ -13237,6 +13237,16 @@ test.describe('catalogue', () => {
             height: Math.round(cr.height * 10) / 10,
           };
         });
+      // Drawn in its own width first: until it is measured a chart stands in 800 px, and is taller.
+      await expect
+        .poll(() =>
+          c.loc.evaluate((chart) => {
+            const svg = chart.querySelector<SVGSVGElement>('svg.bx-chart-svg')!;
+            const own = svg.viewBox.baseVal.width;
+            return chart.matches('bx-donut-chart, bx-sunburst-chart') || own === svg.clientWidth;
+          }),
+        )
+        .toBe(true);
       const before = await measure();
       await c.loc.locator(c.datum).first().focus();
       await expect(c.loc.locator('.bx-chart-frame-readout')).not.toHaveText('');

@@ -429,8 +429,18 @@ export function stepChartIndex(key: string, current: number, count: number): num
 }
 
 /**
- * Roving keyboard focus, focus and hover across a chart's focusable items, reset whenever `source` (the chart's
- * model) changes: one tab stop, arrows, Home and End move it; the readout follows focus, else hover.
+ * What a chart's items say, as one text: it changes with the data and not with the layout, so the value being read
+ * outlives a new width (B-149).
+ */
+export function chartWords(
+  items: () => readonly { readonly ariaLabel: string }[] | undefined,
+): Signal<string> {
+  return computed(() => JSON.stringify(items()?.map((item) => item.ariaLabel) ?? []));
+}
+
+/**
+ * Roving keyboard focus, focus and hover across a chart's focusable items, reset whenever `source` changes (a chart gives
+ * its `chartWords`): one tab stop, arrows, Home and End move it; the readout follows focus, else hover.
  */
 export class ChartRoving {
   readonly tabStop: WritableSignal<number>;

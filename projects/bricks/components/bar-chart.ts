@@ -15,6 +15,7 @@ import {
   type ChartTone,
   CHART_BAR_MAX,
   ChartRoving,
+  chartWords,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
@@ -392,7 +393,7 @@ export class BxBarChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.bars));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {

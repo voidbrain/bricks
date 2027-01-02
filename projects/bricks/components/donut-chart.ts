@@ -14,6 +14,7 @@ import {
   type ChartTable,
   type ChartTone,
   ChartRoving,
+  chartWords,
   chartToneColor,
   formatChartNumber,
   formatChartShare,
@@ -286,7 +287,7 @@ export class BxDonutChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.slices));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {

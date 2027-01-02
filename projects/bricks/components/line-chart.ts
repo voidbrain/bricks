@@ -20,6 +20,7 @@ import {
   chartTimeTicks,
   chartToneColor,
   chartWidth,
+  chartWords,
   formatChartNumber,
   formatChartStamp,
   formatChartTime,
@@ -571,9 +572,10 @@ export class BxLineChart {
   });
 
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
-  protected readonly tabStopIndex = linkedSignal({ source: this.model, computation: () => 0 });
-  protected readonly focusedIndex = linkedSignal({ source: this.model, computation: () => -1 });
-  protected readonly hoveredIndex = linkedSignal({ source: this.model, computation: () => -1 });
+  private readonly words = chartWords(() => this.model()?.points);
+  protected readonly tabStopIndex = linkedSignal({ source: this.words, computation: () => 0 });
+  protected readonly focusedIndex = linkedSignal({ source: this.words, computation: () => -1 });
+  protected readonly hoveredIndex = linkedSignal({ source: this.words, computation: () => -1 });
   protected readonly activeIndex = computed(() => {
     const f = this.focusedIndex();
     return f >= 0 ? f : this.hoveredIndex();

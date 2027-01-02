@@ -15,6 +15,7 @@ import {
   type ChartLegendItem,
   type ChartTable,
   ChartRoving,
+  chartWords,
   type ChartTone,
   chartToneColor,
   formatChartNumber,
@@ -402,7 +403,7 @@ export class BxSunburstChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.arcs));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {

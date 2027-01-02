@@ -17,6 +17,7 @@ import {
   type ChartTone,
   CHART_BAR_MAX,
   ChartRoving,
+  chartWords,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
@@ -477,7 +478,7 @@ export class BxStackedBarChart {
     };
   });
 
-  protected readonly roving = new ChartRoving(this.model);
+  protected readonly roving = new ChartRoving(chartWords(() => this.model()?.segments));
   protected readonly descText = computed(() => this.description() || this.model()?.summary || '');
 
   protected readonly activeReadout = computed(() => {
