@@ -40,6 +40,10 @@
     {
       "pr": 892,
       "note": "joined in the second batch of 2027-01-02"
+    },
+    {
+      "pr": 894,
+      "note": "closed with its proof, B-140 and B-143 too"
     }
   ],
   "areas": [
