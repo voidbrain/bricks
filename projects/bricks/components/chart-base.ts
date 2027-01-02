@@ -336,7 +336,7 @@ export interface ChartTimeTick {
 
 /**
  * F-108-T01: the dated ticks of a time axis over `[from, to]` (ms): at Mondays (`6 Dec`) over a few weeks, at the
- * first of each month (`Dec`, with the year on a January after the first tick) over months, written in `locale`'s
+ * first of each month (`Dec`, with the year on the first tick shown of a new one) over months, written in `locale`'s
  * words and read in `zone`. A span under two weeks has none (the chart keeps its start, middle and end labels).
  * Ticks are thinned to every n-th so they keep `TIME_TICK_ROOM` px each inside `plotWidth`.
  */
@@ -377,19 +377,19 @@ export function chartTimeTicks(
   const write = (at: number, options: Intl.DateTimeFormatOptions) =>
     new Date(at).toLocaleDateString(locale, { ...options, ...zoneOption });
   const stride = Math.max(1, Math.ceil((ats.length * TIME_TICK_ROOM) / Math.max(1, plotWidth)));
-  return ats
-    .map((at, i) => ({
-      at,
-      text: weekly
-        ? write(at, { day: 'numeric', month: 'short' })
-        : write(
-            at,
-            i > 0 && get(new Date(at)).m === 0
-              ? { month: 'short', year: 'numeric' }
-              : { month: 'short' },
-          ),
-    }))
-    .filter((_, i) => i % stride === 0);
+  const shown = ats.filter((_, i) => i % stride === 0);
+  const year = (at: number) => get(new Date(at)).y;
+  return shown.map((at, i) => ({
+    at,
+    text: weekly
+      ? write(at, { day: 'numeric', month: 'short' })
+      : write(
+          at,
+          i > 0 && year(at) !== year(shown[i - 1]!)
+            ? { month: 'short', year: 'numeric' }
+            : { month: 'short' },
+        ),
+  }));
 }
 
 /**
