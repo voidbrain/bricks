@@ -3,11 +3,6 @@
   "open": 0,
   "note": "Survey of 2026-12-29 (F-103-T04): the 14 rules that were open each got a scanner and a seeded breach in tools/rules-proof.test.mjs (run by npm run test:tools in CI). The scanners found five legitimate exceptions, each named in the test: three non-colour hex values (Monaco's transparent border, the template reference #fab, an alpha mask's #000), one ::ng-deep on a part's own SVG (picture.ts) and the storage in panel-parts.ts; they also found the missing terminal tokens in the style guide and the missing bx-river-pool spec, both added. The contract rule is checked by keeping every version 1 component id with its schema key; an edit inside a schema is guarded by contract/surface.spec.ts.",
   "rules": {
-    "24311660": {
-      "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
-      "by": "judgement",
-      "who": "the independent reviewer of the pull request"
-    },
     "66586315": {
       "rule": "**A token**: primitive or component token in `projects/bricks/styles/tokens.css`",
       "by": "check",
@@ -183,11 +178,6 @@
       "by": "text",
       "why": "It says where the code is"
     },
-    "0fe9307a": {
-      "rule": "`npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and ",
-      "by": "text",
-      "why": "It says what the browser suite looks at; CI runs it"
-    },
     "d71e693e": {
       "rule": "A browser test of one component opens its samples alone: `openTheme(page, theme,",
       "by": "judgement",
@@ -209,6 +199,21 @@
       "rule": "Branch protection on `main` (owner setting, F-001-T02): a PR is required and the",
       "by": "text",
       "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
+    },
+    "596311c2": {
+      "rule": "Contract versions (owner, 2026-12-30): an optional field or operation added to a",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "927e67ab": {
+      "rule": "Version 1 keeps its existing schemas and validation: a new component id with its",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "4ea8f2c2": {
+      "rule": "`npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and ",
+      "by": "text",
+      "why": "It says what the browser suite looks at; CI runs it"
     }
   },
   "procedures": {

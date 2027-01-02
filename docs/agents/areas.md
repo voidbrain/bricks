@@ -20,14 +20,14 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 ## genUI surfaces
 
 - Code: `projects/bricks/contract/` (the contract) and `projects/bricks/surfaces/` (the cards). `contract/surface.ts` is the contract: NERV's `shared/surface.ts` (2026-11-25, `5e1237dd`) with the same component ids (`nerv-*`), schemas and validation, plus `recipeSurfaceSchema` and `SURFACE_SCHEMAS`. Not ported: NERV's global rejection log; `bx-surface` emits `(rejected)` and the project logs it.
-- Version 1 keeps its existing schemas and validation: a new component id with its own schema, validation and tests is additive and stays version 1 (changelog 0.7.0 on); editing an existing schema or its validation is a new version with its own validation and tests, a changelog entry, and a note in each consumer's adoption record.
+- Version 1 keeps its existing schemas and validation: a new component id with its own schema, validation and tests is additive and stays version 1 (changelog 0.7.0 on); an optional field or operation added to an existing schema keeps version 1, and so does a stricter check that closes a gap when the release's changelog entry says so (owner, 2026-12-30); any other edit of an existing schema or its validation is a new version with its own validation and tests, a changelog entry, and a note in each consumer's adoption record.
 - Cards validate their own input too (as NERV's Web Components do): a card given a payload of another component shows its fallback, never the payload.
 - Payload text is rendered as text only; tests feed hostile markup to every card.
 
 ## Catalogue and accessibility
 
 - Code: `projects/catalogue/` (one page, every component and surface in every theme, invented samples), `e2e/` (Playwright on the built catalogue served by `e2e/serve.mjs`).
-- `npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and on each theme, checks token coverage, keyboard focus and a 320 px width. CI runs it in the `check` job after the build.
+- `npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and on each theme, checks token coverage, keyboard focus and a 320 px width. CI runs it in the `browser` jobs (catalogue shards, other spec files, WebKit) after the build; the `check` job only requires them.
 - A browser test of one component opens its samples alone: `openTheme(page, theme, '<section>')` (`e2e/open-theme.ts`; the section's selector is `cat-<section>-section`). A whole theme is about 23,400 elements, which every load, click and axe pass pays for; one section is some tens to 2,000. Only a check of the page as a whole leaves the name out (B-084-T29).
 - Parallel lanes (worktrees) set their own `BRICKS_E2E_PORT` (default 4300) before `npm run test:browser`, for example `BRICKS_E2E_PORT=4391`: the suite never reuses a running server, so a second lane on the same port stops at the busy port instead of testing another lane's build (B-066).
 - Landmark names must stay unique on the page: samples carry the theme name in their titles.
